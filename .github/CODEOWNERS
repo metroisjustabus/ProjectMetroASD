@@ -1,0 +1,49 @@
+# .github/CODEOWNERS
+# Order matters: the LAST matching pattern wins.
+
+# us 
+# @JLDuni
+# @J0aoCanais
+# @layonxd
+# @Rafasta236
+# all -
+# @JLDuni @J0aoCanais @layonxd @Rafasta236
+
+
+
+
+# Fallback owner for everything in the repo.
+*                       @JLDuni
+
+# --- Security-critical: workflow files (pwn-request attack surface) ---
+# Any change to a workflow must be reviewed by the security/platform team.
+.github/workflows/      @layonxd 
+.github/actions/        @layonxd 
+
+# --- Protect the ownership file itself (per GitHub docs) ---
+# Most secure: put CODEOWNERS in .github/ and own it (or the whole dir)
+# by the repository owner.
+.github/CODEOWNERS      @JLDuni @J0aoCanais  
+# Alternatively, own the whole .github directory:
+# /.github/             @your-org/repo-owners
+
+# --- Build/deploy surface: what runs on the runner ---
+Dockerfile              @JLDuni @J0aoCanais
+docker-compose*.yml     @JLDuni @J0aoCanais 
+*.sh                    @JLDuni @J0aoCanais 
+Makefile                @JLDuni @J0aoCanais 
+
+# --- Application code ---
+/services/              @JLDuni @J0aoCanais 
+/web/                   @JLDuni @J0aoCanais
+/contracts/             @JLDuni @J0aoCanais 
+
+# --- Dependency manifests (supply-chain relevant) ---
+package.json            @JLDuni @J0aoCanais 
+package-lock.json       @JLDuni @J0aoCanais 
+requirements*.txt       @JLDuni @J0aoCanais
+go.mod                  @JLDuni @J0aoCanais
+go.sum                  @JLDuni @J0aoCanais
+
+# --- Infrastructure / CI config ---
+/.github/dependabot.yml @JLDuni 
