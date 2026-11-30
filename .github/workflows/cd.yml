@@ -1,10 +1,11 @@
 name: CD Pipeline - MetroIsJustABus
 
 on:
+  # GitFlow: develop = integration -> deploy to the development environment.
+  # main is reserved for production releases (deploy-prod, final delivery).
   push:
     branches:
-      - main
-      - CD/M2.2-Develop-CD
+      - develop
   workflow_dispatch:
 
 env:
