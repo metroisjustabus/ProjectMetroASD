@@ -20,7 +20,7 @@
 | 16 | M3 - WebApp | FR2, FR3, FR4 | UI de Consulta de Rede (Linhas, Paragens e Horários) | Rafa | 2026-11-23 | 2026-11-25 | Não Iniciado | Média |
 | 17 | M3 - WebApp | FR5, FR16 | UI de Live Tracking: Monitorização de Viagens, Atrasos e Ocupação | João Dias | 2026-11-25 | 2026-11-27 | Não Iniciado | Alta |
 | 18 | M3 - WebApp | FR10, FR11 | UI Passageiro: Loja de Bilhetes e Carteira de Bilhetes Ativos/Expirados | João Canais | 2026-11-28 | 2026-11-30 | Não Iniciado | Alta |
-| 19 | M3 - WebApp | FR14, FR15 | UI Staff Back-office: Dados de Inspeção e Monitorização de Ocupação Real | João Canais | 2026-12-01 | 2026-12-03 | Não Iniciado | Média |
+| 19 | M3 - WebApp | FR14, FR15 | UI Staff Back-office: Dados de Inspeção e Monitorização de Ocupação Real | João Dias | 2026-12-01 | 2026-12-03 | Não Iniciado | Média |
 | 20 | M3 - Core Backend | FR2, NFR4 | API REST de Leitura da Rede (Linhas, Paragens, Instâncias de Viagens) | Rafa | 2026-11-21 | 2026-11-24 | Não Iniciado | Alta |
 | 21 | M3 - Core Backend | FR6, FR10 | Implementar recálculo de tempos de chegada por atrasos em 'stop_schedules' | Rafa | 2026-11-24 | 2026-11-26 | Não Iniciado | Alta |
 | 22 | M3 - Core Backend | FR7, FR8 | Implementar gestão de Cancelamentos e Desvios em 'disruptions' e 'trip_instances' | Rafa | 2026-11-26 | 2026-11-28 | Não Iniciado | Média |
@@ -33,7 +33,7 @@
 | 29 | M3 - Notifications | NFR1, NFR2 | Implementar fallback, tolerância a falhas e isolamento no serviço | Sofia | 2026-12-01 | 2026-12-03 | Não Iniciado | Alta |
 | 30 | M3 - Ops & Infra | DEPLOY | Configurar Ambiente de Produção (Estratégia: Rolling, Blue/Green ou Canary) | Rodrigo | 2026-12-04 | 2026-12-06 | Não Iniciado | Alta |
 | 31 | M3 - Ops & Infra | NFR7 | Implementar Logs Centralizados e Status de Health/Observabilidade | Rodrigo | 2026-12-05 | 2026-12-07 | Não Iniciado | Alta |
-| 32 | M3 - Docs & IA | PROCESS | Documentar Arquitetura, Traceability e Processos CI/CD no Relatório | Rafa | 2026-12-06 | 2026-12-08 | Não Iniciado | Alta |
+| 32 | M3 - Docs & IA | PROCESS | Documentar Arquitetura, Traceability e Processos CI/CD no Relatório | Rodrigo | 2026-12-06 | 2026-12-08 | Não Iniciado | Alta |
 | 33 | M3 - Docs & IA | AGENTIC | Compilar e Analisar Evidências/Métricas de uso da IA (Autonomia vs. Correções) | João Canais | 2026-12-07 | 2026-12-09 | Não Iniciado | Alta |
 | 34 | M3 - Docs | DEMO | Gravação do Vídeo de Demonstração (Perspectiva Passageiro, Interações, Falhas) | João Dias | 2026-12-08 | 2026-12-09 | Não Iniciado | Alta |
 | — | Entrega Final | RELEASE | Revisão Final (Testes E2E), Freeze de Código e Submissão no Inforestudante | João Dias | 2026-12-10 | 2026-12-11 | Não Iniciado | Crítica |
