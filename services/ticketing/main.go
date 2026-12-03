@@ -8,6 +8,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -41,6 +42,34 @@ func parseInterval(v string) (time.Duration, error) {
 		err = errors.New("interval must be positive")
 	}
 	return d, err
+}
+
+// occupancyConfig reads DEFAULT_MAX_CAPACITY, OCCUPANCY_MEDIUM_PCT and OCCUPANCY_FULL_PCT
+// (spec 005; defaults 80, 50, 90 from AM-06/AM-07).
+func occupancyConfig() (store.OccupancyConfig, error) {
+	c := store.DefaultOccupancyConfig
+	for _, v := range []struct {
+		key string
+		dst *int
+	}{
+		{"DEFAULT_MAX_CAPACITY", &c.DefaultMaxCapacity},
+		{"OCCUPANCY_MEDIUM_PCT", &c.Thresholds.MediumPct},
+		{"OCCUPANCY_FULL_PCT", &c.Thresholds.FullPct},
+	} {
+		raw := os.Getenv(v.key)
+		if raw == "" {
+			continue
+		}
+		n, err := strconv.Atoi(raw)
+		if err != nil {
+			return c, fmt.Errorf("%s: %w", v.key, err)
+		}
+		*v.dst = n
+	}
+	if c.DefaultMaxCapacity <= 0 {
+		return c, errors.New("DEFAULT_MAX_CAPACITY must be positive")
+	}
+	return c, c.Thresholds.Check()
 }
 
 func main() {
@@ -82,6 +111,11 @@ func run(logger *slog.Logger) error {
 	if err := st.SeedTicketTypes(ctx); err != nil {
 		return err
 	}
+	occ, err := occupancyConfig()
+	if err != nil {
+		return err
+	}
+	st.SetOccupancyConfig(occ)
 
 	go expiry.Run(ctx, st, interval, time.Now, logger)
 

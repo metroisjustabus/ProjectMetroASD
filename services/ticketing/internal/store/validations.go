@@ -31,7 +31,7 @@ type Validation struct {
 	Status              string
 	RemainingJourneys   *int   // ticket's journeys after the operation
 	Reason              string // response only (D9); recomputed on replay
-	TripFull            bool   // TV-06: filled from occupancy (spec 005)
+	TripFull            bool   // TV-06: trip occupancy is FULL
 }
 
 func validationHash(r ValidationRequest) string {
@@ -74,7 +74,9 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 		if storedHash != hash {
 			return Validation{}, false, ErrConflict
 		}
-		return existing, true, nil
+		o, _, err := s.getOccupancy(ctx, tx, existing.TripInstanceID)
+		existing.TripFull = o.Status == domain.OccupancyFull
+		return existing, true, err
 	case !errors.Is(err, sql.ErrNoRows):
 		return Validation{}, false, err
 	}
@@ -112,15 +114,7 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 		}
 	}
 
-	// 5. Occupancy hook for accepted validations (spec 005).
-	tripFull := false
-	if d.Status == domain.ValidationAccepted {
-		if tripFull, err = s.onAccepted(ctx, tx, r.TripInstanceID, now); err != nil {
-			return Validation{}, false, err
-		}
-	}
-
-	// 6. Store the row with its idempotency key; UNIQUE violation -> caller retries as a replay.
+	// 5. Store the row with its idempotency key; UNIQUE violation -> caller retries as a replay.
 	v := Validation{
 		ID:                  uuid.NewString(),
 		TicketID:            r.TicketID,
@@ -130,7 +124,6 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 		Status:              d.Status,
 		RemainingJourneys:   remaining,
 		Reason:              d.Reason,
-		TripFull:            tripFull,
 	}
 	var stop any
 	if r.StopID != nil {
@@ -143,15 +136,24 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 		r.IdempotencyKey, hash, v.Status); err != nil {
 		return Validation{}, false, err
 	}
+
+	// 6. Occupancy is recomputed after the row exists, in the same transaction (spec 005, TO-03).
+	if d.Status == domain.ValidationAccepted {
+		if v.TripFull, err = s.onAccepted(ctx, tx, r.TripInstanceID, now); err != nil {
+			return Validation{}, false, err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return Validation{}, false, err
 	}
 	return v, false, nil
 }
 
-// onAccepted is extended by spec 005 (occupancy); it reports whether the trip is FULL.
-func (s *Store) onAccepted(context.Context, *sql.Tx, string, time.Time) (bool, error) {
-	return false, nil
+// onAccepted recomputes the trip occupancy inside the validation transaction (spec 005, TO-03)
+// and reports whether the trip is FULL (TV-06: the validation is still accepted).
+func (s *Store) onAccepted(ctx context.Context, tx *sql.Tx, trip string, now time.Time) (bool, error) {
+	o, err := s.recomputeOccupancy(ctx, tx, trip, nil, now)
+	return o.Status == domain.OccupancyFull, err
 }
 
 // validationSelect joins the ticket so the response shows its current journeys.

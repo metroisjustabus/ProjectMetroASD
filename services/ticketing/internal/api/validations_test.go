@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"io"
+	"log/slog"
 	"testing"
 	"time"
 
@@ -24,7 +26,8 @@ func newValidationEnv(t *testing.T) (*testEnv, *fakeTrips, string) {
 	t.Helper()
 	e := newEnv(t)
 	trips := &fakeTrips{}
-	e.router = NewRouter(e.store, Config{JWTSecret: testSecret, Now: func() time.Time { return e.now }, Trips: trips})
+	e.router = NewRouter(e.store, Config{JWTSecret: testSecret, Now: func() time.Time { return e.now }, Trips: trips,
+		Logger: slog.New(slog.NewJSONHandler(io.Discard, nil))})
 	w := e.do("POST", "/api/tickets", passenger(t, "user-a"), "buy", buyBody("T2"))
 	var tk map[string]any
 	json.Unmarshal(w.Body.Bytes(), &tk)

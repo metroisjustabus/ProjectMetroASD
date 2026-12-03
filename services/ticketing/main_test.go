@@ -18,3 +18,26 @@ func TestParseInterval(t *testing.T) {
 		}
 	}
 }
+
+func TestOccupancyConfig(t *testing.T) {
+	t.Setenv("DEFAULT_MAX_CAPACITY", "")
+	t.Setenv("OCCUPANCY_MEDIUM_PCT", "")
+	t.Setenv("OCCUPANCY_FULL_PCT", "")
+	c, err := occupancyConfig()
+	if err != nil || c.DefaultMaxCapacity != 80 || c.Thresholds.MediumPct != 50 || c.Thresholds.FullPct != 90 {
+		t.Fatalf("defaults: %+v %v", c, err)
+	}
+	t.Setenv("DEFAULT_MAX_CAPACITY", "100")
+	t.Setenv("OCCUPANCY_MEDIUM_PCT", "40")
+	if c, err = occupancyConfig(); err != nil || c.DefaultMaxCapacity != 100 || c.Thresholds.MediumPct != 40 {
+		t.Fatalf("env: %+v %v", c, err)
+	}
+	t.Setenv("OCCUPANCY_FULL_PCT", "30")
+	if _, err = occupancyConfig(); err == nil {
+		t.Fatal("medium >= full accepted")
+	}
+	t.Setenv("DEFAULT_MAX_CAPACITY", "x")
+	if _, err = occupancyConfig(); err == nil {
+		t.Fatal("non-numeric capacity accepted")
+	}
+}

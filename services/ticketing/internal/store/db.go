@@ -27,9 +27,10 @@ func formatTime(t time.Time) string { return t.UTC().Format(timeLayout) }
 func parseTime(s string) (time.Time, error) { return time.Parse(timeLayout, s) }
 
 // Store is the Ticketing database. It owns ticket_types, passenger_tickets and the idempotency
-// tables; no other service opens this file (AGENTS.md section 3.1).
+// tables, validations and trip_occupancy; no other service opens this file (AGENTS.md section 3.1).
 type Store struct {
-	db *sql.DB
+	db  *sql.DB
+	occ OccupancyConfig
 }
 
 // Open opens (or creates) the SQLite file at path and applies the migrations.
@@ -42,7 +43,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	s := &Store{db: db}
+	s := &Store{db: db, occ: DefaultOccupancyConfig}
 	if err := s.migrate(ctx); err != nil {
 		db.Close()
 		return nil, err
