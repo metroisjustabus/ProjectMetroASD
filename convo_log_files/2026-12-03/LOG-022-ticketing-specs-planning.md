@@ -73,3 +73,7 @@ Resposta do membro: `Aprovo todos` → `.status` das 5 specs passa a `requiremen
   `schema_migrations`.
 - Erro detetado pelo próprio agente: o primeiro rascunho da spec 007 usava um script Python, o
   que acrescentaria uma linguagem nova (`AGENTS.md` §2). Trocado por bash/awk.
+
+## Aprovação do design e fase tasks (2026-12-03)
+
+Resposta do membro: `Aprovo todos` (incluindo tabelas/colunas extra e dependências) → `design:approved`. O agente escreveu `tasks.md` nas 5 specs → `tasks:draft`.

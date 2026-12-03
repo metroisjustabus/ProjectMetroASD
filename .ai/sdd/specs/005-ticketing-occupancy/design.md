@@ -59,3 +59,7 @@ tests from spec 004 assert occupancy; STAFF/PASSENGER on adjustment.
 
 Seed rows of `docs/seed/04-ocupacao.md` need Core trip instance ids; seeded later with the
 Core seed (task 12/20).
+
+## Approval
+
+Approved by João Canais on 2026-12-03, including the extra tables/columns and dependencies listed.

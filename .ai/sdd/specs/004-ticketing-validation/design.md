@@ -76,3 +76,7 @@ Deliberate failure: move the decrement outside the transaction and show the race
 ## Risks
 
 Core endpoint path must be confirmed with task 20 (Rafa); the client keeps it in one constant.
+
+## Approval
+
+Approved by João Canais on 2026-12-03, including the extra tables/columns and dependencies listed.

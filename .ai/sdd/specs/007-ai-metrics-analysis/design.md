@@ -38,3 +38,7 @@ after the authors confirm, D18).
 ## Validation
 
 Re-running the script gives the same output; a reviewer spot-checks 5 numbers against the logs.
+
+## Approval
+
+Approved by João Canais on 2026-12-03, including the extra tables/columns and dependencies listed.

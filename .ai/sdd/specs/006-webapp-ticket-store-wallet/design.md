@@ -43,3 +43,7 @@ Ticketing down → store and wallet show the unavailable message; other pages un
 
 Tests: key reused on retry and cleared after success; unavailable message on timeout; prices
 and dates formatted. Manual run against the Ticketing service with screenshots.
+
+## Approval
+
+Approved by João Canais on 2026-12-03, including the extra tables/columns and dependencies listed.

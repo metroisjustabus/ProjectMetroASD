@@ -113,3 +113,7 @@ Unit (domain), store (temp SQLite: replay, 409, 20 concurrent goroutines → 1 r
 ## Risks
 
 `modernc.org/sqlite` must support Go 1.23; pick a version whose `go.mod` declares ≤ 1.23.
+
+## Approval
+
+Approved by João Canais on 2026-12-03, including the extra tables/columns and dependencies listed.
