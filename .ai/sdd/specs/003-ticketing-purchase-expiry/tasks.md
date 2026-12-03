@@ -39,3 +39,7 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9
 - All tasks checked; tests passing locally and in CI (NFR8), including duplicate and concurrent purchase.
 - PR to `develop` with `Closes #23`; entry in `docs/AI_LOGS.md` + `convo_log_files/`.
 - `.status` → `implementation:done`.
+
+## Approval
+
+Approved by João Canais on 2026-12-03 ("Aprovo as 5").

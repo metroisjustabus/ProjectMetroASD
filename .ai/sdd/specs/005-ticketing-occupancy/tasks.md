@@ -14,3 +14,7 @@ Branch: `feature/M3-ticketing-occupancy` (after spec 004) · Issue #33
 ## Completion Criteria
 
 Tests passing locally and in CI; PR with `Closes #33`; AI log; `.status` → `implementation:done`.
+
+## Approval
+
+Approved by João Canais on 2026-12-03 ("Aprovo as 5").

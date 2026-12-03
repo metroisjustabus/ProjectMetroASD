@@ -15,3 +15,7 @@ Branch: `feature/M3-ticketing-validation` (from `develop`, after spec 003 is mer
 ## Completion Criteria
 
 Tests passing locally and in CI; PR with `Closes #29`; AI log; `.status` → `implementation:done`.
+
+## Approval
+
+Approved by João Canais on 2026-12-03 ("Aprovo as 5").

@@ -83,3 +83,25 @@ Resposta do membro: `Aprovo todos` (incluindo tabelas/colunas extra e dependênc
 > ignora essa data, estas tarefas nao dependem de outras???
 
 → Retirada a restrição "depois de 9 de dezembro" da spec 007 (`plan.md`, já aprovado, alterado por instrução explícita do membro; `tasks.md`).
+
+
+## Outros prompts do membro nesta sessão (texto integral)
+
+> nao metas nada na main, contnua a dar pr para os branchs certos
+
+> porque dia 9 de dezembro??? da apenas pr, nao da merge de nada
+
+→ Todos os PRs vão para a `develop`; o agente não faz merge de nada nem toca na `main`.
+A data de 9 de dezembro vinha do `Plano_Tarefas.md` (tarefa 33: 2026-12-07 a 2026-12-09).
+
+## Aprovação das tasks (2026-12-03)
+
+Pergunta do agente: "Aprovas os tasks.md das 5, para eu os passar a tasks:approved e registar a tua aprovação?"
+Resposta do membro: `Aprovo as 5` → as specs 003–007 passam a `tasks:approved`.
+
+Prompt que levou à pergunta (texto integral):
+
+> agora faz as 5 tasks documentando fazendo tudo em 5 branchs tudo bem
+
+Outras respostas: branches "Todos da develop"; testes Go "Docker (Recomendado)".
+A implementação de cada spec fica registada na sua própria entrada (LOG-024 a LOG-028).

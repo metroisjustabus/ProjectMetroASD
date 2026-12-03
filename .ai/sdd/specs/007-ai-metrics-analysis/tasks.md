@@ -12,3 +12,7 @@ Branch: `feature/M3-ai-metrics` · Issue #38
 ## Completion Criteria
 
 Numbers reproducible; PR with `Closes #38` reviewed; AI log.
+
+## Approval
+
+Approved by João Canais on 2026-12-03 ("Aprovo as 5").

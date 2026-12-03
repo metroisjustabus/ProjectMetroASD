@@ -15,3 +15,7 @@ Branch: `feature/M3-webapp-ticket-store` (after spec 003) · Issue #27
 ## Completion Criteria
 
 Lint, tests and build green; PR with `Closes #27`; AI log; `.status` → `implementation:done`.
+
+## Approval
+
+Approved by João Canais on 2026-12-03 ("Aprovo as 5").
