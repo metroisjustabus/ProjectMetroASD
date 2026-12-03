@@ -48,6 +48,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `b738c52`, PR #15 |
 | [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
 | [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
+| [LOG-028](#log-028) | 2026-12-03 | João Canais | Medição / Análise | Tarefa 32: script de métricas de IA e rascunho da análise (spec 007) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `0890d82`, PR #54 |
 
 ---
 
@@ -311,3 +312,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** `backend/` → `services/core/` (módulo Go renomeado) e `frontend/` → `web/`; criados placeholders para `services/ticketing/`, `services/notification/`, `contracts/` (OpenAPI e JSON Schema dos 6 eventos), `deploy/docker-compose.prod.yml` e `deploy/.env.example`; CI, Dockerfile da raiz, `.gitignore`, `.dockerignore` e CODEOWNERS atualizados; criado `docs/architecture.md` com 7 questões em aberto para a equipa (incluindo duas tabelas que não existem no modelo de dados). A imagem continua a ser única (Dockerfile da raiz); a separação das imagens fica para depois. Validação local (2026-11-25, em contentores Docker iguais ao CI): `npm run lint` e `npm run build` passaram; `gofmt` sem problemas nos 17 ficheiros Go dos 3 serviços; `go vet`, `go test` e `go build` de `services/core` passaram; imagem da raiz construída e smoke test OK (`/health`, `/api/hello` e `/` responderam).
 - **Evidência:** commit pendente
+
+### LOG-028
+
+- **Data:** 2026-12-03
+- **Membro:** João Canais
+- **Fase SDLC:** Medição / Análise crítica
+- **Tarefa / Módulo:** Tarefa 32 — analisar métricas de utilização de IA (issue #38, spec 007)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-028-ai-metrics-analysis.md`. Contexto: spec 007 aprovada, `docs/AI_LOGS.md`, `gh`.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Script reproduzível (bash/awk/git/gh) que gera as lacunas e as métricas; rascunho da análise crítica. Detetou que LOG-003/004/005 referem commits inexistentes (excluídos, D18) e 8 registos com campos por preencher. Um número do rascunho estava errado (26 em vez de 21 commits), apanhado pela verificação automática. T1 (perguntar aos autores) e T4 (revisão) ficam para o membro.
+- **Evidência:** commit `0890d82`; PR #54; `convo_log_files/2026-12-03/LOG-028-ai-metrics-analysis.md`
