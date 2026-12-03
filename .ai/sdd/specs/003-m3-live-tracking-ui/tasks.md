@@ -18,7 +18,7 @@ Write unit tests for boundary percentages (49%, 50%, 89%, 90%, 100%, and zero-ca
 
 Verify: Unit tests pass.
 
-[ ] T3 — Expose GET /api/occupancy/{tripInstanceId} Endpoint (FR16)
+[x] T3 — Expose GET /api/occupancy/{tripInstanceId} Endpoint (FR16)
 
 Wire the handler/route returning currentOccupancy, maxCapacity, occupancyPercentage, and capacityStatus.
 
