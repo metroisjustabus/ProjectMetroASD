@@ -22,4 +22,6 @@ Todas as páginas das tarefas de frontend devem seguir esta linguagem visual:
 - Contraste verificado (WCAG AA): navy sobre amarelo 11,5:1, navy sobre branco 17,9:1,
   texto secundário sobre branco 6,3:1.
 
+Pasta na raiz do repositório (`design/`), fora do build do `web/` e da imagem Docker.
+
 Pré-visualização online (privada até ser partilhada): https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs

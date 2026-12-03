@@ -26,6 +26,8 @@ human_minutes: POR COMPLETAR
 10. > da para partilhar este link para sempre certo?
 11. > mete o design numa pasta chamada design
 12. > mete dentro do projeto e faz um commit e push num branch que digas que é o design, da pr a todas as tasks com review o rafa
+13. > entao fizeste as 5 tasks minhas? deste pr e documentaste tudo bem? tudo em branchs diferentes? um branch extra com uma pasta no root do projectMetroASD com design?
+14. > 1. Mover o design para design/ na raiz. faz isto e da um pr com tudo documentado!
 
 ## O que o agente fez
 
@@ -40,7 +42,8 @@ human_minutes: POR COMPLETAR
 - Refez a pré-visualização 4 vezes a pedido do membro: (1) versão azul com fontes Outfit/Inter, rejeitada por "parecer AI"; (2) versão amarela com Archivo/Overpass, diagramas de linha com todas as paragens do seed, mapa octilinear, painel de partidas e bilhetes; (3) hero branco com Open Sans; (4) cores, fonte (Parkinsans), pesos e tamanhos retirados do CSS de gocoimbra.pt (`#FAC85A`, `#191428`); barra de topo removida e nome "metro is just a bus" a branco no autocarro.
 - Não reproduziu o logótipo oficial do Metrobus de Coimbra (marca de terceiros); criou um logótipo original do projeto e explicou porquê.
 - Atualizou D21 (paleta) e D23 (tipografia) da spec 008, que continua em `plan:draft`.
-- Copiou a página para `docs/design/index.html` com um `README.md` de tokens.
+- Copiou a página para `docs/design/index.html` com um `README.md` de tokens (commit `5ec14af`) e abriu o PR #49 para `develop` com o Rafa como revisor.
+- A pedido do membro, moveu a pasta para `design/` na raiz (nova pasta de topo, pedida explicitamente, cf. `AGENTS.md` §3.6), acrescentou-a à árvore de `docs/architecture.md` e ao `.dockerignore` (não entra na imagem).
 - Nenhum código de produção (a spec está em `plan:draft`).
 
 ## Erros / correções
@@ -51,4 +54,4 @@ human_minutes: POR COMPLETAR
 
 ## Evidência
 
-Issue #48; ramo `feature/M3-webapp-design-system`; `docs/design/`; PR para `develop` com revisão do Rafa (sem merge).
+Issue #48; ramo `feature/M3-webapp-design-system`; `design/`; commits `5ec14af`, `62f97d9`; PR #49 para `develop` com revisão do Rafa (sem merge).

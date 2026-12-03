@@ -48,7 +48,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `b738c52`, PR #15 |
 | [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
 | [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
-| [LOG-023](#log-023) | 2026-12-03 | João Canais | Design / WebApp | Guia de design visual comum da web app (spec 008, `plan:draft`) e pré-visualização em `docs/design/` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | Issue #48; `5ec14af`, PR #49 |
+| [LOG-023](#log-023) | 2026-12-03 | João Canais | Design / WebApp | Guia de design visual comum da web app (spec 008, `plan:draft`) e pré-visualização em `design/` (raiz) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | Issue #48; `5ec14af`, PR #49 |
 
 ---
 
@@ -323,5 +323,5 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Prompt / Contexto:** 11 prompts e 1 resposta, em texto integral em `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`. Contexto: `web/src/`, `docs/seed/01-rede-paragens-linhas.md` e `03-tarifario.md`, CSS de gocoimbra.pt (referência visual pedida pelo membro).
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
-- **Resultado / Erros:** Spec 008 em `plan:draft` com decisões D20–D24 (D21 e D23 atualizadas: amarelo `#FAC85A`, navy `#191428`, Parkinsans) e pré-visualização em `docs/design/index.html` (também em https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs). Quatro iterações; as duas primeiras rejeitadas pelo membro por parecerem genéricas. O logótipo oficial do Metrobus não foi reproduzido (marca de terceiros). A verificação de contraste mostrou que L3 e L4 não podem ter texto branco (2,58:1 e 3,36:1); passam a texto escuro.
-- **Evidência:** Issue #48; commit `5ec14af`; PR #49; `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`
+- **Resultado / Erros:** Spec 008 em `plan:draft` com decisões D20–D24 (D21 e D23 atualizadas: amarelo `#FAC85A`, navy `#191428`, Parkinsans) e pré-visualização em `design/index.html` (pasta na raiz, movida de `docs/design/` a pedido do membro) (também em https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs). Quatro iterações; as duas primeiras rejeitadas pelo membro por parecerem genéricas. O logótipo oficial do Metrobus não foi reproduzido (marca de terceiros). A verificação de contraste mostrou que L3 e L4 não podem ter texto branco (2,58:1 e 3,36:1); passam a texto escuro.
+- **Evidência:** Issue #48; commits `5ec14af`, `62f97d9` e seguinte; PR #49; `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`
