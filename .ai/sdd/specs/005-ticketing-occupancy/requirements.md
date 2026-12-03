@@ -51,3 +51,7 @@ As spec 003.
 ## Evidence Requirements
 
 Table-driven threshold tests, validation-driven increment tests, CI run, PR, AI log entry.
+
+## Approval
+
+Approved by João Canais on 2026-12-03.

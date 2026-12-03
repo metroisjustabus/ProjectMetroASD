@@ -91,3 +91,7 @@
 ## Evidence Requirements
 
 Test output for TP-05 (sequential and concurrent), CI run, PR, AI log entry.
+
+## Approval
+
+Approved by João Canais on 2026-12-03.

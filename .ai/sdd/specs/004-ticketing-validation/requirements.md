@@ -76,3 +76,7 @@ As spec 003. The Core client never blocks service start-up (NFR1).
 
 Tests for TV-02, TV-03 (sequential and concurrent), TV-04 and TV-07 (fake Core: ok, 404,
 timeout); deliberate-failure run; CI run; PR; AI log entry.
+
+## Approval
+
+Approved by João Canais on 2026-12-03.

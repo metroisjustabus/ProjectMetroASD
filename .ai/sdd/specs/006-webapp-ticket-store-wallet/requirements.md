@@ -52,3 +52,7 @@ No other new dependencies. Lint clean.
 ## Evidence Requirements
 
 Test output, screenshots of store and wallet against a running service, CI run, PR, AI log entry.
+
+## Approval
+
+Approved by João Canais on 2026-12-03.

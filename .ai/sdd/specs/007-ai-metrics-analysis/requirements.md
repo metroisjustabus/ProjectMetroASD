@@ -42,3 +42,7 @@ Every number traceable to a log entry, commit or CI run.
 ## Evidence Requirements
 
 Script, its output, PR reviewed by another member, AI log entry.
+
+## Approval
+
+Approved by João Canais on 2026-12-03.

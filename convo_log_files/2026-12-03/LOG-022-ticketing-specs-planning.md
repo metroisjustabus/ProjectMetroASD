@@ -59,3 +59,17 @@ Resposta do membro (opção escolhida): `Aprovo todas as recomendações`.
 - Erro detetado pelo próprio agente na revisão: o primeiro rascunho de TP-02 acrescentava a
   coluna `is_active` a `ticket_types`, que não existe em `Dados_Seed.md` nem foi aprovada
   (`AGENTS.md` §5.1, §9.3). Removida antes do commit.
+
+## Aprovação humana dos requisitos (2026-12-03)
+
+Resposta do membro: `Aprovo todos` → `.status` das 5 specs passa a `requirements:approved`.
+
+## Fase design (2026-12-03)
+
+- `design.md` nas 5 specs; `.status` → `design:draft`.
+- Elementos novos que não estão em `Dados_Seed.md` e ficam explícitos para aprovação:
+  tabela `purchase_requests` (D4), tabela `known_trips` (cache do D11), coluna
+  `ticket_validations.request_hash` (necessária para o 409 do `AGENTS.md` §4.1) e tabela
+  `schema_migrations`.
+- Erro detetado pelo próprio agente: o primeiro rascunho da spec 007 usava um script Python, o
+  que acrescentaria uma linguagem nova (`AGENTS.md` §2). Trocado por bash/awk.
