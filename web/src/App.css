@@ -1,0 +1,19 @@
+/* Minimal styles for the ticket pages; the shared design system is spec 008. */
+.app { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 2rem; max-width: 960px; margin: 0 auto; color: #191428; }
+.app header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.app nav { display: flex; gap: 0.5rem; }
+.app button { font: inherit; padding: 0.5rem 1rem; border-radius: 999px; border: 1.5px solid #191428; background: #fff; cursor: pointer; }
+.app button[aria-current="page"], .app .card button { background: #fac85a; }
+.app button:disabled { opacity: 0.5; cursor: not-allowed; }
+.app button.link { border: 0; background: none; padding: 0; text-decoration: underline; }
+.app .panel, .app .notice { padding: 1rem; background: #f7f6f2; border-radius: 12px; }
+.app .notice.ok { background: #e6f4ea; }
+.app .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.app .card { border: 1px solid #e6e3ec; border-radius: 16px; padding: 1rem; display: grid; gap: 0.5rem; }
+.app .card.expired { opacity: 0.6; }
+.app .price { font-size: 1.75rem; font-weight: 600; margin: 0; font-variant-numeric: tabular-nums; }
+.app dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; margin: 0; }
+.app dt { color: #625d72; }
+.app dd { margin: 0; font-variant-numeric: tabular-nums; }
+.app .muted { color: #625d72; font-size: 0.9rem; }
+.app h2, .app h3, .app h4 { margin: 0.5rem 0; }

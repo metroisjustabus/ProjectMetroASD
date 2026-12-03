@@ -52,6 +52,11 @@ jobs:
         working-directory: web
         run: npm run lint
 
+      # NFR8 / spec 006: Vitest + Testing Library (key reuse on retry, unavailable state).
+      - name: Test web
+        working-directory: web
+        run: npm test
+
   tests:
     runs-on: ubuntu-latest
     steps:
