@@ -105,3 +105,13 @@ Prompt que levou à pergunta (texto integral):
 
 Outras respostas: branches "Todos da develop"; testes Go "Docker (Recomendado)".
 A implementação de cada spec fica registada na sua própria entrada (LOG-024 a LOG-028).
+
+## Reorganização dos ramos (2026-12-03)
+
+> feature/M3-ticketing-specs este branch é suposto anexares as informações de cada branch em cada branch e eliminares este branch feature/M3-ticketing-specs
+
+→ Cada spec passou para o ramo da sua tarefa: 003 → `feature/M3-ticketing-purchase`,
+004 → `feature/M3-ticketing-validation`, 005 → `feature/M3-ticketing-occupancy`,
+006 → `feature/M3-webapp-ticket-store`, 007 → `feature/M3-ai-metrics`. Este registo e os
+LOG-020/021 ficam no ramo da spec 003. O ramo `feature/M3-ticketing-specs` é apagado e o PR #47
+fechado.

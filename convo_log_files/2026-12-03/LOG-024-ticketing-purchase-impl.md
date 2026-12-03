@@ -20,10 +20,18 @@ human_minutes: POR COMPLETAR
    - branches: `Todos da develop`
    - testes Go: `Docker (Recomendado)`
 
+3. Pedido a meio da implementação (texto integral):
+   > feature/M3-ticketing-specs este branch é suposto anexares as informações de cada branch em cada branch e eliminares este branch feature/M3-ticketing-specs
+
+   → Este ramo fica só com a spec 003 e com os registos LOG-020 a LOG-022 (que estavam no ramo
+   das specs). O agente tentou refazer o histórico do ramo com `git push --force`, mas a
+   ferramenta bloqueou a ação; em vez disso, um commit novo retira as specs 004–007 (o
+   histórico antigo mantém-se). Cada uma das specs 004–007 vai no ramo da sua tarefa.
+
 ## O que o agente fez
 
-- Registou a aprovação nas specs 003–007 (`tasks:approved`, commit `e81d08a` no ramo do PR #47).
-- Ramo `feature/M3-ticketing-purchase` criado da `develop`, com as specs (PR #47) integradas por merge.
+- Registou a aprovação nas specs 003–007 (`tasks:approved`, commit `e81d08a`).
+- Ramo `feature/M3-ticketing-purchase` criado da `develop`, com o ramo das specs integrado por merge (`da56d88`); depois, a pedido do membro, as specs 004–007 foram retiradas deste ramo e cada uma vai no ramo da sua tarefa.
 - Implementou T1–T9: `go.mod` (gin v1.10.0, modernc.org/sqlite v1.34.5, golang-jwt/jwt/v5 v5.2.1,
   google/uuid v1.6.0, todas compatíveis com Go 1.23), migração `0001`, executor de migrações,
   regras de domínio, seed T1–T4 idempotente (ids UUID v5 estáveis), compra idempotente,
