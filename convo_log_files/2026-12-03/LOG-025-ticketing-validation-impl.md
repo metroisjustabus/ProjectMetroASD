@@ -51,4 +51,4 @@ do teste da corrida pela última viagem: 8 deram `accepted=2 rejected=0` e 2 der
 
 ## Evidência
 
-Ramo `feature/M3-ticketing-validation`; commit `3aa4f78`; PR para `develop` (sem merge).
+Ramo `feature/M3-ticketing-validation`; commit `3aa4f78`; PR #51 para `develop` (sem merge).
