@@ -6,7 +6,7 @@ info:
   version: 0.1.0
   description: >
     Ticket catalogue, idempotent purchase (FR10, NFR3), passenger wallet (FR11) and expiry (FR12).
-    Specs 003 (this version). Protected endpoints need a Core-issued JWT (HS256, claims sub, role, exp).
+    Specs 003 and 004 (idempotent validation, FR13, AM-04, AM-05). Protected endpoints need a Core-issued JWT (HS256, claims sub, role, exp).
 servers:
   - url: http://localhost:5001
 components:
@@ -55,6 +55,19 @@ components:
         remaining_journeys: { type: integer, minimum: 0, nullable: true, description: "null = unlimited" }
         status: { type: string, enum: [ACTIVE, EXPIRED], description: Computed at read time (FR12) }
         remaining_seconds: { type: integer, minimum: 0 }
+    Validation:
+      type: object
+      required: [id, ticket_id, trip_instance_id, stop_id, validation_timestamp, status, remaining_journeys, reason, trip_full]
+      properties:
+        id: { type: string, format: uuid }
+        ticket_id: { type: string, format: uuid }
+        trip_instance_id: { type: string }
+        stop_id: { type: string, nullable: true }
+        validation_timestamp: { type: string, format: date-time, description: UTC }
+        status: { type: string, enum: [ACCEPTED, REJECTED, DUPLICATE] }
+        remaining_journeys: { type: integer, nullable: true, description: "Ticket journeys left (null = unlimited)" }
+        reason: { type: string, enum: [EXPIRED, NO_JOURNEYS_LEFT], nullable: true, description: Only for REJECTED (not stored, D9) }
+        trip_full: { type: boolean, description: True when the trip occupancy is FULL (AM-06) }
   responses:
     BadRequest: { description: Invalid body or missing Idempotency-Key, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Unauthorized: { description: Missing, invalid or expired token, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -99,5 +112,47 @@ paths:
       security: [ { bearer: [] } ]
       responses:
         "200": { description: Tickets, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Ticket" } } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/validations:
+    post:
+      summary: Validate a ticket on a trip (STAFF, FR13, NFR3)
+      description: >
+        One transaction checks the ticket, consumes one journey and stores the row. A ticket already
+        ACCEPTED on the same trip is stored as DUPLICATE and consumes nothing (AM-05). The trip is
+        confirmed with Core first (2 s timeout, 3 attempts); when Core is down only trips confirmed
+        before are accepted.
+      security: [ { bearer: [] } ]
+      parameters: [ { $ref: "#/components/parameters/IdempotencyKey" } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticket_id, trip_instance_id]
+              properties:
+                ticket_id: { type: string, format: uuid }
+                trip_instance_id: { type: string }
+                stop_id: { type: string, nullable: true }
+      responses:
+        "201": { description: Validation stored (ACCEPTED, REJECTED or DUPLICATE), content: { application/json: { schema: { $ref: "#/components/schemas/Validation" } } } }
+        "200": { description: Replay of a request already processed with this key, content: { application/json: { schema: { $ref: "#/components/schemas/Validation" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: Unknown ticket (nothing stored), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: Idempotency-Key already used with a different request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { description: Core does not know the trip instance (nothing stored), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "503": { description: Core unavailable and trip not confirmed before (nothing stored), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    get:
+      summary: Validation history of a ticket or a trip, newest first (STAFF, FR14)
+      security: [ { bearer: [] } ]
+      parameters:
+        - { name: ticket_id, in: query, schema: { type: string } }
+        - { name: trip_instance_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Validations, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Validation" } } } } }
+        "400": { description: Give exactly one of ticket_id or trip_instance_id, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }

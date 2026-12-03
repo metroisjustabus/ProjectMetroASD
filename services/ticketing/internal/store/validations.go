@@ -1,0 +1,223 @@
+package store
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"errors"
+	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/jlduni/projectmetroasd/services/ticketing/internal/domain"
+)
+
+// ValidationRequest is one validation attempt at the door of a bus (FR13).
+type ValidationRequest struct {
+	TicketID       string
+	TripInstanceID string
+	StopID         *string
+	IdempotencyKey string
+}
+
+// Validation is a stored row plus response-only fields.
+type Validation struct {
+	ID                  string
+	TicketID            string
+	TripInstanceID      string
+	StopID              *string
+	ValidationTimestamp time.Time
+	Status              string
+	RemainingJourneys   *int   // ticket's journeys after the operation
+	Reason              string // response only (D9); recomputed on replay
+	TripFull            bool   // TV-06: filled from occupancy (spec 005)
+}
+
+func validationHash(r ValidationRequest) string {
+	stop := "\x00"
+	if r.StopID != nil {
+		stop = *r.StopID
+	}
+	sum := sha256.Sum256([]byte(r.TicketID + "|" + r.TripInstanceID + "|" + stop))
+	return hex.EncodeToString(sum[:])
+}
+
+// ValidateTicket validates a ticket idempotently in one BEGIN IMMEDIATE transaction
+// (NFR3, AGENTS.md section 4.3): reading the ticket, deciding, decrementing remaining_journeys
+// and inserting the validation row are atomic. Same key + same payload returns the stored row
+// with replayed=true; a different payload returns ErrConflict; an unknown ticket ErrNotFound.
+func (s *Store) ValidateTicket(ctx context.Context, r ValidationRequest, now time.Time) (v Validation, replayed bool, err error) {
+	for attempt := 0; attempt < 3; attempt++ {
+		v, replayed, err = s.validateOnce(ctx, r, now)
+		if !isUniqueViolation(err) {
+			return v, replayed, err
+		}
+	}
+	return v, replayed, err
+}
+
+func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.Time) (Validation, bool, error) {
+	hash := validationHash(r)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return Validation{}, false, err
+	}
+	defer tx.Rollback()
+
+	// 1. Replay or conflict.
+	var storedHash string
+	existing, err := scanValidation(tx.QueryRowContext(ctx, validationSelect+` WHERE v.idempotency_key = ?`,
+		r.IdempotencyKey).Scan, &storedHash)
+	switch {
+	case err == nil:
+		if storedHash != hash {
+			return Validation{}, false, ErrConflict
+		}
+		return existing, true, nil
+	case !errors.Is(err, sql.ErrNoRows):
+		return Validation{}, false, err
+	}
+
+	// 2. Ticket.
+	t, err := getTicket(ctx, tx, r.TicketID)
+	if err != nil {
+		return Validation{}, false, err
+	}
+
+	// 3. Decision (AM-05: an ACCEPTED validation on the same trip makes this a DUPLICATE).
+	var accepted int
+	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM ticket_validations
+		WHERE ticket_id = ? AND trip_instance_id = ? AND status = 'ACCEPTED'`,
+		r.TicketID, r.TripInstanceID).Scan(&accepted); err != nil {
+		return Validation{}, false, err
+	}
+	d := domain.Validate(t, accepted > 0, now)
+
+	// 4. Consume one journey inside the same transaction (FR12: 0 left -> EXPIRED).
+	remaining := t.RemainingJourneys
+	if d.Status == domain.ValidationAccepted && t.RemainingJourneys != nil {
+		res, err := tx.ExecContext(ctx, `UPDATE passenger_tickets
+			SET remaining_journeys = remaining_journeys - 1,
+			    status = CASE WHEN remaining_journeys - 1 = 0 THEN 'EXPIRED' ELSE status END
+			WHERE id = ? AND remaining_journeys > 0`, t.ID)
+		if err != nil {
+			return Validation{}, false, err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			d = domain.Decision{Status: domain.ValidationRejected, Reason: domain.ReasonNoJourneysLeft}
+		} else {
+			left := *t.RemainingJourneys - 1
+			remaining = &left
+		}
+	}
+
+	// 5. Occupancy hook for accepted validations (spec 005).
+	tripFull := false
+	if d.Status == domain.ValidationAccepted {
+		if tripFull, err = s.onAccepted(ctx, tx, r.TripInstanceID, now); err != nil {
+			return Validation{}, false, err
+		}
+	}
+
+	// 6. Store the row with its idempotency key; UNIQUE violation -> caller retries as a replay.
+	v := Validation{
+		ID:                  uuid.NewString(),
+		TicketID:            r.TicketID,
+		TripInstanceID:      r.TripInstanceID,
+		StopID:              r.StopID,
+		ValidationTimestamp: now.UTC().Truncate(time.Second),
+		Status:              d.Status,
+		RemainingJourneys:   remaining,
+		Reason:              d.Reason,
+		TripFull:            tripFull,
+	}
+	var stop any
+	if r.StopID != nil {
+		stop = *r.StopID
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO ticket_validations
+		(id, ticket_id, trip_instance_id, stop_id, validation_timestamp, idempotency_key, request_hash, status)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+		v.ID, v.TicketID, v.TripInstanceID, stop, formatTime(v.ValidationTimestamp),
+		r.IdempotencyKey, hash, v.Status); err != nil {
+		return Validation{}, false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return Validation{}, false, err
+	}
+	return v, false, nil
+}
+
+// onAccepted is extended by spec 005 (occupancy); it reports whether the trip is FULL.
+func (s *Store) onAccepted(context.Context, *sql.Tx, string, time.Time) (bool, error) {
+	return false, nil
+}
+
+// validationSelect joins the ticket so the response shows its current journeys.
+const validationSelect = `SELECT v.id, v.ticket_id, v.trip_instance_id, v.stop_id,
+	v.validation_timestamp, v.status, p.remaining_journeys, p.valid_until, p.status, v.request_hash
+	FROM ticket_validations v JOIN passenger_tickets p ON p.id = v.ticket_id`
+
+func scanValidation(scan func(dest ...any) error, hash *string) (Validation, error) {
+	var v Validation
+	var stop sql.NullString
+	var ts, until, ticketStatus string
+	var remaining sql.NullInt64
+	if err := scan(&v.ID, &v.TicketID, &v.TripInstanceID, &stop, &ts, &v.Status, &remaining,
+		&until, &ticketStatus, hash); err != nil {
+		return v, err
+	}
+	var err error
+	if v.ValidationTimestamp, err = parseTime(ts); err != nil {
+		return v, err
+	}
+	v.StopID, v.RemainingJourneys = strPtr(stop), intPtr(remaining)
+	if v.Status == domain.ValidationRejected {
+		// D9: the reason is not stored; recompute it from the ticket.
+		v.Reason = domain.ReasonExpired
+		if v.RemainingJourneys != nil && *v.RemainingJourneys == 0 {
+			v.Reason = domain.ReasonNoJourneysLeft
+		}
+	}
+	return v, nil
+}
+
+// ListValidations returns validations of a ticket or of a trip instance, newest first (FR14).
+func (s *Store) ListValidations(ctx context.Context, ticketID, tripInstanceID string) ([]Validation, error) {
+	where, arg := " WHERE v.ticket_id = ?", ticketID
+	if ticketID == "" {
+		where, arg = " WHERE v.trip_instance_id = ?", tripInstanceID
+	}
+	rows, err := s.db.QueryContext(ctx, validationSelect+where+" ORDER BY v.validation_timestamp DESC, v.id", arg)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Validation{}
+	for rows.Next() {
+		var hash string
+		v, err := scanValidation(rows.Scan, &hash)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}
+
+// MarkTripKnown records a trip instance confirmed by Core (cache used when Core is down, D11).
+func (s *Store) MarkTripKnown(ctx context.Context, tripInstanceID string, now time.Time) error {
+	_, err := s.db.ExecContext(ctx, `INSERT INTO known_trips (trip_instance_id, confirmed_at) VALUES (?, ?)
+		ON CONFLICT(trip_instance_id) DO UPDATE SET confirmed_at = excluded.confirmed_at`,
+		tripInstanceID, formatTime(now))
+	return err
+}
+
+// IsTripKnown reports whether Core confirmed this trip instance before.
+func (s *Store) IsTripKnown(ctx context.Context, tripInstanceID string) (bool, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM known_trips WHERE trip_instance_id = ?`,
+		tripInstanceID).Scan(&n)
+	return n > 0, err
+}
