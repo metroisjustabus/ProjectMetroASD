@@ -37,3 +37,7 @@ As in spec 003, with `Issue #27` / `Fixes #27`.
 ## Exit Criteria
 
 Store and wallet working against the API, lint/build green, PR approved by a human, AI log recorded.
+
+## Approval
+
+Approved by João Canais on 2026-12-03: all proposed decisions accepted as recommended.

@@ -44,3 +44,18 @@ AM-03..AM-07), `docs/planning/Dados_Seed.md`, `docs/planning/Plano_Tarefas.md`,
 ## Evidência
 
 - Ramo `feature/M3-ticketing-specs`; commit e PR a acrescentar quando existirem.
+
+## Aprovação humana (2026-12-03)
+
+Pergunta do agente: como avançar com as decisões D1–D19 das specs 003–007.
+Resposta do membro (opção escolhida): `Aprovo todas as recomendações`.
+
+→ `.status` das 5 specs passa a `plan:approved` (registado em cada `plan.md`, secção "Approval").
+
+## Fase requirements (2026-12-03)
+
+- O agente escreveu `requirements.md` nas 5 specs (TP-01..08, TV-01..08, TO-01..05,
+  WS-01..06, MX-01..04) e passou o `.status` a `requirements:draft`.
+- Erro detetado pelo próprio agente na revisão: o primeiro rascunho de TP-02 acrescentava a
+  coluna `is_active` a `ticket_types`, que não existe em `Dados_Seed.md` nem foi aprovada
+  (`AGENTS.md` §5.1, §9.3). Removida antes do commit.

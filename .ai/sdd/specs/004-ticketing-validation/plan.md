@@ -45,3 +45,7 @@ As in spec 003, with `Issue #29` / `Fixes #29`.
 
 All validation tests (duplicate, concurrent, race, Core down) pass in CI; PR approved by a
 human; AI log recorded.
+
+## Approval
+
+Approved by João Canais on 2026-12-03: all proposed decisions accepted as recommended.

@@ -36,3 +36,7 @@ Extraction commands/script and their output, PR, AI log entry.
 ## Exit Criteria
 
 Analysis merged, reviewed by a human, numbers reproducible.
+
+## Approval
+
+Approved by João Canais on 2026-12-03: all proposed decisions accepted as recommended.

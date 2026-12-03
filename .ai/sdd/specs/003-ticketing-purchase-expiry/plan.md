@@ -57,3 +57,7 @@ Spec files and `.status` history, commits with `Issue #23` / `Fixes #23`, PR, CI
 
 FR10–FR12 requirements met with tests, idempotency tests passing (including concurrent), CI
 green, PR approved by a human, AI log recorded.
+
+## Approval
+
+Approved by João Canais on 2026-12-03: all proposed decisions accepted as recommended.

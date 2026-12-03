@@ -39,3 +39,7 @@ As in spec 003, with `Issue #33` / `Fixes #33`.
 ## Exit Criteria
 
 Occupancy tests pass in CI; PR approved by a human; AI log recorded.
+
+## Approval
+
+Approved by João Canais on 2026-12-03: all proposed decisions accepted as recommended.
