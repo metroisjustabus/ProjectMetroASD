@@ -61,4 +61,4 @@ compilar com `VITE_TICKETING_URL`.
 
 ## Evidência
 
-Ramo `feature/M3-webapp-ticket-store`; commit `ff5d905`; PR para `develop` (sem merge).
+Ramo `feature/M3-webapp-ticket-store`; commit `ff5d905`; PR #53 para `develop` (sem merge).
