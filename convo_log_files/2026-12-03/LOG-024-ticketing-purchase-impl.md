@@ -57,4 +57,4 @@ o `AGENTS.md` §4.2.
 
 ## Evidência
 
-Ramo `feature/M3-ticketing-purchase`; commit `161bc13`; PR para `develop` (sem merge).
+Ramo `feature/M3-ticketing-purchase`; commit `161bc13`; PR #50 para `develop` (sem merge).
