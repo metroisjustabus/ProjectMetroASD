@@ -48,6 +48,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `b738c52`, PR #15 |
 | [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
 | [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
+| [LOG-020](#log-020) | 2026-11-30 | João Canais | Processo / Git / CI-CD | Integração dos ramos na `main`, sincronização da `develop` e fluxo GitFlow nos workflows | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #43, #44, #45; LOG-020 file |
+| [LOG-021](#log-021) | 2026-11-30 | João Canais | Planeamento | Divisão das tarefas 7–34 pelos 5 membros (issues + plano) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #46; LOG-021 file |
+| [LOG-022](#log-022) | 2026-12-03 | João Canais | Planeamento / SDD | Specs 003–007 (até `tasks:approved`) das tarefas 17, 22, 23, 24 e 32 | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `9554681`…`e81d08a`; cada spec no ramo da sua tarefa |
+| [LOG-024](#log-024) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 22: compra idempotente, carteira e expiração de bilhetes (spec 003) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `161bc13`, PR #50 |
 
 ---
 
@@ -311,3 +315,55 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** `backend/` → `services/core/` (módulo Go renomeado) e `frontend/` → `web/`; criados placeholders para `services/ticketing/`, `services/notification/`, `contracts/` (OpenAPI e JSON Schema dos 6 eventos), `deploy/docker-compose.prod.yml` e `deploy/.env.example`; CI, Dockerfile da raiz, `.gitignore`, `.dockerignore` e CODEOWNERS atualizados; criado `docs/architecture.md` com 7 questões em aberto para a equipa (incluindo duas tabelas que não existem no modelo de dados). A imagem continua a ser única (Dockerfile da raiz); a separação das imagens fica para depois. Validação local (2026-11-25, em contentores Docker iguais ao CI): `npm run lint` e `npm run build` passaram; `gofmt` sem problemas nos 17 ficheiros Go dos 3 serviços; `go vet`, `go test` e `go build` de `services/core` passaram; imagem da raiz construída e smoke test OK (`/health`, `/api/hello` e `/` responderam).
 - **Evidência:** commit pendente
+
+### LOG-020
+
+- **Data:** 2026-11-30
+- **Membro:** João Canais
+- **Fase SDLC:** Processo / Git / CI-CD
+- **Tarefa / Módulo:** Integrar na `main` todos os ramos de tarefas, sincronizar a `develop` com a `main` e ajustar os workflows ao GitFlow (push primeiro para `develop`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 5 prompts, em texto integral em `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`. Contexto: repositório, `AGENTS.md`, `docs/GITHUB_GUIDELINES.md`, histórico de PRs e CI.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Só o commit `219e0be` (reorganização por componentes) faltava na `main` → PR #43, sem conflitos, CI verde. `develop` sincronizada pelo PR #44 (7 conflitos resolvidos com a versão da `main`, após confirmar que nada se perdia) e workflows ajustados pelo PR #45 (CD para dev a partir da `develop`, CI em PRs para `main`, `test-runner` manual). O agente tentou fazer merge do próprio PR #44 e foi bloqueado pelo classificador de permissões (sem revisão humana); o merge foi feito pelo membro. Ficou por corrigir `deploy/docker-compose.local.yml` (caminhos antigos).
+- **Evidência:** PR #43 (`866c306`), PR #44 (`28b99b8`), PR #45 (`b589f71`); CI run `46440553179`; `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`
+
+### LOG-021
+
+- **Data:** 2026-11-30
+- **Membro:** João Canais
+- **Fase SDLC:** Planeamento
+- **Tarefa / Módulo:** Divisão das tarefas 7–34 e da entrega final pelos 5 membros
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 3 prompts, em texto integral em `convo_log_files/2026-11-30/LOG-021-task-division.md`. Contexto: issues abertas, `docs/planning/Plano_Tarefas.md`.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Issues #16–#39 atribuídas por componente e coluna "Responsável" do plano preenchida; reequilíbrio pedido pelo membro (#25 → João Dias, #35 → Rodrigo). Sem acesso aos campos do GitHub Project (falta o scope `project` no token). Assumido `JLDuni` = João Dias (por confirmar).
+- **Evidência:** PR #46; `convo_log_files/2026-11-30/LOG-021-task-division.md`
+
+### LOG-022
+
+- **Data:** 2026-12-03
+- **Membro:** João Canais
+- **Fase SDLC:** Planeamento / SDD
+- **Tarefa / Módulo:** Tarefas 18, 23, 24, 25 e 33 (issues #27, #23, #29, #33, #38): specs 003–007
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 1 prompt, em texto integral em `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`. Contexto: `AGENTS.md`, `docs/requirements.md`, `docs/planning/Dados_Seed.md`, `docs/seed/`, `docs/architecture.md`, `.ai/steering/`, template de spec.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** 5 specs criadas com `idea.md` e `plan.md`; o membro aprovou as 19 recomendações (`plan:approved`) e o agente escreveu `requirements.md` (`requirements:draft`). O agente apanhou na própria revisão uma coluna inventada (`is_active` em `ticket_types`) e removeu-a. Inicialmente 19 decisões em aberto (D1–D19) listadas com recomendação para aprovação humana, sem código de produção (`AGENTS.md` §7). Detetadas inconsistências na documentação (`price` vs `price_cents`, `code` em `ticket_types`, idempotência da compra, posse de `trip_occupancy`, formato do JWT) e dependências de tarefas de outros membros (10, 15, 20, 26).
+- **Evidência:** commits `9554681` a `e81d08a` (ramo `feature/M3-ticketing-specs`, integrado no ramo da tarefa 22 por `da56d88` e depois apagado a pedido do membro); cada spec ficou no ramo da sua tarefa; `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`
+
+### LOG-024
+
+- **Data:** 2026-12-03
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Backend
+- **Tarefa / Módulo:** Tarefa 22 — compra e expiração de bilhetes (issue #23, spec 003)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 1 prompt e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`. Contexto: spec 003 aprovada, `AGENTS.md`, `docs/seed/03-tarifario.md`, `services/core`.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Serviço Ticketing com compra idempotente (UNIQUE na mesma transação, 200 replay, 409), carteira, expiração, JWT e `/health`; `go test -race` verde (inclui 20 pedidos concorrentes → 1 bilhete). A falha deliberada mostrou que tirar só a restrição UNIQUE não faz o teste falhar (escritas já serializadas); tirar a pesquisa e a restrição faz. `go mod tidy` escolheu versões que exigem Go 1.25; fixadas versões compatíveis com Go 1.23.
+- **Evidência:** commit `161bc13`; PR #50; `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`
