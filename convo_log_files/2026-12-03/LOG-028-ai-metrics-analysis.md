@@ -49,4 +49,4 @@ Por isso a spec fica em `implementation:in-progress`.
 
 ## Evidência
 
-Ramo `feature/M3-ai-metrics`; commit `0890d82`; PR para `develop` (sem merge).
+Ramo `feature/M3-ai-metrics`; commit `0890d82`; PR #54 para `develop` (sem merge).
