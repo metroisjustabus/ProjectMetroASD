@@ -1,0 +1,24 @@
+# Prompt Log — 003-m3-live-tracking-ui (FR5 & FR16)
+
+Agent Rule: Always log every prompt executed for feature `003-m3-live-tracking-ui` (`FR5`, `FR16`) inside `.ai/003-m3-live-tracking-ui/prompt-log.md` before completing each task.
+
+## Entry Template
+
+```markdown
+### [YYYY-MM-DD HH:MM UTC] — Task T#
+- **Prompt:** "<exact or verbatim user prompt>"
+- **Summary of Action:** <brief description of what was implemented>
+- **Files Modified:** `<file1>`, `<file2>`
+```
+
+---
+
+### [2026-12-03 20:06 UTC] — Task T1
+- **Prompt:** "Execute only task 1 from tasks.md" (clarified with: "1. .status should indeed follow what is in agagents.md and 2. The path is .ai/003-m3-live-tracking-ui/prompt-log.md")
+- **Summary of Action:** Initialized `.ai/003-m3-live-tracking-ui/prompt-log.md` with header, agent logging rule, entry template, and T1 prompt entry; checked off T1 in `tasks.md`; aligned `.status` to the `AGENTS.md` single-line SDD state (`implementation:in-progress`); added `LOG-020` to `docs/AI_LOGS.md`.
+- **Files Modified:** `.ai/003-m3-live-tracking-ui/prompt-log.md`, `.ai/sdd/specs/003-m3-live-tracking-ui/tasks.md`, `.ai/sdd/specs/003-m3-live-tracking-ui/.status`, `docs/AI_LOGS.md`
+
+### [2026-12-03 20:22 UTC] — Task T2
+- **Prompt:** "Proceed under implementation:in-progress. Execute Task T2 from tasks.md following design.md and AGENTS.md. Run the relevant tests/linters after implementing, update tasks.md, and log this prompt in .ai/003-m3-live-tracking-ui/prompt-log.md."
+- **Summary of Action:** Implemented configurable capacity status calculation (`LOW`, `MEDIUM`, `FULL`, `UNAVAILABLE`) with `OCCUPANCY_MEDIUM_THRESHOLD` (default `50`) and `OCCUPANCY_FULL_THRESHOLD` (default `90`), validation, and zero-capacity guard in `services/ticketing/internal/domain/occupancy.go`; added boundary and environment configuration unit tests in `services/ticketing/internal/domain/occupancy_test.go`; verified `gofmt`, `go vet ./...`, and `go test -v ./...` pass; checked off T2 in `tasks.md` and recorded `LOG-021` in `docs/AI_LOGS.md`.
+- **Files Modified:** `services/ticketing/internal/domain/occupancy.go`, `services/ticketing/internal/domain/occupancy_test.go`, `.ai/sdd/specs/003-m3-live-tracking-ui/tasks.md`, `.ai/003-m3-live-tracking-ui/prompt-log.md`, `docs/AI_LOGS.md`

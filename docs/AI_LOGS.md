@@ -48,6 +48,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `b738c52`, PR #15 |
 | [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
 | [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
+| [LOG-020](#log-020) | 2026-12-03 | JLDuni | Governance / SDD | T1 da spec 003 (`003-m3-live-tracking-ui`): inicializar `prompt-log.md` e alinhar `.status` | Antigravity (Gemini) | 90% | POR COMPLETAR | `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
+| [LOG-021](#log-021) | 2026-12-03 | JLDuni | Ticketing / Domain | T2 da spec 003 (`FR16`, `AM-07`): calculadora configurável de capacidade e testes unitários | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/domain/occupancy.go`; commit pendente |
 
 ---
 
@@ -311,3 +313,29 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** `backend/` → `services/core/` (módulo Go renomeado) e `frontend/` → `web/`; criados placeholders para `services/ticketing/`, `services/notification/`, `contracts/` (OpenAPI e JSON Schema dos 6 eventos), `deploy/docker-compose.prod.yml` e `deploy/.env.example`; CI, Dockerfile da raiz, `.gitignore`, `.dockerignore` e CODEOWNERS atualizados; criado `docs/architecture.md` com 7 questões em aberto para a equipa (incluindo duas tabelas que não existem no modelo de dados). A imagem continua a ser única (Dockerfile da raiz); a separação das imagens fica para depois. Validação local (2026-11-25, em contentores Docker iguais ao CI): `npm run lint` e `npm run build` passaram; `gofmt` sem problemas nos 17 ficheiros Go dos 3 serviços; `go vet`, `go test` e `go build` de `services/core` passaram; imagem da raiz construída e smoke test OK (`/health`, `/api/hello` e `/` responderam).
 - **Evidência:** commit pendente
+
+### LOG-020
+
+- **Data:** 2026-12-03
+- **Membro:** JLDuni
+- **Fase SDLC:** Governance / SDD
+- **Tarefa / Módulo:** T1 da spec `003-m3-live-tracking-ui` (`FR5`, `FR16`) — Inicialização de `.ai/003-m3-live-tracking-ui/prompt-log.md` e alinhamento de `.status`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `plan.md`, `requirements.md`, `design.md`, `tasks.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T1 de `tasks.md`, com confirmação de seguir o formato `.status` de `AGENTS.md` e usar o caminho `.ai/003-m3-live-tracking-ui/prompt-log.md`.
+- **Autonomia:** 90%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Agente detetou conflito inicial de `.status` inválido e ambiguidade no caminho de `prompt-log.md` antes de editar ficheiros; após confirmação humana, criou `.ai/003-m3-live-tracking-ui/prompt-log.md` com cabeçalho, template e entrada T1, marcou T1 como concluída em `tasks.md` e atualizou `.status` para `implementation:in-progress`.
+- **Evidência:** `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-021
+
+- **Data:** 2026-12-03
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Ticketing Domain
+- **Tarefa / Módulo:** T2 da spec `003-m3-live-tracking-ui` (`FR16`, `AM-07`) — Calculadora configurável de estado de capacidade (`LOW`, `MEDIUM`, `FULL`) em `services/ticketing/internal/domain`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `plan.md`, `requirements.md`, `design.md`, `tasks.md`, `.status`) e `AGENTS.md`. Prompt: executar a tarefa T2 de `tasks.md` sob `implementation:in-progress`, correr testes/linters, atualizar `tasks.md` e registar o prompt em `.ai/003-m3-live-tracking-ui/prompt-log.md`.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Criados `services/ticketing/internal/domain/occupancy.go` (limiares configuráveis via `OCCUPANCY_MEDIUM_THRESHOLD=50` e `OCCUPANCY_FULL_THRESHOLD=90`, cálculo de percentagem inteira, guarda de capacidade zero/negativa devolvendo `UNAVAILABLE`) e `services/ticketing/internal/domain/occupancy_test.go` (testes de fronteira 0%, 49%, 49.5%, 50%, 89%, 89.5%, 90%, 100%, >100%, capacidade zero/negativa e configuração por variáveis de ambiente). `gofmt`, `go vet ./...` e `go test -v ./...` em `services/ticketing` passaram sem erros.
+- **Evidência:** `services/ticketing/internal/domain/occupancy.go`; `services/ticketing/internal/domain/occupancy_test.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
