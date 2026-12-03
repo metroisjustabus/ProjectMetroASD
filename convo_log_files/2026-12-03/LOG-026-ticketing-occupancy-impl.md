@@ -49,4 +49,4 @@ seed do Core (tarefas 12/20), como previsto no design.
 
 ## Evidência
 
-Ramo `feature/M3-ticketing-occupancy`; commit `fa4ff9c`; PR para `develop` (sem merge).
+Ramo `feature/M3-ticketing-occupancy`; commit `fa4ff9c`; PR #52 para `develop` (sem merge).
