@@ -1,0 +1,45 @@
+# Tasks - Ticket Purchase, Wallet and Expiry
+
+Branch: `feature/M3-ticketing-purchase` (from `develop`) · Issue #23
+
+## Implementation Order
+
+T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9
+
+## Task Checklist
+
+- [ ] **T1 - Module and dependencies** (TP-01)
+  - `go.mod` with gin, modernc.org/sqlite, golang-jwt/jwt/v5, google/uuid (versions compatible with Go 1.23).
+  - Validation: `go build ./...`
+- [ ] **T2 - Migrations runner and 0001** (TP-01, TP-02)
+  - Embedded SQL files, `schema_migrations`, applied in order once.
+  - Validation: test that runs migrations twice on a temp DB.
+- [ ] **T3 - Domain rules** (TP-04, TP-07)
+  - `NewTicket`, `EffectiveStatus`, `RemainingSeconds`.
+  - Validation: table-driven unit tests (validity, unlimited journeys, 0 journeys, boundary `now == valid_until`).
+- [ ] **T4 - Seed of ticket types** (TP-02)
+  - T1–T4 from `docs/seed/03-tarifario.md`, idempotent.
+  - Validation: seed twice → 4 rows with the exact values.
+- [ ] **T5 - Store: purchase with idempotency** (TP-04, TP-05)
+  - Transaction as in design; replay; 409; retry on UNIQUE violation.
+  - Validation: same request twice → 1 ticket; different payload → conflict; 20 concurrent goroutines → 1 ticket.
+- [ ] **T6 - Store: list my tickets and expire job** (TP-06, TP-07)
+  - Validation: ownership filter; `ExpireTickets` idempotent.
+- [ ] **T7 - API: JWT middleware, handlers, health, structured logs** (TP-01, TP-03, TP-04, TP-06)
+  - Validation: `httptest` for 200/201/400/401/403/404/409 and ownership.
+- [ ] **T8 - main.go, expiry job, contract** (TP-01, TP-07, TP-08)
+  - Env config, graceful start without external services; `contracts/openapi/ticketing.yaml`.
+  - Validation: run binary, `curl /health`, `/api/ticket-types`.
+- [ ] **T9 - CI and data model doc** (TP-08, D1, D2)
+  - CI job for `services/ticketing` (gofmt, vet, test); `Dados_Seed.md` updated (`price_cents`, `code`).
+  - Deliberate failure: drop the key constraint locally, show the concurrency test failing, restore.
+
+## Completion Criteria
+
+- All tasks checked; tests passing locally and in CI (NFR8), including duplicate and concurrent purchase.
+- PR to `develop` with `Closes #23`; entry in `docs/AI_LOGS.md` + `convo_log_files/`.
+- `.status` → `implementation:done`.
+
+## Approval
+
+Approved by João Canais on 2026-12-03 ("Aprovo as 5").
