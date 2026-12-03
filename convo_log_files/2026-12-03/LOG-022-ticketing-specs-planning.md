@@ -77,3 +77,9 @@ Resposta do membro: `Aprovo todos` → `.status` das 5 specs passa a `requiremen
 ## Aprovação do design e fase tasks (2026-12-03)
 
 Resposta do membro: `Aprovo todos` (incluindo tabelas/colunas extra e dependências) → `design:approved`. O agente escreveu `tasks.md` nas 5 specs → `tasks:draft`.
+
+## Alteração pedida pelo membro (2026-12-03)
+
+> ignora essa data, estas tarefas nao dependem de outras???
+
+→ Retirada a restrição "depois de 9 de dezembro" da spec 007 (`plan.md`, já aprovado, alterado por instrução explícita do membro; `tasks.md`).

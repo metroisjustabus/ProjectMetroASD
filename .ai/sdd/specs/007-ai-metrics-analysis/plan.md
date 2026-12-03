@@ -16,7 +16,7 @@ the final report needs.
 
 1. Human approves D18–D19 → `plan:approved`.
 2. Requirements/design/tasks approved by a human.
-3. Run near the end (after 9 Dec), when most logs exist.
+3. Run once the logs exist; re-run before the final delivery to refresh the numbers.
 4. PR to `develop`, AI log entry.
 
 ## Validation Plan

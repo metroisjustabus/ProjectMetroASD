@@ -1,6 +1,6 @@
 # Tasks - Analysis of AI Usage Evidence and Metrics
 
-Branch: `feature/M3-ai-metrics` · Issue #38 · Run after 9 Dec
+Branch: `feature/M3-ai-metrics` · Issue #38
 
 ## Task Checklist
 
