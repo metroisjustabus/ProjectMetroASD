@@ -48,7 +48,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `b738c52`, PR #15 |
 | [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
 | [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
-| [LOG-032](#log-032) | 2026-12-04 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [registo local](../convo_log_files/2026-12-04/LOG-032-core-network-read-planning.md) |
+| [LOG-032](#log-032) | 2026-12-04 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | 80% | 45–60 min | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d), [registo local](../convo_log_files/2026-12-04/LOG-032-core-network-read-planning.md) |
 
 ---
 
@@ -321,7 +321,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa / Módulo** — Issue #24, API de leitura da rede no Core, spec 009
 - **Ferramenta IA** — ChatGPT Work / Codex
 - **Prompt / Contexto** — Preparar a spec da API da rede, alinhar o contrato de consulta de viagens com o PR #51 e implementar as tarefas após aprovação humana.
-- **Autonomia** — POR COMPLETAR
-- **Tempo humano** — POR COMPLETAR
-- **Resultado / Erros** — Implementadas seis rotas públicas com SQLite, migrações, seed e OpenAPI. Testes do Core e integração local com Ticketing passaram. O teste de seed detetou e permitiu corrigir o horário inicial de sábado da L1.
-- **Evidência** — [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24) e [registo local](../convo_log_files/2026-12-04/LOG-032-core-network-read-planning.md). PR e CI pendentes.
+- **Autonomia** — 80% (estimativa do revisor humano)
+- **Tempo humano** — 45–60 min (estimativa)
+- **Resultado / Erros** — Rafael reviu o contrato e as alterações antes de publicar a branch. Implementadas seis rotas públicas com SQLite, migrações, seed e OpenAPI. Testes do Core e integração local com Ticketing passaram. O teste de seed detetou e permitiu corrigir o horário inicial de sábado da L1.
+- **Evidência** — [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d) e [registo local](../convo_log_files/2026-12-04/LOG-032-core-network-read-planning.md). PR e CI pendentes.

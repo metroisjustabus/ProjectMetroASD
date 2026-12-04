@@ -2,10 +2,11 @@
 
 - **Data** — 2026-12-04
 - **Membro** — Rafael Gomes
-- **Fase SDLC** — Planeamento
+- **Fase SDLC** — Planeamento, implementação e testes
 - **Tarefa** — Issue #24, Task 19 no GitHub, spec 009
 - **Ferramenta de IA** — ChatGPT Work / Codex
-- **Autonomia e tempo humano** — POR COMPLETAR
+- **Autonomia** — 80% (estimativa do revisor humano)
+- **Tempo humano** — 45–60 min (estimativa)
 
 ## Contexto
 
@@ -24,14 +25,16 @@ Iniciar a API pública de linhas, paragens e instâncias de viagem. A primeira p
 
 ## Implementação e validação
 
+- O Codex preparou a spec, implementou e correu os testes. Rafael reviu o contrato e as alterações, aprovou as etapas e fez o commit e o push.
 - As seis rotas públicas e o contrato OpenAPI foram implementados numa branch local `feature/M3-core-network-read`, num checkout separado a partir de `develop` em `b589f71`. A primeira rota confirma uma viagem persistida. As consultas restantes expõem linhas, paragens e viagens por data.
 - O SQLite do Core tem migrações versionadas e um seed repetível. A verificação confirmou 4 linhas, 42 paragens e 444 templates. O horário inicial de sábado da L1 foi corrigido para 07:00 durante a validação do seed. As coordenadas e distâncias que faltam na fonte ficam a `NULL`.
 - O Core passou `gofmt`, `go vet`, `go test -race -count=1 ./...` e compilou com `CGO_ENABLED=0`. O YAML do OpenAPI foi lido e as seis rotas e referências internas foram verificadas.
 - O teste local com o cliente do PR #51 em `7a29768` confirmou `200` para uma viagem existente e `404` para um ID desconhecido no Core. O Ticketing devolveu, respetivamente, `201 ACCEPTED` e `422 trip_not_found`. A repetição da verificação usou bases novas para evitar reaproveitar chaves de compra do teste anterior.
-- A spec passou para `implementation:done`. O código, a spec e o índice estão na branch local. O PR e o CI ficam pendentes de publicação.
+- A spec passou para `implementation:done`. Rafael fez o commit da implementação e publicou a branch `feature/M3-core-network-read`. O PR e o CI estão por confirmar.
 
 ## Referências
 
+- [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d)
 - [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24)
 - [PR #51](https://github.com/metroisjustabus/ProjectMetroASD/pull/51)
 - [Plano da spec 009](../../.ai/sdd/specs/009-core-network-read/plan.md)
