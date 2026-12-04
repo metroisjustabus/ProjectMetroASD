@@ -48,6 +48,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `b738c52`, PR #15 |
 | [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
 | [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
+| [LOG-032](#log-032) | 2026-12-04 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [registo local](../convo_log_files/2026-12-04/LOG-032-core-network-read-planning.md) |
 
 ---
 
@@ -311,3 +312,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** `backend/` → `services/core/` (módulo Go renomeado) e `frontend/` → `web/`; criados placeholders para `services/ticketing/`, `services/notification/`, `contracts/` (OpenAPI e JSON Schema dos 6 eventos), `deploy/docker-compose.prod.yml` e `deploy/.env.example`; CI, Dockerfile da raiz, `.gitignore`, `.dockerignore` e CODEOWNERS atualizados; criado `docs/architecture.md` com 7 questões em aberto para a equipa (incluindo duas tabelas que não existem no modelo de dados). A imagem continua a ser única (Dockerfile da raiz); a separação das imagens fica para depois. Validação local (2026-11-25, em contentores Docker iguais ao CI): `npm run lint` e `npm run build` passaram; `gofmt` sem problemas nos 17 ficheiros Go dos 3 serviços; `go vet`, `go test` e `go build` de `services/core` passaram; imagem da raiz construída e smoke test OK (`/health`, `/api/hello` e `/` responderam).
 - **Evidência:** commit pendente
+
+### LOG-032
+
+- **Data** — 2026-12-04
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento, implementação e testes
+- **Tarefa / Módulo** — Issue #24, API de leitura da rede no Core, spec 009
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a spec da API da rede, alinhar o contrato de consulta de viagens com o PR #51 e implementar as tarefas após aprovação humana.
+- **Autonomia** — POR COMPLETAR
+- **Tempo humano** — POR COMPLETAR
+- **Resultado / Erros** — Implementadas seis rotas públicas com SQLite, migrações, seed e OpenAPI. Testes do Core e integração local com Ticketing passaram. O teste de seed detetou e permitiu corrigir o horário inicial de sábado da L1.
+- **Evidência** — [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24) e [registo local](../convo_log_files/2026-12-04/LOG-032-core-network-read-planning.md). PR e CI pendentes.

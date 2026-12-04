@@ -1,0 +1,40 @@
+# LOG-032 — Planeamento e implementação da API de leitura da rede
+
+- **Data** — 2026-12-04
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento
+- **Tarefa** — Issue #24, Task 19 no GitHub, spec 009
+- **Ferramenta de IA** — ChatGPT Work / Codex
+- **Autonomia e tempo humano** — POR COMPLETAR
+
+## Contexto
+
+Iniciar a API pública de linhas, paragens e instâncias de viagem. A primeira prioridade é permitir que o Ticketing confirme uma viagem no Core.
+
+## Resultado
+
+- Na `develop` remota, commit `b589f71`, o Core ainda não expõe rotas da rede. A consulta de viagens por ID está proposta no contrato do PR #51.
+- A spec 009 foi iniciada em `plan:draft` na pasta principal do projeto. O plano propõe começar pela rota de viagem por ID, definir as restantes consultas e validar a integração com Ticketing.
+- A suite existente do Core passou com `go test -count=1 ./...` no commit `b589f71`.
+- As questões de contrato passaram a suposições no plano. A rota por ID segue o `200`/`404` proposto pelo #51, porque o cliente interpreta outros `4xx` como indisponibilidade. Para a listagem de viagens, a proposta é uma data de serviço explícita e um filtro opcional por linha. Os horários serão alinhados com a interface da #16.
+- Rafael aprovou o plano em 2026-12-04. A spec passou por `plan:approved` e avançou para `requirements:draft`.
+- O rascunho definiu a consulta de uma viagem por ID, as consultas públicas da rede, os filtros de viagens por data e linha e os respetivos critérios de aceitação. Rafael aprovou os requisitos em 2026-12-04.
+- A spec passou por `requirements:approved` e avançou para `design:draft`. O desenho documenta as rotas e os payloads, a base SQLite do Core, o seed repetível e o teste de integração com Ticketing. Rafael aprovou o desenho em 2026-12-04.
+- A spec passou por `design:approved` e `tasks:draft`. Rafael aprovou as sete tarefas e autorizou a implementação em 2026-12-04. A spec passou por `tasks:approved` e `implementation:in-progress`.
+
+## Implementação e validação
+
+- As seis rotas públicas e o contrato OpenAPI foram implementados numa branch local `feature/M3-core-network-read`, num checkout separado a partir de `develop` em `b589f71`. A primeira rota confirma uma viagem persistida. As consultas restantes expõem linhas, paragens e viagens por data.
+- O SQLite do Core tem migrações versionadas e um seed repetível. A verificação confirmou 4 linhas, 42 paragens e 444 templates. O horário inicial de sábado da L1 foi corrigido para 07:00 durante a validação do seed. As coordenadas e distâncias que faltam na fonte ficam a `NULL`.
+- O Core passou `gofmt`, `go vet`, `go test -race -count=1 ./...` e compilou com `CGO_ENABLED=0`. O YAML do OpenAPI foi lido e as seis rotas e referências internas foram verificadas.
+- O teste local com o cliente do PR #51 em `7a29768` confirmou `200` para uma viagem existente e `404` para um ID desconhecido no Core. O Ticketing devolveu, respetivamente, `201 ACCEPTED` e `422 trip_not_found`. A repetição da verificação usou bases novas para evitar reaproveitar chaves de compra do teste anterior.
+- A spec passou para `implementation:done`. O código, a spec e o índice estão na branch local. O PR e o CI ficam pendentes de publicação.
+
+## Referências
+
+- [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24)
+- [PR #51](https://github.com/metroisjustabus/ProjectMetroASD/pull/51)
+- [Plano da spec 009](../../.ai/sdd/specs/009-core-network-read/plan.md)
+- [Requisitos da spec 009](../../.ai/sdd/specs/009-core-network-read/requirements.md)
+- [Desenho da spec 009](../../.ai/sdd/specs/009-core-network-read/design.md)
+- [Tarefas da spec 009](../../.ai/sdd/specs/009-core-network-read/tasks.md)
