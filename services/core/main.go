@@ -1,13 +1,20 @@
 package main
 
 import (
+	"context"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"os"
+	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jlduni/projectmetroasd/services/core/internal/api"
+	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
-func newRouter() *gin.Engine {
+func newRouter(network *store.Store) *gin.Engine {
 	router := gin.Default()
 
 	router.GET("/health", func(c *gin.Context) {
@@ -18,21 +25,48 @@ func newRouter() *gin.Engine {
 		c.JSON(http.StatusOK, gin.H{"message": "Hello from MetroIsJustABus backend"})
 	})
 
-	// TST-05: preserve the production frontend and fallback routes covered by smoke tests.
+	api.RegisterNetwork(router.Group("/api"), network)
+
+	// TST-05: preserve the frontend fallback and return JSON for unknown API routes.
 	router.Static("/assets", "./static/assets")
 	router.NoRoute(func(c *gin.Context) {
+		path := c.Request.URL.Path
+		if path == "/api" || strings.HasPrefix(path, "/api/") {
+			api.NotFound(c)
+			return
+		}
 		c.File("./static/index.html")
 	})
 
 	return router
 }
 
-func main() {
-	router := newRouter()
+func run() error {
+	ctx := context.Background()
+	dbPath := os.Getenv("DB_PATH")
+	if dbPath == "" {
+		dbPath = "core.db"
+	}
+	network, err := store.Open(ctx, dbPath)
+	if err != nil {
+		return fmt.Errorf("open Core database: %w", err)
+	}
+	defer network.Close()
+	if err := network.SeedNetwork(ctx, time.Now()); err != nil {
+		return err
+	}
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "5000"
 	}
-	router.Run(":" + port)
+	return newRouter(network).Run(":" + port)
+}
+
+func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	if err := run(); err != nil {
+		slog.Error("Core stopped", "error", err)
+		os.Exit(1)
+	}
 }
