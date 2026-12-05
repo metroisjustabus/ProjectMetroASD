@@ -40,7 +40,7 @@ Wire the public REST endpoint returning the trip instance and projected stop tim
 
 Verify: Endpoint tests pass and response matches design.md.
 
-[ ] T6 — Build Frontend Trip Tracking & Capacity UI (FR5 + FR16)
+[x] T6 — Build Frontend Trip Tracking & Capacity UI (FR5 + FR16)
 
 Create TripTrackingPage and CapacityBadge components in the Web App.
 
@@ -52,7 +52,7 @@ Isolate occupancy fetch errors so trip tracking still renders with Capacity: Una
 
 Verify: Linter and frontend tests pass; graceful degradation verified when occupancy endpoint fails.
 
-[ ] T7 — Final Verification & Status Update
+[x] T7 — Final Verification & Status Update
 
 Run full test suite and linters (NFR8).
 
