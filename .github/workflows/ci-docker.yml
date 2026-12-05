@@ -21,7 +21,9 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.23.x"
-          cache-dependency-path: services/core/go.sum
+          cache-dependency-path: |
+            services/core/go.sum
+            services/ticketing/go.sum
 
       - name: Check Go formatting
         working-directory: services/core
@@ -35,6 +37,21 @@ jobs:
 
       - name: Vet core service
         working-directory: services/core
+        run: go vet ./...
+
+      # NFR8: the Ticketing service (spec 003) is checked like Core.
+      - name: Check Go formatting (ticketing)
+        working-directory: services/ticketing
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "NFR8: the following Go files require gofmt:"
+            printf '%s\n' "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet ticketing service
+        working-directory: services/ticketing
         run: go vet ./...
 
       - name: Set up Node.js
@@ -62,11 +79,19 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.23.x"
-          cache-dependency-path: services/core/go.sum
+          cache-dependency-path: |
+            services/core/go.sum
+            services/ticketing/go.sum
 
       - name: Test core service
         working-directory: services/core
         run: go test ./...
+
+      # NFR3/NFR8: includes the duplicate and 20-concurrent purchase tests; -race checks the
+      # concurrent paths.
+      - name: Test ticketing service
+        working-directory: services/ticketing
+        run: go test -race ./...
 
   build-and-verify:
     needs: [quality, tests]
