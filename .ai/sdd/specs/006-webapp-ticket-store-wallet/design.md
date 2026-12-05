@@ -47,3 +47,21 @@ and dates formatted. Manual run against the Ticketing service with screenshots.
 ## Approval
 
 Approved by João Canais on 2026-12-03, including the extra tables/columns and dependencies listed.
+
+## Changes After Review (PR #53) — awaiting human approval
+
+The PR #53 review (Rafasta236, 2026-12-05, changes requested) found three gaps. Fixes on
+`feature/M3-webapp-ticket-store`:
+
+1. **Key kept after leaving the store (WS-03, NFR3).** The pending attempt
+   (`{userId, typeId, key}`) is saved in `sessionStorage` under `metro.pendingPurchase`, not
+   only in a ref, and is removed after a success. Coming back to the store (or reloading the
+   tab) after an error retries with the same key. It is ignored for another user.
+2. **Non-JSON success → unavailable (WS-05).** A `2xx` whose body is not JSON (the current
+   deploy answers `200` with HTML for `/ticketing/...`) raises `ServiceUnavailableError`, so the
+   store shows «Bilhetes temporariamente indisponíveis» instead of staying on «A carregar
+   bilhetes…». Routing `/ticketing` in the deploy stays with the deploy task.
+3. **Timeout covers the body (WS-01).** The 5 s timer is cleared only after the body is read.
+
+Tests: 4 new (`usePurchase.test.js`, `ticketing.test.js` ×2, `TicketStore.test.jsx`); all 4
+fail against the previous code.

@@ -35,7 +35,9 @@ async function request(path, { method = "GET", body, headers = {}, auth = false,
     const token = getToken();
     if (token) allHeaders.Authorization = `Bearer ${token}`;
   }
-  let response;
+  // The timeout covers the whole exchange, body included: a slow body cannot exceed timeoutMs
+  // (PR #53 review).
+  let response, text;
   try {
     response = await fetch(`${TICKETING_URL}${path}`, {
       method,
@@ -43,15 +45,29 @@ async function request(path, { method = "GET", body, headers = {}, auth = false,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
+    text = await response.text();
   } catch {
     throw new ServiceUnavailableError();
   } finally {
     clearTimeout(timer);
   }
   if (response.status >= 500) throw new ServiceUnavailableError();
-  const data = await response.json().catch(() => null);
+  const data = parseJson(text);
   if (!response.ok) throw new ApiError(response.status, data?.error, data?.message);
+  // A success that is not JSON is not the Ticketing service (e.g. the deploy answering 200 with
+  // the web app's HTML for /ticketing): show the feature as unavailable (WS-05, PR #53 review).
+  if (data === undefined) throw new ServiceUnavailableError("Ticketing answered with a non-JSON response");
   return data;
+}
+
+// parseJson returns the parsed body, null for an empty body and undefined when it is not JSON.
+function parseJson(text) {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
 }
 
 export function listTicketTypes(options) {

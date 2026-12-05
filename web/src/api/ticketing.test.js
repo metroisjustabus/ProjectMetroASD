@@ -49,4 +49,29 @@ describe("ticketing client", () => {
     expect(err.status).toBe(409);
     expect(err.code).toBe("idempotency_conflict");
   });
+
+  // PR #53 review: the current deploy answers 200 with HTML for /ticketing/api/ticket-types.
+  it("treats a success that is not JSON as unavailable", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("<!doctype html><html></html>", { status: 200, headers: { "Content-Type": "text/html" } })),
+    );
+    await expect(listTicketTypes()).rejects.toBeInstanceOf(ServiceUnavailableError);
+  });
+
+  // PR #53 review: the timeout stays active until the body has been read.
+  it("times out when the headers arrive but the body is slow", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url, { signal }) => {
+        const body = new ReadableStream({
+          start(controller) {
+            signal.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
+          },
+        });
+        return Promise.resolve(new Response(body, { status: 200, headers: { "Content-Type": "application/json" } }));
+      }),
+    );
+    await expect(listTicketTypes({ timeoutMs: 20 })).rejects.toBeInstanceOf(ServiceUnavailableError);
+  });
 });

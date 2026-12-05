@@ -62,4 +62,14 @@ describe("TicketStore", () => {
     userEventLike(screen.getByRole("button", { name: "Tentar de novo" }));
     await waitFor(() => expect(screen.getByText("Passe Mensal")).toBeInTheDocument());
   });
+
+  // PR #53 review: a non-JSON answer must not leave the store stuck on "A carregar bilhetes…".
+  it("shows the unavailable message when the answer is not JSON", async () => {
+    const real = await vi.importActual("../../api/ticketing.js");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<!doctype html>", { status: 200 })));
+    listTicketTypes.mockImplementation(real.listTicketTypes);
+    render(<TicketStore />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Bilhetes temporariamente indisponíveis");
+    vi.unstubAllGlobals();
+  });
 });
