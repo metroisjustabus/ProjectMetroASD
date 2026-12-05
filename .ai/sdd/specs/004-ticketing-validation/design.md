@@ -80,3 +80,29 @@ Core endpoint path must be confirmed with task 20 (Rafa); the client keeps it in
 ## Approval
 
 Approved by João Canais on 2026-12-03, including the extra tables/columns and dependencies listed.
+
+## Changes After Review (PR #51) — awaiting human approval
+
+The PR #51 review (Rafasta236, 2026-12-04) found three gaps between this design and TV-03.
+The fixes below are implemented on `feature/M3-ticketing-validation`; they change this approved
+design and need a human to accept them.
+
+1. **Key checked before Core.** The handler looks up the `Idempotency-Key` before calling Core
+   (`store.FindValidation`). Known key + same payload → original response (`200`) without asking
+   Core; known key + different payload → `409`. Before, a Core `404` turned a replay into a `422`.
+   Step 1 of the transaction stays, for keys that arrive concurrently.
+2. **Original response on replay.** New implementation column
+   `ticket_validations.remaining_journeys_after INTEGER` (NULL = unlimited) stores the ticket's
+   journeys right after the operation. Replays and the history read it instead of the ticket's
+   current value. `reason` is still not stored (D9); it is recomputed from this column.
+   The column is added to `0002_ticket_validations.sql`, which has not been applied outside
+   this branch.
+3. **D25 (proposed): validity is checked at decision time.** `now` is read after Core answers,
+   immediately before the transaction, so a ticket that expires while Core is being asked is
+   `REJECTED(EXPIRED)`. `validation_timestamp` stores that same instant. The alternative is the
+   request's arrival time, which would accept a ticket that is already expired when the journey
+   is consumed (up to ~6.3 s with the Core retries).
+
+Tests: `TestValidationKeyCheckedBeforeCore`, `TestValidationReplayKeepsOriginalRemainingJourneys`,
+`TestValidationUsesDecisionTime` (api) and `TestValidateReplayReturnsOriginalRemaining` (store).
+The first and the last API tests fail against the previous handler.

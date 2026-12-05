@@ -217,3 +217,31 @@ func TestListValidationsAndKnownTrips(t *testing.T) {
 		t.Fatal("trip not known after MarkTripKnown")
 	}
 }
+
+// TV-03 (PR #51 review): a replay returns the journeys left right after the original operation,
+// also after later validations on other trips, and the history keeps each row's own value.
+func TestValidateReplayReturnsOriginalRemaining(t *testing.T) {
+	s := newTestStore(t)
+	tk := buy(t, s, "T2")
+	a, _, err := validate(s, tk.ID, "trip-a", "ka", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := validate(s, tk.ID, "trip-b", "kb", now); err != nil {
+		t.Fatal(err)
+	}
+	again, replayed, err := validate(s, tk.ID, "trip-a", "ka", now)
+	if err != nil || !replayed || *again.RemainingJourneys != 9 || *a.RemainingJourneys != 9 {
+		t.Fatalf("replay: err=%v replayed=%v remaining=%v", err, replayed, *again.RemainingJourneys)
+	}
+	found, ok, err := s.FindValidation(context.Background(), ValidationRequest{TicketID: tk.ID, TripInstanceID: "trip-a", IdempotencyKey: "ka"})
+	if err != nil || !ok || found.ID != a.ID || *found.RemainingJourneys != 9 {
+		t.Fatalf("find: %+v ok=%v err=%v", found, ok, err)
+	}
+	if _, _, err := s.FindValidation(context.Background(), ValidationRequest{TicketID: tk.ID, TripInstanceID: "trip-x", IdempotencyKey: "ka"}); !errors.Is(err, ErrConflict) {
+		t.Fatalf("find with other payload: want ErrConflict, got %v", err)
+	}
+	if _, ok, err := s.FindValidation(context.Background(), ValidationRequest{TicketID: tk.ID, TripInstanceID: "trip-a", IdempotencyKey: "new"}); ok || err != nil {
+		t.Fatalf("unknown key: ok=%v err=%v", ok, err)
+	}
+}

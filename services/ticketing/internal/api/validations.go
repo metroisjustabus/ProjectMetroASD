@@ -49,9 +49,12 @@ type validationRequest struct {
 }
 
 // validateTicket implements POST /api/validations (STAFF, FR13) with a mandatory
-// Idempotency-Key (NFR3). The trip is confirmed with Core first (TV-07, NFR2): Core 404 -> 422;
-// Core unreachable -> accepted only for trips confirmed before, else 503. Nothing is stored in
-// either error case.
+// Idempotency-Key (NFR3). A known key is answered first, before Core is asked: same payload ->
+// the original response (200), different payload -> 409 (TV-03). For a new key the trip is
+// confirmed with Core (TV-07, NFR2): Core 404 -> 422; Core unreachable -> accepted only for
+// trips confirmed before, else 503. Nothing is stored in either error case.
+// The ticket's validity is checked at decision time, after Core answers (D25): a ticket that
+// expires while Core is being asked is rejected, and validation_timestamp is that same instant.
 func (s *Server) validateTicket(c *gin.Context) {
 	key := strings.TrimSpace(c.GetHeader("Idempotency-Key"))
 	if key == "" || len(key) > maxIdempotencyKeyLen {
@@ -64,18 +67,20 @@ func (s *Server) validateTicket(c *gin.Context) {
 		return
 	}
 	ctx := c.Request.Context()
-	now := s.cfg.Now()
-
-	if !s.confirmTrip(c, req.TripInstanceID, now) {
-		return
-	}
-
-	v, replayed, err := s.store.ValidateTicket(ctx, store.ValidationRequest{
+	vr := store.ValidationRequest{
 		TicketID:       req.TicketID,
 		TripInstanceID: req.TripInstanceID,
 		StopID:         req.StopID,
 		IdempotencyKey: key,
-	}, now)
+	}
+
+	v, replayed, err := s.store.FindValidation(ctx, vr)
+	if err == nil && !replayed {
+		if !s.confirmTrip(c, req.TripInstanceID, s.cfg.Now()) {
+			return
+		}
+		v, replayed, err = s.store.ValidateTicket(ctx, vr, s.cfg.Now())
+	}
 	switch {
 	case errors.Is(err, store.ErrNotFound):
 		writeError(c, http.StatusNotFound, "ticket_not_found", "unknown ticket")

@@ -29,8 +29,8 @@ type Validation struct {
 	StopID              *string
 	ValidationTimestamp time.Time
 	Status              string
-	RemainingJourneys   *int   // ticket's journeys after the operation
-	Reason              string // response only (D9); recomputed on replay
+	RemainingJourneys   *int   // ticket's journeys right after this operation (stored, TV-03)
+	Reason              string // response only (D9); recomputed on replay from the stored row
 	TripFull            bool   // TV-06: filled from occupancy (spec 005)
 }
 
@@ -66,17 +66,9 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 	defer tx.Rollback()
 
 	// 1. Replay or conflict.
-	var storedHash string
-	existing, err := scanValidation(tx.QueryRowContext(ctx, validationSelect+` WHERE v.idempotency_key = ?`,
-		r.IdempotencyKey).Scan, &storedHash)
-	switch {
-	case err == nil:
-		if storedHash != hash {
-			return Validation{}, false, ErrConflict
-		}
-		return existing, true, nil
-	case !errors.Is(err, sql.ErrNoRows):
-		return Validation{}, false, err
+	existing, found, err := lookupValidation(ctx, tx, r.IdempotencyKey, hash)
+	if err != nil || found {
+		return existing, found, err
 	}
 
 	// 2. Ticket.
@@ -132,15 +124,19 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 		Reason:              d.Reason,
 		TripFull:            tripFull,
 	}
-	var stop any
+	var stop, left any
 	if r.StopID != nil {
 		stop = *r.StopID
 	}
+	if remaining != nil {
+		left = *remaining
+	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO ticket_validations
-		(id, ticket_id, trip_instance_id, stop_id, validation_timestamp, idempotency_key, request_hash, status)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+		(id, ticket_id, trip_instance_id, stop_id, validation_timestamp, idempotency_key, request_hash,
+		 remaining_journeys_after, status)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		v.ID, v.TicketID, v.TripInstanceID, stop, formatTime(v.ValidationTimestamp),
-		r.IdempotencyKey, hash, v.Status); err != nil {
+		r.IdempotencyKey, hash, left, v.Status); err != nil {
 		return Validation{}, false, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -149,23 +145,52 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 	return v, false, nil
 }
 
+// queryRower is satisfied by *sql.DB and *sql.Tx.
+type queryRower interface {
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}
+
+// lookupValidation returns the stored validation for key: found=true when the payload matches
+// (replay), ErrConflict when the key was used with a different payload (TV-03).
+func lookupValidation(ctx context.Context, q queryRower, key, hash string) (Validation, bool, error) {
+	var storedHash string
+	v, err := scanValidation(q.QueryRowContext(ctx, validationSelect+` WHERE v.idempotency_key = ?`, key).Scan,
+		&storedHash)
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
+		return Validation{}, false, nil
+	case err != nil:
+		return Validation{}, false, err
+	case storedHash != hash:
+		return Validation{}, false, ErrConflict
+	}
+	return v, true, nil
+}
+
+// FindValidation looks up a validation by its Idempotency-Key before any outside call, so a
+// replay returns the original response even if Core now answers differently (TV-03, PR #51).
+// It returns found=false when the key is new and ErrConflict for a different payload.
+func (s *Store) FindValidation(ctx context.Context, r ValidationRequest) (Validation, bool, error) {
+	return lookupValidation(ctx, s.db, r.IdempotencyKey, validationHash(r))
+}
+
 // onAccepted is extended by spec 005 (occupancy); it reports whether the trip is FULL.
 func (s *Store) onAccepted(context.Context, *sql.Tx, string, time.Time) (bool, error) {
 	return false, nil
 }
 
-// validationSelect joins the ticket so the response shows its current journeys.
+// validationSelect reads the stored row, including the journeys left right after it, so a
+// replay returns the original response and not the ticket's current state (TV-03).
 const validationSelect = `SELECT v.id, v.ticket_id, v.trip_instance_id, v.stop_id,
-	v.validation_timestamp, v.status, p.remaining_journeys, p.valid_until, p.status, v.request_hash
-	FROM ticket_validations v JOIN passenger_tickets p ON p.id = v.ticket_id`
+	v.validation_timestamp, v.status, v.remaining_journeys_after, v.request_hash
+	FROM ticket_validations v`
 
 func scanValidation(scan func(dest ...any) error, hash *string) (Validation, error) {
 	var v Validation
 	var stop sql.NullString
-	var ts, until, ticketStatus string
+	var ts string
 	var remaining sql.NullInt64
-	if err := scan(&v.ID, &v.TicketID, &v.TripInstanceID, &stop, &ts, &v.Status, &remaining,
-		&until, &ticketStatus, hash); err != nil {
+	if err := scan(&v.ID, &v.TicketID, &v.TripInstanceID, &stop, &ts, &v.Status, &remaining, hash); err != nil {
 		return v, err
 	}
 	var err error
@@ -174,7 +199,7 @@ func scanValidation(scan func(dest ...any) error, hash *string) (Validation, err
 	}
 	v.StopID, v.RemainingJourneys = strPtr(stop), intPtr(remaining)
 	if v.Status == domain.ValidationRejected {
-		// D9: the reason is not stored; recompute it from the ticket.
+		// D9: the reason is not stored; recompute it from the journeys left at that moment.
 		v.Reason = domain.ReasonExpired
 		if v.RemainingJourneys != nil && *v.RemainingJourneys == 0 {
 			v.Reason = domain.ReasonNoJourneysLeft

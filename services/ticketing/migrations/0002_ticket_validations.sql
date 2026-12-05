@@ -9,6 +9,7 @@ CREATE TABLE ticket_validations (
   validation_timestamp TEXT NOT NULL,
   idempotency_key TEXT NOT NULL UNIQUE,
   request_hash TEXT NOT NULL, -- same key + different payload -> 409 (AGENTS.md section 4.1)
+  remaining_journeys_after INTEGER, -- TV-03: replay returns the original response; NULL = unlimited
   status TEXT NOT NULL CHECK (status IN ('ACCEPTED', 'REJECTED', 'DUPLICATE'))
 );
 
