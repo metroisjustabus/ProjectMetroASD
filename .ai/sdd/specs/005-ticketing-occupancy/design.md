@@ -63,3 +63,16 @@ Core seed (task 12/20).
 ## Approval
 
 Approved by João Canais on 2026-12-03, including the extra tables/columns and dependencies listed.
+
+## Changes After Review (PR #52) — awaiting human approval
+
+The PR #52 review (Rafasta236, 2026-12-04) found that a replay recomputed `trip_full` from the
+trip's occupancy now, so it could answer `true` when the original response said `false`.
+TV-03 (spec 004) requires the original response. Fix on `feature/M3-ticketing-occupancy`:
+
+- `0003_trip_occupancy.sql` adds the implementation column
+  `ticket_validations.trip_full INTEGER NOT NULL DEFAULT 0 CHECK (trip_full IN (0, 1))`.
+  The migration has not been applied outside this branch.
+- The validation transaction stores the value after recomputing occupancy (TO-03 order kept:
+  insert row → recompute → store `trip_full`). Replays and the history read the stored value.
+- Test: `TestReplayKeepsOriginalTripFull` (not full → full and full → empty, both directions).

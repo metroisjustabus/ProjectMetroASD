@@ -72,6 +72,42 @@ func TestManualAdjustmentAndFullTrip(t *testing.T) {
 	}
 }
 
+// TV-03 (PR #52 review): trip_full is part of the original response. A replay keeps the value
+// it had when the validation was decided, in both directions, after occupancy changes.
+func TestReplayKeepsOriginalTripFull(t *testing.T) {
+	s := newTestStore(t)
+	ctx := context.Background()
+	notFull := buy(t, s, "T4")
+	if v, _, err := validate(s, notFull.ID, "trip-1", "early", now); err != nil || v.TripFull {
+		t.Fatalf("early: v=%+v err=%v", v, err)
+	}
+	if _, err := s.SetManualAdjustment(ctx, "trip-1", 79, now); err != nil { // trip becomes FULL
+		t.Fatal(err)
+	}
+	if r, replayed, err := validate(s, notFull.ID, "trip-1", "early", now); err != nil || !replayed || r.TripFull {
+		t.Fatalf("replay of a not-full validation now says trip_full=%v (err=%v)", r.TripFull, err)
+	}
+	full := buy(t, s, "T4")
+	if v, _, err := validate(s, full.ID, "trip-1", "late", now); err != nil || !v.TripFull {
+		t.Fatalf("late: v=%+v err=%v", v, err)
+	}
+	if _, err := s.SetManualAdjustment(ctx, "trip-1", -80, now); err != nil { // trip empties
+		t.Fatal(err)
+	}
+	if r, _, err := validate(s, full.ID, "trip-1", "late", now); err != nil || !r.TripFull {
+		t.Fatalf("replay of a full validation lost trip_full (err=%v)", err)
+	}
+	list, err := s.ListValidations(ctx, "", "trip-1")
+	if err != nil || len(list) != 2 {
+		t.Fatalf("list: %v %d", err, len(list))
+	}
+	for _, v := range list {
+		if v.TripFull != (v.TicketID == full.ID) {
+			t.Fatalf("history trip_full wrong for %+v", v)
+		}
+	}
+}
+
 func TestOccupancyConfigAndBatch(t *testing.T) {
 	s := newTestStore(t)
 	s.SetOccupancyConfig(OccupancyConfig{DefaultMaxCapacity: 10, Thresholds: domain.Thresholds{MediumPct: 30, FullPct: 60}})

@@ -99,6 +99,9 @@ func TestPurchaseUnknownType(t *testing.T) {
 	if n := countRows(t, s, "purchase_requests"); n != 0 {
 		t.Fatalf("a failed purchase stored its key (%d rows)", n)
 	}
+	if n := countRows(t, s, "passenger_tickets"); n != 0 {
+		t.Fatalf("a failed purchase created a ticket (%d rows)", n)
+	}
 }
 
 // AGENTS.md section 4.6: the same request twice has a single effect.

@@ -10,3 +10,7 @@ CREATE TABLE trip_occupancy (
   manual_adjustment INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL
 );
+
+-- TV-03/TV-06 (PR #52 review): a replay returns the original trip_full, not the trip's state now.
+ALTER TABLE ticket_validations
+  ADD COLUMN trip_full INTEGER NOT NULL DEFAULT 0 CHECK (trip_full IN (0, 1));
