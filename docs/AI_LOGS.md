@@ -51,6 +51,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-020](#log-020) | 2026-12-03 | JLDuni | Governance / SDD | T1 da spec 003 (`003-m3-live-tracking-ui`): inicializar `prompt-log.md` e alinhar `.status` | Antigravity (Gemini) | 90% | POR COMPLETAR | `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
 | [LOG-021](#log-021) | 2026-12-03 | JLDuni | Ticketing / Domain | T2 da spec 003 (`FR16`, `AM-07`): calculadora configurável de capacidade e testes unitários | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/domain/occupancy.go`; commit pendente |
 | [LOG-022](#log-022) | 2026-12-03 | JLDuni | Ticketing / API | T3 da spec 003 (`FR16`, `IN-02`, `NFR7`): endpoint público `GET /api/occupancy/{tripInstanceId}`, store em memória, `/health` e testes HTTP | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/api/occupancy.go`; commit pendente |
+| [LOG-023](#log-023) | 2026-12-05 | JLDuni | Core / Domain | T4 da spec 003 (`FR5`, `FR6`–`FR8`, `AM-09`–`AM-11`, `MI-04`, `MI-09`): projeção de disrupções em instâncias de viagem e testes dos 4 estados | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/domain/trip_projection.go`; commit pendente |
+| [LOG-024](#log-024) | 2026-12-05 | JLDuni | Core / API | T5 da spec 003 (`FR5`, `IN-02`, `NFR7`): endpoint público `GET /api/trips/{tripInstanceId}`, store em memória e testes de contrato | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/api/trips.go`; commit pendente |
 
 ---
 
@@ -353,3 +355,29 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Adicionado `github.com/gin-gonic/gin v1.10.0` em `services/ticketing/go.mod`, implementado `OccupancyReader` e `MemoryOccupancyStore` em `services/ticketing/internal/store/occupancy.go`, implementado `OccupancyHandler` e router Gin (`GET /health` e `GET /api/occupancy/:tripInstanceId` com resposta `200` conforme `design.md` e `404` quando a viagem não existe) em `services/ticketing/internal/api/occupancy.go` e `router.go`, ligado arranque com logs estruturados `slog` em `services/ticketing/main.go`, e adicionados testes unitários/handler em `internal/api/occupancy_test.go` e `internal/store/occupancy_test.go`. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/ticketing` passaram sem erros.
 - **Evidência:** `services/ticketing/internal/api/occupancy.go`; `services/ticketing/internal/api/router.go`; `services/ticketing/internal/api/occupancy_test.go`; `services/ticketing/internal/store/occupancy.go`; `services/ticketing/internal/store/occupancy_test.go`; `services/ticketing/main.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-023
+
+- **Data:** 2026-12-05
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Core Domain
+- **Tarefa / Módulo:** T4 da spec `003-m3-live-tracking-ui` (`FR5`, `FR6`–`FR8`, `AM-09`–`AM-11`, `MI-04`, `MI-09`) — Lógica de projeção de disrupções em viagens em `services/core/internal/domain`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T4 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Criados `services/core/internal/domain/trip_projection.go` (projeção de disrupções `ACTIVE` nos estados `ON_TIME`, `DELAYED`, `CANCELLED` e `DIVERTED`, normalização de timestamps para UTC, offset de atraso e override por paragem `AM-10`, marcação de paragens subsequentes `CANCELLED`, marcação `NOT_SERVED` / `DIVERTED_FROM_LINE` e `divertedToLine` `AM-11`, ignorando disrupções `RESOLVED` `MI-04` e aplicando precedência `CANCELLATION > DIVERSION > DELAY`) e `services/core/internal/domain/trip_projection_test.go` com testes unitários para os 4 estados e precedência. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/core` passaram sem erros.
+- **Evidência:** `services/core/internal/domain/trip_projection.go`; `services/core/internal/domain/trip_projection_test.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-024
+
+- **Data:** 2026-12-05
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Core API
+- **Tarefa / Módulo:** T5 da spec `003-m3-live-tracking-ui` (`FR5`, `IN-02`, `NFR7`) — Exposição do endpoint público `GET /api/trips/{tripInstanceId}` em `services/core`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T5 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Criados `services/core/internal/store/trip.go` e `trip_test.go` (`TripReader`, `MemoryTripStore`, `ErrTripNotFound`), `services/core/internal/api/trips.go`, `router.go` e `trips_test.go` (`GET /health` e endpoint público `GET /api/trips/:tripInstanceId` devolvendo a instância e timeline projetada em UTC conforme `design.md`, `404` quando inexistente, `400` para ID vazio e `500` em falhas de store), e ligado em `services/core/main.go` preservando `/api/hello` e rotas estáticas `TST-05`. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/core` passaram sem erros.
+- **Evidência:** `services/core/internal/api/trips.go`; `services/core/internal/api/router.go`; `services/core/internal/api/trips_test.go`; `services/core/internal/store/trip.go`; `services/core/internal/store/trip_test.go`; `services/core/main.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente

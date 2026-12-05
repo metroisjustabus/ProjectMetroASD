@@ -26,7 +26,7 @@ Return 404 if the trip instance does not exist.
 
 Verify: Endpoint unit/handler tests pass.
 
-[ ] T4 — Implement Trip Disruption Projection Logic (FR5)
+[x] T4 — Implement Trip Disruption Projection Logic (FR5)
 
 In Core Backend, implement projection of active disruptions onto a dated trip instance's stops (delay offset, cancellation marking, diversion NOT_SERVED / divertedToLine).
 
@@ -34,7 +34,7 @@ Write unit tests for all 4 trip states (ON_TIME, DELAYED, CANCELLED, DIVERTED).
 
 Verify: Unit tests pass.
 
-[ ] T5 — Expose GET /api/trips/{tripInstanceId} Endpoint (FR5)
+[x] T5 — Expose GET /api/trips/{tripInstanceId} Endpoint (FR5)
 
 Wire the public REST endpoint returning the trip instance and projected stop timeline in UTC.
 
