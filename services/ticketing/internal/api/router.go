@@ -11,11 +11,17 @@ import (
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/store"
 )
 
+// TripChecker confirms a trip instance with Core (implemented by coreclient.Client).
+type TripChecker interface {
+	TripExists(ctx context.Context, tripInstanceID string) error
+}
+
 // Config holds what the HTTP layer needs. Now is injectable for tests.
 type Config struct {
 	JWTSecret []byte
 	Logger    *slog.Logger
 	Now       func() time.Time
+	Trips     TripChecker
 }
 
 // Server holds the dependencies of the handlers.
@@ -45,6 +51,10 @@ func NewRouter(st *store.Store, cfg Config) *gin.Engine {
 	passenger := r.Group("/api", s.authenticate, requireRole(RolePassenger))
 	passenger.POST("/tickets", s.purchaseTicket)
 	passenger.GET("/tickets/me", s.listMyTickets)
+
+	staff := r.Group("/api", s.authenticate, requireRole(RoleStaff))
+	staff.POST("/validations", s.validateTicket)
+	staff.GET("/validations", s.listValidations)
 
 	return r
 }

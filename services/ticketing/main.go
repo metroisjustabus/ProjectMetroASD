@@ -1,6 +1,7 @@
 // Entry point of the Ticketing & Occupancy service: reads configuration from environment variables,
 // opens its own SQLite database, runs migrations and the ticket type seed, registers routes,
-// starts the ticket expiry job (FR12) and serves GET /health (NFR7).
+// starts the ticket expiry job (FR12) and serves GET /health (NFR7). Trip instances are
+// confirmed with Core at CORE_URL (NFR2).
 // It starts without Core, Notification or RabbitMQ (NFR1).
 package main
 
@@ -18,6 +19,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/api"
+	"github.com/jlduni/projectmetroasd/services/ticketing/internal/coreclient"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/expiry"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/store"
 )
@@ -63,6 +65,12 @@ func run(logger *slog.Logger) error {
 		logger.Warn("JWT_SECRET is not set: protected endpoints will answer 401")
 	}
 
+	coreURL := os.Getenv("CORE_URL")
+	if coreURL == "" {
+		// NFR1: start anyway; validations only succeed for trips already cached.
+		logger.Warn("CORE_URL is not set: validations can only use trips confirmed before")
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -79,8 +87,12 @@ func run(logger *slog.Logger) error {
 
 	gin.SetMode(gin.ReleaseMode)
 	srv := &http.Server{
-		Addr:              ":" + port,
-		Handler:           api.NewRouter(st, api.Config{JWTSecret: []byte(secret), Logger: logger}),
+		Addr: ":" + port,
+		Handler: api.NewRouter(st, api.Config{
+			JWTSecret: []byte(secret),
+			Logger:    logger,
+			Trips:     coreclient.New(coreURL),
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	errc := make(chan error, 1)
