@@ -6,7 +6,7 @@ info:
   version: 0.1.0
   description: >
     Ticket catalogue, idempotent purchase (FR10, NFR3), passenger wallet (FR11) and expiry (FR12).
-    Specs 003 and 004 (idempotent validation, FR13, AM-04, AM-05). Protected endpoints need a Core-issued JWT (HS256, claims sub, role, exp).
+    Specs 003, 004 (idempotent validation, FR13, AM-04, AM-05) and 005 (occupancy, FR15-FR17, AM-06, AM-07). Protected endpoints need a Core-issued JWT (HS256, claims sub, role, exp).
 servers:
   - url: http://localhost:5001
 components:
@@ -68,6 +68,17 @@ components:
         remaining_journeys: { type: integer, nullable: true, description: "Ticket journeys left (null = unlimited)" }
         reason: { type: string, enum: [EXPIRED, NO_JOURNEYS_LEFT], nullable: true, description: Only for REJECTED (not stored, D9) }
         trip_full: { type: boolean, description: True when the trip occupancy is FULL (AM-06) }
+    Occupancy:
+      type: object
+      required: [trip_instance_id, current_occupancy, max_capacity, remaining, status, manual_adjustment, updated_at]
+      properties:
+        trip_instance_id: { type: string }
+        current_occupancy: { type: integer, minimum: 0, description: "clamp(accepted validations + manual_adjustment, 0, max_capacity)" }
+        max_capacity: { type: integer, minimum: 1, example: 80 }
+        remaining: { type: integer, minimum: 0 }
+        status: { type: string, enum: [LOW, MEDIUM, FULL], description: "LOW < 50 % <= MEDIUM < 90 % <= FULL (configurable)" }
+        manual_adjustment: { type: integer }
+        updated_at: { type: string, format: date-time, nullable: true, description: null for a trip with no data yet }
   responses:
     BadRequest: { description: Invalid body or missing Idempotency-Key, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Unauthorized: { description: Missing, invalid or expired token, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -154,5 +165,40 @@ paths:
       responses:
         "200": { description: Validations, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Validation" } } } } }
         "400": { description: Give exactly one of ticket_id or trip_instance_id, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/occupancy:
+    get:
+      summary: Occupancy of several trips (public, FR16)
+      parameters:
+        - { name: trip_instance_id, in: query, required: true, description: 1 to 100 comma-separated ids, schema: { type: string } }
+      responses:
+        "200": { description: One entry per id, in the order asked; unknown trips have zero occupancy and LOW, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Occupancy" } } } } }
+        "400": { description: No ids or more than 100, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/occupancy/{trip_instance_id}:
+    get:
+      summary: Occupancy of a trip (public, FR15, FR16)
+      parameters:
+        - { name: trip_instance_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Occupancy (zero and LOW for an unknown trip), content: { application/json: { schema: { $ref: "#/components/schemas/Occupancy" } } } }
+  /api/occupancy/{trip_instance_id}/adjustment:
+    put:
+      summary: Set the manual adjustment of a trip (STAFF, AM-06)
+      security: [ { bearer: [] } ]
+      parameters:
+        - { name: trip_instance_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [manual_adjustment]
+              properties:
+                manual_adjustment: { type: integer, description: May be negative }
+      responses:
+        "200": { description: Recomputed occupancy, content: { application/json: { schema: { $ref: "#/components/schemas/Occupancy" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }

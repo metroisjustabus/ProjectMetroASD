@@ -46,7 +46,9 @@ func NewRouter(st *store.Store, cfg Config) *gin.Engine {
 	}))
 
 	r.GET("/health", s.health)
-	r.GET("/api/ticket-types", s.listTicketTypes) // public (IN-02)
+	r.GET("/api/ticket-types", s.listTicketTypes)             // public (IN-02)
+	r.GET("/api/occupancy", s.listOccupancy)                  // public (FR16)
+	r.GET("/api/occupancy/:trip_instance_id", s.getOccupancy) // public (FR16)
 
 	passenger := r.Group("/api", s.authenticate, requireRole(RolePassenger))
 	passenger.POST("/tickets", s.purchaseTicket)
@@ -55,6 +57,7 @@ func NewRouter(st *store.Store, cfg Config) *gin.Engine {
 	staff := r.Group("/api", s.authenticate, requireRole(RoleStaff))
 	staff.POST("/validations", s.validateTicket)
 	staff.GET("/validations", s.listValidations)
+	staff.PUT("/occupancy/:trip_instance_id/adjustment", s.setAdjustment)
 
 	return r
 }

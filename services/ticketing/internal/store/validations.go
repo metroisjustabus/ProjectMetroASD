@@ -31,7 +31,7 @@ type Validation struct {
 	Status              string
 	RemainingJourneys   *int   // ticket's journeys right after this operation (stored, TV-03)
 	Reason              string // response only (D9); recomputed on replay from the stored row
-	TripFull            bool   // TV-06: filled from occupancy (spec 005)
+	TripFull            bool   // TV-06: trip occupancy was FULL at this operation (stored, TV-03)
 }
 
 func validationHash(r ValidationRequest) string {
@@ -104,15 +104,7 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 		}
 	}
 
-	// 5. Occupancy hook for accepted validations (spec 005).
-	tripFull := false
-	if d.Status == domain.ValidationAccepted {
-		if tripFull, err = s.onAccepted(ctx, tx, r.TripInstanceID, now); err != nil {
-			return Validation{}, false, err
-		}
-	}
-
-	// 6. Store the row with its idempotency key; UNIQUE violation -> caller retries as a replay.
+	// 5. Store the row with its idempotency key; UNIQUE violation -> caller retries as a replay.
 	v := Validation{
 		ID:                  uuid.NewString(),
 		TicketID:            r.TicketID,
@@ -122,7 +114,6 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 		Status:              d.Status,
 		RemainingJourneys:   remaining,
 		Reason:              d.Reason,
-		TripFull:            tripFull,
 	}
 	var stop, left any
 	if r.StopID != nil {
@@ -138,6 +129,19 @@ func (s *Store) validateOnce(ctx context.Context, r ValidationRequest, now time.
 		v.ID, v.TicketID, v.TripInstanceID, stop, formatTime(v.ValidationTimestamp),
 		r.IdempotencyKey, hash, left, v.Status); err != nil {
 		return Validation{}, false, err
+	}
+
+	// 6. Occupancy is recomputed after the row exists, in the same transaction (spec 005, TO-03);
+	// trip_full is stored so a replay returns the original value (TV-03, PR #52 review).
+	if d.Status == domain.ValidationAccepted {
+		if v.TripFull, err = s.onAccepted(ctx, tx, r.TripInstanceID, now); err != nil {
+			return Validation{}, false, err
+		}
+		if v.TripFull {
+			if _, err := tx.ExecContext(ctx, `UPDATE ticket_validations SET trip_full = 1 WHERE id = ?`, v.ID); err != nil {
+				return Validation{}, false, err
+			}
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return Validation{}, false, err
@@ -174,15 +178,17 @@ func (s *Store) FindValidation(ctx context.Context, r ValidationRequest) (Valida
 	return lookupValidation(ctx, s.db, r.IdempotencyKey, validationHash(r))
 }
 
-// onAccepted is extended by spec 005 (occupancy); it reports whether the trip is FULL.
-func (s *Store) onAccepted(context.Context, *sql.Tx, string, time.Time) (bool, error) {
-	return false, nil
+// onAccepted recomputes the trip occupancy inside the validation transaction (spec 005, TO-03)
+// and reports whether the trip is FULL (TV-06: the validation is still accepted).
+func (s *Store) onAccepted(ctx context.Context, tx *sql.Tx, trip string, now time.Time) (bool, error) {
+	o, err := s.recomputeOccupancy(ctx, tx, trip, nil, now)
+	return o.Status == domain.OccupancyFull, err
 }
 
 // validationSelect reads the stored row, including the journeys left right after it, so a
 // replay returns the original response and not the ticket's current state (TV-03).
 const validationSelect = `SELECT v.id, v.ticket_id, v.trip_instance_id, v.stop_id,
-	v.validation_timestamp, v.status, v.remaining_journeys_after, v.request_hash
+	v.validation_timestamp, v.status, v.remaining_journeys_after, v.trip_full, v.request_hash
 	FROM ticket_validations v`
 
 func scanValidation(scan func(dest ...any) error, hash *string) (Validation, error) {
@@ -190,7 +196,7 @@ func scanValidation(scan func(dest ...any) error, hash *string) (Validation, err
 	var stop sql.NullString
 	var ts string
 	var remaining sql.NullInt64
-	if err := scan(&v.ID, &v.TicketID, &v.TripInstanceID, &stop, &ts, &v.Status, &remaining, hash); err != nil {
+	if err := scan(&v.ID, &v.TicketID, &v.TripInstanceID, &stop, &ts, &v.Status, &remaining, &v.TripFull, hash); err != nil {
 		return v, err
 	}
 	var err error
