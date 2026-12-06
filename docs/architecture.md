@@ -111,6 +111,28 @@ Ticketing ─┘   routing key = event_type         │        ▼
   logged by the caller. A message sent without the persistent flag is also lost if RabbitMQ
   restarts; the project's publishers always set it.
 
+### Matching and deduplication (spec 013)
+
+For each disruption event (`TripDelayed`, `TripCancelled`, `TripDiverted`, `DisruptionResolved`)
+the Notification matcher (`services/notification/internal/matcher`):
+
+1. Validates the payload against the contract; an invalid payload goes to the DLQ and nothing is stored.
+2. Finds passengers with an **active** subscription to the event's line, one of its stops, its trip
+   template or its trip instance (AM-13). A passenger matching several ways counts once.
+3. Drops passengers whose preferences turn the type off (FR19). `DisruptionResolved` follows the
+   preference of the original type (`disruption_type`). Passengers without saved preferences get
+   everything in-app.
+4. In **one transaction**: inserts `event_id` into `processed_events` (primary key: a redelivered
+   event is ignored, AM-15) and the notifications with
+   `deduplication_key = user_id:disruption_id:TYPE` (`UNIQUE`, `ON CONFLICT DO NOTHING`: one per
+   passenger, disruption and type, AM-12, even across different events of the same disruption).
+5. Delivers: `IN_APP` notifications are read through `GET /api/notifications`; `EMAIL` is
+   simulated by a log line. Then marks them `SENT`.
+
+Ticket events are only recorded in `processed_events`: notifications about tickets (FR9) wait for
+decision IN-01. Integration tests of different packages share the real queues, so CI runs them
+with `go test -p 1`.
+
 ### `web/`
 
 Owns no data. `src/pages/passenger/` and `src/pages/staff/` hold the UI; `src/api/` has one
@@ -143,9 +165,9 @@ network pages keep working.
 | `services/core/` | Contains the existing skeleton (`/health`, `/api/hello`) and its tests, moved from `backend/` |
 | `web/` | Contains the existing React app, moved from `frontend/` |
 | `services/ticketing/` | Purchase, validation and occupancy implemented (specs 003–005, PRs #50–#52). Checked by CI |
-| `services/notification/` | `GET /health` (spec 010), the event consumer, which only logs events for now (spec 011), and the subscriptions and preferences API with its own SQLite database (spec 012); matching and notifications are still placeholders. Checked by CI |
+| `services/notification/` | `GET /health` (spec 010), the event consumer (spec 011), the subscriptions and preferences API with its own SQLite database (spec 012), and matching, deduplication and `GET /api/notifications` (spec 013). Checked by CI |
 | Events | Contracts, publishers in Core and Ticketing (not yet called by any business flow) and the Notification consumer (spec 011). Integration tests run in the CI job `integration-broker` |
-| `contracts/openapi/notification.yaml`, `deploy/docker-compose.prod.yml` | Placeholders only |
+| `deploy/docker-compose.prod.yml` | Placeholder only |
 | Images | CI/CD still build **one image**: the root `Dockerfile` (Core + web app). `services/ticketing/Dockerfile` and `services/notification/Dockerfile` exist (spec 011) and are used by the local compose; `services/core/Dockerfile` is still a placeholder |
 | `deploy/docker-compose.local.yml` | Rewritten in spec 011: Core (+ web), Ticketing, Notification and RabbitMQ 4.1 with the management UI |
 

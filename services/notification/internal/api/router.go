@@ -53,6 +53,7 @@ func NewRouter(st *store.Store, cfg Config) *gin.Engine {
 	passenger.DELETE("/subscriptions/:id", s.removeSubscription)
 	passenger.GET("/preferences", s.getPreferences)
 	passenger.PUT("/preferences", s.savePreferences)
+	passenger.GET("/notifications", s.listNotifications) // spec 013, MAT-06
 
 	return r
 }

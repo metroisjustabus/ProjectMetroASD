@@ -5,7 +5,8 @@ info:
   title: MetroIsJustABus - Notification
   version: 0.1.0
   description: >
-    Passenger subscriptions (FR18, AM-13) and notification preferences (FR19), spec 012.
+    Passenger subscriptions (FR18, AM-13) and notification preferences (FR19), spec 012;
+    the passenger's notifications (FR20, AM-12), spec 013.
     Every endpoint except /health needs a Core-issued JWT (HS256, claims sub, role, exp; decision D3
     of spec 003) with role PASSENGER. The user id is always taken from the token, never from the
     request (AGENTS.md section 6). Called directly by the Web App (spec 012, decision 5).
@@ -74,6 +75,17 @@ components:
             is_default:
               type: boolean
               description: true while the passenger has never saved preferences (all on, IN_APP).
+    Notification:
+      type: object
+      required: [id, disruption_id, title, message, channel, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        disruption_id: { type: string, format: uuid }
+        title: { type: string, example: Trip delayed }
+        message: { type: string, example: The 08:30 trip on 2026-12-11 is running 10 minutes late. }
+        channel: { type: string, enum: [IN_APP, EMAIL] }
+        status: { type: string, enum: [PENDING, SENT, READ] }
+        created_at: { type: string, format: date-time, description: UTC }
   responses:
     BadRequest:
       description: Invalid JSON, unknown or missing field, unknown enum value or non-UUID id.
@@ -213,5 +225,19 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Preferences" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/notifications:
+    get:
+      summary: The caller's notifications, newest first, at most 100 (spec 013, FR20, AM-12)
+      responses:
+        "200":
+          description: Notifications created from disruption events matching the caller's subscriptions and preferences.
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: "#/components/schemas/Notification" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }

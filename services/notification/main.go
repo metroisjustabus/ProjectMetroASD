@@ -1,7 +1,8 @@
 // Entry point of the Notification service: reads configuration from environment variables, opens
 // its own SQLite database, runs migrations, starts the RabbitMQ consumer, registers routes and
 // serves GET /health (NFR7). It must start even when the broker is down (NFR1). Implemented so far:
-// /health (spec 010), the event consumer (spec 011), subscriptions and preferences (spec 012).
+// /health (spec 010), the event consumer (spec 011), subscriptions and preferences (spec 012),
+// matching and deduplication of notifications (spec 013).
 package main
 
 import (
@@ -18,6 +19,7 @@ import (
 
 	"github.com/jlduni/projectmetroasd/services/notification/internal/api"
 	"github.com/jlduni/projectmetroasd/services/notification/internal/consumer"
+	"github.com/jlduni/projectmetroasd/services/notification/internal/matcher"
 	"github.com/jlduni/projectmetroasd/services/notification/internal/store"
 )
 
@@ -62,7 +64,8 @@ func run(logger *slog.Logger) error {
 	if url := os.Getenv("RABBITMQ_URL"); url != "" {
 		// NFR1: the consumer runs in the background and keeps retrying; the HTTP server starts
 		// whether or not the broker is reachable.
-		c := consumer.New(consumer.DefaultConfig(url), consumer.LogHandler(logger), logger)
+		// Spec 013: the matcher turns events into notifications.
+		c := consumer.New(consumer.DefaultConfig(url), matcher.New(st, logger, nil), logger)
 		go c.Run(ctx)
 		brokerState = c.State
 	} else {
