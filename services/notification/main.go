@@ -1,7 +1,7 @@
 // Entry point of the Notification service: reads configuration from environment variables, opens
 // its own SQLite database, runs migrations, starts the RabbitMQ consumer, registers routes and
 // serves GET /health (NFR7). It must start even when the broker is down (NFR1). Implemented so far:
-// GET /health (spec 010) and the event consumer (spec 011).
+// /health (spec 010), the event consumer (spec 011), subscriptions and preferences (spec 012).
 package main
 
 import (
@@ -16,7 +16,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/jlduni/projectmetroasd/services/notification/internal/api"
 	"github.com/jlduni/projectmetroasd/services/notification/internal/consumer"
+	"github.com/jlduni/projectmetroasd/services/notification/internal/store"
 )
 
 // brokerDisabled is reported by /health when RABBITMQ_URL is not set.
@@ -27,20 +29,6 @@ func getenv(key, fallback string) string {
 		return v
 	}
 	return fallback
-}
-
-// newRouter builds the HTTP routes. brokerState reports the consumer's connection state.
-func newRouter(brokerState func() string) *gin.Engine {
-	router := gin.New()
-	router.Use(gin.Recovery())
-
-	// NFR7, EV-05: always 200 while the process is up; the broker state is informational, so a
-	// broker outage never makes the service look dead (NFR1).
-	router.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok", "broker": brokerState()})
-	})
-
-	return router
 }
 
 func main() {
@@ -54,9 +42,21 @@ func main() {
 
 func run(logger *slog.Logger) error {
 	port := getenv("PORT", "8082")
+	dbPath := getenv("DB_PATH", "notification.db")
+	secret := os.Getenv("JWT_SECRET")
+	if secret == "" {
+		// Same behaviour as Ticketing: /health works, protected endpoints answer 401.
+		logger.Warn("JWT_SECRET is not set: protected endpoints will answer 401")
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	st, err := store.Open(ctx, dbPath)
+	if err != nil {
+		return err
+	}
+	defer st.Close()
 
 	brokerState := func() string { return brokerDisabled }
 	if url := os.Getenv("RABBITMQ_URL"); url != "" {
@@ -71,13 +71,17 @@ func run(logger *slog.Logger) error {
 
 	gin.SetMode(gin.ReleaseMode)
 	srv := &http.Server{
-		Addr:              ":" + port,
-		Handler:           newRouter(brokerState),
+		Addr: ":" + port,
+		Handler: api.NewRouter(st, api.Config{
+			JWTSecret:   []byte(secret),
+			Logger:      logger,
+			BrokerState: brokerState,
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()
-	logger.Info("notification service listening", "port", port)
+	logger.Info("notification service listening", "port", port, "db_path", dbPath)
 
 	select {
 	case err := <-errc:
