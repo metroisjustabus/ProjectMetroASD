@@ -10,6 +10,17 @@ export default defineConfig({
     proxy: {
       "/api": "http://localhost:5000",
       "/health": "http://localhost:5000",
+      // Ticketing service (spec 006): /ticketing/api/... -> http://localhost:5001/api/...
+      "/ticketing": {
+        target: process.env.TICKETING_PROXY_TARGET || "http://localhost:5001",
+        rewrite: (path) => path.replace(/^\/ticketing/, ""),
+      },
     },
+  },
+  // Vitest + Testing Library (spec 006, decision D17).
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./src/test/setup.js"],
+    globals: false,
   },
 });
