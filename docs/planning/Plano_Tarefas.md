@@ -44,7 +44,7 @@
 | ID | Estado | Evidência / o que falta |
 |:---:|:---:|:---|
 | 1 | Concluído | Self-hosted runner + `test-runner.yml` (PR #6) |
-| 2 | Concluído | `.github/workflows/ci-docker.yml` |
+| 2 | Concluído | `.github/workflows/ci-docker.yml`; alargado a todos os serviços Go e build reproduzível (issue #17, spec 010). Falta um admin exigir os checks em `develop`/`main` |
 | 3 | Concluído | gofmt, go vet e ESLint no CI (PR #4, spec 001). SonarQube adiado |
 | 4 | Concluído | Testes de `/health` e `/api/hello` no CI (PR #8, spec 002) |
 | 5 | Em Progresso | Existe só um `Dockerfile` na raiz; ainda não há um por serviço |

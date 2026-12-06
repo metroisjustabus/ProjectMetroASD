@@ -11,8 +11,16 @@ permissions:
   packages: write
 
 jobs:
-  quality:
+  # CI-03 (spec 010): gofmt and go vet for every Go service in services/.
+  quality-go:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [core, ticketing, notification]
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,12 +29,9 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.23.x"
-          cache-dependency-path: |
-            services/core/go.sum
-            services/ticketing/go.sum
+          cache-dependency-path: services/${{ matrix.service }}/go.sum
 
       - name: Check Go formatting
-        working-directory: services/core
         run: |
           unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then
@@ -35,24 +40,14 @@ jobs:
             exit 1
           fi
 
-      - name: Vet core service
-        working-directory: services/core
+      - name: Vet ${{ matrix.service }} service
         run: go vet ./...
 
-      # NFR8: the Ticketing service (spec 003) is checked like Core.
-      - name: Check Go formatting (ticketing)
-        working-directory: services/ticketing
-        run: |
-          unformatted="$(gofmt -l .)"
-          if [ -n "$unformatted" ]; then
-            echo "NFR8: the following Go files require gofmt:"
-            printf '%s\n' "$unformatted"
-            exit 1
-          fi
-
-      - name: Vet ticketing service
-        working-directory: services/ticketing
-        run: go vet ./...
+  quality-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -69,8 +64,13 @@ jobs:
         working-directory: web
         run: npm run lint
 
+  # CI-04 (spec 010): go test for every Go service in services/.
   tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [core, ticketing, notification]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -79,22 +79,16 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.23.x"
-          cache-dependency-path: |
-            services/core/go.sum
-            services/ticketing/go.sum
+          cache-dependency-path: services/${{ matrix.service }}/go.sum
 
-      - name: Test core service
-        working-directory: services/core
-        run: go test ./...
-
-      # NFR3/NFR8: includes the duplicate and 20-concurrent purchase tests; -race checks the
-      # concurrent paths.
-      - name: Test ticketing service
-        working-directory: services/ticketing
+      # NFR3/NFR8: -race checks the concurrent paths (e.g. the duplicate and 20-concurrent
+      # purchase tests in ticketing) and applies to every service.
+      - name: Test ${{ matrix.service }} service
+        working-directory: services/${{ matrix.service }}
         run: go test -race ./...
 
   build-and-verify:
-    needs: [quality, tests]
+    needs: [quality-go, quality-web, tests]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
