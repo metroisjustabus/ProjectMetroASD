@@ -58,7 +58,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | 70% | 60 min | commit `1ee3426` (local, sem push) |
 | [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | 75% | 40 min | commit `9e312da` (local, sem push) |
 | [LOG-036](#log-036) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #28: match e deduplicação de notificações (spec 013) | Claude Code (Opus 5.5) | 75% | 40 min | commit `cb428c9` (local, sem push) |
-| [LOG-037](#log-037) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #32: tolerância a falhas nas notificações (spec 014) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
+| [LOG-037](#log-037) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #32: tolerância a falhas nas notificações (spec 014) | Claude Code (Opus 5.5) | 75% | 40 min | commit pendente |
 
 ---
 
@@ -464,7 +464,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa / Módulo:** Issue #32 (Tarefa 29, NFR1, NFR2): tolerância a falhas, retry/fallback e observabilidade no Notification (spec `014-m3-notification-fault-tolerance`)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Contexto: issue #32, AGENTS.md §3 e §4, requirements (NFR1, NFR2, AM-15, MI-06), código das specs 011 e 013. Resumo: o agente analisou o comportamento atual em falha (qualquer erro ia para a DLQ, entregas falhadas ficavam PENDING para sempre), escreveu a spec 014 com 4 questões; a humana decidiu (retry em processo; 3 colunas novas na tabela 17; `/health` + logs + procedimento em vez de endpoints STAFF; `EMAIL_FAILURE_RATE`) e aprovou; o agente implementou e validou.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Autonomia:** 75%
+- **Tempo humano:** 40 min
 - **Resultado / Erros:** Consumer: erros permanentes (contrato) vão logo para a DLQ; os outros são repetidos após 0,5 s, 2 s e 5 s e só depois vão para a DLQ, com log `ERROR`; ao desligar durante a espera a mensagem volta à fila. Migração 0003 (`delivery_attempts`, `last_delivery_error`, `next_attempt_at`). Pacote `delivery`: envio por canal (in-app; email simulado com `EMAIL_FAILURE_RATE`), registo da falha com backoff (30 s a 10 min), desistência após 5 tentativas, reenvio periódico com reserva atómica (`UPDATE ... RETURNING`) e recuperação de notificações deixadas por um crash. `/health` com `pending_notifications`, `failed_deliveries` e `dlq_messages`; contrato atualizado. Testes unitários e de integração com RabbitMQ (incluindo falha depois do commit → retry → uma só notificação); testes de mutação (retirar a verificação de erro permanente, a reserva ou o limite de tentativas fazem os testes falhar). Simulação com compose dos 5 cenários com resultados em `docs/failure-simulation.md` (Notification em baixo, broker em baixo, falhas de email e reenvio, DLQ e recuperação). Dados_Seed (tabela 17), architecture.md e Plano_Tarefas atualizados. Erros/retrabalho: uma substituição automática alterou o `Scan` errado (corrigido); a imagem `rabbitmq:4.1` sem management falha no arranque nesta máquina (`.erlang.cookie: eacces`), o que parecia um erro de DNS nos testes de integração; os testes passaram a usar o RabbitMQ do compose; dois ficheiros precisaram de `gofmt`.
 - **Evidência:** commit pendente
