@@ -1,2 +1,204 @@
 # OpenAPI contract for the ticketing service: every REST endpoint, request and response. Written and
 # approved before the endpoints are implemented, and used by contract tests.
+openapi: 3.0.3
+info:
+  title: MetroIsJustABus - Ticketing & Occupancy
+  version: 0.1.0
+  description: >
+    Ticket catalogue, idempotent purchase (FR10, NFR3), passenger wallet (FR11) and expiry (FR12).
+    Specs 003, 004 (idempotent validation, FR13, AM-04, AM-05) and 005 (occupancy, FR15-FR17, AM-06, AM-07). Protected endpoints need a Core-issued JWT (HS256, claims sub, role, exp).
+servers:
+  - url: http://localhost:5001
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Same key + same request returns the original result; same key + different request returns 409.
+      schema: { type: string, minLength: 1, maxLength: 128 }
+  schemas:
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: { type: string, example: idempotency_conflict }
+        message: { type: string }
+    TicketType:
+      type: object
+      required: [id, code, name, price_cents, validity_hours, max_journeys, line_restriction_id, conditions]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, example: T1 }
+        name: { type: string, example: Bilhete Simples }
+        price_cents: { type: integer, minimum: 0, example: 150 }
+        validity_hours: { type: integer, minimum: 1, example: 2 }
+        max_journeys: { type: integer, minimum: 1, nullable: true, description: "null = unlimited" }
+        line_restriction_id: { type: string, nullable: true }
+        conditions: { type: string, nullable: true }
+    Ticket:
+      type: object
+      required: [id, ticket_type_id, ticket_type_code, ticket_type_name, price_cents, purchase_timestamp, valid_until, remaining_journeys, status, remaining_seconds]
+      properties:
+        id: { type: string, format: uuid }
+        ticket_type_id: { type: string, format: uuid }
+        ticket_type_code: { type: string }
+        ticket_type_name: { type: string }
+        price_cents: { type: integer, description: Price of the ticket type in cents }
+        purchase_timestamp: { type: string, format: date-time, description: UTC }
+        valid_until: { type: string, format: date-time, description: UTC }
+        remaining_journeys: { type: integer, minimum: 0, nullable: true, description: "null = unlimited" }
+        status: { type: string, enum: [ACTIVE, EXPIRED], description: Computed at read time (FR12) }
+        remaining_seconds: { type: integer, minimum: 0 }
+    Validation:
+      type: object
+      required: [id, ticket_id, trip_instance_id, stop_id, validation_timestamp, status, remaining_journeys, reason, trip_full]
+      properties:
+        id: { type: string, format: uuid }
+        ticket_id: { type: string, format: uuid }
+        trip_instance_id: { type: string }
+        stop_id: { type: string, nullable: true }
+        validation_timestamp: { type: string, format: date-time, description: UTC }
+        status: { type: string, enum: [ACCEPTED, REJECTED, DUPLICATE] }
+        remaining_journeys: { type: integer, nullable: true, description: "Ticket journeys left (null = unlimited)" }
+        reason: { type: string, enum: [EXPIRED, NO_JOURNEYS_LEFT], nullable: true, description: Only for REJECTED (not stored, D9) }
+        trip_full: { type: boolean, description: True when the trip occupancy is FULL (AM-06) }
+    Occupancy:
+      type: object
+      required: [trip_instance_id, current_occupancy, max_capacity, remaining, status, manual_adjustment, updated_at]
+      properties:
+        trip_instance_id: { type: string }
+        current_occupancy: { type: integer, minimum: 0, description: "clamp(accepted validations + manual_adjustment, 0, max_capacity)" }
+        max_capacity: { type: integer, minimum: 1, example: 80 }
+        remaining: { type: integer, minimum: 0 }
+        status: { type: string, enum: [LOW, MEDIUM, FULL], description: "LOW < 50 % <= MEDIUM < 90 % <= FULL (configurable)" }
+        manual_adjustment: { type: integer }
+        updated_at: { type: string, format: date-time, nullable: true, description: null for a trip with no data yet }
+  responses:
+    BadRequest: { description: Invalid body or missing Idempotency-Key, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unauthorized: { description: Missing, invalid or expired token, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Forbidden: { description: Wrong role, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+paths:
+  /health:
+    get:
+      summary: Liveness and database check (NFR7)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { status: { type: string, example: ok } } } } } }
+        "503": { description: Database unavailable }
+  /api/ticket-types:
+    get:
+      summary: List ticket types (public, IN-02)
+      responses:
+        "200": { description: Catalogue, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/TicketType" } } } } }
+  /api/tickets:
+    post:
+      summary: Buy a ticket (PASSENGER, FR10, NFR3)
+      security: [ { bearer: [] } ]
+      parameters: [ { $ref: "#/components/parameters/IdempotencyKey" } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticket_type_id]
+              properties:
+                ticket_type_id: { type: string, format: uuid }
+      responses:
+        "201": { description: Ticket created, content: { application/json: { schema: { $ref: "#/components/schemas/Ticket" } } } }
+        "200": { description: Replay of a request already processed with this key, content: { application/json: { schema: { $ref: "#/components/schemas/Ticket" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: Unknown ticket type, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: Idempotency-Key already used with a different request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/tickets/me:
+    get:
+      summary: The caller's tickets, newest first (PASSENGER, FR11)
+      security: [ { bearer: [] } ]
+      responses:
+        "200": { description: Tickets, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Ticket" } } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/validations:
+    post:
+      summary: Validate a ticket on a trip (STAFF, FR13, NFR3)
+      description: >
+        One transaction checks the ticket, consumes one journey and stores the row. A ticket already
+        ACCEPTED on the same trip is stored as DUPLICATE and consumes nothing (AM-05). The trip is
+        confirmed with Core first (2 s timeout, 3 attempts); when Core is down only trips confirmed
+        before are accepted.
+      security: [ { bearer: [] } ]
+      parameters: [ { $ref: "#/components/parameters/IdempotencyKey" } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticket_id, trip_instance_id]
+              properties:
+                ticket_id: { type: string, format: uuid }
+                trip_instance_id: { type: string }
+                stop_id: { type: string, nullable: true }
+      responses:
+        "201": { description: Validation stored (ACCEPTED, REJECTED or DUPLICATE), content: { application/json: { schema: { $ref: "#/components/schemas/Validation" } } } }
+        "200": { description: Replay of a request already processed with this key, content: { application/json: { schema: { $ref: "#/components/schemas/Validation" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { description: Unknown ticket (nothing stored), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: Idempotency-Key already used with a different request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { description: Core does not know the trip instance (nothing stored), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "503": { description: Core unavailable and trip not confirmed before (nothing stored), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    get:
+      summary: Validation history of a ticket or a trip, newest first (STAFF, FR14)
+      security: [ { bearer: [] } ]
+      parameters:
+        - { name: ticket_id, in: query, schema: { type: string } }
+        - { name: trip_instance_id, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Validations, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Validation" } } } } }
+        "400": { description: Give exactly one of ticket_id or trip_instance_id, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/occupancy:
+    get:
+      summary: Occupancy of several trips (public, FR16)
+      parameters:
+        - { name: trip_instance_id, in: query, required: true, description: 1 to 100 comma-separated ids, schema: { type: string } }
+      responses:
+        "200": { description: One entry per id, in the order asked; unknown trips have zero occupancy and LOW, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Occupancy" } } } } }
+        "400": { description: No ids or more than 100, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /api/occupancy/{trip_instance_id}:
+    get:
+      summary: Occupancy of a trip (public, FR15, FR16)
+      parameters:
+        - { name: trip_instance_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Occupancy (zero and LOW for an unknown trip), content: { application/json: { schema: { $ref: "#/components/schemas/Occupancy" } } } }
+  /api/occupancy/{trip_instance_id}/adjustment:
+    put:
+      summary: Set the manual adjustment of a trip (STAFF, AM-06)
+      security: [ { bearer: [] } ]
+      parameters:
+        - { name: trip_instance_id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [manual_adjustment]
+              properties:
+                manual_adjustment: { type: integer, description: May be negative }
+      responses:
+        "200": { description: Recomputed occupancy, content: { application/json: { schema: { $ref: "#/components/schemas/Occupancy" } } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }

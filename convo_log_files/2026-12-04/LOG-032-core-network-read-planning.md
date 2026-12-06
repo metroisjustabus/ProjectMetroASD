@@ -30,7 +30,15 @@ Iniciar a API pública de linhas, paragens e instâncias de viagem. A primeira p
 - O SQLite do Core tem migrações versionadas e um seed repetível. A verificação confirmou 4 linhas, 42 paragens e 444 templates. O horário inicial de sábado da L1 foi corrigido para 07:00 durante a validação do seed. As coordenadas e distâncias que faltam na fonte ficam a `NULL`.
 - O Core passou `gofmt`, `go vet`, `go test -race -count=1 ./...` e compilou com `CGO_ENABLED=0`. O YAML do OpenAPI foi lido e as seis rotas e referências internas foram verificadas.
 - O teste local com o cliente do PR #51 em `7a29768` confirmou `200` para uma viagem existente e `404` para um ID desconhecido no Core. O Ticketing devolveu, respetivamente, `201 ACCEPTED` e `422 trip_not_found`. A repetição da verificação usou bases novas para evitar reaproveitar chaves de compra do teste anterior.
-- A spec passou para `implementation:done`. Rafael fez o commit da implementação e publicou a branch `feature/M3-core-network-read`. O PR e o CI estão por confirmar.
+- A spec passou para `implementation:done`. Rafael fez o commit da implementação e publicou a branch `feature/M3-core-network-read`.
+
+## Acompanhamento do PR
+
+- O [PR #56](https://github.com/metroisjustabus/ProjectMetroASD/pull/56) foi aberto para `develop`. `quality`, `tests` e `build-and-verify` passaram no [CI em `87bd136`](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/47381973678).
+- Em 2026-12-06, após o merge do #53 (`c84d2d4`), a branch foi atualizada localmente. O conflito no OpenAPI ficou resolvido com uma única rota de consulta de viagens por ID, compatível com o contrato do #51. O índice de IA preserva os registos de `develop` e inclui `LOG-032`.
+- Na versão integrada passaram `gofmt`, `go vet`, `go test -race -count=1 ./...` e os builds do Core e do Ticketing. No Node 20 passaram o lint, os 24 testes e o build da WebApp. A validação do OpenAPI confirmou as seis rotas e as referências internas.
+- Com os dois serviços a correr e bases de dados temporárias, o Core serviu a WebApp e a consulta de viagens respondeu `200` para um ID existente e `404` para um ID desconhecido. No Ticketing, a validação devolveu `201 ACCEPTED`, a repetição devolveu `200` com o mesmo resultado e a viagem desconhecida devolveu `422 trip_not_found`.
+- A execução do CI sobre a versão integrada e a revisão humana ficam pendentes.
 
 ## Referências
 
