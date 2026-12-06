@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
+import TicketStore from "./pages/passenger/TicketStore.jsx";
+import TicketWallet from "./pages/passenger/TicketWallet.jsx";
+import "./App.css";
 
-export default function App() {
+// Simple page switch without a router dependency (spec 006 design).
+const PAGES = [
+  { id: "inicio", label: "Início" },
+  { id: "bilhetes", label: "Bilhetes" },
+  { id: "carteira", label: "Carteira" },
+];
+
+function Home() {
   const [message, setMessage] = useState("Loading...");
   const [health, setHealth] = useState("unknown");
-  const [clicks, setClicks] = useState(0);
 
   useEffect(() => {
     fetch("/api/hello")
@@ -18,42 +27,44 @@ export default function App() {
   }, []);
 
   return (
-    <div style={{ fontFamily: "sans-serif", padding: "2rem", maxWidth: 640 }}>
-      <h1>MetroIsJustABus</h1>
-
-      <div style={{ padding: "1rem", background: "#f0f0f0", borderRadius: 8 }}>
-        <p><strong>Backend says:</strong> {message}</p>
-        <p>
-          <strong>Health:</strong>{" "}
-          <span style={{ color: health === "ok" ? "green" : "red" }}>
-            {health}
-          </span>
-        </p>
-      </div>
-
-      <hr style={{ margin: "1.5rem 0" }} />
-
-      <h2>Prove React is alive</h2>
-      <button
-        onClick={() => setClicks((c) => c + 1)}
-        style={{
-          fontSize: "1rem",
-          padding: "0.5rem 1rem",
-          cursor: "pointer",
-          borderRadius: 6,
-          border: "1px solid #333",
-          background: "#fff",
-        }}
-      >
-        Click me
-      </button>
+    <div className="panel">
       <p>
-        Button clicked <strong>{clicks}</strong> time{clicks === 1 ? "" : "s"}
+        <strong>Backend says:</strong> {message}
       </p>
+      <p>
+        <strong>Health:</strong>{" "}
+        <span style={{ color: health === "ok" ? "green" : "red" }}>{health}</span>
+      </p>
+      <p className="muted">Built at: {new Date(__BUILD_TIME__).toLocaleString()}</p>
+    </div>
+  );
+}
 
-      <p style={{ marginTop: "2rem", fontSize: "0.85rem", color: "#666" }}>
-        Built at: {new Date(__BUILD_TIME__).toLocaleString()}
-      </p>
+export default function App() {
+  const [page, setPage] = useState("inicio");
+
+  return (
+    <div className="app">
+      <header>
+        <h1>MetroIsJustABus</h1>
+        <nav aria-label="Principal">
+          {PAGES.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-current={page === p.id ? "page" : undefined}
+              onClick={() => setPage(p.id)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <main>
+        {page === "inicio" && <Home />}
+        {page === "bilhetes" && <TicketStore onBought={() => setPage("carteira")} />}
+        {page === "carteira" && <TicketWallet />}
+      </main>
     </div>
   );
 }
