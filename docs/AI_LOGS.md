@@ -55,7 +55,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `3aa4f78`, PR #51, `5c36b3f` |
 | [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
 | [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | commit pendente |
-| [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
+| [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | 70% | 60 min | commit pendente |
 
 ---
 
@@ -422,7 +422,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa / Módulo:** Issue #31 (Tarefa 26, NFR6): configurar RabbitMQ e os eventos assíncronos (spec `011-m3-rabbitmq-events`)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Contexto: issue #31, AGENTS.md, `docs/requirements.md` §6, `docs/architecture.md`, `Dados_Seed.md` (tabelas 7–12), código do Ticketing (PRs #50–#52). Resumo: o agente escreveu a spec 011 com 4 questões em aberto; a humana decidiu (reescrever o compose local sem esperar pela tarefa 6, publisher no Ticketing sem ligar aos fluxos, payloads confirmados, sem outbox) e aprovou; o agente implementou e validou.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Autonomia:** 70%
+- **Tempo humano:** 60 min
 - **Resultado / Erros:** Contratos JSON Schema (envelope, base comum das perturbações, 6 eventos) e um exemplo por evento, validados com `jsonschema` incluindo 5 casos negativos. Publishers no Core e Ticketing (envelope com UUID v4, mensagem persistente, confirmação do broker, timeout de 2 s, reconexão no publish seguinte) com tipos de payload e teste de contrato contra os exemplos. Consumer no Notification (validação do envelope, topologia `metro.events` → `notification.events` com DLQ, ack manual, reconexão com backoff 1 s→30 s, `/health` com estado do broker). Compose local reescrito (core, ticketing, notification, RabbitMQ) e Dockerfiles do ticketing e notification. Job de CI `integration-broker` e `go vet -tags=integration`. Validação local: `go test -race` (unitários) e testes de integração com RabbitMQ real nos 3 serviços; simulação do job de CI pela porta publicada; stack completa saudável; evento válido consumido, inválido na DLQ; broker parado → serviços continuam a responder e Notification reporta `disconnected`; broker reiniciado → reconexão automática em ~8 s. Erros/retrabalho: a imagem `rabbitmq:3.13-management` (Debian) falha a arrancar nesta máquina (`.erlang.cookie: eacces`), trocada por `rabbitmq:4.1-management`; um ficheiro de teste precisou de `gofmt`; um teste manual pareceu perder a mensagem da DLQ ao reiniciar o broker, mas era porque a mensagem de teste foi enviada sem o flag persistente (confirmado com uma persistente, que sobreviveu). Limitação aceite e documentada: sem outbox, um evento cujo publish falha com o broker em baixo perde-se.
 - **Evidência:** commit pendente
