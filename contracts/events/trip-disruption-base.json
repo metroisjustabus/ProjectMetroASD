@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trip-disruption-base.json",
+  "title": "Trip disruption base payload",
+  "description": "Fields shared by the four Core disruption events. One event is published per affected trip instance; a LINE, STOP or PERIOD disruption is expanded by Core into one event per trip instance, all with the same disruption_id (AM-09). Column names follow Dados_Seed.",
+  "type": "object",
+  "required": ["disruption_id", "disruption_type", "trip_instance_id", "trip_template_id", "line_id", "service_date", "departure_time", "stop_ids"],
+  "properties": {
+    "disruption_id": { "type": "string", "format": "uuid", "description": "disruptions.id" },
+    "disruption_type": { "type": "string", "enum": ["DELAY", "CANCELLATION", "DIVERSION"], "description": "disruptions.type" },
+    "trip_instance_id": { "type": "string", "format": "uuid", "description": "trip_instances.id (matches TRIP_INSTANCE subscriptions)" },
+    "trip_template_id": { "type": "string", "format": "uuid", "description": "trip_instances.trip_template_id (matches TRIP_TEMPLATE subscriptions)" },
+    "line_id": { "type": "string", "format": "uuid", "description": "trip_templates.line_id (matches LINE subscriptions)" },
+    "service_date": { "type": "string", "format": "date", "description": "trip_instances.date" },
+    "departure_time": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9](:[0-5][0-9])?$", "description": "trip_templates.departure_time (HH:MM or HH:MM:SS)" },
+    "stop_ids": { "type": "array", "items": { "type": "string", "format": "uuid" }, "uniqueItems": true, "description": "Stops of the trip instance (stop_schedules.stop_id), for STOP subscriptions" },
+    "description": { "type": "string", "description": "disruptions.description, shown to passengers" }
+  }
+}
