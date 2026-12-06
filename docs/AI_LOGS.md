@@ -57,7 +57,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | commit `ceb7298` (local, sem push) |
 | [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | 70% | 60 min | commit `1ee3426` (local, sem push) |
 | [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | 75% | 40 min | commit `9e312da` (local, sem push) |
-| [LOG-036](#log-036) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #28: match e deduplicação de notificações (spec 013) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
+| [LOG-036](#log-036) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #28: match e deduplicação de notificações (spec 013) | Claude Code (Opus 5.5) | 75% | 40 min | commit pendente |
 
 ---
 
@@ -450,7 +450,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa / Módulo:** Issue #28 (Tarefa 28, FR20, AM-12, AM-15): match de eventos com passageiros afetados e deduplicação (spec `013-m3-notification-matching`)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Contexto: issue #28, AGENTS.md §4, Dados_Seed (tabela 17 `notifications`), contratos dos eventos (spec 011), store e preferências do Notification (spec 012). Resumo: o agente escreveu a spec 013 com 4 questões; a humana decidiu (tabela `processed_events`; `DisruptionResolved` filtrado pela preferência do tipo original; textos em inglês; FR9 fora até IN-01, com API de leitura incluída) e aprovou; o agente implementou e validou.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Autonomia:** 75%
+- **Tempo humano:** 40 min
 - **Resultado / Erros:** Migração 0002 (`notifications` com `deduplication_key` UNIQUE e CHECKs; `processed_events` com `event_id` como chave primária). Matcher ligado ao consumer: valida o payload, encontra subscritores ativos da linha, paragens, viagem-modelo ou instância, aplica preferências, grava numa só transação o `event_id` e as notificações (`ON CONFLICT DO NOTHING`), entrega (in-app; email simulado por log) e marca `SENT`. Eventos de bilhetes só ficam registados. `GET /api/notifications` (só PASSENGER, só as próprias) e contrato OpenAPI. Testes de domínio, store, matcher e API com `go test -race`: mesmo evento 3 vezes e 20 vezes em concorrência → uma notificação por passageiro; dois eventos da mesma perturbação → uma; payload inválido → nada gravado; preferências e canal respeitados. Teste de integração com RabbitMQ real (mesmo evento publicado duas vezes → uma notificação). Testes de mutação: retirar o UNIQUE da `deduplication_key` ou ignorar as preferências fazem os testes falhar. Execução manual no compose: subscrição, evento publicado duas vezes pela UI de gestão, uma notificação e log "duplicate event ignored". Erros/retrabalho: um teste antigo assumia uma só migração (passou a contar os ficheiros); os testes de integração de pacotes diferentes consumiam a mesma fila em paralelo (CI passa a usar `go test -p 1`); o script de teste manual lia o exemplo em cp1252 e estragou os acentos (corrigido; o serviço guarda UTF-8 corretamente); dois ficheiros precisaram de `gofmt`.
 - **Evidência:** commit pendente
