@@ -54,9 +54,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-024](#log-024) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 22: compra idempotente, carteira e expiração de bilhetes (spec 003) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `161bc13`, PR #50, `118d16b` |
 | [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `3aa4f78`, PR #51, `5c36b3f` |
 | [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
-| [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | commit `ceb7298` (local, sem push) |
-| [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | 70% | 60 min | commit `1ee3426` (local, sem push) |
-| [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | 75% | 40 min | commit `9e312da` (local, sem push) |
+| [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, sem push) |
+| [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | 70% | 60 min | `convo_log_files/2026-12-06/LOG-034-rabbitmq-events.md`; commit `1ee3426` (local, sem push) |
+| [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-035-notification-subscriptions.md`; commit `9e312da` (local, sem push) |
 | [LOG-036](#log-036) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #28: match e deduplicação de notificações (spec 013) | Claude Code (Opus 5.5) | 75% | 40 min | commit pendente |
 
 ---
@@ -414,7 +414,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** 70%
 - **Tempo humano:** 45 min
 - **Resultado / Erros:** Verificado que o trigger de CI para PRs para `main` já tinha sido feito no PR #45 (retirado do âmbito). `services/notification` passou a ter `main.go` mínimo com `GET /health`, teste unitário e Gin no `go.mod`. CI: `quality` dividido em `quality-go` (matriz core/ticketing/notification) e `quality-web`; `tests` passou a matriz com `go test -race` para todos os serviços; `build-and-verify` depende dos três. Dockerfile: `npm install` → `npm ci` com `package-lock.json`. Retrabalho: enquanto o ramo estava por submeter, a `develop` recebeu a implementação do Ticketing (PRs #50–#52), que já tinha `main.go`, testes e passos de CI próprios; o stub `/health` do ticketing foi descartado, os passos de CI do ticketing foram absorvidos pela matriz (mantendo o `-race`), e a spec e o log foram renumerados (003 → 010, LOG-020 → LOG-033) por colisão com números já usados noutros ramos. Verificado pela API do GitHub (2026-12-06) que `develop` e `main` não têm branch protection: exigir os checks antes do merge precisa de um admin. Nota: localmente o gofmt acusa ficheiros por causa de CRLF (`core.autocrlf=true`); no repositório estão em LF e o CI passa.
-- **Evidência:** commit `ceb7298` (local, ainda sem push nem PR)
+- **Evidência:** `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, ainda sem push nem PR)
 
 ### LOG-034
 
@@ -427,7 +427,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** 70%
 - **Tempo humano:** 60 min
 - **Resultado / Erros:** Contratos JSON Schema (envelope, base comum das perturbações, 6 eventos) e um exemplo por evento, validados com `jsonschema` incluindo 5 casos negativos. Publishers no Core e Ticketing (envelope com UUID v4, mensagem persistente, confirmação do broker, timeout de 2 s, reconexão no publish seguinte) com tipos de payload e teste de contrato contra os exemplos. Consumer no Notification (validação do envelope, topologia `metro.events` → `notification.events` com DLQ, ack manual, reconexão com backoff 1 s→30 s, `/health` com estado do broker). Compose local reescrito (core, ticketing, notification, RabbitMQ) e Dockerfiles do ticketing e notification. Job de CI `integration-broker` e `go vet -tags=integration`. Validação local: `go test -race` (unitários) e testes de integração com RabbitMQ real nos 3 serviços; simulação do job de CI pela porta publicada; stack completa saudável; evento válido consumido, inválido na DLQ; broker parado → serviços continuam a responder e Notification reporta `disconnected`; broker reiniciado → reconexão automática em ~8 s. Erros/retrabalho: a imagem `rabbitmq:3.13-management` (Debian) falha a arrancar nesta máquina (`.erlang.cookie: eacces`), trocada por `rabbitmq:4.1-management`; um ficheiro de teste precisou de `gofmt`; um teste manual pareceu perder a mensagem da DLQ ao reiniciar o broker, mas era porque a mensagem de teste foi enviada sem o flag persistente (confirmado com uma persistente, que sobreviveu). Limitação aceite e documentada: sem outbox, um evento cujo publish falha com o broker em baixo perde-se.
-- **Evidência:** commit `1ee3426` (local, ainda sem push nem PR)
+- **Evidência:** `convo_log_files/2026-12-06/LOG-034-rabbitmq-events.md`; commit `1ee3426` (local, ainda sem push nem PR)
 
 ### LOG-035
 
@@ -440,7 +440,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** 75%
 - **Tempo humano:** 40 min
 - **Resultado / Erros:** Contrato `contracts/openapi/notification.yaml`; base de dados SQLite própria com migração 0001 (`subscriptions` com `is_active`/`removed_at` e índice único parcial; `notification_preferences` com `user_id` único); API `GET/POST /api/subscriptions`, `PUT/DELETE /api/subscriptions/{id}`, `GET/PUT /api/preferences`, só PASSENGER, user id só do JWT; `/health` com verificação da base de dados; função `Preferences.Wants` para a #28. Testes de domínio, store e API (401/403, ciclo completo, privacidade entre passageiros, 15 casos de input inválido, 409, preferências, 20 pedidos concorrentes → uma linha) com `go test -race`. Testes de mutação: retirar o filtro de dono na remoção e retirar o índice único fazem os testes falhar. Execução manual no compose com tokens gerados: todos os fluxos com o código esperado e preferências mantidas após reiniciar o contentor. AGENTS.md §3.2 e `docs/architecture.md` atualizados com a decisão Web App → Notification. Erros/retrabalho: um teste de token expirado dependia do relógio real (corrigido para o relógio do teste); dois ficheiros precisaram de `gofmt`; uma edição automática do compose colocou o volume dentro de `ports` (corrigido à mão). Nota: a chave HS256 deve ter ≥ 32 caracteres fora de testes locais (anotado em `.env.example`).
-- **Evidência:** commit `9e312da` (local, ainda sem push nem PR)
+- **Evidência:** `convo_log_files/2026-12-06/LOG-035-notification-subscriptions.md`; commit `9e312da` (local, ainda sem push nem PR)
 
 ### LOG-036
 
