@@ -6,7 +6,7 @@ info:
   version: 0.1.0
   description: >
     Passenger subscriptions (FR18, AM-13) and notification preferences (FR19), spec 012;
-    the passenger's notifications (FR20, AM-12), spec 013.
+    the passenger's notifications (FR20, AM-12), spec 013; failure counts in /health, spec 014.
     Every endpoint except /health needs a Core-issued JWT (HS256, claims sub, role, exp; decision D3
     of spec 003) with role PASSENGER. The user id is always taken from the token, never from the
     request (AGENTS.md section 6). Called directly by the Web App (spec 012, decision 5).
@@ -110,7 +110,7 @@ components:
 paths:
   /health:
     get:
-      summary: Liveness, database and broker state (NFR7)
+      summary: Liveness, database and broker state, and failures needing attention (NFR7, spec 014)
       security: []
       responses:
         "200":
@@ -119,10 +119,19 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [status, broker]
+                required: [status, broker, pending_notifications, failed_deliveries]
                 properties:
                   status: { type: string, enum: [ok] }
                   broker: { type: string, enum: [connected, disconnected, disabled] }
+                  pending_notifications:
+                    type: integer
+                    description: Stored, not delivered yet; retried by the resender.
+                  failed_deliveries:
+                    type: integer
+                    description: Given up after 5 failed deliveries (still visible in-app).
+                  dlq_messages:
+                    type: integer
+                    description: Messages in notification.events.dlq. Omitted when the broker is not reachable.
         "503":
           description: The database does not answer.
           content:

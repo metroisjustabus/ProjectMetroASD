@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/jlduni/projectmetroasd/services/notification/internal/consumer"
+	"github.com/jlduni/projectmetroasd/services/notification/internal/delivery"
 	"github.com/jlduni/projectmetroasd/services/notification/internal/domain"
 	"github.com/jlduni/projectmetroasd/services/notification/internal/store"
 )
@@ -50,7 +51,12 @@ func newFixture(t *testing.T) *fixture {
 	t.Cleanup(func() { st.Close() })
 	logs := &bytes.Buffer{}
 	logger := slog.New(slog.NewJSONHandler(&syncWriter{w: logs}, nil))
-	return &fixture{t: t, store: st, matcher: New(st, logger, func() time.Time { return t0 }), logs: logs}
+	clock := func() time.Time { return t0 }
+	dispatcher := delivery.NewDispatcher(st, map[string]delivery.Sender{
+		domain.ChannelInApp: delivery.InApp{},
+		domain.ChannelEmail: delivery.Email{Logger: logger},
+	}, logger, clock)
+	return &fixture{t: t, store: st, matcher: New(st, dispatcher, logger, clock), logs: logs}
 }
 
 type syncWriter struct {
@@ -256,8 +262,8 @@ func TestInvalidPayloadStoresNothing(t *testing.T) {
 	f := newFixture(t)
 	f.subscribe(alice, domain.TargetLine, lineID)
 	bad := example(t, "TripDelayed", func(_, p map[string]any) { delete(p, "delay_minutes") })
-	if err := f.matcher.Handle(context.Background(), bad); err == nil {
-		t.Fatal("expected an error")
+	if err := f.matcher.Handle(context.Background(), bad); err == nil || !consumer.IsPermanent(err) {
+		t.Fatalf("expected a permanent error (FT-01), got %v", err)
 	}
 	if err := f.matcher.Handle(context.Background(), example(t, "TripDelayed", nil)); err != nil {
 		t.Fatal(err)

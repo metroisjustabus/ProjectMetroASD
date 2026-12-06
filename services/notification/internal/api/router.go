@@ -17,6 +17,8 @@ type Config struct {
 	Logger      *slog.Logger
 	Now         func() time.Time
 	BrokerState func() string // "connected", "disconnected" or "disabled" (spec 011)
+	// DeadLetterCount returns the DLQ depth; ok false when unknown (broker down or disabled).
+	DeadLetterCount func() (count int, ok bool) // spec 014, FT-10
 }
 
 // Server holds the dependencies of the handlers.
@@ -35,6 +37,9 @@ func NewRouter(st *store.Store, cfg Config) *gin.Engine {
 	}
 	if cfg.BrokerState == nil {
 		cfg.BrokerState = func() string { return "disabled" }
+	}
+	if cfg.DeadLetterCount == nil {
+		cfg.DeadLetterCount = func() (int, bool) { return 0, false }
 	}
 	s := &Server{store: st, cfg: cfg}
 
@@ -59,7 +64,9 @@ func NewRouter(st *store.Store, cfg Config) *gin.Engine {
 }
 
 // health answers 503 if the database does not answer, otherwise 200 with the broker state, which
-// is informational only: a broker outage never makes the service look dead (NFR1, NFR7).
+// is informational only: a broker outage never makes the service look dead (NFR1, NFR7). It also
+// shows what needs attention (spec 014, FT-10): notifications waiting for delivery, deliveries
+// given up and, when the broker is reachable, messages in the DLQ.
 func (s *Server) health(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
 	defer cancel()
@@ -67,7 +74,17 @@ func (s *Server) health(c *gin.Context) {
 		c.JSON(http.StatusServiceUnavailable, gin.H{"status": "unavailable"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"status": "ok", "broker": s.cfg.BrokerState()})
+	pending, givenUp, err := s.store.DeliveryCounts(ctx)
+	if err != nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"status": "unavailable"})
+		return
+	}
+	body := gin.H{"status": "ok", "broker": s.cfg.BrokerState(),
+		"pending_notifications": pending, "failed_deliveries": givenUp}
+	if n, ok := s.cfg.DeadLetterCount(); ok {
+		body["dlq_messages"] = n
+	}
+	c.JSON(http.StatusOK, body)
 }
 
 func writeError(c *gin.Context, status int, code, message string) {

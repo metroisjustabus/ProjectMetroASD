@@ -133,6 +133,23 @@ Ticket events are only recorded in `processed_events`: notifications about ticke
 decision IN-01. Integration tests of different packages share the real queues, so CI runs them
 with `go test -p 1`.
 
+### Failure handling (spec 014)
+
+| Failure | What happens |
+|---|---|
+| Invalid event (breaks the contract) | DLQ at once, `ERROR` log with `event_id` and reason |
+| Temporary handler error (e.g. database) | Retried after 0.5 s, 2 s, 5 s; then DLQ. While retrying, the next messages wait (one at a time). On shutdown during a wait the message is requeued, not dead-lettered |
+| Email delivery fails | Notification stays `PENDING` but is visible in-app (fallback). The resender (every 30 s) retries after 30 s, 1, 2, 4 min; after 5 failures `ERROR` "delivery given up" |
+| Crash between storing and delivering | New notifications are leased to the matcher for 60 s; after that the resender delivers them |
+| Broker down | Consumer reconnects (spec 011); `/health` 200 `disconnected`; REST API and resender keep working |
+| Notification down | Events wait in `notification.events`; the other services are not affected |
+
+Retries never duplicate effects: event and notification deduplication (spec 013) make every
+retry safe, and the resender claims notifications with one `UPDATE ... RETURNING`, so two workers
+never send the same one. `/health` adds `pending_notifications`, `failed_deliveries` and
+`dlq_messages`. `EMAIL_FAILURE_RATE` (0–1) makes the simulated email fail on purpose.
+Simulations and the DLQ recovery procedure: `docs/failure-simulation.md`.
+
 ### `web/`
 
 Owns no data. `src/pages/passenger/` and `src/pages/staff/` hold the UI; `src/api/` has one
@@ -165,7 +182,7 @@ network pages keep working.
 | `services/core/` | Contains the existing skeleton (`/health`, `/api/hello`) and its tests, moved from `backend/` |
 | `web/` | Contains the existing React app, moved from `frontend/` |
 | `services/ticketing/` | Purchase, validation and occupancy implemented (specs 003–005, PRs #50–#52). Checked by CI |
-| `services/notification/` | `GET /health` (spec 010), the event consumer (spec 011), the subscriptions and preferences API with its own SQLite database (spec 012), and matching, deduplication and `GET /api/notifications` (spec 013). Checked by CI |
+| `services/notification/` | `GET /health` (spec 010), the event consumer (spec 011), the subscriptions and preferences API with its own SQLite database (spec 012), matching, deduplication and `GET /api/notifications` (spec 013), and retries, resending and failure counts (spec 014). Checked by CI |
 | Events | Contracts, publishers in Core and Ticketing (not yet called by any business flow) and the Notification consumer (spec 011). Integration tests run in the CI job `integration-broker` |
 | `deploy/docker-compose.prod.yml` | Placeholder only |
 | Images | CI/CD still build **one image**: the root `Dockerfile` (Core + web app). `services/ticketing/Dockerfile` and `services/notification/Dockerfile` exist (spec 011) and are used by the local compose; `services/core/Dockerfile` is still a placeholder |

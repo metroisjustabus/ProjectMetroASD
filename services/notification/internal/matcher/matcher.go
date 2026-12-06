@@ -13,29 +13,34 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jlduni/projectmetroasd/services/notification/internal/consumer"
+	"github.com/jlduni/projectmetroasd/services/notification/internal/delivery"
 	"github.com/jlduni/projectmetroasd/services/notification/internal/domain"
 	"github.com/jlduni/projectmetroasd/services/notification/internal/store"
 )
 
 // Matcher implements consumer.Handler.
 type Matcher struct {
-	store  *store.Store
-	logger *slog.Logger
-	now    func() time.Time
+	store      *store.Store
+	dispatcher *delivery.Dispatcher
+	logger     *slog.Logger
+	now        func() time.Time
 }
 
-// New creates a Matcher. now may be nil (time.Now).
-func New(st *store.Store, logger *slog.Logger, now func() time.Time) *Matcher {
+// New creates a Matcher that hands new notifications to the dispatcher (spec 014). now may be nil
+// (time.Now).
+func New(st *store.Store, dispatcher *delivery.Dispatcher, logger *slog.Logger, now func() time.Time) *Matcher {
 	if now == nil {
 		now = time.Now
 	}
-	return &Matcher{store: st, logger: logger, now: now}
+	return &Matcher{store: st, dispatcher: dispatcher, logger: logger, now: now}
 }
 
 var _ consumer.Handler = (*Matcher)(nil)
 
-// Handle processes one event. Returning an error sends it to the DLQ (spec 011); nothing is
-// half-stored, because all writes for an event happen in one transaction.
+// Handle processes one event. A payload that breaks the contract is a permanent error (→ DLQ at
+// once); any other error is retried by the consumer (spec 014, FT-01, FT-02). Nothing is
+// half-stored, because all writes for an event happen in one transaction, so a retry is safe
+// (FT-04).
 func (m *Matcher) Handle(ctx context.Context, env consumer.Envelope) error {
 	log := m.logger.With("event_id", env.EventID, "event_type", env.EventType)
 	if !domain.IsDisruptionEvent(env.EventType) {
@@ -51,7 +56,7 @@ func (m *Matcher) Handle(ctx context.Context, env consumer.Envelope) error {
 
 	ev, err := domain.ParseDisruptionEvent(env.EventType, env.Payload)
 	if err != nil {
-		return err
+		return consumer.Permanent(err)
 	}
 	p := ev.Payload
 	users, err := m.store.FindSubscribers(ctx, store.Targets{
@@ -96,25 +101,11 @@ func (m *Matcher) Handle(ctx context.Context, env consumer.Envelope) error {
 		return nil
 	}
 
-	m.deliver(ctx, log, stored)
+	// Delivery failures do not fail the event: the notifications are stored and the resender
+	// retries them (FT-06).
+	m.dispatcher.Deliver(ctx, stored)
 	log.Info("event processed", "disruption_id", p.DisruptionID, "subscribers", len(users),
 		"skipped_by_preferences", skipped, "notified", len(stored),
 		"already_notified", len(notifications)-len(stored))
 	return nil
-}
-
-// deliver simulates delivery (MI-06): in-app notifications are already visible once stored; email
-// is a structured log line. Then they are marked SENT. A failure here leaves them PENDING; nothing
-// is lost (#32 adds resending).
-func (m *Matcher) deliver(ctx context.Context, log *slog.Logger, notifications []domain.Notification) {
-	ids := make([]string, 0, len(notifications))
-	for _, n := range notifications {
-		if n.Channel == domain.ChannelEmail {
-			log.Info("email sent (simulated)", "notification_id", n.ID, "user_id", n.UserID, "title", n.Title)
-		}
-		ids = append(ids, n.ID)
-	}
-	if err := m.store.MarkSent(ctx, ids); err != nil {
-		log.Error("could not mark notifications as sent; they stay PENDING", "error", err.Error())
-	}
 }

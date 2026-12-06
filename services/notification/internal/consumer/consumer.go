@@ -19,8 +19,9 @@ const (
 	DeadLetterQueue    = "notification.events.dlq"
 )
 
-// Handler processes one valid event. Returning an error sends the message to the DLQ; #32 adds
-// bounded retries before that.
+// Handler processes one valid event. A returned error is retried (Config.RetryDelays) unless it is
+// Permanent; when the retries run out, or for a permanent error, the message goes to the DLQ
+// (spec 014, FT-01, FT-02).
 type Handler interface {
 	Handle(ctx context.Context, env Envelope) error
 }
@@ -30,6 +31,26 @@ type HandlerFunc func(ctx context.Context, env Envelope) error
 
 // Handle calls f.
 func (f HandlerFunc) Handle(ctx context.Context, env Envelope) error { return f(ctx, env) }
+
+// permanentError marks an error that a retry cannot fix (e.g. a payload that breaks the contract).
+type permanentError struct{ err error }
+
+func (p permanentError) Error() string { return p.err.Error() }
+func (p permanentError) Unwrap() error { return p.err }
+
+// Permanent wraps err so the consumer sends the message to the DLQ without retrying (FT-01).
+func Permanent(err error) error {
+	if err == nil {
+		return nil
+	}
+	return permanentError{err: err}
+}
+
+// IsPermanent reports whether err, or an error it wraps, was marked with Permanent.
+func IsPermanent(err error) bool {
+	var p permanentError
+	return errors.As(err, &p)
+}
 
 // LogHandler only logs the event. It is the handler until #28 adds matching and notifications.
 func LogHandler(logger *slog.Logger) Handler {
@@ -46,11 +67,14 @@ type Config struct {
 	Prefetch    int
 	DialTimeout time.Duration
 	MaxBackoff  time.Duration
+	// RetryDelays are the waits before each retry of a temporary handler error (FT-02).
+	RetryDelays []time.Duration
 }
 
 // DefaultConfig returns the settings from the spec 011 design for the given broker URL.
 func DefaultConfig(url string) Config {
-	return Config{URL: url, Prefetch: 10, DialTimeout: 5 * time.Second, MaxBackoff: 30 * time.Second}
+	return Config{URL: url, Prefetch: 10, DialTimeout: 5 * time.Second, MaxBackoff: 30 * time.Second,
+		RetryDelays: []time.Duration{500 * time.Millisecond, 2 * time.Second, 5 * time.Second}}
 }
 
 // Broker states reported by /health.
@@ -66,6 +90,7 @@ type Consumer struct {
 	handler   Handler
 	logger    *slog.Logger
 	connected atomic.Bool
+	conn      atomic.Pointer[amqp.Connection]
 }
 
 // New creates a consumer. Call Run to start it.
@@ -150,6 +175,8 @@ func (c *Consumer) runOnce(ctx context.Context) (bool, error) {
 	}
 	closed := conn.NotifyClose(make(chan *amqp.Error, 1))
 
+	c.conn.Store(conn)
+	defer c.conn.Store(nil)
 	c.connected.Store(true)
 	c.logger.Info("connected to broker", "queue", Queue)
 
@@ -177,8 +204,10 @@ type delivery interface {
 	Nack(multiple, requeue bool) error
 }
 
-// process handles one message: valid → handler → ack; invalid or handler error → nack without
-// requeue, so RabbitMQ moves it to the DLQ (EV-04).
+// process handles one message: valid → handler → ack; invalid, permanent handler error or retries
+// exhausted → nack without requeue, so RabbitMQ moves it to the DLQ (EV-04, FT-01, FT-02).
+// Messages are handled one at a time, so while a temporary error is being retried (at most
+// 7.5 s with the default delays) the next messages wait in the queue.
 func (c *Consumer) process(ctx context.Context, d amqp.Delivery) {
 	c.handle(ctx, d.Body, d.MessageId, &d)
 }
@@ -191,10 +220,33 @@ func (c *Consumer) handle(ctx context.Context, body []byte, messageID string, d 
 		return
 	}
 	log := c.logger.With("event_id", env.EventID, "event_type", env.EventType)
-	if err := c.handler.Handle(ctx, env); err != nil {
-		log.Error("event handler failed, sent to DLQ", "reason", err.Error())
-		c.nack(d, messageID)
-		return
+	for attempt := 1; ; attempt++ {
+		err := c.handler.Handle(ctx, env)
+		if err == nil {
+			break
+		}
+		if IsPermanent(err) {
+			log.Error("event handler failed permanently, sent to DLQ", "reason", err.Error(), "attempts", attempt)
+			c.nack(d, messageID)
+			return
+		}
+		if attempt > len(c.cfg.RetryDelays) {
+			log.Error("event handler failed after retries, sent to DLQ", "reason", err.Error(), "attempts", attempt)
+			c.nack(d, messageID)
+			return
+		}
+		wait := c.cfg.RetryDelays[attempt-1]
+		log.Warn("event handler failed, will retry", "reason", err.Error(), "attempt", attempt, "retry_in", wait.String())
+		select {
+		case <-ctx.Done():
+			// Shutting down: give the message back to the queue instead of the DLQ (FT-03).
+			log.Info("stopping while retrying, event returned to the queue")
+			if err := d.Nack(false, true); err != nil {
+				log.Error("requeue failed, event will be redelivered", "error", err.Error())
+			}
+			return
+		case <-time.After(wait):
+		}
 	}
 	if err := d.Ack(false); err != nil {
 		// The broker will redeliver it; consumers are idempotent by event_id (#28).
@@ -206,6 +258,25 @@ func (c *Consumer) nack(d delivery, messageID string) {
 	if err := d.Nack(false, false); err != nil {
 		c.logger.Error("nack failed, event will be redelivered", "message_id", messageID, "error", err.Error())
 	}
+}
+
+// DeadLetterCount returns the number of messages waiting in the DLQ, read from the broker; ok is
+// false when there is no connection (FT-10).
+func (c *Consumer) DeadLetterCount() (count int, ok bool) {
+	conn := c.conn.Load()
+	if conn == nil || conn.IsClosed() {
+		return 0, false
+	}
+	ch, err := conn.Channel()
+	if err != nil {
+		return 0, false
+	}
+	defer ch.Close()
+	q, err := ch.QueueDeclarePassive(DeadLetterQueue, true, false, false, false, nil)
+	if err != nil {
+		return 0, false
+	}
+	return q.Messages, true
 }
 
 // DeclareTopology declares the exchange, the Notification queue with its dead-letter route, and

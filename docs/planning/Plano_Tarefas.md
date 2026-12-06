@@ -30,7 +30,7 @@
 | 26 | M3 - Notifications | NFR6 | Configurar Message Broker (RabbitMQ) e envio assíncrono de Eventos | Sofia | 2026-11-21 | 2026-11-23 | Em Progresso | Alta |
 | 27 | M3 - Notifications | FR18, FR19 | Serviço de 'subscriptions' e 'notification_preferences' | Sofia | 2026-11-24 | 2026-11-26 | Em Progresso | Média |
 | 28 | M3 - Notifications | FR9, FR20 | Lógica de Match & Deduplicação em 'notifications' para Passageiros Afetados | Sofia | 2026-11-27 | 2026-11-30 | Em Progresso | Alta |
-| 29 | M3 - Notifications | NFR1, NFR2 | Implementar fallback, tolerância a falhas e isolamento no serviço | — | 2026-12-01 | 2026-12-03 | Não Iniciado | Alta |
+| 29 | M3 - Notifications | NFR1, NFR2 | Implementar fallback, tolerância a falhas e isolamento no serviço | Sofia | 2026-12-01 | 2026-12-03 | Em Progresso | Alta |
 | 30 | M3 - Ops & Infra | DEPLOY | Configurar Ambiente de Produção (Estratégia: Rolling, Blue/Green ou Canary) | — | 2026-12-04 | 2026-12-06 | Não Iniciado | Alta |
 | 31 | M3 - Ops & Infra | NFR7 | Implementar Logs Centralizados e Status de Health/Observabilidade | — | 2026-12-05 | 2026-12-07 | Não Iniciado | Alta |
 | 32 | M3 - Docs & IA | PROCESS | Documentar Arquitetura, Traceability e Processos CI/CD no Relatório | — | 2026-12-06 | 2026-12-08 | Não Iniciado | Alta |
@@ -61,3 +61,4 @@
 | 26 | Em Progresso | Issue #31, spec 011: contratos dos eventos, RabbitMQ no compose local, publishers no Core e Ticketing, consumer no Notification, testes de integração no CI. Implementado e validado localmente; falta PR e CI no GitHub |
 | 27 | Em Progresso | Issue #30, spec 012: base de dados do Notification, API de subscrições e preferências (JWT PASSENGER), contrato OpenAPI. Implementado e validado localmente; falta PR e CI no GitHub |
 | 28 | Em Progresso | Issue #28, spec 013: match de eventos de perturbação com subscrições e preferências, deduplicação por `event_id` e `deduplication_key`, `GET /api/notifications`. FR9 (bilhetes) fica para depois da decisão IN-01. Implementado e validado localmente; falta PR e CI no GitHub |
+| 29 | Em Progresso | Issue #32, spec 014: retries no consumer antes da DLQ, reenvio de notificações `PENDING` (in-app como fallback), contagens no `/health`, simulações de falha em `docs/failure-simulation.md`. Implementado e validado localmente; falta PR e CI no GitHub |
