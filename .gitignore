@@ -2,3 +2,8 @@ vault.txt
 web/node_modules/
 web/dist/
 deploy/.env
+
+# Local SQLite databases of the services (AGENTS.md section 3.1: one file per service, never committed)
+*.db
+*.db-wal
+*.db-shm

@@ -1,272 +1,113 @@
 package api
 
 import (
-	"context"
 	"encoding/json"
-	"errors"
-	"io"
-	"log/slog"
-	"net/http"
-	"net/http/httptest"
+	"strings"
 	"testing"
 
-	"github.com/gin-gonic/gin"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/domain"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/store"
 )
 
-type failingOccupancyStore struct {
-	err error
-}
-
-func (f failingOccupancyStore) GetTripOccupancy(context.Context, string) (store.TripOccupancy, error) {
-	return store.TripOccupancy{}, f.err
-}
-
-func discardLogger() *slog.Logger {
-	return slog.New(slog.NewTextHandler(io.Discard, nil))
-}
-
-func TestHealthEndpoint(t *testing.T) {
-	gin.SetMode(gin.TestMode)
-	router, err := NewRouter(store.NewMemoryOccupancyStore(), domain.DefaultOccupancyThresholds(), discardLogger())
-	if err != nil {
-		t.Fatalf("NewRouter unexpected error: %v", err)
+func TestOccupancyEndpoints(t *testing.T) {
+	e, _, id := newValidationEnv(t)
+	w := e.do("GET", "/api/occupancy/trip-1", "", "", "")
+	var o map[string]any
+	json.Unmarshal(w.Body.Bytes(), &o)
+	if w.Code != 200 || o["current_occupancy"] != float64(0) || o["status"] != "LOW" || o["updated_at"] != nil ||
+		o["tripInstanceId"] != "trip-1" || o["currentOccupancy"] != float64(0) || o["maxCapacity"] != float64(80) ||
+		o["occupancyPercentage"] != float64(0) || o["capacityStatus"] != "LOW" {
+		t.Fatalf("unknown trip: %d %s", w.Code, w.Body)
 	}
 
-	recorder := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "/health", nil)
-	router.ServeHTTP(recorder, req)
-
-	if recorder.Code != http.StatusOK {
-		t.Fatalf("status = %d, want %d", recorder.Code, http.StatusOK)
+	if w := e.do("PUT", "/api/occupancy/trip-1/adjustment", passenger(t, "user-a"), "", `{"manual_adjustment":5}`); w.Code != 403 {
+		t.Fatalf("passenger adjustment: want 403, got %d", w.Code)
+	}
+	if w := e.do("PUT", "/api/occupancy/trip-1/adjustment", "", "", `{"manual_adjustment":5}`); w.Code != 401 {
+		t.Fatalf("anonymous adjustment: want 401, got %d", w.Code)
+	}
+	if w := e.do("PUT", "/api/occupancy/trip-1/adjustment", staff(t), "", `{}`); w.Code != 400 {
+		t.Fatalf("missing value: want 400, got %d", w.Code)
+	}
+	w = e.do("PUT", "/api/occupancy/trip-1/adjustment", staff(t), "", `{"manual_adjustment":71}`)
+	json.Unmarshal(w.Body.Bytes(), &o)
+	if w.Code != 200 || o["current_occupancy"] != float64(71) || o["status"] != "MEDIUM" || o["remaining"] != float64(9) ||
+		o["occupancyPercentage"] != float64(88) || o["capacityStatus"] != "MEDIUM" {
+		t.Fatalf("adjustment: %d %s", w.Code, w.Body)
 	}
 
-	var body struct {
-		Status string `json:"status"`
-	}
-	if err := json.NewDecoder(recorder.Body).Decode(&body); err != nil {
-		t.Fatalf("decode response: %v", err)
-	}
-	if body.Status != "ok" {
-		t.Errorf("status = %q, want %q", body.Status, "ok")
-	}
-}
-
-func TestGetTripOccupancySuccess(t *testing.T) {
-	gin.SetMode(gin.TestMode)
-
-	occupancyStore := store.NewMemoryOccupancyStore(
-		store.TripOccupancy{
-			TripInstanceID:   "trip-2026-12-02-L12-0805",
-			CurrentOccupancy: 46,
-			MaxCapacity:      50,
-		},
-		store.TripOccupancy{
-			TripInstanceID:   "trip-low",
-			CurrentOccupancy: 10,
-			MaxCapacity:      50,
-		},
-		store.TripOccupancy{
-			TripInstanceID:   "trip-medium",
-			CurrentOccupancy: 55,
-			MaxCapacity:      80,
-		},
-		store.TripOccupancy{
-			TripInstanceID:   "trip-zero-cap",
-			CurrentOccupancy: 0,
-			MaxCapacity:      0,
-		},
-	)
-
-	router, err := NewRouter(occupancyStore, domain.DefaultOccupancyThresholds(), discardLogger())
-	if err != nil {
-		t.Fatalf("NewRouter unexpected error: %v", err)
+	v := e.do("POST", "/api/validations", staff(t), "k1", validationBody(id, "trip-1"))
+	json.Unmarshal(v.Body.Bytes(), &o)
+	if o["status"] != "ACCEPTED" || o["trip_full"] != true {
+		t.Fatalf("72/80 must be FULL and still accepted: %s", v.Body)
 	}
 
-	tests := []struct {
-		name     string
-		tripID   string
-		wantBody OccupancyResponse
-	}{
-		{
-			name:   "design example full capacity",
-			tripID: "trip-2026-12-02-L12-0805",
-			wantBody: OccupancyResponse{
-				TripInstanceID:      "trip-2026-12-02-L12-0805",
-				CurrentOccupancy:    46,
-				MaxCapacity:         50,
-				OccupancyPercentage: 92,
-				CapacityStatus:      domain.CapacityFull,
-			},
-		},
-		{
-			name:   "low capacity",
-			tripID: "trip-low",
-			wantBody: OccupancyResponse{
-				TripInstanceID:      "trip-low",
-				CurrentOccupancy:    10,
-				MaxCapacity:         50,
-				OccupancyPercentage: 20,
-				CapacityStatus:      domain.CapacityLow,
-			},
-		},
-		{
-			name:   "medium capacity",
-			tripID: "trip-medium",
-			wantBody: OccupancyResponse{
-				TripInstanceID:      "trip-medium",
-				CurrentOccupancy:    55,
-				MaxCapacity:         80,
-				OccupancyPercentage: 68,
-				CapacityStatus:      domain.CapacityMedium,
-			},
-		},
-		{
-			name:   "zero capacity returns UNAVAILABLE",
-			tripID: "trip-zero-cap",
-			wantBody: OccupancyResponse{
-				TripInstanceID:      "trip-zero-cap",
-				CurrentOccupancy:    0,
-				MaxCapacity:         0,
-				OccupancyPercentage: 0,
-				CapacityStatus:      domain.CapacityUnavailable,
-			},
-		},
+	w = e.do("GET", "/api/occupancy/trip-1", "", "", "")
+	json.Unmarshal(w.Body.Bytes(), &o)
+	if w.Code != 200 || o["currentOccupancy"] != float64(72) || o["occupancyPercentage"] != float64(90) || o["capacityStatus"] != "FULL" {
+		t.Fatalf("full trip GET: %d %s", w.Code, w.Body)
 	}
 
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			recorder := httptest.NewRecorder()
-			req := httptest.NewRequest(http.MethodGet, "/api/occupancy/"+tc.tripID, nil)
-			router.ServeHTTP(recorder, req)
-
-			if recorder.Code != http.StatusOK {
-				t.Fatalf("status = %d, want %d (body=%s)", recorder.Code, http.StatusOK, recorder.Body.String())
-			}
-
-			rawBytes := recorder.Body.Bytes()
-			var rawMap map[string]any
-			if err := json.Unmarshal(rawBytes, &rawMap); err != nil {
-				t.Fatalf("unmarshal raw map: %v", err)
-			}
-			for _, key := range []string{"tripInstanceId", "currentOccupancy", "maxCapacity", "occupancyPercentage", "capacityStatus"} {
-				if _, ok := rawMap[key]; !ok {
-					t.Errorf("missing expected JSON field %q in %s", key, string(rawBytes))
-				}
-			}
-
-			var got OccupancyResponse
-			if err := json.Unmarshal(rawBytes, &got); err != nil {
-				t.Fatalf("unmarshal OccupancyResponse: %v", err)
-			}
-			if got != tc.wantBody {
-				t.Errorf("got %+v, want %+v", got, tc.wantBody)
-			}
-		})
+	w = e.do("GET", "/api/occupancy?trip_instance_id=trip-1,trip-2", "", "", "")
+	var list []map[string]any
+	json.Unmarshal(w.Body.Bytes(), &list)
+	if w.Code != 200 || len(list) != 2 || list[0]["status"] != "FULL" || list[1]["current_occupancy"] != float64(0) {
+		t.Fatalf("batch: %d %s", w.Code, w.Body)
+	}
+	if w := e.do("GET", "/api/occupancy?trip_instance_id=", "", "", ""); w.Code != 400 {
+		t.Fatalf("empty list: want 400, got %d", w.Code)
+	}
+	ids := strings.TrimSuffix(strings.Repeat("t,", 101), ",")
+	if w := e.do("GET", "/api/occupancy?trip_instance_id="+ids, "", "", ""); w.Code != 400 {
+		t.Fatalf("101 ids: want 400, got %d", w.Code)
 	}
 }
 
-func TestGetTripOccupancyCustomThresholds(t *testing.T) {
-	gin.SetMode(gin.TestMode)
-
-	occupancyStore := store.NewMemoryOccupancyStore(store.TripOccupancy{
-		TripInstanceID:   "trip-custom",
-		CurrentOccupancy: 35,
-		MaxCapacity:      100,
-	})
-	thresholds := domain.OccupancyThresholds{MediumPercent: 30, FullPercent: 75}
-
-	router, err := NewRouter(occupancyStore, thresholds, discardLogger())
-	if err != nil {
-		t.Fatalf("NewRouter unexpected error: %v", err)
-	}
-
-	recorder := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "/api/occupancy/trip-custom", nil)
-	router.ServeHTTP(recorder, req)
-
-	if recorder.Code != http.StatusOK {
-		t.Fatalf("status = %d, want %d", recorder.Code, http.StatusOK)
-	}
-
-	var got OccupancyResponse
-	if err := json.NewDecoder(recorder.Body).Decode(&got); err != nil {
-		t.Fatalf("decode response: %v", err)
-	}
-	if got.CapacityStatus != domain.CapacityMedium {
-		t.Errorf("CapacityStatus = %q, want %q", got.CapacityStatus, domain.CapacityMedium)
-	}
-}
-
-func TestGetTripOccupancyErrors(t *testing.T) {
-	gin.SetMode(gin.TestMode)
-
-	t.Run("returns 404 when trip instance does not exist", func(t *testing.T) {
-		router, err := NewRouter(store.NewMemoryOccupancyStore(), domain.DefaultOccupancyThresholds(), discardLogger())
-		if err != nil {
-			t.Fatalf("NewRouter unexpected error: %v", err)
-		}
-
-		recorder := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/api/occupancy/unknown-trip", nil)
-		router.ServeHTTP(recorder, req)
-
-		if recorder.Code != http.StatusNotFound {
-			t.Fatalf("status = %d, want %d", recorder.Code, http.StatusNotFound)
-		}
-
-		var body ErrorResponse
-		if err := json.NewDecoder(recorder.Body).Decode(&body); err != nil {
-			t.Fatalf("decode error response: %v", err)
-		}
-		if body.Error == "" {
-			t.Error("expected non-empty error message")
-		}
+func TestGetTripOccupancyLiveTrackingContract(t *testing.T) {
+	e := newEnv(t)
+	e.store.SetOccupancyConfig(store.OccupancyConfig{
+		DefaultMaxCapacity: 100,
+		Thresholds:         domain.Thresholds{MediumPct: 30, FullPct: 75},
 	})
 
-	t.Run("returns 400 when tripInstanceId is blank", func(t *testing.T) {
-		router, err := NewRouter(store.NewMemoryOccupancyStore(), domain.DefaultOccupancyThresholds(), discardLogger())
-		if err != nil {
-			t.Fatalf("NewRouter unexpected error: %v", err)
-		}
+	if w := e.do("PUT", "/api/occupancy/trip-custom/adjustment", staff(t), "", `{"manual_adjustment":35}`); w.Code != 200 {
+		t.Fatalf("adjustment status = %d: %s", w.Code, w.Body)
+	}
 
-		recorder := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/api/occupancy/%20", nil)
-		router.ServeHTTP(recorder, req)
-
-		if recorder.Code != http.StatusBadRequest {
-			t.Fatalf("status = %d, want %d", recorder.Code, http.StatusBadRequest)
+	w := e.do("GET", "/api/occupancy/trip-custom", "", "", "")
+	if w.Code != 200 {
+		t.Fatalf("status = %d, want 200 (%s)", w.Code, w.Body)
+	}
+	var raw map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &raw); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	for _, key := range []string{"tripInstanceId", "currentOccupancy", "maxCapacity", "occupancyPercentage", "capacityStatus"} {
+		if _, ok := raw[key]; !ok {
+			t.Errorf("missing expected camelCase field %q in %s", key, w.Body.String())
 		}
+	}
+	if raw["capacityStatus"] != "MEDIUM" || raw["occupancyPercentage"] != float64(35) {
+		t.Fatalf("unexpected custom threshold response: %s", w.Body.String())
+	}
+
+	if w := e.do("GET", "/api/occupancy/%20", "", "", ""); w.Code != 400 {
+		t.Fatalf("blank trip_instance_id: want 400, got %d", w.Code)
+	}
+
+	// Zero-capacity guard degrades to UNAVAILABLE without dividing by zero.
+	e.store.SetOccupancyConfig(store.OccupancyConfig{
+		DefaultMaxCapacity: 0,
+		Thresholds:         domain.DefaultThresholds,
 	})
-
-	t.Run("returns 500 on unexpected store failure", func(t *testing.T) {
-		router, err := NewRouter(failingOccupancyStore{err: errors.New("db connection failed")}, domain.DefaultOccupancyThresholds(), discardLogger())
-		if err != nil {
-			t.Fatalf("NewRouter unexpected error: %v", err)
-		}
-
-		recorder := httptest.NewRecorder()
-		req := httptest.NewRequest(http.MethodGet, "/api/occupancy/trip-1", nil)
-		router.ServeHTTP(recorder, req)
-
-		if recorder.Code != http.StatusInternalServerError {
-			t.Fatalf("status = %d, want %d", recorder.Code, http.StatusInternalServerError)
-		}
-	})
-}
-
-func TestNewRouterValidation(t *testing.T) {
-	t.Run("rejects nil store", func(t *testing.T) {
-		if _, err := NewRouter(nil, domain.DefaultOccupancyThresholds(), discardLogger()); err == nil {
-			t.Fatal("expected error for nil store, got nil")
-		}
-	})
-
-	t.Run("rejects invalid thresholds", func(t *testing.T) {
-		invalid := domain.OccupancyThresholds{MediumPercent: 90, FullPercent: 50}
-		if _, err := NewRouter(store.NewMemoryOccupancyStore(), invalid, discardLogger()); err == nil {
-			t.Fatal("expected error for invalid thresholds, got nil")
-		}
-	})
+	w = e.do("GET", "/api/occupancy/trip-zero-cap", "", "", "")
+	if w.Code != 200 {
+		t.Fatalf("zero-capacity status = %d: %s", w.Code, w.Body)
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &raw); err != nil {
+		t.Fatalf("unmarshal zero-cap: %v", err)
+	}
+	if raw["capacityStatus"] != "UNAVAILABLE" || raw["occupancyPercentage"] != float64(0) {
+		t.Fatalf("zero-capacity guard failed: %s", w.Body.String())
+	}
 }

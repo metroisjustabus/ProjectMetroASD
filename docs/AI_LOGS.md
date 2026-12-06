@@ -48,13 +48,20 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `b738c52`, PR #15 |
 | [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
 | [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
-| [LOG-020](#log-020) | 2026-12-03 | JLDuni | Governance / SDD | T1 da spec 003 (`003-m3-live-tracking-ui`): inicializar `prompt-log.md` e alinhar `.status` | Antigravity (Gemini) | 90% | POR COMPLETAR | `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
-| [LOG-021](#log-021) | 2026-12-03 | JLDuni | Ticketing / Domain | T2 da spec 003 (`FR16`, `AM-07`): calculadora configurável de capacidade e testes unitários | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/domain/occupancy.go`; commit pendente |
-| [LOG-022](#log-022) | 2026-12-03 | JLDuni | Ticketing / API | T3 da spec 003 (`FR16`, `IN-02`, `NFR7`): endpoint público `GET /api/occupancy/{tripInstanceId}`, store em memória, `/health` e testes HTTP | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/api/occupancy.go`; commit pendente |
-| [LOG-023](#log-023) | 2026-12-05 | JLDuni | Core / Domain | T4 da spec 003 (`FR5`, `FR6`–`FR8`, `AM-09`–`AM-11`, `MI-04`, `MI-09`): projeção de disrupções em instâncias de viagem e testes dos 4 estados | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/domain/trip_projection.go`; commit pendente |
-| [LOG-024](#log-024) | 2026-12-05 | JLDuni | Core / API | T5 da spec 003 (`FR5`, `IN-02`, `NFR7`): endpoint público `GET /api/trips/{tripInstanceId}`, store em memória e testes de contrato | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/api/trips.go`; commit pendente |
-| [LOG-025](#log-025) | 2026-12-05 | JLDuni | Frontend / UI | T6 da spec 003 (`FR5`, `FR16`, `AM-08`, `MI-09`, `NFR1`, `NFR2`): `TripTrackingPage`, `CapacityBadge`, polling de 5s, formatação `Europe/Lisbon`, degradação graciosa e testes Vitest | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/pages/passenger/TripTrackingPage.jsx`; commit pendente |
-| [LOG-026](#log-026) | 2026-12-05 | JLDuni | Verificação / Governance | T7 da spec 003 (`FR5`, `FR16`, `NFR8`): verificação final dos testes/linters (`core`, `ticketing`, `web`), confirmação de `prompt-log.md` (T1–T7) e transição de `.status` para `implementation:done` | Antigravity (Gemini) | 95% | POR COMPLETAR | `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
+| [LOG-020](#log-020) | 2026-11-30 | João Canais | Processo / Git / CI-CD | Integração dos ramos na `main`, sincronização da `develop` e fluxo GitFlow nos workflows | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #43, #44, #45; LOG-020 file |
+| [LOG-021](#log-021) | 2026-11-30 | João Canais | Planeamento | Divisão das tarefas 7–34 pelos 5 membros (issues + plano) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #46; LOG-021 file |
+| [LOG-022](#log-022) | 2026-12-03 | João Canais | Planeamento / SDD | Specs 003–007 (até `tasks:approved`) das tarefas 17, 22, 23, 24 e 32 | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `9554681`…`e81d08a`; cada spec no ramo da sua tarefa |
+| [LOG-024](#log-024) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 22: compra idempotente, carteira e expiração de bilhetes (spec 003) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `161bc13`, PR #50, `118d16b` |
+| [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `3aa4f78`, PR #51, `5c36b3f` |
+| [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
+| [LOG-027](#log-027) | 2026-12-03 | João Canais | Implementação / Frontend | Tarefa 17: loja e carteira de bilhetes na web app (spec 006) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `ff5d905`, PR #53, `3e505a1` |
+| [LOG-028](#log-028) | 2026-12-03 | JLDuni | Governance / SDD | T1 da spec 003 (`003-m3-live-tracking-ui`): inicializar `prompt-log.md` e alinhar `.status` | Antigravity (Gemini) | 90% | POR COMPLETAR | `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
+| [LOG-029](#log-029) | 2026-12-03 | JLDuni | Ticketing / Domain | T2 da spec 003 (`FR16`, `AM-07`): calculadora configurável de capacidade e testes unitários | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/domain/occupancy.go`; commit pendente |
+| [LOG-030](#log-030) | 2026-12-03 | JLDuni | Ticketing / API | T3 da spec 003 (`FR16`, `IN-02`, `NFR7`): endpoint público `GET /api/occupancy/{tripInstanceId}`, store em memória, `/health` e testes HTTP | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/api/occupancy.go`; commit pendente |
+| [LOG-031](#log-031) | 2026-12-05 | JLDuni | Core / Domain | T4 da spec 003 (`FR5`, `FR6`–`FR8`, `AM-09`–`AM-11`, `MI-04`, `MI-09`): projeção de disrupções em instâncias de viagem e testes dos 4 estados | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/domain/trip_projection.go`; commit pendente |
+| [LOG-032](#log-032) | 2026-12-05 | JLDuni | Core / API | T5 da spec 003 (`FR5`, `IN-02`, `NFR7`): endpoint público `GET /api/trips/{tripInstanceId}`, store em memória e testes de contrato | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/api/trips.go`; commit pendente |
+| [LOG-033](#log-033) | 2026-12-05 | JLDuni | Frontend / UI | T6 da spec 003 (`FR5`, `FR16`, `AM-08`, `MI-09`, `NFR1`, `NFR2`): `TripTrackingPage`, `CapacityBadge`, polling de 5s, formatação `Europe/Lisbon`, degradação graciosa e testes Vitest | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/pages/passenger/TripTrackingPage.jsx`; commit pendente |
+| [LOG-034](#log-034) | 2026-12-05 | JLDuni | Verificação / Governance | T7 da spec 003 (`FR5`, `FR16`, `NFR8`): verificação final dos testes/linters (`core`, `ticketing`, `web`), confirmação de `prompt-log.md` (T1–T7) e transição de `.status` para `implementation:done` | Antigravity (Gemini) | 95% | POR COMPLETAR | `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
 
 ---
 
@@ -321,6 +328,101 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 ### LOG-020
 
+- **Data:** 2026-11-30
+- **Membro:** João Canais
+- **Fase SDLC:** Processo / Git / CI-CD
+- **Tarefa / Módulo:** Integrar na `main` todos os ramos de tarefas, sincronizar a `develop` com a `main` e ajustar os workflows ao GitFlow (push primeiro para `develop`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 5 prompts, em texto integral em `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`. Contexto: repositório, `AGENTS.md`, `docs/GITHUB_GUIDELINES.md`, histórico de PRs e CI.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Só o commit `219e0be` (reorganização por componentes) faltava na `main` → PR #43, sem conflitos, CI verde. `develop` sincronizada pelo PR #44 (7 conflitos resolvidos com a versão da `main`, após confirmar que nada se perdia) e workflows ajustados pelo PR #45 (CD para dev a partir da `develop`, CI em PRs para `main`, `test-runner` manual). O agente tentou fazer merge do próprio PR #44 e foi bloqueado pelo classificador de permissões (sem revisão humana); o merge foi feito pelo membro. Ficou por corrigir `deploy/docker-compose.local.yml` (caminhos antigos).
+- **Evidência:** PR #43 (`866c306`), PR #44 (`28b99b8`), PR #45 (`b589f71`); CI run `46440553179`; `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`
+
+### LOG-021
+
+- **Data:** 2026-11-30
+- **Membro:** João Canais
+- **Fase SDLC:** Planeamento
+- **Tarefa / Módulo:** Divisão das tarefas 7–34 e da entrega final pelos 5 membros
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 3 prompts, em texto integral em `convo_log_files/2026-11-30/LOG-021-task-division.md`. Contexto: issues abertas, `docs/planning/Plano_Tarefas.md`.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Issues #16–#39 atribuídas por componente e coluna "Responsável" do plano preenchida; reequilíbrio pedido pelo membro (#25 → João Dias, #35 → Rodrigo). Sem acesso aos campos do GitHub Project (falta o scope `project` no token). Assumido `JLDuni` = João Dias (por confirmar).
+- **Evidência:** PR #46; `convo_log_files/2026-11-30/LOG-021-task-division.md`
+
+### LOG-022
+
+- **Data:** 2026-12-03
+- **Membro:** João Canais
+- **Fase SDLC:** Planeamento / SDD
+- **Tarefa / Módulo:** Tarefas 18, 23, 24, 25 e 33 (issues #27, #23, #29, #33, #38): specs 003–007
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 1 prompt, em texto integral em `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`. Contexto: `AGENTS.md`, `docs/requirements.md`, `docs/planning/Dados_Seed.md`, `docs/seed/`, `docs/architecture.md`, `.ai/steering/`, template de spec.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** 5 specs criadas com `idea.md` e `plan.md`; o membro aprovou as 19 recomendações (`plan:approved`) e o agente escreveu `requirements.md` (`requirements:draft`). O agente apanhou na própria revisão uma coluna inventada (`is_active` em `ticket_types`) e removeu-a. Inicialmente 19 decisões em aberto (D1–D19) listadas com recomendação para aprovação humana, sem código de produção (`AGENTS.md` §7). Detetadas inconsistências na documentação (`price` vs `price_cents`, `code` em `ticket_types`, idempotência da compra, posse de `trip_occupancy`, formato do JWT) e dependências de tarefas de outros membros (10, 15, 20, 26).
+- **Evidência:** commits `9554681` a `e81d08a` (ramo `feature/M3-ticketing-specs`, integrado no ramo da tarefa 22 por `da56d88` e depois apagado a pedido do membro); cada spec ficou no ramo da sua tarefa; `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`
+
+### LOG-024
+
+- **Data:** 2026-12-03
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Backend
+- **Tarefa / Módulo:** Tarefa 22 — compra e expiração de bilhetes (issue #23, spec 003)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 1 prompt e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`. Contexto: spec 003 aprovada, `AGENTS.md`, `docs/seed/03-tarifario.md`, `services/core`.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Serviço Ticketing com compra idempotente (UNIQUE na mesma transação, 200 replay, 409), carteira, expiração, JWT e `/health`; `go test -race` verde (inclui 20 pedidos concorrentes → 1 bilhete). A falha deliberada mostrou que tirar só a restrição UNIQUE não faz o teste falhar (escritas já serializadas); tirar a pesquisa e a restrição faz. `go mod tidy` escolheu versões que exigem Go 1.25; fixadas versões compatíveis com Go 1.23.
+- **Evidência:** commit `161bc13`; PR #50; `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`
+- **Revisão do PR #50 (2026-12-05):** Comentário do Rafasta236 lido e corrigido: o teste do tipo desconhecido verifica também que `passenger_tickets` fica vazio. `go test -race` verde. Evidência: commit `118d16b`; `convo_log_files/2026-12-05/LOG-024-review-fixes.md`.
+
+### LOG-025
+
+- **Data:** 2026-12-03
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Backend
+- **Tarefa / Módulo:** Tarefa 23 — API de validação idempotente (issue #29, spec 004)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-025-ticketing-validation-impl.md`. Contexto: spec 004 aprovada, código da tarefa 22, `AGENTS.md` §3–§4.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Validação idempotente numa só transação (UNIQUE na chave, DUPLICATE na mesma viagem, REJECTED com motivo) e cliente do Core com timeout, 3 tentativas, backoff e cache. `go test -race` verde (20 pedidos concorrentes → 1 linha e 1 desconto; corrida pela última viagem → 1 aceite). Falha deliberada (desconto fora da transação) fez o teste da corrida falhar em 10 de 10 execuções. Primeira versão da falha deliberada não compilava; refeita. Limitação: numa repetição, `reason` e `remaining_journeys` são recalculados (não guardados, D9).
+- **Evidência:** commit `3aa4f78`; PR #51; `convo_log_files/2026-12-03/LOG-025-ticketing-validation-impl.md`
+- **Revisão do PR #51 (2026-12-05):** 3 comentários do Rafasta236 corrigidos: chave verificada antes do Core (repetição 200 mesmo com Core 404/em baixo; outra viagem 409); `remaining_journeys_after` guardado para a repetição devolver a resposta original; validade verificada na hora da decisão (D25, proposta a aprovar). 4 testes novos; os da chave e da hora falham com o código anterior. Fica resolvida a limitação de `remaining_journeys` referida acima. Evidência: commit `5c36b3f`; `convo_log_files/2026-12-05/LOG-025-review-fixes.md`.
+
+### LOG-026
+
+- **Data:** 2026-12-03
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Backend
+- **Tarefa / Módulo:** Tarefa 24 — calcular ocupação dinamicamente (issue #33, spec 005)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-026-ticketing-occupancy-impl.md`. Contexto: spec 005 aprovada, código das tarefas 22 e 23.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Ocupação recalculada das validações ACCEPTED dentro da transação da validação, estados LOW/MEDIUM/FULL configuráveis, leitura pública e ajuste STAFF. `go test -race` verde. Erro do agente apanhado pelos testes: recálculo antes de gravar a validação (a nova não contava); corrigido.
+- **Evidência:** commit `fa4ff9c`; PR #52; `convo_log_files/2026-12-03/LOG-026-ticketing-occupancy-impl.md`
+- **Revisão do PR #52 (2026-12-05):** Comentário do Rafasta236 corrigido: `trip_full` passa a ser guardado em `ticket_validations` e a repetição devolve o valor original. Teste novo nos dois sentidos; `go test -race` verde. Inclui as correções do PR #51 (conflito resolvido à mão). Evidência: commit `d2bd0da`; `convo_log_files/2026-12-05/LOG-026-review-fixes.md`.
+
+### LOG-027
+
+- **Data:** 2026-12-03
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** Tarefa 17 — loja e carteira de bilhetes (issue #27, spec 006)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`. Contexto: spec 006 aprovada, contrato `ticketing.yaml` da tarefa 22, `web/`.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Loja e carteira com compra idempotente na UI e estado "indisponível"; 19 testes Vitest verdes (Node 25 e Node 20), lint e build OK; compra real pelo proxy com a mesma chave → 201 e 200. Erro do agente: `beforeEach` que devolvia o mock fazia falhar 2 testes (diagnóstico demorado). Faltam capturas de ecrã (T7), por isso fica em `implementation:in-progress`.
+- **Evidência:** commit `ff5d905`; PR #53; `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`
+- **Revisão do PR #53 (2026-12-05):** 3 pedidos de alteração do Rafasta236 corrigidos: chave da compra pendente mantida em `sessionStorage` ao sair e voltar à loja; resposta não JSON mostra «Bilhetes temporariamente indisponíveis»; timeout cobre a leitura do corpo. 4 testes novos (falham com o código anterior); 24 verdes em Node 20; lint limpo. Evidência: commit `3e505a1`; `convo_log_files/2026-12-05/LOG-027-review-fixes.md`.
+
+### LOG-028
+
 - **Data:** 2026-12-03
 - **Membro:** JLDuni
 - **Fase SDLC:** Governance / SDD
@@ -332,7 +434,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Agente detetou conflito inicial de `.status` inválido e ambiguidade no caminho de `prompt-log.md` antes de editar ficheiros; após confirmação humana, criou `.ai/003-m3-live-tracking-ui/prompt-log.md` com cabeçalho, template e entrada T1, marcou T1 como concluída em `tasks.md` e atualizou `.status` para `implementation:in-progress`.
 - **Evidência:** `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
-### LOG-021
+### LOG-029
 
 - **Data:** 2026-12-03
 - **Membro:** JLDuni
@@ -345,7 +447,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Criados `services/ticketing/internal/domain/occupancy.go` (limiares configuráveis via `OCCUPANCY_MEDIUM_THRESHOLD=50` e `OCCUPANCY_FULL_THRESHOLD=90`, cálculo de percentagem inteira, guarda de capacidade zero/negativa devolvendo `UNAVAILABLE`) e `services/ticketing/internal/domain/occupancy_test.go` (testes de fronteira 0%, 49%, 49.5%, 50%, 89%, 89.5%, 90%, 100%, >100%, capacidade zero/negativa e configuração por variáveis de ambiente). `gofmt`, `go vet ./...` e `go test -v ./...` em `services/ticketing` passaram sem erros.
 - **Evidência:** `services/ticketing/internal/domain/occupancy.go`; `services/ticketing/internal/domain/occupancy_test.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
-### LOG-022
+### LOG-030
 
 - **Data:** 2026-12-03
 - **Membro:** JLDuni
@@ -358,7 +460,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Adicionado `github.com/gin-gonic/gin v1.10.0` em `services/ticketing/go.mod`, implementado `OccupancyReader` e `MemoryOccupancyStore` em `services/ticketing/internal/store/occupancy.go`, implementado `OccupancyHandler` e router Gin (`GET /health` e `GET /api/occupancy/:tripInstanceId` com resposta `200` conforme `design.md` e `404` quando a viagem não existe) em `services/ticketing/internal/api/occupancy.go` e `router.go`, ligado arranque com logs estruturados `slog` em `services/ticketing/main.go`, e adicionados testes unitários/handler em `internal/api/occupancy_test.go` e `internal/store/occupancy_test.go`. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/ticketing` passaram sem erros.
 - **Evidência:** `services/ticketing/internal/api/occupancy.go`; `services/ticketing/internal/api/router.go`; `services/ticketing/internal/api/occupancy_test.go`; `services/ticketing/internal/store/occupancy.go`; `services/ticketing/internal/store/occupancy_test.go`; `services/ticketing/main.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
-### LOG-023
+### LOG-031
 
 - **Data:** 2026-12-05
 - **Membro:** JLDuni
@@ -371,7 +473,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Criados `services/core/internal/domain/trip_projection.go` (projeção de disrupções `ACTIVE` nos estados `ON_TIME`, `DELAYED`, `CANCELLED` e `DIVERTED`, normalização de timestamps para UTC, offset de atraso e override por paragem `AM-10`, marcação de paragens subsequentes `CANCELLED`, marcação `NOT_SERVED` / `DIVERTED_FROM_LINE` e `divertedToLine` `AM-11`, ignorando disrupções `RESOLVED` `MI-04` e aplicando precedência `CANCELLATION > DIVERSION > DELAY`) e `services/core/internal/domain/trip_projection_test.go` com testes unitários para os 4 estados e precedência. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/core` passaram sem erros.
 - **Evidência:** `services/core/internal/domain/trip_projection.go`; `services/core/internal/domain/trip_projection_test.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
-### LOG-024
+### LOG-032
 
 - **Data:** 2026-12-05
 - **Membro:** JLDuni
@@ -384,7 +486,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Criados `services/core/internal/store/trip.go` e `trip_test.go` (`TripReader`, `MemoryTripStore`, `ErrTripNotFound`), `services/core/internal/api/trips.go`, `router.go` e `trips_test.go` (`GET /health` e endpoint público `GET /api/trips/:tripInstanceId` devolvendo a instância e timeline projetada em UTC conforme `design.md`, `404` quando inexistente, `400` para ID vazio e `500` em falhas de store), e ligado em `services/core/main.go` preservando `/api/hello` e rotas estáticas `TST-05`. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/core` passaram sem erros.
 - **Evidência:** `services/core/internal/api/trips.go`; `services/core/internal/api/router.go`; `services/core/internal/api/trips_test.go`; `services/core/internal/store/trip.go`; `services/core/internal/store/trip_test.go`; `services/core/main.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
-### LOG-025
+### LOG-033
 
 - **Data:** 2026-12-05
 - **Membro:** JLDuni
@@ -397,7 +499,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Adicionados clientes REST em `web/src/api/core.js` e `web/src/api/ticketing.js` (com timeout estrito de 2s e isolamento de erros para `capacityStatus: "UNAVAILABLE"`), utilitário de formatação UTC→`Europe/Lisbon` em `web/src/utils/time.js`, hook isolado de polling a cada 5s em `web/src/hooks/useTripTracking.js`, componentes `CapacityBadge` e `TripTrackingPage` em `web/src/components/CapacityBadge.jsx` e `web/src/pages/passenger/TripTrackingPage.jsx`, ligação em `web/src/App.jsx` e `web/src/pages/passenger/index.js`, e configuração de testes unitários/UI com `vitest`, `@testing-library/react`, `@testing-library/jest-dom` e `jsdom` (15 testes a passar). Detetado inicialmente erro ESLint `react-hooks/set-state-in-effect` no hook de polling e corrigido removendo `setState` síncrono dentro de `useEffect`. `npm run lint`, `npm test` e `npm run build` em `web/` passaram sem erros nem warnings.
 - **Evidência:** `web/src/api/core.js`; `web/src/api/ticketing.js`; `web/src/utils/time.js`; `web/src/hooks/useTripTracking.js`; `web/src/components/CapacityBadge.jsx`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/App.jsx`; `web/src/pages/passenger/TripTrackingPage.test.jsx`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
-### LOG-026
+### LOG-034
 
 - **Data:** 2026-12-05
 - **Membro:** JLDuni

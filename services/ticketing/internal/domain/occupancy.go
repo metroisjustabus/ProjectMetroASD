@@ -7,6 +7,13 @@ import (
 	"strings"
 )
 
+// Occupancy statuses (FR16, AM-07).
+const (
+	OccupancyLow    = "LOW"
+	OccupancyMedium = "MEDIUM"
+	OccupancyFull   = "FULL"
+)
+
 // CapacityStatus represents the passenger capacity band of a trip instance (FR16, AM-07).
 type CapacityStatus string
 
@@ -25,7 +32,26 @@ const (
 
 	envMediumThreshold = "OCCUPANCY_MEDIUM_THRESHOLD"
 	envFullThreshold   = "OCCUPANCY_FULL_THRESHOLD"
+	envMediumPct       = "OCCUPANCY_MEDIUM_PCT"
+	envFullPct         = "OCCUPANCY_FULL_PCT"
 )
+
+// Thresholds in percent of max capacity: LOW < MediumPct <= MEDIUM < FullPct <= FULL.
+type Thresholds struct {
+	MediumPct int
+	FullPct   int
+}
+
+// DefaultThresholds are the AM-07 values (50 % and 90 %).
+var DefaultThresholds = Thresholds{MediumPct: DefaultMediumThreshold, FullPct: DefaultFullThreshold}
+
+// Check reports invalid thresholds (0 < medium < full <= 100).
+func (t Thresholds) Check() error {
+	if t.MediumPct <= 0 || t.MediumPct >= t.FullPct || t.FullPct > 100 {
+		return fmt.Errorf("invalid occupancy thresholds %d%%/%d%%: need 0 < medium < full <= 100", t.MediumPct, t.FullPct)
+	}
+	return nil
+}
 
 // OccupancyThresholds configures percentage cutoffs for LOW/MEDIUM/FULL capacity status (FR16.2).
 type OccupancyThresholds struct {
@@ -55,8 +81,8 @@ func (t OccupancyThresholds) Validate() error {
 	return nil
 }
 
-// LoadOccupancyThresholdsFromEnv reads OCCUPANCY_MEDIUM_THRESHOLD and OCCUPANCY_FULL_THRESHOLD,
-// falling back to AM-07 defaults when unset or blank.
+// LoadOccupancyThresholdsFromEnv reads OCCUPANCY_MEDIUM_THRESHOLD / OCCUPANCY_FULL_THRESHOLD
+// (falling back to OCCUPANCY_MEDIUM_PCT / OCCUPANCY_FULL_PCT, then AM-07 defaults).
 func LoadOccupancyThresholdsFromEnv() (OccupancyThresholds, error) {
 	return parseOccupancyThresholds(os.LookupEnv)
 }
@@ -64,18 +90,18 @@ func LoadOccupancyThresholdsFromEnv() (OccupancyThresholds, error) {
 func parseOccupancyThresholds(lookup func(string) (string, bool)) (OccupancyThresholds, error) {
 	thresholds := DefaultOccupancyThresholds()
 
-	if raw, ok := lookup(envMediumThreshold); ok && strings.TrimSpace(raw) != "" {
-		val, err := strconv.Atoi(strings.TrimSpace(raw))
+	if key, raw, ok := lookupFirstNonEmpty(lookup, envMediumThreshold, envMediumPct); ok {
+		val, err := strconv.Atoi(raw)
 		if err != nil {
-			return OccupancyThresholds{}, fmt.Errorf("parse %s: %w", envMediumThreshold, err)
+			return OccupancyThresholds{}, fmt.Errorf("parse %s: %w", key, err)
 		}
 		thresholds.MediumPercent = val
 	}
 
-	if raw, ok := lookup(envFullThreshold); ok && strings.TrimSpace(raw) != "" {
-		val, err := strconv.Atoi(strings.TrimSpace(raw))
+	if key, raw, ok := lookupFirstNonEmpty(lookup, envFullThreshold, envFullPct); ok {
+		val, err := strconv.Atoi(raw)
 		if err != nil {
-			return OccupancyThresholds{}, fmt.Errorf("parse %s: %w", envFullThreshold, err)
+			return OccupancyThresholds{}, fmt.Errorf("parse %s: %w", key, err)
 		}
 		thresholds.FullPercent = val
 	}
@@ -84,6 +110,18 @@ func parseOccupancyThresholds(lookup func(string) (string, bool)) (OccupancyThre
 		return OccupancyThresholds{}, err
 	}
 	return thresholds, nil
+}
+
+func lookupFirstNonEmpty(lookup func(string) (string, bool), keys ...string) (string, string, bool) {
+	for _, key := range keys {
+		if raw, ok := lookup(key); ok {
+			trimmed := strings.TrimSpace(raw)
+			if trimmed != "" {
+				return key, trimmed, true
+			}
+		}
+	}
+	return "", "", false
 }
 
 // OccupancyMetrics holds computed occupancy percentage and capacity status for a trip instance.
@@ -142,4 +180,29 @@ func classifyOccupancy(currentOccupancy, maxCapacity int, thresholds OccupancyTh
 		return CapacityMedium
 	}
 	return CapacityFull
+}
+
+// Occupancy computes the stored occupancy of a trip (FR17, AM-06):
+// current = clamp(accepted + manual, 0, max) and its status. Integer arithmetic, no rounding.
+// When maxCapacity <= 0, it returns 0 and CapacityUnavailable as a zero-capacity guard.
+func Occupancy(accepted, manual, maxCapacity int, t Thresholds) (current int, status string) {
+	if maxCapacity <= 0 {
+		return 0, string(CapacityUnavailable)
+	}
+	current = accepted + manual
+	if current < 0 {
+		current = 0
+	}
+	if current > maxCapacity {
+		current = maxCapacity
+	}
+	switch {
+	case current*100 >= t.FullPct*maxCapacity:
+		status = OccupancyFull
+	case current*100 >= t.MediumPct*maxCapacity:
+		status = OccupancyMedium
+	default:
+		status = OccupancyLow
+	}
+	return current, status
 }

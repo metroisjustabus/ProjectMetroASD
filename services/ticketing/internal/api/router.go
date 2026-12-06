@@ -1,49 +1,78 @@
 package api
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/jlduni/projectmetroasd/services/ticketing/internal/domain"
+
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/store"
 )
 
-// NewRouter constructs the Gin HTTP router for the Ticketing & Occupancy service (NFR7, FR16).
-func NewRouter(occupancyStore store.OccupancyReader, thresholds domain.OccupancyThresholds, logger *slog.Logger) (*gin.Engine, error) {
-	if logger == nil {
-		logger = slog.Default()
-	}
-
-	occupancyHandler, err := NewOccupancyHandler(occupancyStore, thresholds, logger)
-	if err != nil {
-		return nil, err
-	}
-
-	router := gin.New()
-	router.Use(gin.Recovery(), structuredLogger(logger))
-
-	// NFR7 / AGENTS.md §3.5: every service exposes GET /health.
-	router.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok"})
-	})
-
-	// IN-02: trip capacity consultation is public and does not require authentication.
-	router.GET("/api/occupancy/:tripInstanceId", occupancyHandler.GetTripOccupancy)
-
-	return router, nil
+// TripChecker confirms a trip instance with Core (implemented by coreclient.Client).
+type TripChecker interface {
+	TripExists(ctx context.Context, tripInstanceID string) error
 }
 
-func structuredLogger(logger *slog.Logger) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		start := time.Now()
-		c.Next()
-		logger.Info("http request",
-			"method", c.Request.Method,
-			"path", c.Request.URL.Path,
-			"status", c.Writer.Status(),
-			"durationMs", time.Since(start).Milliseconds(),
-		)
+// Config holds what the HTTP layer needs. Now is injectable for tests.
+type Config struct {
+	JWTSecret []byte
+	Logger    *slog.Logger
+	Now       func() time.Time
+	Trips     TripChecker
+}
+
+// Server holds the dependencies of the handlers.
+type Server struct {
+	store *store.Store
+	cfg   Config
+}
+
+// NewRouter builds the Gin engine with every Ticketing route.
+func NewRouter(st *store.Store, cfg Config) *gin.Engine {
+	if cfg.Now == nil {
+		cfg.Now = time.Now
 	}
+	if cfg.Logger == nil {
+		cfg.Logger = slog.Default()
+	}
+	s := &Server{store: st, cfg: cfg}
+
+	r := gin.New()
+	r.Use(requestLogger(cfg.Logger), gin.CustomRecovery(func(c *gin.Context, _ any) {
+		writeError(c, http.StatusInternalServerError, "internal_error", "unexpected error")
+	}))
+
+	r.GET("/health", s.health)
+	r.GET("/api/ticket-types", s.listTicketTypes)             // public (IN-02)
+	r.GET("/api/occupancy", s.listOccupancy)                  // public (FR16)
+	r.GET("/api/occupancy/:trip_instance_id", s.getOccupancy) // public (FR16)
+
+	passenger := r.Group("/api", s.authenticate, requireRole(RolePassenger))
+	passenger.POST("/tickets", s.purchaseTicket)
+	passenger.GET("/tickets/me", s.listMyTickets)
+
+	staff := r.Group("/api", s.authenticate, requireRole(RoleStaff))
+	staff.POST("/validations", s.validateTicket)
+	staff.GET("/validations", s.listValidations)
+	staff.PUT("/occupancy/:trip_instance_id/adjustment", s.setAdjustment)
+
+	return r
+}
+
+// health answers 200 while the database is reachable, 503 otherwise (NFR7).
+func (s *Server) health(c *gin.Context) {
+	ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+	defer cancel()
+	if err := s.store.Ping(ctx); err != nil {
+		c.JSON(http.StatusServiceUnavailable, gin.H{"status": "unavailable"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"status": "ok"})
+}
+
+func writeError(c *gin.Context, status int, code, message string) {
+	c.AbortWithStatusJSON(status, gin.H{"error": code, "message": message})
 }

@@ -1,2 +1,26 @@
 # OpenAPI contract for the core service: every REST endpoint, request and response. Written and
 # approved before the endpoints are implemented, and used by contract tests.
+#
+# PROPOSAL from spec 004 (Ticketing validation, TV-07) — to confirm with task 20 (Core).
+# Only the endpoint Ticketing depends on is described here.
+openapi: 3.0.3
+info:
+  title: MetroIsJustABus - Core
+  version: 0.0.1
+paths:
+  /api/trips/{trip_instance_id}:
+    get:
+      summary: Trip instance by id (used by Ticketing to confirm a trip before validating)
+      parameters:
+        - { name: trip_instance_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: The trip instance exists
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string }
+        "404": { description: Unknown trip instance }

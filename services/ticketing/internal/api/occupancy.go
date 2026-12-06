@@ -1,88 +1,141 @@
 package api
 
 import (
-	"errors"
-	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
+
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/domain"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/store"
 )
 
-// OccupancyResponse is the REST contract for GET /api/occupancy/:tripInstanceId (FR16, design.md).
-type OccupancyResponse struct {
-	TripInstanceID      string                `json:"tripInstanceId"`
-	CurrentOccupancy    int                   `json:"currentOccupancy"`
-	MaxCapacity         int                   `json:"maxCapacity"`
+const maxOccupancyIDs = 100
+
+// occupancyJSON combines the OpenAPI snake_case fields (specs 005) and the camelCase contract
+// fields used by the Live Trip Tracking UI (spec 003-m3-live-tracking-ui, FR16).
+type occupancyJSON struct {
+	TripInstanceID      string                `json:"trip_instance_id"`
+	CurrentOccupancy    int                   `json:"current_occupancy"`
+	MaxCapacity         int                   `json:"max_capacity"`
+	Remaining           int                   `json:"remaining"`
+	Status              string                `json:"status"`
+	ManualAdjustment    int                   `json:"manual_adjustment"`
+	UpdatedAt           *string               `json:"updated_at"`
+	CamelTripInstanceID string                `json:"tripInstanceId"`
+	CamelCurrent        int                   `json:"currentOccupancy"`
+	CamelMaxCapacity    int                   `json:"maxCapacity"`
 	OccupancyPercentage int                   `json:"occupancyPercentage"`
 	CapacityStatus      domain.CapacityStatus `json:"capacityStatus"`
 }
 
-// ErrorResponse represents a JSON error payload returned by HTTP handlers.
-type ErrorResponse struct {
-	Error string `json:"error"`
+func (s *Server) occupancyThresholds() domain.OccupancyThresholds {
+	th := s.store.OccupancyConfig().Thresholds
+	t := domain.OccupancyThresholds{
+		MediumPercent: th.MediumPct,
+		FullPercent:   th.FullPct,
+	}
+	if err := t.Validate(); err != nil {
+		return domain.DefaultOccupancyThresholds()
+	}
+	return t
 }
 
-// OccupancyHandler serves public trip occupancy queries (FR16, IN-02).
-type OccupancyHandler struct {
-	store      store.OccupancyReader
-	thresholds domain.OccupancyThresholds
-	logger     *slog.Logger
-}
-
-// NewOccupancyHandler validates dependencies and constructs an OccupancyHandler.
-func NewOccupancyHandler(occupancyStore store.OccupancyReader, thresholds domain.OccupancyThresholds, logger *slog.Logger) (*OccupancyHandler, error) {
-	if occupancyStore == nil {
-		return nil, errors.New("occupancy store must not be nil")
-	}
-	if err := thresholds.Validate(); err != nil {
-		return nil, err
-	}
-	if logger == nil {
-		logger = slog.Default()
-	}
-
-	return &OccupancyHandler{
-		store:      occupancyStore,
-		thresholds: thresholds,
-		logger:     logger,
-	}, nil
-}
-
-// GetTripOccupancy handles GET /api/occupancy/:tripInstanceId (FR16, IN-02).
-func (h *OccupancyHandler) GetTripOccupancy(c *gin.Context) {
-	tripInstanceID := strings.TrimSpace(c.Param("tripInstanceId"))
-	if tripInstanceID == "" {
-		c.JSON(http.StatusBadRequest, ErrorResponse{Error: "tripInstanceId is required"})
-		return
-	}
-
-	record, err := h.store.GetTripOccupancy(c.Request.Context(), tripInstanceID)
+func (s *Server) toOccupancyJSON(o store.Occupancy) occupancyJSON {
+	thresholds := s.occupancyThresholds()
+	metrics, err := domain.CalculateOccupancy(o.CurrentOccupancy, o.MaxCapacity, thresholds)
 	if err != nil {
-		if errors.Is(err, store.ErrTripOccupancyNotFound) {
-			c.JSON(http.StatusNotFound, ErrorResponse{Error: "trip instance not found"})
-			return
+		metrics = domain.OccupancyMetrics{
+			CurrentOccupancy:    o.CurrentOccupancy,
+			MaxCapacity:         o.MaxCapacity,
+			OccupancyPercentage: 0,
+			CapacityStatus:      domain.CapacityUnavailable,
 		}
-		// NFR7: log unexpected storage failures with structured context.
-		h.logger.Error("failed to retrieve trip occupancy", "tripInstanceId", tripInstanceID, "error", err)
-		c.JSON(http.StatusInternalServerError, ErrorResponse{Error: "failed to retrieve trip occupancy"})
-		return
 	}
 
-	metrics, err := domain.CalculateOccupancy(record.CurrentOccupancy, record.MaxCapacity, h.thresholds)
-	if err != nil {
-		h.logger.Error("failed to calculate trip occupancy", "tripInstanceId", tripInstanceID, "error", err)
-		c.JSON(http.StatusInternalServerError, ErrorResponse{Error: "failed to calculate trip occupancy"})
-		return
-	}
-
-	c.JSON(http.StatusOK, OccupancyResponse{
-		TripInstanceID:      record.TripInstanceID,
-		CurrentOccupancy:    metrics.CurrentOccupancy,
-		MaxCapacity:         metrics.MaxCapacity,
+	out := occupancyJSON{
+		TripInstanceID:      o.TripInstanceID,
+		CurrentOccupancy:    o.CurrentOccupancy,
+		MaxCapacity:         o.MaxCapacity,
+		Remaining:           o.Remaining,
+		Status:              o.Status,
+		ManualAdjustment:    o.ManualAdjustment,
+		CamelTripInstanceID: o.TripInstanceID,
+		CamelCurrent:        metrics.CurrentOccupancy,
+		CamelMaxCapacity:    metrics.MaxCapacity,
 		OccupancyPercentage: metrics.OccupancyPercentage,
 		CapacityStatus:      metrics.CapacityStatus,
-	})
+	}
+	if o.MaxCapacity <= 0 {
+		out.Status = string(domain.CapacityUnavailable)
+		out.Remaining = 0
+	}
+	if o.UpdatedAt != nil {
+		ts := o.UpdatedAt.UTC().Format(time.RFC3339)
+		out.UpdatedAt = &ts
+	}
+	return out
+}
+
+// getOccupancy implements GET /api/occupancy/{trip_instance_id} (public, FR15, FR16, IN-02).
+func (s *Server) getOccupancy(c *gin.Context) {
+	tripInstanceID := strings.TrimSpace(c.Param("trip_instance_id"))
+	if tripInstanceID == "" {
+		writeError(c, http.StatusBadRequest, "invalid_trip_id", "trip_instance_id is required")
+		return
+	}
+
+	o, err := s.store.GetOccupancy(c.Request.Context(), tripInstanceID)
+	if err != nil {
+		_ = c.Error(err)
+		writeError(c, http.StatusInternalServerError, "internal_error", "could not read occupancy")
+		return
+	}
+	c.JSON(http.StatusOK, s.toOccupancyJSON(o))
+}
+
+// listOccupancy implements GET /api/occupancy?trip_instance_id=a,b (public, at most 100 ids).
+func (s *Server) listOccupancy(c *gin.Context) {
+	var ids []string
+	for _, id := range strings.Split(c.Query("trip_instance_id"), ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 || len(ids) > maxOccupancyIDs {
+		writeError(c, http.StatusBadRequest, "invalid_query", "trip_instance_id must list 1 to 100 comma-separated ids")
+		return
+	}
+	list, err := s.store.GetOccupancies(c.Request.Context(), ids)
+	if err != nil {
+		_ = c.Error(err)
+		writeError(c, http.StatusInternalServerError, "internal_error", "could not read occupancy")
+		return
+	}
+	out := make([]occupancyJSON, 0, len(list))
+	for _, o := range list {
+		out = append(out, s.toOccupancyJSON(o))
+	}
+	c.JSON(http.StatusOK, out)
+}
+
+type adjustmentRequest struct {
+	ManualAdjustment *int `json:"manual_adjustment"`
+}
+
+// setAdjustment implements PUT /api/occupancy/{trip_instance_id}/adjustment (STAFF, TO-05).
+func (s *Server) setAdjustment(c *gin.Context) {
+	var req adjustmentRequest
+	if err := c.ShouldBindJSON(&req); err != nil || req.ManualAdjustment == nil {
+		writeError(c, http.StatusBadRequest, "invalid_body", `body must be {"manual_adjustment": <integer>}`)
+		return
+	}
+	o, err := s.store.SetManualAdjustment(c.Request.Context(), c.Param("trip_instance_id"), *req.ManualAdjustment, s.cfg.Now())
+	if err != nil {
+		_ = c.Error(err)
+		writeError(c, http.StatusInternalServerError, "internal_error", "could not update occupancy")
+		return
+	}
+	c.JSON(http.StatusOK, s.toOccupancyJSON(o))
 }
