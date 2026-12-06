@@ -54,7 +54,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-024](#log-024) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 22: compra idempotente, carteira e expiração de bilhetes (spec 003) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `161bc13`, PR #50, `118d16b` |
 | [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `3aa4f78`, PR #51, `5c36b3f` |
 | [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
-| [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | commit pendente |
+| [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, sem push) |
 
 ---
 
@@ -411,4 +411,4 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** 70%
 - **Tempo humano:** 45 min
 - **Resultado / Erros:** Verificado que o trigger de CI para PRs para `main` já tinha sido feito no PR #45 (retirado do âmbito). `services/notification` passou a ter `main.go` mínimo com `GET /health`, teste unitário e Gin no `go.mod`. CI: `quality` dividido em `quality-go` (matriz core/ticketing/notification) e `quality-web`; `tests` passou a matriz com `go test -race` para todos os serviços; `build-and-verify` depende dos três. Dockerfile: `npm install` → `npm ci` com `package-lock.json`. Retrabalho: enquanto o ramo estava por submeter, a `develop` recebeu a implementação do Ticketing (PRs #50–#52), que já tinha `main.go`, testes e passos de CI próprios; o stub `/health` do ticketing foi descartado, os passos de CI do ticketing foram absorvidos pela matriz (mantendo o `-race`), e a spec e o log foram renumerados (003 → 010, LOG-020 → LOG-033) por colisão com números já usados noutros ramos. Verificado pela API do GitHub (2026-12-06) que `develop` e `main` não têm branch protection: exigir os checks antes do merge precisa de um admin. Nota: localmente o gofmt acusa ficheiros por causa de CRLF (`core.autocrlf=true`); no repositório estão em LF e o CI passa.
-- **Evidência:** commit pendente
+- **Evidência:** `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, ainda sem push nem PR)
