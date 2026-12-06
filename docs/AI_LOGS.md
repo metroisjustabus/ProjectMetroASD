@@ -56,7 +56,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
 | [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | commit pendente |
 | [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | 70% | 60 min | commit pendente |
-| [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
+| [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | 75% | 40 min | commit pendente |
 
 ---
 
@@ -436,7 +436,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa / Módulo:** Issue #30 (Tarefa 27, FR18, FR19): subscrições e preferências de notificação (spec `012-m3-notification-subscriptions`)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Contexto: issue #30, AGENTS.md, Dados_Seed (tabelas 15 e 16), MI-07, AM-13, código e spec 003 do Ticketing (formato JWT D3, padrão de store e migrações). Resumo: o agente escreveu a spec 012 com 5 questões; a humana decidiu (is_active + removed_at, PUT para alterar, criação idempotente, Web App → Notification por REST, sem verificar ids no Core) e aprovou; o agente implementou e validou.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Autonomia:** 75%
+- **Tempo humano:** 40 min
 - **Resultado / Erros:** Contrato `contracts/openapi/notification.yaml`; base de dados SQLite própria com migração 0001 (`subscriptions` com `is_active`/`removed_at` e índice único parcial; `notification_preferences` com `user_id` único); API `GET/POST /api/subscriptions`, `PUT/DELETE /api/subscriptions/{id}`, `GET/PUT /api/preferences`, só PASSENGER, user id só do JWT; `/health` com verificação da base de dados; função `Preferences.Wants` para a #28. Testes de domínio, store e API (401/403, ciclo completo, privacidade entre passageiros, 15 casos de input inválido, 409, preferências, 20 pedidos concorrentes → uma linha) com `go test -race`. Testes de mutação: retirar o filtro de dono na remoção e retirar o índice único fazem os testes falhar. Execução manual no compose com tokens gerados: todos os fluxos com o código esperado e preferências mantidas após reiniciar o contentor. AGENTS.md §3.2 e `docs/architecture.md` atualizados com a decisão Web App → Notification. Erros/retrabalho: um teste de token expirado dependia do relógio real (corrigido para o relógio do teste); dois ficheiros precisaram de `gofmt`; uma edição automática do compose colocou o volume dentro de `ports` (corrigido à mão). Nota: a chave HS256 deve ter ≥ 32 caracteres fora de testes locais (anotado em `.env.example`).
 - **Evidência:** commit pendente
