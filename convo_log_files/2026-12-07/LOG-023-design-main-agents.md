@@ -1,4 +1,4 @@
-# LOG-023 — design na main e regra no AGENTS.md
+# LOG-023 — design na develop e regra no AGENTS.md
 
 - **Data:** 2026-12-07
 - **Membro:** João Canais
@@ -16,4 +16,7 @@
 - `AGENTS.md`: `design/` acrescentado às fontes de verdade, nota na stack do frontend e regra 9.6
   (toda a tarefa de frontend segue `design/README.md` e `design/index.html`; desvios precisam de
   aprovação humana).
-- PR para a `main` e merge feitos a pedido explícito do membro.
+- Aberto o PR #64 para a `main`; a meio, o membro pediu: «mete antes para develop». O PR passou a
+  apontar para a `develop`, a `develop` foi integrada no ramo (conflito só em `docs/AI_LOGS.md`,
+  resolvido com o LOG-023 na ordem certa) e o merge foi feito na `develop` a pedido do membro.
+  O PR #49 fica substituído pelo #64.
