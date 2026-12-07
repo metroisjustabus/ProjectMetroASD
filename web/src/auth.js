@@ -24,14 +24,14 @@ function decodePayload(token) {
   }
 }
 
-// getSession returns { userId, role } for a present, unexpired token, otherwise null.
-export function getSession(now = Date.now()) {
-  const token = getToken();
+// getSession returns the UI session for a present, unexpired token, otherwise null.
+export function getSession(now = Date.now(), token = getToken()) {
   if (!token) return null;
   const payload = decodePayload(token);
   if (!payload || !payload.sub || !payload.role) return null;
-  if (typeof payload.exp === "number" && payload.exp * 1000 <= now) return null;
-  return { userId: payload.sub, role: payload.role };
+  const expiresAt = typeof payload.exp === "number" ? payload.exp * 1000 : null;
+  if (expiresAt !== null && expiresAt <= now) return null;
+  return { userId: payload.sub, role: payload.role, expiresAt };
 }
 
 export function isPassenger(session = getSession()) {

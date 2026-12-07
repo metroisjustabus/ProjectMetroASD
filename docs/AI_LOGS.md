@@ -57,6 +57,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
 | [LOG-027](#log-027) | 2026-12-03 | João Canais | Implementação / Frontend | Tarefa 17: loja e carteira de bilhetes na web app (spec 006) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `ff5d905`, PR #53, `3e505a1` |
 
+| [LOG-028](#log-028) | 2026-12-07 | JLDuni | SDD / Verificação | Tarefa 18, T1 — integração Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+
+| [LOG-029](#log-029) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T2 — acesso Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+
 ---
 
 ## Registos detalhados
@@ -428,3 +432,29 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Loja e carteira com compra idempotente na UI e estado "indisponível"; 19 testes Vitest verdes (Node 25 e Node 20), lint e build OK; compra real pelo proxy com a mesma chave → 201 e 200. Erro do agente: `beforeEach` que devolvia o mock fazia falhar 2 testes (diagnóstico demorado). Faltam capturas de ecrã (T7), por isso fica em `implementation:in-progress`.
 - **Evidência:** commit `ff5d905`; PR #53; `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`
 - **Revisão do PR #53 (2026-12-05):** 3 pedidos de alteração do Rafasta236 corrigidos: chave da compra pendente mantida em `sessionStorage` ao sair e voltar à loja; resposta não JSON mostra «Bilhetes temporariamente indisponíveis»; timeout cobre a leitura do corpo. 4 testes novos (falham com o código anterior); 24 verdes em Node 20; lint limpo. Evidência: commit `3e505a1`; `convo_log_files/2026-12-05/LOG-027-review-fixes.md`.
+
+### LOG-028
+
+- **Data:** 2026-12-07
+- **Membro:** JLDuni
+- **Fase SDLC:** SDD / Verificação
+- **Tarefa / Módulo:** Tarefa 18, T1 — integração Staff (FR14, FR15)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Registar as aprovações humanas das quatro fases e as decisões de interface. Verificar os contratos, pontos de integração WebApp e respostas de referência com base na revisão T1 anterior.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** T1 concluída e estado `implementation:in-progress`. Contratos e exemplos verificados em `dd80236`. Testes `go test ./internal/api ./internal/store` passaram. A navegação e o acesso direto ficam para T2.
+- **Evidência:** [Checklist e verificação T1](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t1-verification-fr14-fr15), [prompt log da Tarefa 18, entrada 5](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
+
+### LOG-029
+
+- **Data:** 2026-12-07
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** Tarefa 18, T2 — acesso Staff (FR14, FR15, S18-01)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Implementar apenas T2 da spec aprovada, testar acesso Staff e respostas 401/403 e redigir a mensagem de commit no chat.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Link Staff e acesso direto por fragmento com verificação da sessão. O conteúdo protegido é removido após perda de acesso. Passaram 32 testes WebApp, lint, build e testes da API Ticketing. No Node 26, o primeiro teste falhou por incompatibilidade de Web Storage com jsdom. A execução passou com `NODE_OPTIONS=--no-experimental-webstorage`.
+- **Evidência:** [Verificação T2](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t2-verification-s18-01-s18-07), [prompt log da Tarefa 18, entrada 6](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).

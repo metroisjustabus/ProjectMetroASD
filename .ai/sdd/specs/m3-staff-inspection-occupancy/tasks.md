@@ -1,0 +1,46 @@
+# Implementation Checklist — Task 18
+
+Execute in order after human approval of the tasks. Mark each item complete after verification. Follow AGENTS.md for state transitions and record AI-assisted work in `docs/AI_LOGS.md`.
+
+## Prompt logging
+
+For every human prompt about Task 18, including reviews, decisions, corrections and implementation requests, append one entry to prompt-log.md in this directory before finishing the turn. Record the UTC timestamp, task or phase, exact human prompt and a brief outcome. Preserve the prompt’s wording and line breaks. Append new entries in chronological order and preserve existing entries. If a prompt explicitly prohibits all file edits, defer its entry until the next authorised write. Continue using docs/AI_LOGS.md for the project’s AI activity summaries.
+
+- [x] **T1 — Confirm integration.** Verify the current contracts, Staff entry point and the approved definitions of active validation and occupancy refresh. Identify representative responses for both inspection filters.
+- [x] **T2 — Protect Staff access (S18-01).** Integrate the session, navigation and direct entry. Test STAFF, PASSENGER, missing and expired sessions. Check that unauthorised states issue no history request and that 401/403 clears protected results.
+- [ ] **T3 — Implement inspection (S18-02/03/05).** Query with exactly one filter. Show ticket usage, history and the approved inspection view. Test both filter modes, each validation outcome, empty input, clearing and empty history.
+- [ ] **T4 — Implement occupancy (S18-04/06).** Show current count, maximum, remaining places and last observation time. Test changes between successive readings, measured zero and no observation. Verify that switching trips or leaving the page stops the previous refresh.
+- [ ] **T5 — Verify failure handling and layout (S18-05/07/08).** Simulate trip A responding after trip B, timeout, 503, isolated panel failures and successful retry. Check English labels, Lisbon time, keyboard use and desktop and mobile layouts.
+- [ ] **T6 — Verify the delivery.** Run `npm run lint`, `npm test` and `npm run build` in `web/`. Verify a Staff query against the running service and confirm that a passenger session cannot read the protected history. Record results and limitations in the PR and update the AI log and SDD state per AGENTS.md.
+
+## T1 Verification (FR14, FR15)
+
+Reviewed branch `feature/M3-back-office-inspection-occupation` at `dd80236` (also local `develop`), using the prior review in [prompt log entry 1](prompt-log.md) as the baseline.
+
+- **Staff entry point.** `web/src/App.jsx` is the integration point. Its navigation uses React state and currently has no Staff link or direct route. `web/src/pages/staff/index.js` is a placeholder. `web/src/auth.js` exposes `getSession()` with the role and numeric expiry check. `web/src/api/ticketing.js` provides bearer auth, a five-second request timeout and error handling. The two read methods and protected navigation are future implementation work.
+- **History.** `contracts/openapi/ticketing.yaml`, `internal/api/router.go` and `internal/api/validations.go` in Ticketing agree on bearer authentication, STAFF access and exactly one non-empty filter. The store orders history by timestamp descending and preserves all outcomes. The accepted view filters by ACCEPTED for the selected dated trip.
+- **Occupancy.** The single-trip endpoint is public at the service. Missing data returns zero, default capacity and `updated_at: null`. A stored zero has a non-null timestamp. The service computes the count from accepted validations and the manual adjustment, clamped to capacity. The approved five-second panel refresh is separate from the HTTP request timeout.
+- **Response fields.** History also returns `reason` and `trip_full`. Occupancy also returns `status` and `manual_adjustment`. These fields are part of the wire contract. The approved design specifies the displayed fields.
+- **Tests.** `go test ./internal/api ./internal/store` passed from `services/ticketing`.
+
+| Request | Representative response and evidence |
+|---|---|
+| History by `ticket_id` | HTTP 200 array. `internal/api/validations_test.go` seeds ACCEPTED and DUPLICATE rows for one ticket on `trip-1`. The store fixture places the later `trip-2` row first. |
+| History by `trip_instance_id` | HTTP 200 array. `TestListValidationsAndKnownTrips` in `internal/store/validations_test.go` seeds one ticket across two trips and returns only its `trip-1` row for that filter. Empty history is `[]`. |
+| Observed occupancy | The `TestOccupancyEndpoints` fixture reaches 72/80 after one accepted validation and a +71 adjustment. A single-trip reading for that state has `remaining: 8`, `status: "FULL"`, `manual_adjustment: 71` and a UTC `updated_at`. An observed zero also has a UTC timestamp. |
+| No occupancy data | The first public GET in `TestOccupancyEndpoints` returns the default response. For `trip-1` that is zero passengers, capacity and remaining both 80, `status: "LOW"`, `manual_adjustment: 0` and `updated_at: null`. |
+
+## T2 Verification (S18-01, S18-07)
+
+- `/#/staff/inspection` opens directly or through the Staff-only navigation link. The fragment works with the existing static app entry point.
+- Web tests cover STAFF, PASSENGER, missing and expired sessions, expiry while the page is open, and zero outbound requests from blocked direct entries. Access-boundary tests inject Ticketing 401/403 errors and verify that the protected results unmount and the appropriate message appears. The history query itself belongs to T3.
+- Ticketing HTTP tests verify history returns 200 for STAFF, 403 for PASSENGER and 401 for missing or expired sessions.
+- All 32 WebApp tests, lint, build and the Ticketing API suite passed. Node 26 needed `NODE_OPTIONS=--no-experimental-webstorage` for Vitest to use jsdom storage.
+
+## Completion Evidence
+
+- [ ] PR into `develop` linked to the issue for Task 18. Confirm the issue number on GitHub.
+- [ ] Validation results recorded and CI green.
+- [ ] Task 18 status updated in the Task Plan.
+
+Record actual links and results as they become available. Follow the project permissions for publishing the PR and updating the Task Plan.

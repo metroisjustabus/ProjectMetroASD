@@ -17,3 +17,26 @@
 .app dd { margin: 0; font-variant-numeric: tabular-nums; }
 .app .muted { color: #625d72; font-size: 0.9rem; }
 .app h2, .app h3, .app h4 { margin: 0.5rem 0; }
+
+.app nav { flex-wrap: wrap; }
+.app .staff-link, .app .staff-access { font-family: Parkinsans, sans-serif; }
+.app .staff-link {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+  color: #191428;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid #191428;
+  border-radius: 999px;
+  background: #fff;
+  text-decoration: none;
+}
+.app .staff-link[aria-current="page"] { background: #fac85a; }
+.app .staff-link:focus-visible { outline: 2px solid #191428; outline-offset: 2px; }
+.app .staff-access {
+  padding: 1rem;
+  border: 1px solid #e6e3ec;
+  border-radius: 16px;
+  background: #fff;
+}
+.app .staff-access[role="alert"] { color: #b3261e; }
