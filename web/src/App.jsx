@@ -27,6 +27,37 @@ function getTripIdFromLocation() {
   return params.get("trip") ?? "";
 }
 
+function BrandLogoMark() {
+  return (
+    <svg
+      width="40"
+      height="40"
+      viewBox="0 0 46 46"
+      aria-hidden="true"
+    >
+      <rect width="46" height="46" rx="12" fill="#FAC85A" />
+      <path
+        d="M11 33V14.5c0-1 1.2-1.5 1.9-.8L23 23.8l10.1-10.1c.7-.7 1.9-.2 1.9.8V33"
+        fill="none"
+        stroke="#191428"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="11" cy="33" r="3.4" fill="#191428" />
+      <circle cx="35" cy="33" r="3.4" fill="#191428" />
+      <circle
+        cx="23"
+        cy="23.8"
+        r="3.4"
+        fill="#FAC85A"
+        stroke="#191428"
+        strokeWidth="2.4"
+      />
+    </svg>
+  );
+}
+
 function Home({ tripInput, onTripInputChange, onOpenTrip }) {
   const [message, setMessage] = useState("Loading...");
   const [health, setHealth] = useState("unknown");
@@ -44,42 +75,52 @@ function Home({ tripInput, onTripInputChange, onOpenTrip }) {
   }, []);
 
   return (
-    <div className="panel">
-      <p>
-        <strong>Backend says:</strong> {message}
-      </p>
-      <p>
-        <strong>Health:</strong>{" "}
-        <span style={{ color: health === "ok" ? "green" : "red" }}>{health}</span>
-      </p>
-      <p className="muted">Built at: {new Date(__BUILD_TIME__).toLocaleString()}</p>
+    <div className="panel" style={{ display: "grid", gap: "1rem" }}>
+      <div>
+        <p style={{ margin: "0 0 0.35rem" }}>
+          <strong>Backend says:</strong> {message}
+        </p>
+        <p style={{ margin: "0 0 0.35rem" }}>
+          <strong>Health:</strong>{" "}
+          <span
+            className={
+              health === "ok"
+                ? "status-pill status-pill--ok"
+                : "status-pill status-pill--bad"
+            }
+          >
+            {health}
+          </span>
+        </p>
+        <p className="muted num" style={{ margin: 0 }}>
+          Built at: {new Date(__BUILD_TIME__).toLocaleString()}
+        </p>
+      </div>
 
-      <hr style={{ margin: "1.25rem 0" }} />
+      <hr style={{ border: 0, borderTop: "1px solid var(--rule)", margin: 0 }} />
 
-      <h2>Live Trip Tracking</h2>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          onOpenTrip(tripInput);
-        }}
-        style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
-      >
-        <input
-          type="text"
-          aria-label="Trip Instance ID"
-          placeholder="e.g. trip-2026-12-02-L12-0805"
-          value={tripInput}
-          onChange={(e) => onTripInputChange(e.target.value)}
-          style={{
-            flex: "1 1 240px",
-            padding: "0.5rem 0.75rem",
-            borderRadius: 6,
-            border: "1px solid #ccc",
-            fontSize: "0.95rem",
+      <div>
+        <h2>Live Trip Tracking</h2>
+        <form
+          className="track-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onOpenTrip(tripInput);
           }}
-        />
-        <button type="submit">Track Trip</button>
-      </form>
+        >
+          <input
+            type="text"
+            aria-label="Trip Instance ID"
+            placeholder="e.g. trip-2026-12-02-L12-0805"
+            value={tripInput}
+            onChange={(e) => onTripInputChange(e.target.value)}
+            className="field-input"
+          />
+          <button type="submit" className="btn y">
+            Track Trip
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
@@ -124,22 +165,27 @@ export default function App() {
 
   return (
     <div className="app">
-      <header>
-        <h1>MetroIsJustABus</h1>
-        <nav aria-label="Principal">
-          {PAGES.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-current={!activeTripId && page === p.id ? "page" : undefined}
-              onClick={() => handleSelectPage(p.id)}
-            >
-              {p.label}
-            </button>
-          ))}
-        </nav>
+      <header className="site-header">
+        <div className="nav-wrap">
+          <div className="brand-lockup">
+            <BrandLogoMark />
+            <h1>MetroIsJustABus</h1>
+          </div>
+          <nav aria-label="Principal">
+            {PAGES.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                aria-current={!activeTripId && page === p.id ? "page" : undefined}
+                onClick={() => handleSelectPage(p.id)}
+              >
+                {p.label}
+              </button>
+            ))}
+          </nav>
+        </div>
       </header>
-      <main>
+      <main className="app-main">
         {activeTripId ? (
           <TripTrackingPage tripInstanceId={activeTripId} onBack={handleBack} />
         ) : (

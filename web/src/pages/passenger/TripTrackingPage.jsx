@@ -1,27 +1,41 @@
 import CapacityBadge from "../../components/CapacityBadge";
 import { useTripTracking } from "../../hooks/useTripTracking";
-import {
-  DISPLAY_TIMEZONE,
-  formatLisbonTime,
-} from "../../utils/time";
+import { DISPLAY_TIMEZONE, formatLisbonTime } from "../../utils/time";
 
-const TRIP_STATUS_STYLES = {
-  ON_TIME: { background: "#dcfce7", color: "#166534", border: "#86efac" },
-  DELAYED: { background: "#fef3c7", color: "#92400e", border: "#fcd34d" },
-  DIVERTED: { background: "#dbeafe", color: "#1e40af", border: "#93c5fd" },
-  CANCELLED: { background: "#fee2e2", color: "#991b1b", border: "#fca5a5" },
+const TRIP_STATUS_CLASS = {
+  ON_TIME: "status-pill--ok",
+  DELAYED: "status-pill--warn",
+  DIVERTED: "status-pill--diverted",
+  CANCELLED: "status-pill--bad",
 };
 
-const STOP_STATUS_STYLES = {
-  ON_TIME: { background: "#dcfce7", color: "#166534" },
-  DELAYED: { background: "#fef3c7", color: "#92400e" },
-  CANCELLED: { background: "#fee2e2", color: "#991b1b" },
-  NOT_SERVED: { background: "#f3f4f6", color: "#4b5563" },
-  DIVERTED_FROM_LINE: { background: "#dbeafe", color: "#1e40af" },
+const STOP_STATUS_CLASS = {
+  ON_TIME: "status-pill--ok",
+  DELAYED: "status-pill--warn",
+  CANCELLED: "status-pill--bad",
+  NOT_SERVED: "status-pill--muted",
+  DIVERTED_FROM_LINE: "status-pill--diverted",
 };
+
+const KNOWN_LINE_CLASSES = new Set(["L1", "L2", "L3", "L4"]);
+
+function lineBulletClass(lineId) {
+  return KNOWN_LINE_CLASSES.has(lineId) ? `bul ${lineId}` : "bul";
+}
+
+function disruptionBannerClass(type) {
+  if (type === "CANCELLATION") {
+    return "disruption-banner disruption-banner--cancelled";
+  }
+  if (type === "DIVERSION") {
+    return "disruption-banner disruption-banner--diverted";
+  }
+  return "disruption-banner";
+}
 
 /**
- * Public passenger trip tracking page (FR5, FR16, IN-02).
+ * Public passenger trip tracking page (FR5, FR16, IN-02) styled with the approved
+ * MetroIsJustABus visual design tokens (AGENTS.md §9.6).
  * Polls trip and occupancy data every 5 seconds (AM-08) and isolates occupancy
  * failures so trip schedules remain visible (NFR1, NFR2).
  */
@@ -46,159 +60,110 @@ export default function TripTrackingPage({
 
   if (!trimmedId) {
     return (
-      <section
-        style={{
-          fontFamily: "system-ui, sans-serif",
-          padding: "2rem",
-          maxWidth: 780,
-          margin: "0 auto",
-        }}
-      >
+      <section className="tracking-page">
         {onBack ? (
-          <button type="button" onClick={onBack} style={backButtonStyle}>
-            Back
-          </button>
+          <div className="tracking-toolbar">
+            <button type="button" onClick={onBack} className="btn o">
+              Back
+            </button>
+          </div>
         ) : null}
-        <h1>Trip Tracking</h1>
-        <p>Enter or select a trip instance ID to inspect live status.</p>
+        <div className="panel">
+          <h1>Trip Tracking</h1>
+          <p className="muted">
+            Enter or select a trip instance ID to inspect live status.
+          </p>
+        </div>
       </section>
     );
   }
 
   if (loading && !trip) {
     return (
-      <section
-        style={{
-          fontFamily: "system-ui, sans-serif",
-          padding: "2rem",
-          maxWidth: 780,
-          margin: "0 auto",
-        }}
-      >
+      <section className="tracking-page">
         {onBack ? (
-          <button type="button" onClick={onBack} style={backButtonStyle}>
-            Back
-          </button>
+          <div className="tracking-toolbar">
+            <button type="button" onClick={onBack} className="btn o">
+              Back
+            </button>
+          </div>
         ) : null}
-        <h1>Trip Tracking</h1>
-        <p role="status">Loading trip {trimmedId}...</p>
+        <div className="panel">
+          <h1>Trip Tracking</h1>
+          <p role="status" className="muted">
+            Loading trip {trimmedId}...
+          </p>
+        </div>
       </section>
     );
   }
 
   if (error && !trip) {
     return (
-      <section
-        style={{
-          fontFamily: "system-ui, sans-serif",
-          padding: "2rem",
-          maxWidth: 780,
-          margin: "0 auto",
-        }}
-      >
+      <section className="tracking-page">
         {onBack ? (
-          <button type="button" onClick={onBack} style={backButtonStyle}>
-            Back
-          </button>
+          <div className="tracking-toolbar">
+            <button type="button" onClick={onBack} className="btn o">
+              Back
+            </button>
+          </div>
         ) : null}
-        <h1>Trip Tracking</h1>
-        <div
-          role="alert"
-          style={{
-            padding: "1rem",
-            borderRadius: 8,
-            background: "#fee2e2",
-            color: "#991b1b",
-            border: "1px solid #fca5a5",
-            marginBottom: "1rem",
-          }}
-        >
-          <strong>Unable to load trip:</strong> {error.message}
+        <div className="panel" style={{ display: "grid", gap: "1rem" }}>
+          <h1>Trip Tracking</h1>
+          <div role="alert" className="error-card">
+            <strong>Unable to load trip:</strong> {error.message}
+          </div>
+          <div>
+            <button type="button" onClick={refresh} className="btn y">
+              Retry
+            </button>
+          </div>
         </div>
-        <button type="button" onClick={refresh} style={actionButtonStyle}>
-          Retry
-        </button>
       </section>
     );
   }
 
   const tripStatus = trip?.status ?? "ON_TIME";
-  const tripStatusStyle =
-    TRIP_STATUS_STYLES[tripStatus] ?? TRIP_STATUS_STYLES.ON_TIME;
+  const tripStatusClass =
+    TRIP_STATUS_CLASS[tripStatus] ?? TRIP_STATUS_CLASS.ON_TIME;
   const stops = Array.isArray(trip?.stops) ? trip.stops : [];
 
   return (
-    <section
-      style={{
-        fontFamily: "system-ui, sans-serif",
-        padding: "2rem",
-        maxWidth: 820,
-        margin: "0 auto",
-        color: "#111827",
-      }}
-    >
+    <section className="tracking-page">
       {onBack ? (
-        <button type="button" onClick={onBack} style={backButtonStyle}>
-          ← Back
-        </button>
+        <div className="tracking-toolbar">
+          <button type="button" onClick={onBack} className="btn o">
+            ← Back
+          </button>
+        </div>
       ) : null}
 
-      <header
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: "1rem",
-          paddingBottom: "1rem",
-          borderBottom: "1px solid #e5e7eb",
-        }}
-      >
-        <div>
-          <p
-            style={{
-              margin: 0,
-              fontSize: "0.875rem",
-              color: "#4b5563",
-              fontWeight: 600,
-            }}
-          >
-            Line {trip.lineId}
-          </p>
-          <h1 style={{ margin: "0.2rem 0 0.4rem", fontSize: "1.6rem" }}>
-            Trip {trip.tripInstanceId}
-          </h1>
-          <p style={{ margin: 0, fontSize: "0.85rem", color: "#6b7280" }}>
-            Times shown in {DISPLAY_TIMEZONE}
-            {lastUpdatedUtc
-              ? ` · Last updated ${formatLisbonTime(lastUpdatedUtc)}`
-              : ""}
-          </p>
+      <header className="tracking-hero">
+        <div className="tracking-flag">
+          <span className={lineBulletClass(trip.lineId)}>{trip.lineId}</span>
+          <span className="flag-line">Line {trip.lineId}</span>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "0.5rem",
-            alignItems: "center",
-          }}
-        >
-          <span
-            data-testid="trip-status-badge"
-            style={{
-              padding: "0.3rem 0.75rem",
-              borderRadius: 999,
-              fontSize: "0.875rem",
-              fontWeight: 700,
-              background: tripStatusStyle.background,
-              color: tripStatusStyle.color,
-              border: `1px solid ${tripStatusStyle.border}`,
-            }}
-          >
-            {tripStatus}
-          </span>
-          <CapacityBadge occupancy={occupancy} loading={occupancy === null} />
+        <div className="tracking-summary">
+          <div>
+            <h1 className="tracking-title">Trip {trip.tripInstanceId}</h1>
+            <p className="tracking-meta num">
+              Times shown in {DISPLAY_TIMEZONE}
+              {lastUpdatedUtc
+                ? ` · Last updated ${formatLisbonTime(lastUpdatedUtc)}`
+                : ""}
+            </p>
+          </div>
+
+          <div className="tracking-badges">
+            <span
+              data-testid="trip-status-badge"
+              className={`status-pill ${tripStatusClass}`}
+            >
+              {tripStatus}
+            </span>
+            <CapacityBadge occupancy={occupancy} loading={occupancy === null} />
+          </div>
         </div>
       </header>
 
@@ -207,16 +172,9 @@ export default function TripTrackingPage({
           role="region"
           aria-label="Active disruption"
           data-testid="disruption-banner"
-          style={{
-            marginTop: "1rem",
-            padding: "0.9rem 1rem",
-            borderRadius: 8,
-            background: "#fffbeb",
-            border: "1px solid #fcd34d",
-            color: "#78350f",
-          }}
+          className={disruptionBannerClass(trip.disruption.type)}
         >
-          <div style={{ fontWeight: 700, marginBottom: "0.25rem" }}>
+          <div className="disruption-title">
             Disruption: {trip.disruption.type}
             {typeof trip.disruption.delayMinutes === "number"
               ? ` (+${trip.disruption.delayMinutes} min)`
@@ -226,43 +184,28 @@ export default function TripTrackingPage({
               : ""}
           </div>
           {trip.disruption.message ? (
-            <div style={{ fontSize: "0.95rem" }}>{trip.disruption.message}</div>
+            <div className="disruption-message">{trip.disruption.message}</div>
           ) : null}
         </div>
       ) : null}
 
-      <div style={{ marginTop: "1.5rem" }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "0.75rem",
-          }}
-        >
-          <h2 style={{ margin: 0, fontSize: "1.15rem" }}>Stops Timeline</h2>
-          <button type="button" onClick={refresh} style={actionButtonStyle}>
+      <div className="timeline-card">
+        <div className="timeline-head">
+          <h2>Stops Timeline</h2>
+          <button type="button" onClick={refresh} className="btn y">
             Refresh now
           </button>
         </div>
 
         {stops.length === 0 ? (
-          <p style={{ color: "#6b7280" }}>No stops scheduled for this trip.</p>
+          <p className="muted" style={{ padding: "1.25rem", margin: 0 }}>
+            No stops scheduled for this trip.
+          </p>
         ) : (
-          <ol
-            aria-label="Trip stops"
-            style={{
-              listStyle: "none",
-              padding: 0,
-              margin: 0,
-              display: "grid",
-              gap: "0.65rem",
-            }}
-          >
+          <ol aria-label="Trip stops" className="stop-list">
             {stops.map((stop, index) => {
-              const stopStatusStyle =
-                STOP_STATUS_STYLES[stop.stopStatus] ??
-                STOP_STATUS_STYLES.ON_TIME;
+              const stopStatusClass =
+                STOP_STATUS_CLASS[stop.stopStatus] ?? STOP_STATUS_CLASS.ON_TIME;
               const scheduledFormatted = formatLisbonTime(
                 stop.scheduledArrivalUtc
               );
@@ -277,41 +220,17 @@ export default function TripTrackingPage({
                 <li
                   key={`${stop.stopId}-${index}`}
                   data-testid={`stop-row-${stop.stopId}`}
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr auto",
-                    gap: "0.75rem",
-                    alignItems: "center",
-                    padding: "0.85rem 1rem",
-                    borderRadius: 8,
-                    border: "1px solid #e5e7eb",
-                    background: isInactive ? "#f9fafb" : "#ffffff",
-                    opacity: isInactive ? 0.8 : 1,
-                  }}
+                  className={
+                    isInactive ? "stop-row stop-row--inactive" : "stop-row"
+                  }
                 >
                   <div>
-                    <div
-                      style={{
-                        fontWeight: 600,
-                        textDecoration: isInactive ? "line-through" : "none",
-                      }}
-                    >
+                    <div className="stop-name">
                       {stop.name}{" "}
-                      <span style={{ color: "#6b7280", fontWeight: 400 }}>
-                        ({stop.stopId})
-                      </span>
+                      <span className="stop-id">({stop.stopId})</span>
                     </div>
 
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "0.75rem",
-                        marginTop: "0.3rem",
-                        fontSize: "0.9rem",
-                        color: "#374151",
-                      }}
-                    >
+                    <div className="stop-times">
                       <span>
                         Scheduled:{" "}
                         <time dateTime={stop.scheduledArrivalUtc}>
@@ -331,31 +250,14 @@ export default function TripTrackingPage({
                     </div>
 
                     {stop.divertedFromLine ? (
-                      <div
-                        style={{
-                          marginTop: "0.3rem",
-                          fontSize: "0.85rem",
-                          fontWeight: 600,
-                          color: "#1e40af",
-                        }}
-                      >
+                      <div className="stop-diversion-note">
                         Diverted from line {stop.divertedFromLine}
                       </div>
                     ) : null}
                   </div>
 
                   <div>
-                    <span
-                      style={{
-                        display: "inline-block",
-                        padding: "0.2rem 0.6rem",
-                        borderRadius: 999,
-                        fontSize: "0.75rem",
-                        fontWeight: 700,
-                        background: stopStatusStyle.background,
-                        color: stopStatusStyle.color,
-                      }}
-                    >
+                    <span className={`status-pill ${stopStatusClass}`}>
                       {stop.stopStatus}
                     </span>
                   </div>
@@ -368,23 +270,3 @@ export default function TripTrackingPage({
     </section>
   );
 }
-
-const backButtonStyle = {
-  marginBottom: "1rem",
-  padding: "0.35rem 0.75rem",
-  borderRadius: 6,
-  border: "1px solid #d1d5db",
-  background: "#ffffff",
-  cursor: "pointer",
-  fontSize: "0.875rem",
-};
-
-const actionButtonStyle = {
-  padding: "0.4rem 0.85rem",
-  borderRadius: 6,
-  border: "1px solid #d1d5db",
-  background: "#ffffff",
-  cursor: "pointer",
-  fontSize: "0.875rem",
-  fontWeight: 500,
-};

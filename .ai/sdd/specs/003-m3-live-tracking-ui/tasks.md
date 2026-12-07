@@ -59,3 +59,11 @@ Run full test suite and linters (NFR8).
 Confirm .ai/prompt-log.md contains all prompts from T1–T7.
 
 Update .status (status: completed, completed_tasks: 7).
+
+[x] T8 - Refining frontend design to meet design structure
+
+Set .ai/sdd/specs/003-m3-live-tracking-ui/.status to implementation:in-progress, append Task T8 ("Apply Approved Visual Design System per AGENTS.md §9.6") to .ai/sdd/specs/003-m3-live-tracking-ui/tasks.md, and execute T8:
+- Read design/index.html, design/README.md, and AGENTS.md §9.6 carefully.
+- Update the Live Trip Tracking UI (TripTrackingPage, CapacityBadge, and related stylesheets/font imports in web/) to match the approved design system (#FAC85A yellow, #191428 navy, Parkinsans typography, spacing, and component patterns).
+- Preserve existing App.jsx shell routes/tabs and all existing Vitest assertions (or record any approved shell preservation note in design.md per §9.6).
+- Run `npm run lint && npm test && npm run build` in web/, check off T8 in tasks.md, set .status back to implementation:done, append the T8 entry to .ai/003-m3-live-tracking-ui/prompt-log.md, and log LOG-035 in docs/AI_LOGS.md. Do not commit.

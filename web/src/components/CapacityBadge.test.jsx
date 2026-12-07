@@ -55,6 +55,7 @@ describe("CapacityBadge", () => {
 
     const badge = screen.getByTestId("capacity-badge");
     expect(badge).toHaveAttribute("data-status", "FULL");
+    expect(badge).toHaveClass("capacity-badge", "capacity-badge--full");
     expect(badge).toHaveTextContent("Capacity: Full");
     expect(badge).toHaveTextContent("(46/50 · 92%)");
   });

@@ -1,33 +1,31 @@
 const STATUS_META = {
   LOW: {
     label: "Low Occupancy",
-    background: "#dcfce7",
-    color: "#166534",
-    border: "#86efac",
+    className: "capacity-badge--low",
+    segClass: "low",
   },
   MEDIUM: {
     label: "Medium Occupancy",
-    background: "#fef3c7",
-    color: "#92400e",
-    border: "#fcd34d",
+    className: "capacity-badge--medium",
+    segClass: "medium",
   },
   FULL: {
     label: "Full",
-    background: "#fee2e2",
-    color: "#991b1b",
-    border: "#fca5a5",
+    className: "capacity-badge--full",
+    segClass: "full",
   },
   UNAVAILABLE: {
     label: "Unavailable",
-    background: "#f3f4f6",
-    color: "#4b5563",
-    border: "#d1d5db",
+    className: "capacity-badge--unavailable",
+    segClass: "",
   },
 };
 
+const SEGMENT_COUNT = 5;
+
 /**
- * Displays live trip occupancy status (FR16) and degrades cleanly to
- * "Capacity: Unavailable" when the Ticketing service fails or times out (NFR1, NFR2).
+ * Displays live trip occupancy status (FR16) using approved design tokens (AGENTS.md §9.6)
+ * and degrades cleanly to "Capacity: Unavailable" when Ticketing fails or times out (NFR1, NFR2).
  */
 export default function CapacityBadge({ occupancy, loading = false }) {
   if (loading && !occupancy) {
@@ -35,18 +33,7 @@ export default function CapacityBadge({ occupancy, loading = false }) {
       <span
         data-testid="capacity-badge"
         data-status="LOADING"
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "0.4rem",
-          padding: "0.3rem 0.7rem",
-          borderRadius: 999,
-          fontSize: "0.875rem",
-          fontWeight: 600,
-          background: "#f3f4f6",
-          color: "#4b5563",
-          border: "1px solid #d1d5db",
-        }}
+        className="capacity-badge capacity-badge--loading"
       >
         Capacity: Checking...
       </span>
@@ -65,30 +52,39 @@ export default function CapacityBadge({ occupancy, loading = false }) {
     typeof occupancy?.maxCapacity === "number" &&
     typeof occupancy?.occupancyPercentage === "number";
 
+  const filledSegments = hasMetrics
+    ? Math.max(
+        status === "LOW" && occupancy.occupancyPercentage > 0 ? 1 : 0,
+        Math.min(
+          SEGMENT_COUNT,
+          Math.round((occupancy.occupancyPercentage / 100) * SEGMENT_COUNT)
+        )
+      )
+    : 0;
+
   return (
     <span
       data-testid="capacity-badge"
       data-status={status}
       aria-label={`Capacity: ${meta.label}`}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "0.45rem",
-        padding: "0.3rem 0.75rem",
-        borderRadius: 999,
-        fontSize: "0.875rem",
-        fontWeight: 600,
-        background: meta.background,
-        color: meta.color,
-        border: `1px solid ${meta.border}`,
-      }}
+      className={`capacity-badge ${meta.className}`}
     >
       <span>Capacity: {meta.label}</span>
       {hasMetrics ? (
-        <span style={{ fontWeight: 500, fontSize: "0.8rem" }}>
-          ({occupancy.currentOccupancy}/{occupancy.maxCapacity} ·{" "}
-          {occupancy.occupancyPercentage}%)
-        </span>
+        <>
+          <span className="cap-seg" aria-hidden="true">
+            {Array.from({ length: SEGMENT_COUNT }, (_, idx) => (
+              <i
+                key={idx}
+                className={idx < filledSegments ? `on ${meta.segClass}` : ""}
+              />
+            ))}
+          </span>
+          <span className="capacity-metrics num">
+            ({occupancy.currentOccupancy}/{occupancy.maxCapacity} ·{" "}
+            {occupancy.occupancyPercentage}%)
+          </span>
+        </>
       ) : null}
     </span>
   );
