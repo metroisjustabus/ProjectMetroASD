@@ -105,3 +105,14 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 ~~~~
 
 - **Outcome:** Added the Staff-only navigation link and direct URL, session gating, and protected-content cleanup for access loss. Verified the WebApp access matrix and 401/403 boundary behavior and the Ticketing history endpoint authorization. All 32 WebApp tests passed with Node 26 Web Storage disabled. Lint, build and Ticketing API tests passed. Marked T2 complete and added LOG-029. Stopped before T3. No commit was created.
+
+## Entry 7 — 2026-12-07T22:08:54Z
+
+- **Task / Phase:** T3 · `implementation:in-progress`
+- **Prompt:**
+
+~~~~text
+[@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/requirements.md)[@plan.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/plan.md)[@.status](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/.status)Complete only T3 in .ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md. Follow the approved spec and AGENTS.md. Run the checks required for T3, mark it complete when they pass, update docs/AI_LOGS.md, and append this exact prompt and its outcome to the feature’s prompt-log.md. Report what changed and which checks passed. Stop after T3. Do not commit but write commit message in chat.
+~~~~
+
+- **Outcome:** Implemented authenticated inspection by ticket or dated trip, all-outcome history, the accepted trip view, and clearing and cancellation. Six route-level tests passed against mocked Ticketing responses. All 38 WebApp tests passed with the Node 26 storage compatibility option, and lint and build passed. Marked T3 complete and added LOG-030. Stopped before T4 without a commit.

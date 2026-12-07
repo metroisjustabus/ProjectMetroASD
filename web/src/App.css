@@ -40,3 +40,31 @@
   background: #fff;
 }
 .app .staff-access[role="alert"] { color: #b3261e; }
+
+.app .inspection-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.app .inspection-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 500;
+}
+.app .inspection-form input, .app .inspection-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: #191428;
+  background: #fff;
+  border: 1.5px solid #191428;
+  border-radius: 12px;
+}
+.app .inspection-form .inspection-search { background: #fac85a; }
+.app .inspection-results { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.app .inspection-results dl { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
+.app .inspection-results dd { overflow-wrap: anywhere; }

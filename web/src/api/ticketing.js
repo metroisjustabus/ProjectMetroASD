@@ -26,9 +26,12 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = "GET", body, headers = {}, auth = false, timeoutMs = TIMEOUT_MS } = {}) {
+async function request(path, { method = "GET", body, headers = {}, auth = false, timeoutMs = TIMEOUT_MS, signal } = {}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(abort, timeoutMs);
   const allHeaders = { Accept: "application/json", ...headers };
   if (body !== undefined) allHeaders["Content-Type"] = "application/json";
   if (auth) {
@@ -50,6 +53,7 @@ async function request(path, { method = "GET", body, headers = {}, auth = false,
     throw new ServiceUnavailableError();
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
   }
   if (response.status >= 500) throw new ServiceUnavailableError();
   const data = parseJson(text);
@@ -88,4 +92,10 @@ export function purchaseTicket(ticketTypeId, idempotencyKey, options) {
 
 export function listMyTickets(options) {
   return request("/api/tickets/me", { ...options, auth: true });
+}
+
+// FR14: send one filter value to the Staff-only history endpoint.
+export function listValidations(filter, id, options) {
+  const query = new URLSearchParams({ [filter]: id });
+  return request(`/api/validations?${query}`, { ...options, auth: true });
 }

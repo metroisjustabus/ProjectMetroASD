@@ -8,7 +8,7 @@ For every human prompt about Task 18, including reviews, decisions, corrections 
 
 - [x] **T1 — Confirm integration.** Verify the current contracts, Staff entry point and the approved definitions of active validation and occupancy refresh. Identify representative responses for both inspection filters.
 - [x] **T2 — Protect Staff access (S18-01).** Integrate the session, navigation and direct entry. Test STAFF, PASSENGER, missing and expired sessions. Check that unauthorised states issue no history request and that 401/403 clears protected results.
-- [ ] **T3 — Implement inspection (S18-02/03/05).** Query with exactly one filter. Show ticket usage, history and the approved inspection view. Test both filter modes, each validation outcome, empty input, clearing and empty history.
+- [x] **T3 — Implement inspection (S18-02/03/05).** Query with exactly one filter. Show ticket usage, history and the approved inspection view. Test both filter modes, each validation outcome, empty input, clearing and empty history.
 - [ ] **T4 — Implement occupancy (S18-04/06).** Show current count, maximum, remaining places and last observation time. Test changes between successive readings, measured zero and no observation. Verify that switching trips or leaving the page stops the previous refresh.
 - [ ] **T5 — Verify failure handling and layout (S18-05/07/08).** Simulate trip A responding after trip B, timeout, 503, isolated panel failures and successful retry. Check English labels, Lisbon time, keyboard use and desktop and mobile layouts.
 - [ ] **T6 — Verify the delivery.** Run `npm run lint`, `npm test` and `npm run build` in `web/`. Verify a Staff query against the running service and confirm that a passenger session cannot read the protected history. Record results and limitations in the PR and update the AI log and SDD state per AGENTS.md.
@@ -36,6 +36,13 @@ Reviewed branch `feature/M3-back-office-inspection-occupation` at `dd80236` (als
 - Web tests cover STAFF, PASSENGER, missing and expired sessions, expiry while the page is open, and zero outbound requests from blocked direct entries. Access-boundary tests inject Ticketing 401/403 errors and verify that the protected results unmount and the appropriate message appears. The history query itself belongs to T3.
 - Ticketing HTTP tests verify history returns 200 for STAFF, 403 for PASSENGER and 401 for missing or expired sessions.
 - All 32 WebApp tests, lint, build and the Ticketing API suite passed. Node 26 needed `NODE_OPTIONS=--no-experimental-webstorage` for Vitest to use jsdom storage.
+
+## T3 Verification (FR14, S18-02/03/05)
+
+- The Staff inspection route sends one encoded, authenticated filter per search. Ticket history uses the API order and displays the dated trip, Europe/Lisbon time, outcome, and available usage fields.
+- Trip inspection shows the accepted subset for the selected trip and retains all outcomes in history. Empty identifiers, loading, clear, and empty history have explicit behavior.
+- Six route-level tests cover ticket and trip query encoding, all outcomes, Lisbon summer time, unlimited and zero journeys, blank searches, clearing, empty history, stale responses, and the 401/403 gate. The suite uses mocked Ticketing responses.
+- `NODE_OPTIONS=--no-experimental-webstorage npm test` (38 tests), `npm run lint` and `npm run build` passed.
 
 ## Completion Evidence
 

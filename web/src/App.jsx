@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
+import StaffInspection from "./pages/staff/StaffInspection.jsx";
 import StaffAccess from "./pages/staff/StaffAccess.jsx";
 import { getSession, getToken } from "./auth.js";
 import "./App.css";
@@ -115,7 +116,7 @@ export default function App() {
       <main>
         {staffRoute && (
           <StaffAccess key={token} session={session}>
-            {() => <h2>Staff inspection</h2>}
+            {(onAccessError) => <StaffInspection onAccessError={onAccessError} />}
           </StaffAccess>
         )}
         {!staffRoute && page === "inicio" && <Home />}

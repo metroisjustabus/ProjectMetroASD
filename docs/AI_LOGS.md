@@ -61,6 +61,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 | [LOG-029](#log-029) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T2 — acesso Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
 
+| [LOG-030](#log-030) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T3 — inspeção de bilhetes (FR14) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+
 ---
 
 ## Registos detalhados
@@ -458,3 +460,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Link Staff e acesso direto por fragmento com verificação da sessão. O conteúdo protegido é removido após perda de acesso. Passaram 32 testes WebApp, lint, build e testes da API Ticketing. No Node 26, o primeiro teste falhou por incompatibilidade de Web Storage com jsdom. A execução passou com `NODE_OPTIONS=--no-experimental-webstorage`.
 - **Evidência:** [Verificação T2](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t2-verification-s18-01-s18-07), [prompt log da Tarefa 18, entrada 6](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
+
+### LOG-030
+
+- **Data:** 2026-12-07
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** Tarefa 18, T3 — inspeção de bilhetes (FR14, S18-02/03/05)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Implementar apenas T3 da spec aprovada, verificar filtros e histórico, actualizar os registos e redigir a mensagem de commit no chat.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Pesquisa Staff por bilhete ou viagem, histórico e validações aceites, cancelamento de pedidos obsoletos. A primeira execução revelou que o jsdom não fornece `AbortSignal.any`. A propagação do cancelamento passou a usar eventos de `AbortSignal`. Passaram 38 testes WebApp com a opção de compatibilidade do Node 26, lint e build.
+- **Evidência:** [Verificação T3](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t3-verification-fr14-s18-020305), [prompt log da Tarefa 18, entrada 7](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
