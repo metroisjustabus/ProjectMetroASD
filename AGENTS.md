@@ -16,6 +16,7 @@ tell the human about the conflict.
 | Seed data definitions | `docs/seed/` |
 | Task plan / owners | `docs/planning/Plano_Tarefas.md` |
 | Git / PR rules | `docs/GITHUB_GUIDELINES.md` |
+| Web app visual design (colours, font, sizes, components) | `design/README.md` + `design/index.html` |
 | AI usage log (mandatory, one entry per task) | `docs/AI_LOGS.md` (template: `docs/planning/Guia_Reg_IA.md`) |
 
 Always cite requirement IDs (e.g. `FR13`, `NFR3`, `AM-05`) in code comments of non-obvious
@@ -24,7 +25,8 @@ logic, in commit messages and in PR descriptions.
 ## 2. Stack (do not change without human approval)
 
 - Backend: **Go + Gin**, one module per service in `services/<name>/` (e.g. `github.com/jlduni/projectmetroasd/services/core`)
-- Frontend: **React + Vite** (`web/`)
+- Frontend: **React + Vite** (`web/`). Every frontend task follows the visual design in `design/`
+  (see section 9, rule 6).
 - Auth: **JWT** issued by the Core Backend; passwords stored with **BCrypt** (cost ≥ 10)
 - DB: **SQLite** (one database file per service)
 - Async: message broker (RabbitMQ, per `docs/requirements.md` §6)
@@ -157,3 +159,9 @@ Fixes #<n>
    and in the detailed section), following its fields: date, member, SDLC phase, task, AI tool,
    prompt/context summary, autonomy %, human minutes, result/errors found, and evidence
    (commit SHA, PR, CI run, `convo_log_files/` entry). Only reference commits/PRs that exist.
+6. **Every frontend task (`web/`) uses the design in `design/`.** Read `design/README.md` (colour
+   tokens, Parkinsans font and weights, sizes, corners, contrast) and use `design/index.html` as
+   the reference for layout and components (navbar, buttons, cards, line symbols, departures
+   board). Do not introduce other colours, fonts or component styles; line colours (L1–L4) are
+   only for lines, symbols and maps; states always carry text, never colour alone. A deviation
+   needs human approval and must be recorded in the task's spec.
