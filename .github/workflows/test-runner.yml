@@ -1,7 +1,8 @@
 name: test-runner
+# Manual only: checks that the self-hosted runner is online. Running it on every
+# push left jobs queued forever whenever the runner VM was off.
 on:
-  push:
-     workflow_dispatch:
+  workflow_dispatch:
 jobs:
   check:
     runs-on: [self-hosted, dev]
