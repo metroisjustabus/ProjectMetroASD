@@ -25,6 +25,7 @@ func RegisterNetwork(router *gin.RouterGroup, network *store.Store) {
 	router.GET("/stops/:stop_id/schedules", handler.stopTimetable)
 	router.GET("/trips", handler.trips)
 	router.GET("/trips/:trip_instance_id/stop-schedules", handler.tripStopSchedules)
+	router.GET("/trips/:trip_instance_id/disruptions", handler.tripDisruptions)
 }
 
 func (h networkAPI) lines(c *gin.Context) {
@@ -81,6 +82,11 @@ func (h networkAPI) trips(c *gin.Context) {
 func (h networkAPI) tripStopSchedules(c *gin.Context) {
 	schedules, err := h.store.StopSchedules(c.Request.Context(), c.Param("trip_instance_id"))
 	respond(c, schedules, err)
+}
+
+func (h networkAPI) tripDisruptions(c *gin.Context) {
+	history, err := h.store.Disruptions(c.Request.Context(), c.Param("trip_instance_id"))
+	respond(c, history, err)
 }
 
 func respond(c *gin.Context, result any, err error) {
