@@ -2,7 +2,6 @@ package store
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"sync"
 	"time"
@@ -31,51 +30,39 @@ func NewSQLiteTripReader(network *Store) *SQLiteTripReader {
 }
 
 func (s *SQLiteTripReader) GetTripInstance(ctx context.Context, id string) (domain.TripInstance, error) {
-	rows, err := s.network.db.QueryContext(ctx, `SELECT i.id, l.code,
-		CASE WHEN i.status = 'DELAYED' THEN i.delay_minutes ELSE 0 END, ss.stop_id,
-		COALESCE(p.name, ''), COALESCE(ss.scheduled_arrival, ''),
-		COALESCE(ss.estimated_arrival, ''), COALESCE(ss.status, '')
-		FROM trip_instances i
-		JOIN trip_templates t ON t.id = i.trip_template_id
-		JOIN lines l ON l.id = t.line_id
-		LEFT JOIN stop_schedules ss ON ss.trip_instance_id = i.id
-		LEFT JOIN stops p ON p.id = ss.stop_id
-		WHERE i.id = ? ORDER BY ss.sequence_order`, id)
+	schedules, err := s.network.StopSchedules(ctx, id)
+	if errors.Is(err, ErrNotFound) {
+		return domain.TripInstance{}, ErrTripNotFound
+	}
 	if err != nil {
 		return domain.TripInstance{}, err
 	}
-	defer rows.Close()
-
-	var trip domain.TripInstance
-	for rows.Next() {
-		var stop domain.ScheduledStop
-		var stopID sql.NullString
-		var planned, estimated, status string
-		if err := rows.Scan(&trip.TripInstanceID, &trip.LineID, &trip.DelayMinutes,
-			&stopID, &stop.Name, &planned, &estimated, &status); err != nil {
-			return domain.TripInstance{}, err
+	trip := domain.TripInstance{TripInstanceID: schedules.TripInstanceID, LineID: schedules.lineCode}
+	if schedules.Status == "DELAYED" {
+		trip.DelayMinutes = schedules.DelayMinutes
+	}
+	if effect := schedules.Disruption; effect != nil {
+		trip.OperationalDisruption = &domain.ProjectedDisruption{
+			Type: domain.DisruptionType(effect.Type), Message: effect.description,
 		}
-		if !stopID.Valid {
-			continue
+		if effect.destinationLineCode != "" {
+			trip.OperationalDisruption.DivertedToLine = &effect.destinationLineCode
 		}
-		stop.StopID = stopID.String
-		stop.NotServed = status != "SERVED"
-		stop.ScheduledArrivalUTC, err = time.Parse(time.RFC3339, planned)
+	}
+	for _, schedule := range schedules.Stops {
+		planned, err := time.Parse(time.RFC3339, schedule.ScheduledArrival)
 		if err != nil {
 			return domain.TripInstance{}, err
 		}
-		estimate, err := time.Parse(time.RFC3339, estimated)
+		estimated, err := time.Parse(time.RFC3339, schedule.EstimatedArrival)
 		if err != nil {
 			return domain.TripInstance{}, err
 		}
-		stop.EstimatedArrivalUTC = &estimate
-		trip.Stops = append(trip.Stops, stop)
-	}
-	if err := rows.Err(); err != nil {
-		return domain.TripInstance{}, err
-	}
-	if trip.TripInstanceID == "" {
-		return domain.TripInstance{}, ErrTripNotFound
+		trip.Stops = append(trip.Stops, domain.ScheduledStop{
+			StopID: schedule.StopID, Name: schedule.stopName,
+			ScheduledArrivalUTC: planned, EstimatedArrivalUTC: &estimated,
+			NotServed: schedule.Status != "SERVED", ServiceEffect: domain.StopStatus(schedule.ServiceEffect),
+		})
 	}
 	if len(trip.Stops) > 0 {
 		return trip, nil

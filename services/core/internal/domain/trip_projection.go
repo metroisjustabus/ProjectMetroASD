@@ -65,14 +65,17 @@ type ScheduledStop struct {
 	Completed bool
 	// NotServed indicates the stop was explicitly marked skipped/not served in stop_schedules.
 	NotServed bool
+	// ServiceEffect applies to this occurrence, including repeated stops (FR7, FR8).
+	ServiceEffect StopStatus
 }
 
 // TripInstance represents a dated scheduled trip and its ordered stops (AM-02).
 type TripInstance struct {
-	TripInstanceID string
-	LineID         string
-	DelayMinutes   int
-	Stops          []ScheduledStop
+	TripInstanceID        string
+	LineID                string
+	DelayMinutes          int
+	Stops                 []ScheduledStop
+	OperationalDisruption *ProjectedDisruption
 }
 
 // Disruption represents an operational disruption that may apply to a trip, line, stop, or period (AM-09, MI-04).
@@ -123,6 +126,9 @@ type ProjectedTrip struct {
 // ProjectTrip projects active disruptions onto a dated trip instance's ordered stops (FR5, FR6-FR8, AM-09..AM-11).
 // All output timestamps are normalized to UTC (FR5.4, MI-09).
 func ProjectTrip(trip TripInstance, disruptions []Disruption) ProjectedTrip {
+	if trip.OperationalDisruption != nil {
+		return projectScheduledTrip(trip)
+	}
 	active := matchingActiveDisruptions(trip, disruptions)
 	primary := selectPrimaryDisruption(active)
 
@@ -147,13 +153,17 @@ func projectScheduledTrip(trip TripInstance) ProjectedTrip {
 	stops := make([]ProjectedStop, 0, len(trip.Stops))
 	for _, stop := range trip.Stops {
 		sched := stop.ScheduledArrivalUTC.UTC()
-		if stop.NotServed {
+		if stop.NotServed || stop.ServiceEffect != "" {
+			status := stop.ServiceEffect
+			if status == "" {
+				status = StopStatusNotServed
+			}
 			stops = append(stops, ProjectedStop{
 				StopID:              stop.StopID,
 				Name:                stop.Name,
 				ScheduledArrivalUTC: sched,
 				EstimatedArrivalUTC: nil,
-				StopStatus:          StopStatusNotServed,
+				StopStatus:          status,
 			})
 			continue
 		}
@@ -179,6 +189,16 @@ func projectScheduledTrip(trip TripInstance) ProjectedTrip {
 		LineID:         trip.LineID,
 		Status:         TripStatusOnTime,
 		Stops:          stops,
+	}
+	if trip.OperationalDisruption != nil {
+		projected.Disruption = trip.OperationalDisruption
+		switch projected.Disruption.Type {
+		case DisruptionTypeCancellation:
+			projected.Status = TripStatusCancelled
+		case DisruptionTypeDiversion:
+			projected.Status = TripStatusDiverted
+		}
+		return projected
 	}
 	if trip.DelayMinutes > 0 {
 		projected.Status = TripStatusDelayed
