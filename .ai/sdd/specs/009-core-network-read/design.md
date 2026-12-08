@@ -26,7 +26,7 @@
 | `GET /api/lines/{line_id}/stops` | `200` com lista de paragens e `sequence_order`. | Ordenação por `sequence_order`. `404` se a linha não existir. |
 | `GET /api/stops` | `200` com lista de paragens com `id`, `code`, `name`, `zone`, `latitude` e `longitude`. | Ordenação por `code`. Coordenadas em falta aparecem como `null`. |
 | `GET /api/stops/{stop_id}` | `200` com os campos da paragem e `lines`, a lista das linhas que a servem. | `404` se a paragem não existir. |
-| `GET /api/trips?date=YYYY-MM-DD&line_id=...` | `200` com lista de instâncias com `id`, `line_id`, `date`, `direction` e `status`. | `line_id` é opcional. Ordenação pelo horário do template e depois pelo ID. `400` para uma data em falta ou inválida ou um `line_id` presente e vazio. |
+| `GET /api/trips?date=YYYY-MM-DD&line_id=...` | `200` com lista de instâncias com `id`, `line_id`, `trip_template_id`, `departure_time`, `date`, `direction` e `status`. | `departure_time` é a hora planeada no terminal de origem, no formato `HH:mm:ss` e em `Europe/Lisbon`, combinada com a data de serviço. Ordenação pela partida e depois pelo ID. `line_id` é opcional. `400` para uma data em falta ou inválida ou um `line_id` presente e vazio. |
 
 Listas sem resultados devolvem `[]`. Uma falha de leitura devolve `500`. Os erros da API usam `{"error":"<código>","message":"<mensagem>"}`. Em particular, `404` significa que o identificador consultado não tem correspondência e permite ao cliente Ticketing reconhecer uma viagem desconhecida.
 

@@ -44,3 +44,4 @@
 - A verificação do seed confirmou 4 linhas, 42 paragens e 444 templates. As nove regras de frequência foram comparadas com a documentação do seed.
 - O teste local com Core e Ticketing em processos separados confirmou `200` e `404` no Core. No Ticketing `7a29768`, uma viagem do seed permitiu uma validação `201 ACCEPTED` e um ID desconhecido devolveu `422 trip_not_found`.
 - O PR e a execução de CI ficam por associar quando a branch for publicada.
+- Revisão do #56 (2026-12-08) — `GET /api/trips` inclui `trip_template_id` e `departure_time`. O teste de filtros confirma partidas distintas e a reutilização do template em duas datas. A verificação HTTP confirmou que a consulta por ID continua a devolver o campo `id` usado pelo Ticketing.

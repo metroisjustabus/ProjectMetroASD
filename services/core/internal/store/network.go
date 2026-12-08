@@ -34,11 +34,13 @@ type StopDetails struct {
 }
 
 type TripInstance struct {
-	ID        string `json:"id"`
-	LineID    string `json:"line_id"`
-	Date      string `json:"date"`
-	Direction string `json:"direction"`
-	Status    string `json:"status"`
+	ID             string `json:"id"`
+	LineID         string `json:"line_id"`
+	TripTemplateID string `json:"trip_template_id"`
+	DepartureTime  string `json:"departure_time"`
+	Date           string `json:"date"`
+	Direction      string `json:"direction"`
+	Status         string `json:"status"`
 }
 
 type queryer interface {
@@ -129,7 +131,7 @@ func (s *Store) TripID(ctx context.Context, id string) (string, error) {
 }
 
 func (s *Store) Trips(ctx context.Context, date, lineID string) ([]TripInstance, error) {
-	query := `SELECT i.id, t.line_id, i.date, t.direction, i.status
+	query := `SELECT i.id, t.line_id, i.trip_template_id, t.departure_time, i.date, t.direction, i.status
         FROM trip_instances i JOIN trip_templates t ON t.id = i.trip_template_id
         WHERE i.date = ?`
 	args := []any{date}
@@ -140,7 +142,8 @@ func (s *Store) Trips(ctx context.Context, date, lineID string) ([]TripInstance,
 	query += " ORDER BY t.departure_time, i.id"
 	return queryList(ctx, s.db, query, func(row *sql.Rows) (TripInstance, error) {
 		var trip TripInstance
-		err := row.Scan(&trip.ID, &trip.LineID, &trip.Date, &trip.Direction, &trip.Status)
+		err := row.Scan(&trip.ID, &trip.LineID, &trip.TripTemplateID, &trip.DepartureTime,
+			&trip.Date, &trip.Direction, &trip.Status)
 		return trip, err
 	}, args...)
 }

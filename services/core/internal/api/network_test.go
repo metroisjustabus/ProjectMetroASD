@@ -111,14 +111,42 @@ func TestTripFilters(t *testing.T) {
 	if len(all) != 236 {
 		t.Fatalf("all weekday trips: %d", len(all))
 	}
-	filtered := decode[[]store.TripInstance](t, get(t, router, "/api/trips?date="+date+"&line_id="+lines[0].ID, http.StatusOK))
+	filtered := decode[[]map[string]string](t, get(t, router, "/api/trips?date="+date+"&line_id="+lines[0].ID, http.StatusOK))
 	if len(filtered) != 66 {
 		t.Fatalf("weekday L1 trips: %d", len(filtered))
 	}
-	for _, trip := range filtered {
-		if trip.LineID != lines[0].ID || trip.Date != date || trip.Status != "NORMAL" {
+	for i, trip := range filtered {
+		if trip["line_id"] != lines[0].ID || trip["date"] != date || trip["status"] != "NORMAL" {
 			t.Fatalf("unexpected trip: %+v", trip)
 		}
+		if trip["trip_template_id"] == "" {
+			t.Fatalf("trip %s is missing its template ID", trip["id"])
+		}
+		if _, err := time.Parse(time.TimeOnly, trip["departure_time"]); err != nil {
+			t.Fatalf("trip %s has an invalid departure time: %v", trip["id"], err)
+		}
+		if i > 0 && filtered[i-1]["departure_time"] > trip["departure_time"] {
+			t.Fatalf("trip %s is out of departure order: %+v", trip["id"], trip)
+		}
+	}
+	first, next := filtered[0], filtered[2]
+	if first["departure_time"] != "06:30:00" || next["departure_time"] != "07:00:00" || first["trip_template_id"] == next["trip_template_id"] {
+		t.Fatalf("unexpected first weekday L1 departures: %+v and %+v", first, next)
+	}
+	// AM-02: the next weekday has its own instance, backed by the same recurring trip.
+	monday := decode[[]map[string]string](t, get(t, router, "/api/trips?date=2026-12-07&line_id="+lines[0].ID, http.StatusOK))
+	foundRecurring := false
+	for _, trip := range monday {
+		if trip["trip_template_id"] == first["trip_template_id"] {
+			foundRecurring = true
+			if trip["id"] == first["id"] || trip["departure_time"] != first["departure_time"] {
+				t.Fatalf("unexpected Monday instance of recurring trip: %+v", trip)
+			}
+			break
+		}
+	}
+	if !foundRecurring {
+		t.Fatalf("no Monday instance for template %s", first["trip_template_id"])
 	}
 	// An hourly L1 schedule from 07:00 through 22:00 has 16 departures per direction.
 	saturday := decode[[]store.TripInstance](t, get(t, router, "/api/trips?date=2026-12-05&line_id="+lines[0].ID, http.StatusOK))

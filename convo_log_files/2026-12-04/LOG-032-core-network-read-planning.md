@@ -39,6 +39,7 @@ Iniciar a API pública de linhas, paragens e instâncias de viagem. A primeira p
 - Na versão integrada passaram `gofmt`, `go vet`, `go test -race -count=1 ./...` e os builds do Core e do Ticketing. No Node 20 passaram o lint, os 24 testes e o build da WebApp. A validação do OpenAPI confirmou as seis rotas e as referências internas.
 - Com os dois serviços a correr e bases de dados temporárias, o Core serviu a WebApp e a consulta de viagens respondeu `200` para um ID existente e `404` para um ID desconhecido. No Ticketing, a validação devolveu `201 ACCEPTED`, a repetição devolveu `200` com o mesmo resultado e a viagem desconhecida devolveu `422 trip_not_found`.
 - A execução do CI sobre a versão integrada e a revisão humana ficam pendentes.
+- Na [revisão de 8 de dezembro](https://github.com/metroisjustabus/ProjectMetroASD/pull/56#issuecomment-7519611365), Sofia assinalou a rota partilhada com o #63 e os campos de partida e template em falta na listagem. Rafael autorizou a correção. `GET /api/trips` passou a devolver `departure_time` (`HH:mm:ss` em Lisboa) e `trip_template_id` a partir do SQLite. O novo teste detetou os campos ausentes antes da correção. Passaram o vet e o build do Core, os testes do Core e do Ticketing com deteção de corridas, a validação do OpenAPI e a leitura HTTP. A ligação do live tracking ao mesmo handler do Core fica para alinhar com o #63.
 
 ## Referências
 

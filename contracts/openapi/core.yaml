@@ -170,10 +170,16 @@ components:
         longitude: { type: number, nullable: true }
     TripInstance:
       type: object
-      required: [id, line_id, date, direction, status]
+      required: [id, line_id, trip_template_id, departure_time, date, direction, status]
       properties:
         id: { type: string }
         line_id: { type: string }
+        trip_template_id: { type: string, description: Identifier of the recurring trip template behind this instance }
+        departure_time:
+          type: string
+          description: Scheduled departure at the origin in Europe/Lisbon on the service date (HH:mm:ss).
+          pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$'
+          example: '06:30:00'
         date: { type: string, format: date }
         direction: { type: string, enum: [OUTBOUND, INBOUND] }
         status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }

@@ -34,9 +34,9 @@
 ### RN-03 — Listar viagens por data
 
 - `GET /api/trips` é público. Exige `date=YYYY-MM-DD` com uma data de calendário válida e aceita o filtro opcional `line_id`. A data é o dia de serviço em `Europe/Lisbon`.
-- A resposta `200` lista instâncias da data escolhida e, quando há filtro, da linha pedida. Cada item inclui pelo menos o ID da instância, o ID da linha e a data de serviço.
+- A resposta `200` lista instâncias da data escolhida e, quando há filtro, da linha pedida. Cada item inclui o ID da instância, o ID da linha, a data de serviço, o ID do template recorrente e a hora de partida planeada no terminal de origem.
 - Uma data ausente ou inválida e um filtro `line_id` vazio devolvem `400`. Uma consulta válida sem correspondências devolve `200` e `[]`.
-- **Aceitação** — Usar dados com várias linhas e datas para verificar os dois filtros. Testar uma data inválida e uma consulta válida sem resultados.
+- **Aceitação** — Usar dados com várias linhas e datas para verificar os dois filtros. Confirmar que duas partidas com horas diferentes são distinguíveis e que instâncias de dias distintos podem referir o mesmo template. Testar uma data inválida e uma consulta válida sem resultados.
 
 ### RN-04 — Persistir os dados da rede
 
