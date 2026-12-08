@@ -61,11 +61,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-030](#log-030) | 2026-12-03 | JLDuni | Ticketing / API | T3 da spec 003 (`FR16`, `IN-02`, `NFR7`): endpoint público `GET /api/occupancy/{tripInstanceId}`, store em memória, `/health` e testes HTTP | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/api/occupancy.go`; commit pendente |
 | [LOG-031](#log-031) | 2026-12-05 | JLDuni | Core / Domain | T4 da spec 003 (`FR5`, `FR6`–`FR8`, `AM-09`–`AM-11`, `MI-04`, `MI-09`): projeção de disrupções em instâncias de viagem e testes dos 4 estados | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/domain/trip_projection.go`; commit pendente |
 | [LOG-032](#log-032) | 2026-12-05 | JLDuni | Core / API | T5 da spec 003 (`FR5`, `IN-02`, `NFR7`): endpoint público `GET /api/trips/{tripInstanceId}`, store em memória e testes de contrato | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/api/trips.go`; commit pendente |
-| [LOG-033](#log-033) | 2026-12-05 | JLDuni | Frontend / UI | T6 da spec 003 (`FR5`, `FR16`, `AM-08`, `MI-09`, `NFR1`, `NFR2`): `TripTrackingPage`, `CapacityBadge`, polling de 5s, formatação `Europe/Lisbon`, degradação graciosa e testes Vitest | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/pages/passenger/TripTrackingPage.jsx`; commit pendente |
-| [LOG-034](#log-034) | 2026-12-05 | JLDuni | Verificação / Governance | T7 da spec 003 (`FR5`, `FR16`, `NFR8`): verificação final dos testes/linters (`core`, `ticketing`, `web`), confirmação de `prompt-log.md` (T1–T7) e transição de `.status` para `implementation:done` | Antigravity (Gemini) | 95% | POR COMPLETAR | `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
-| [LOG-035](#log-035) | 2026-12-07 | JLDuni | Frontend / Design System | T8 da spec 003 (`FR5`, `FR16`, `AGENTS.md §9.6`): alinhamento visual de `TripTrackingPage`, `CapacityBadge` e `App` com `design/README.md` e `design/index.html` (`Parkinsans`, `#FAC85A`, `#191428`) | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/App.css`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/components/CapacityBadge.jsx`; commit pendente |
+| [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, sem push) |
+| [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | 70% | 60 min | `convo_log_files/2026-12-06/LOG-034-rabbitmq-events.md`; commit `1ee3426`, PR #58 |
+| [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-035-notification-subscriptions.md`; commit `9e312da` (local, sem push) |
+| [LOG-036](#log-036) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #28: match e deduplicação de notificações (spec 013) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-036-notification-matching.md`; commit `cb428c9`, PR #60 |
+| [LOG-037](#log-037) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #32: tolerância a falhas nas notificações (spec 014) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-037-notification-fault-tolerance.md`; commit `ab13016` (local, sem push) |
+| [LOG-038](#log-038) | 2026-12-05 | JLDuni | Frontend / UI | T6 da spec 003 (`FR5`, `FR16`, `AM-08`, `MI-09`, `NFR1`, `NFR2`): `TripTrackingPage`, `CapacityBadge`, polling de 5s, formatação `Europe/Lisbon`, degradação graciosa e testes Vitest | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/pages/passenger/TripTrackingPage.jsx`; commit pendente |
+| [LOG-039](#log-039) | 2026-12-05 | JLDuni | Verificação / Governance | T7 da spec 003 (`FR5`, `FR16`, `NFR8`): verificação final dos testes/linters (`core`, `ticketing`, `web`), confirmação de `prompt-log.md` (T1–T7) e transição de `.status` para `implementation:done` | Antigravity (Gemini) | 95% | POR COMPLETAR | `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
+| [LOG-040](#log-040) | 2026-12-07 | JLDuni | Frontend / Design System | T8 da spec 003 (`FR5`, `FR16`, `AGENTS.md §9.6`): alinhamento visual de `TripTrackingPage`, `CapacityBadge` e `App` com `design/README.md` e `design/index.html` (`Parkinsans`, `#FAC85A`, `#191428`) | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/App.css`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/components/CapacityBadge.jsx`; commit pendente |
+| [LOG-041](#log-041) | 2026-12-08 | JLDuni | Revisão / Integração | PR #63 — arranque Core e contratos FR5/FR16 | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification) |
 
-| [LOG-036](#log-036) | 2026-12-08 | JLDuni | Revisão / Integração | PR #63 — arranque Core e contratos FR5/FR16 | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification) |
+| [LOG-042](#log-042) | 2026-12-08 | JLDuni | Integração / Git | Conflito do PR #63 e verificação do arranque (FR5, FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md) |
 
 ---
 
@@ -382,6 +388,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Spec 008 em `plan:draft` com decisões D20–D24 (D21 e D23 atualizadas: amarelo `#FAC85A`, navy `#191428`, Parkinsans) e pré-visualização em `design/index.html` (pasta na raiz, movida de `docs/design/` a pedido do membro) (também em https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs). Quatro iterações; as duas primeiras rejeitadas pelo membro por parecerem genéricas. O logótipo oficial do Metrobus não foi reproduzido (marca de terceiros). A verificação de contraste mostrou que L3 e L4 não podem ter texto branco (2,58:1 e 3,36:1); passam a texto escuro.
 - **Evidência:** Issue #48; commits `5ec14af`, `62f97d9` e seguinte; PR #49; `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`
 - **Integração na develop e regra no AGENTS.md (2026-12-07):** a pedido do membro, os 3 commits do design foram aplicados num ramo novo (o ramo do PR #49 vinha de uma `develop` antiga e tinha conflitos), integrado na `develop` pelo PR #64 e o `AGENTS.md` passou a obrigar todas as tarefas de frontend a seguir `design/` (fontes de verdade e regra 9.6). Evidência: commit `d6c9248`; `convo_log_files/2026-12-07/LOG-023-design-main-agents.md`.
+- **Tradução para inglês (2026-12-08):** a pedido do membro, `design/index.html` (textos, linhas, bilhetes, estados, `lang="en"`, preços em formato `en-IE`) e `design/README.md` passaram para inglês; os nomes das paragens ficam como no seed. Integrado na `develop` pelo PR do ramo `feature/M3-design-english`; `convo_log_files/2026-12-08/LOG-023-design-english.md`.
 
 ### LOG-024
 
@@ -506,6 +513,73 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 ### LOG-033
 
+- **Data:** 2026-12-03 a 2026-12-06
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** DevOps / CI
+- **Tarefa / Módulo:** Issue #17 (Tarefa 2, NFR8): pôr o CI a verificar todos os serviços Go e tornar o build reproduzível (spec `010-m3-ci-all-services`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issues atribuídas (#17, #28, #30, #31, #32), AGENTS.md, `docs/requirements.md`, `docs/architecture.md`, `Plano_Tarefas.md`, workflows de CI/CD, Dockerfile. Resumo: o agente analisou as issues e propôs uma ordem de trabalho; para a #17 identificou o que faltava face aos critérios de aceitação, escreveu a spec (aprovada pela humana) e implementou-a.
+- **Autonomia:** 70%
+- **Tempo humano:** 45 min
+- **Resultado / Erros:** Verificado que o trigger de CI para PRs para `main` já tinha sido feito no PR #45 (retirado do âmbito). `services/notification` passou a ter `main.go` mínimo com `GET /health`, teste unitário e Gin no `go.mod`. CI: `quality` dividido em `quality-go` (matriz core/ticketing/notification) e `quality-web`; `tests` passou a matriz com `go test -race` para todos os serviços; `build-and-verify` depende dos três. Dockerfile: `npm install` → `npm ci` com `package-lock.json`. Retrabalho: enquanto o ramo estava por submeter, a `develop` recebeu a implementação do Ticketing (PRs #50–#52), que já tinha `main.go`, testes e passos de CI próprios; o stub `/health` do ticketing foi descartado, os passos de CI do ticketing foram absorvidos pela matriz (mantendo o `-race`), e a spec e o log foram renumerados (003 → 010, LOG-020 → LOG-033) por colisão com números já usados noutros ramos. Verificado pela API do GitHub (2026-12-06) que `develop` e `main` não têm branch protection: exigir os checks antes do merge precisa de um admin. Nota: localmente o gofmt acusa ficheiros por causa de CRLF (`core.autocrlf=true`); no repositório estão em LF e o CI passa.
+- **Evidência:** `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, ainda sem push nem PR)
+
+### LOG-034
+
+- **Data:** 2026-12-06
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Implementação / Mensageria
+- **Tarefa / Módulo:** Issue #31 (Tarefa 26, NFR6): configurar RabbitMQ e os eventos assíncronos (spec `011-m3-rabbitmq-events`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #31, AGENTS.md, `docs/requirements.md` §6, `docs/architecture.md`, `Dados_Seed.md` (tabelas 7–12), código do Ticketing (PRs #50–#52). Resumo: o agente escreveu a spec 011 com 4 questões em aberto; a humana decidiu (reescrever o compose local sem esperar pela tarefa 6, publisher no Ticketing sem ligar aos fluxos, payloads confirmados, sem outbox) e aprovou; o agente implementou e validou.
+- **Autonomia:** 70%
+- **Tempo humano:** 60 min
+- **Resultado / Erros:** Contratos JSON Schema (envelope, base comum das perturbações, 6 eventos) e um exemplo por evento, validados com `jsonschema` incluindo 5 casos negativos. Publishers no Core e Ticketing (envelope com UUID v4, mensagem persistente, confirmação do broker, timeout de 2 s, reconexão no publish seguinte) com tipos de payload e teste de contrato contra os exemplos. Consumer no Notification (validação do envelope, topologia `metro.events` → `notification.events` com DLQ, ack manual, reconexão com backoff 1 s→30 s, `/health` com estado do broker). Compose local reescrito (core, ticketing, notification, RabbitMQ) e Dockerfiles do ticketing e notification. Job de CI `integration-broker` e `go vet -tags=integration`. Validação local: `go test -race` (unitários) e testes de integração com RabbitMQ real nos 3 serviços; simulação do job de CI pela porta publicada; stack completa saudável; evento válido consumido, inválido na DLQ; broker parado → serviços continuam a responder e Notification reporta `disconnected`; broker reiniciado → reconexão automática em ~8 s. Erros/retrabalho: a imagem `rabbitmq:3.13-management` (Debian) falha a arrancar nesta máquina (`.erlang.cookie: eacces`), trocada por `rabbitmq:4.1-management`; um ficheiro de teste precisou de `gofmt`; um teste manual pareceu perder a mensagem da DLQ ao reiniciar o broker, mas era porque a mensagem de teste foi enviada sem o flag persistente (confirmado com uma persistente, que sobreviveu). Limitação aceite e documentada: sem outbox, um evento cujo publish falha com o broker em baixo perde-se.
+- **Evidência:** `convo_log_files/2026-12-06/LOG-034-rabbitmq-events.md`; commit `1ee3426`; PR #58
+- **Revisão do PR #58 (2026-12-08):** ponto 1 da revisão de J0aoCanais corrigido: o Core enviava listas de paragens vazias como `null` (slice nil), que o Notification rejeitava e mandava para a DLQ; `NewEnvelope` passa a enviar `[]`. Teste novo com 8 casos (falha sem a correção); testes do Core verdes. Pontos 2–4 (publicação pelos fluxos, confirmação do AGENTS.md pela equipa, acesso da web ao Notification) ficam para a equipa e para a issue #62. Evidência: commit `45b70ee`.
+
+### LOG-035
+
+- **Data:** 2026-12-06
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Implementação / Backend
+- **Tarefa / Módulo:** Issue #30 (Tarefa 27, FR18, FR19): subscrições e preferências de notificação (spec `012-m3-notification-subscriptions`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #30, AGENTS.md, Dados_Seed (tabelas 15 e 16), MI-07, AM-13, código e spec 003 do Ticketing (formato JWT D3, padrão de store e migrações). Resumo: o agente escreveu a spec 012 com 5 questões; a humana decidiu (is_active + removed_at, PUT para alterar, criação idempotente, Web App → Notification por REST, sem verificar ids no Core) e aprovou; o agente implementou e validou.
+- **Autonomia:** 75%
+- **Tempo humano:** 40 min
+- **Resultado / Erros:** Contrato `contracts/openapi/notification.yaml`; base de dados SQLite própria com migração 0001 (`subscriptions` com `is_active`/`removed_at` e índice único parcial; `notification_preferences` com `user_id` único); API `GET/POST /api/subscriptions`, `PUT/DELETE /api/subscriptions/{id}`, `GET/PUT /api/preferences`, só PASSENGER, user id só do JWT; `/health` com verificação da base de dados; função `Preferences.Wants` para a #28. Testes de domínio, store e API (401/403, ciclo completo, privacidade entre passageiros, 15 casos de input inválido, 409, preferências, 20 pedidos concorrentes → uma linha) com `go test -race`. Testes de mutação: retirar o filtro de dono na remoção e retirar o índice único fazem os testes falhar. Execução manual no compose com tokens gerados: todos os fluxos com o código esperado e preferências mantidas após reiniciar o contentor. AGENTS.md §3.2 e `docs/architecture.md` atualizados com a decisão Web App → Notification. Erros/retrabalho: um teste de token expirado dependia do relógio real (corrigido para o relógio do teste); dois ficheiros precisaram de `gofmt`; uma edição automática do compose colocou o volume dentro de `ports` (corrigido à mão). Nota: a chave HS256 deve ter ≥ 32 caracteres fora de testes locais (anotado em `.env.example`).
+- **Evidência:** `convo_log_files/2026-12-06/LOG-035-notification-subscriptions.md`; commit `9e312da` (local, ainda sem push nem PR)
+
+### LOG-036
+
+- **Data:** 2026-12-06
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Implementação / Backend
+- **Tarefa / Módulo:** Issue #28 (Tarefa 28, FR20, AM-12, AM-15): match de eventos com passageiros afetados e deduplicação (spec `013-m3-notification-matching`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #28, AGENTS.md §4, Dados_Seed (tabela 17 `notifications`), contratos dos eventos (spec 011), store e preferências do Notification (spec 012). Resumo: o agente escreveu a spec 013 com 4 questões; a humana decidiu (tabela `processed_events`; `DisruptionResolved` filtrado pela preferência do tipo original; textos em inglês; FR9 fora até IN-01, com API de leitura incluída) e aprovou; o agente implementou e validou.
+- **Autonomia:** 75%
+- **Tempo humano:** 40 min
+- **Resultado / Erros:** Migração 0002 (`notifications` com `deduplication_key` UNIQUE e CHECKs; `processed_events` com `event_id` como chave primária). Matcher ligado ao consumer: valida o payload, encontra subscritores ativos da linha, paragens, viagem-modelo ou instância, aplica preferências, grava numa só transação o `event_id` e as notificações (`ON CONFLICT DO NOTHING`), entrega (in-app; email simulado por log) e marca `SENT`. Eventos de bilhetes só ficam registados. `GET /api/notifications` (só PASSENGER, só as próprias) e contrato OpenAPI. Testes de domínio, store, matcher e API com `go test -race`: mesmo evento 3 vezes e 20 vezes em concorrência → uma notificação por passageiro; dois eventos da mesma perturbação → uma; payload inválido → nada gravado; preferências e canal respeitados. Teste de integração com RabbitMQ real (mesmo evento publicado duas vezes → uma notificação). Testes de mutação: retirar o UNIQUE da `deduplication_key` ou ignorar as preferências fazem os testes falhar. Execução manual no compose: subscrição, evento publicado duas vezes pela UI de gestão, uma notificação e log "duplicate event ignored". Erros/retrabalho: um teste antigo assumia uma só migração (passou a contar os ficheiros); os testes de integração de pacotes diferentes consumiam a mesma fila em paralelo (CI passa a usar `go test -p 1`); o script de teste manual lia o exemplo em cp1252 e estragou os acentos (corrigido; o serviço guarda UTF-8 corretamente); dois ficheiros precisaram de `gofmt`.
+- **Evidência:** `convo_log_files/2026-12-06/LOG-036-notification-matching.md`; commit `cb428c9`; PR #60
+- **Revisão do PR #60 (2026-12-08):** ponto 1 da revisão de J0aoCanais corrigido: `stop_ids` e `skipped_stop_ids` a `null` passam a ser lidos como listas vazias (um campo em falta continua rejeitado), para um produtor errado não mandar o evento para a DLQ. Teste novo (falha sem a correção); testes do Notification verdes. Evidência: commit `ce83ec8`.
+
+### LOG-037
+
+- **Data:** 2026-12-06
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Implementação / Backend
+- **Tarefa / Módulo:** Issue #32 (Tarefa 29, NFR1, NFR2): tolerância a falhas, retry/fallback e observabilidade no Notification (spec `014-m3-notification-fault-tolerance`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #32, AGENTS.md §3 e §4, requirements (NFR1, NFR2, AM-15, MI-06), código das specs 011 e 013. Resumo: o agente analisou o comportamento atual em falha (qualquer erro ia para a DLQ, entregas falhadas ficavam PENDING para sempre), escreveu a spec 014 com 4 questões; a humana decidiu (retry em processo; 3 colunas novas na tabela 17; `/health` + logs + procedimento em vez de endpoints STAFF; `EMAIL_FAILURE_RATE`) e aprovou; o agente implementou e validou.
+- **Autonomia:** 75%
+- **Tempo humano:** 40 min
+- **Resultado / Erros:** Consumer: erros permanentes (contrato) vão logo para a DLQ; os outros são repetidos após 0,5 s, 2 s e 5 s e só depois vão para a DLQ, com log `ERROR`; ao desligar durante a espera a mensagem volta à fila. Migração 0003 (`delivery_attempts`, `last_delivery_error`, `next_attempt_at`). Pacote `delivery`: envio por canal (in-app; email simulado com `EMAIL_FAILURE_RATE`), registo da falha com backoff (30 s a 10 min), desistência após 5 tentativas, reenvio periódico com reserva atómica (`UPDATE ... RETURNING`) e recuperação de notificações deixadas por um crash. `/health` com `pending_notifications`, `failed_deliveries` e `dlq_messages`; contrato atualizado. Testes unitários e de integração com RabbitMQ (incluindo falha depois do commit → retry → uma só notificação); testes de mutação (retirar a verificação de erro permanente, a reserva ou o limite de tentativas fazem os testes falhar). Simulação com compose dos 5 cenários com resultados em `docs/failure-simulation.md` (Notification em baixo, broker em baixo, falhas de email e reenvio, DLQ e recuperação). Dados_Seed (tabela 17), architecture.md e Plano_Tarefas atualizados. Erros/retrabalho: uma substituição automática alterou o `Scan` errado (corrigido); a imagem `rabbitmq:4.1` sem management falha no arranque nesta máquina (`.erlang.cookie: eacces`), o que parecia um erro de DNS nos testes de integração; os testes passaram a usar o RabbitMQ do compose; dois ficheiros precisaram de `gofmt`.
+- **Evidência:** `convo_log_files/2026-12-06/LOG-037-notification-fault-tolerance.md`; commit `ab13016` (local, ainda sem push nem PR)
+
+### LOG-038
+
 - **Data:** 2026-12-05
 - **Membro:** JLDuni
 - **Fase SDLC:** Implementação / Frontend UI
@@ -517,7 +591,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Adicionados clientes REST em `web/src/api/core.js` e `web/src/api/ticketing.js` (com timeout estrito de 2s e isolamento de erros para `capacityStatus: "UNAVAILABLE"`), utilitário de formatação UTC→`Europe/Lisbon` em `web/src/utils/time.js`, hook isolado de polling a cada 5s em `web/src/hooks/useTripTracking.js`, componentes `CapacityBadge` e `TripTrackingPage` em `web/src/components/CapacityBadge.jsx` e `web/src/pages/passenger/TripTrackingPage.jsx`, ligação em `web/src/App.jsx` e `web/src/pages/passenger/index.js`, e configuração de testes unitários/UI com `vitest`, `@testing-library/react`, `@testing-library/jest-dom` e `jsdom` (15 testes a passar). Detetado inicialmente erro ESLint `react-hooks/set-state-in-effect` no hook de polling e corrigido removendo `setState` síncrono dentro de `useEffect`. `npm run lint`, `npm test` e `npm run build` em `web/` passaram sem erros nem warnings.
 - **Evidência:** `web/src/api/core.js`; `web/src/api/ticketing.js`; `web/src/utils/time.js`; `web/src/hooks/useTripTracking.js`; `web/src/components/CapacityBadge.jsx`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/App.jsx`; `web/src/pages/passenger/TripTrackingPage.test.jsx`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
-### LOG-034
+### LOG-039
 
 - **Data:** 2026-12-05
 - **Membro:** JLDuni
@@ -530,7 +604,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Verificação completa sem erros nos módulos afetados: em `services/core` e `services/ticketing`, `gofmt -l .` limpo, `go vet ./...`, `go test -count=1 -race ./...` e `go build ./...` passaram (todos os pacotes com testes passaram); em `services/notification` (placeholder não afetado pela spec 003), `gofmt -l .` e `go vet ./...` passaram, enquanto `go build ./...` falha apenas por ausência da função `main` no placeholder. Em `web/`, `npm run lint`, `npm test` (3 ficheiros, 15 testes) e `npm run build` passaram. Confirmadas as entradas T1–T6 em `.ai/003-m3-live-tracking-ui/prompt-log.md` e anexada T7; T7 marcada em `tasks.md`; `.status` atualizado para `implementation:done` conforme `AGENTS.md`.
 - **Evidência:** `.ai/sdd/specs/003-m3-live-tracking-ui/tasks.md`; `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
-### LOG-035
+### LOG-040
 
 - **Data:** 2026-12-07
 - **Membro:** JLDuni
@@ -543,7 +617,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Fonte `Parkinsans` adicionada em `web/index.html`; tokens visuais aprovados (`#FAC85A`, `#191428`, `#F7F6F2`, `#FFFFFF`, `#625D72`, `#E6E3EC`, estados `#137A43`/`#9A5700`/`#B3261E`, e `#1F5FAD`/`#D7262E`/`#5FA334`/`#8C8C8C` apenas nos símbolos de linha `L1`–`L4`) aplicados em `web/src/App.css`, `web/src/App.jsx`, `web/src/components/CapacityBadge.jsx` e `web/src/pages/passenger/TripTrackingPage.jsx`, preservando as abas/rotas existentes (`Início`, `Bilhetes`, `Carteira` e `/trips/:id`) e todas as asserções Vitest; adicionados testes em `App.test.jsx` e `CapacityBadge.test.jsx`. `npm run lint`, `npm test` (9 ficheiros, 40 testes) e `npm run build` em `web/`, bem como `gofmt -l .`, `go vet ./...` e `go test -count=1 -race ./...` em `services/core` e `services/ticketing`, passaram sem erros.
 - **Evidência:** `web/index.html`; `web/src/App.css`; `web/src/App.jsx`; `web/src/App.test.jsx`; `web/src/components/CapacityBadge.jsx`; `web/src/components/CapacityBadge.test.jsx`; `web/src/pages/passenger/TripTrackingPage.jsx`; `.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
-### LOG-036
+### LOG-041
 
 - **Data:** 2026-12-08
 - **Membro:** JLDuni
@@ -555,3 +629,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** O Core serviu a viagem L3 com nove paragens e devolveu 404 para um UUID desconhecido. Os dois endpoints Ticketing devolveram o formato canónico. Chromium manteve o itinerário visível depois de parar Ticketing. Passaram testes Go com race, vet, 40 testes WebApp, lint, build e verificações YAML. A sandbox inicial bloqueava sockets locais. A verificação passou com acesso a loopback. A integração SQLite fica dependente do PR #56 e dos horários por paragem.
 - **Evidência:** PR #63; [verificação HTTP e Chromium](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification); [prompt integral](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).
+
+### LOG-042
+
+- **Data:** 2026-12-08
+- **Membro:** JLDuni
+- **Fase SDLC:** Integração / Git
+- **Tarefa / Módulo:** Resolução de conflitos e verificação do PR #63 (FR5, FR16)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Resolver a integração de `origin/develop` (`388cea1`) em `feature/create-live-tracking-UI` e verificar serviços e WebApp.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O único ficheiro em conflito foi este registo. Foram mantidos os IDs de develop e renumerados os quatro registos de tracking com IDs duplicados (LOG-033–036 → LOG-038–041). O Core arrancou com um único handler de detalhe, devolveu 200 com nove paragens para a viagem L3 de demonstração e 404 para um UUID desconhecido. Passaram `go test -race ./...` nos três serviços, 40 testes WebApp com a opção de compatibilidade do Node 26, lint e build.
+- **Evidência:** PR #63; [registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).

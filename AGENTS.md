@@ -49,7 +49,9 @@ The system is split into these components. Each owns its data; nobody else write
 1. **No shared database.** A service never opens another service's SQLite file and never joins
    across services. Cross-service references (e.g. `passenger_tickets.user_id`,
    `ticket_validations.trip_instance_id`) are **logical IDs** without a DB foreign key.
-2. **Sync = REST** for request/response (Web App → Core/Ticketing, Ticketing → Core).
+2. **Sync = REST** for request/response (Web App → Core/Ticketing/Notification, Ticketing → Core).
+   Web App → Notification (subscriptions and preferences) decided by Sofia on 2026-12-06
+   (spec 012).
    Every outbound HTTP call has a timeout, bounded retries with backoff and a fallback (NFR2).
 3. **Async = events** through the broker for disruptions and ticket events:
    `TripDelayed`, `TripCancelled`, `TripDiverted`, `DisruptionResolved`, `TicketPurchased`,

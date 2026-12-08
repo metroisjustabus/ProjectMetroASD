@@ -74,3 +74,15 @@ Agent Rule: Always log every prompt executed for feature `003-m3-live-tracking-u
 **Outcome:** Fixed startup seed wiring and the WebApp example, made the Core and both Ticketing responses canonical, and removed the duplicate occupancy calculation. Verified the seeded 200, unknown 404, both occupancy endpoints, and Chromium with Ticketing running and stopped. Core and Ticketing race tests and vet, 40 WebApp tests, lint, build and YAML checks passed. Recorded the PR #56 integration limitation and LOG-036. No commit, push or PR reply was posted.
 
 **Files modified:** Live-tracking spec records, `docs/AI_LOGS.md`, Core startup/store/API and tests, Ticketing occupancy domain/store/API and tests, the Core and Ticketing OpenAPI files, and WebApp clients and tracking fixtures.
+
+### [2026-12-08 16:33 UTC] — Merge de develop (FR5, FR16)
+
+**Prompt**
+
+~~~~text
+[@AI_LOGS.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/docs/AI_LOGS.md)Resolve the current merge conflicts on feature/create-live-tracking-UI. Inspect each conflict and preserve the intended behavior from both branches. If develop now includes the SQLite trip-detail route, integrate the tracking timeline into that handler so GET /api/trips/{id} is registered once. Preserve the canonical snake_case contracts, spec 005 occupancy calculation, and existing routes from develop.
+
+Run the affected Go tests and the WebApp tests, lint and build. Verify that a known trip returns 200 with its timeline and an unknown UUID returns 404. Stage the resolved files and report the checks and any remaining conflicts. Leave the merge commit and push to me.
+~~~~
+
+**Outcome:** Resolved both AI log conflict hunks, retaining develop's published IDs and moving the four colliding tracking entries from LOG-033–036 to LOG-038–041. The merge target `388cea1` has no SQLite trip-detail route. Confirmed one route in normal Core startup, a 200 with nine L3 stops for `4ea49409-ffbb-5ba8-a1e5-8473809e35ee`, and 404 for an unknown UUID. Go race tests for all three services, 40 WebApp tests, lint and build passed. LOG-042 records the resolution. Merge commit and push left to the requester.
