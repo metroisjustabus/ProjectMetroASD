@@ -85,7 +85,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-056](#log-056) | 2026-12-07 | Rafael Gomes | Planeamento / SDD / Implementação e testes | Consulta pública da rede na WebApp | ChatGPT Work / Codex | 80% | 40 min | [Issue #16](https://github.com/metroisjustabus/ProjectMetroASD/issues/16), [Registo](../convo_log_files/2026-12-07/LOG-056-webapp-network-consultation-planning.md) |
 | [LOG-053](#log-053) | 2026-12-04 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | 80% | 45–60 min | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d), [PR #56](https://github.com/metroisjustabus/ProjectMetroASD/pull/56), [registo local](../convo_log_files/2026-12-04/LOG-053-core-network-read-planning.md) |
 | [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
-| [LOG-058](#log-058) | 2026-12-08 | Rafael Gomes | Implementação e testes | Seleção de partidas no Live Tracking | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), [registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) |
+| [LOG-058](#log-058) | 2026-12-08 | Rafael Gomes | Implementação e testes | Seleção de partidas no Live Tracking | ChatGPT Work / Codex | 80% | 30 min | [Issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), [registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) |
 
 ---
 
@@ -857,6 +857,6 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa** — Seleção de partidas pela origem, destino e data no Live Tracking ([issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), FR5).
 - **Ferramenta de IA** — ChatGPT Work / Codex
 - **Contexto** — O passageiro deve indicar os nomes das paragens e a data. A linha pode ser apresentada no resultado.
-- **Autonomia e tempo humano** — Por confirmar.
+- **Autonomia e tempo humano** — 80% de autonomia e 30 min de trabalho humano (estimativas de Rafael).
 - **Resultado** — O Core filtra as partidas cuja viagem passa depois pelo destino. A WebApp mostra a hora na paragem de origem e mantém origem, destino e data ao voltar do detalhe.
 - **Evidência** — Passaram lint, build e 78 testes da WebApp. Em Chromium, Casa do Sal → Açude mostrou a partida às 08:02 e abriu a viagem esperada. O sentido inverso na demonstração devolveu uma lista vazia. Na integração com o #74, o tracking mostrou cancelamento, retoma com mais seis minutos e desvio, e preservou a lista de paragens quando a ocupação ficou indisponível. [Registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) e [validação técnica](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).

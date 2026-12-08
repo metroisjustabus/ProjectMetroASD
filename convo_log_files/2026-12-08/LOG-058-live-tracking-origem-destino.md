@@ -3,7 +3,7 @@
 - **Membro** — Rafael Gomes
 - **Fase** — Implementação e testes de FR5
 - **Ferramenta** — ChatGPT Work / Codex
-- **Autonomia da IA e tempo humano** — Por confirmar.
+- **Autonomia da IA e tempo humano** — 80% de autonomia e 30 min de trabalho humano (estimativas de Rafael).
 
 ## O que foi pedido
 
