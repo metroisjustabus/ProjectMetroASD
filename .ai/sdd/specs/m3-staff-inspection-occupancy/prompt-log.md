@@ -116,3 +116,14 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 ~~~~
 
 - **Outcome:** Implemented authenticated inspection by ticket or dated trip, all-outcome history, the accepted trip view, and clearing and cancellation. Six route-level tests passed against mocked Ticketing responses. All 38 WebApp tests passed with the Node 26 storage compatibility option, and lint and build passed. Marked T3 complete and added LOG-030. Stopped before T4 without a commit.
+
+## Entry 8 — 2026-12-08T16:56:46Z
+
+- **Task / Phase:** Merge from `origin/develop` · `implementation:in-progress`
+- **Prompt:**
+
+~~~~text
+[@App.jsx](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/web/src/App.jsx)fix all merge conflicts that resulted in merging origin/develop into current feature branch
+~~~~
+
+- **Outcome:** Preserved the shared shell, passenger trip tracking, protected Staff inspection and both branches' AI records. Staff entries formerly LOG-028–030 are now LOG-043–045. Passed 55 WebApp tests, lint, build and the three Go race suites. LOG-046 records the merge resolution.

@@ -24,6 +24,10 @@ func TestOccupancyThresholds(t *testing.T) {
 			t.Errorf("accepted=%d manual=%d: got %d %s, want %d %s", c.accepted, c.manual, cur, st, c.wantCurrent, c.wantStatus)
 		}
 	}
+
+	if cur, st := Occupancy(5, 0, 0, DefaultThresholds); cur != 0 || st != "UNAVAILABLE" {
+		t.Errorf("zero capacity guard: got %d %s, want 0 UNAVAILABLE", cur, st)
+	}
 }
 
 func TestThresholdsCheck(t *testing.T) {

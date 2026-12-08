@@ -12,6 +12,7 @@ import (
 
 const maxOccupancyIDs = 100
 
+// occupancyJSON exposes the spec 005 shape for all occupancy endpoints (FR16).
 type occupancyJSON struct {
 	TripInstanceID   string  `json:"trip_instance_id"`
 	CurrentOccupancy int     `json:"current_occupancy"`
@@ -38,9 +39,15 @@ func toOccupancyJSON(o store.Occupancy) occupancyJSON {
 	return out
 }
 
-// getOccupancy implements GET /api/occupancy/{trip_instance_id} (public, FR15, FR16).
+// getOccupancy implements GET /api/occupancy/{trip_instance_id} (public, FR15, FR16, IN-02).
 func (s *Server) getOccupancy(c *gin.Context) {
-	o, err := s.store.GetOccupancy(c.Request.Context(), c.Param("trip_instance_id"))
+	tripInstanceID := strings.TrimSpace(c.Param("trip_instance_id"))
+	if tripInstanceID == "" {
+		writeError(c, http.StatusBadRequest, "invalid_trip_id", "trip_instance_id is required")
+		return
+	}
+
+	o, err := s.store.GetOccupancy(c.Request.Context(), tripInstanceID)
 	if err != nil {
 		_ = c.Error(err)
 		writeError(c, http.StatusInternalServerError, "internal_error", "could not read occupancy")
