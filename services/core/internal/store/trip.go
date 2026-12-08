@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"sync"
+	"time"
 
 	"github.com/jlduni/projectmetroasd/services/core/internal/domain"
 )
@@ -18,8 +19,8 @@ type TripReader interface {
 	ListActiveDisruptions(ctx context.Context) ([]domain.Disruption, error)
 }
 
-// SQLiteTripReader reads trip identity from SQLite (FR5, NFR4). The existing
-// FR5 example supplies stop times until issue #26 persists stop schedules.
+// SQLiteTripReader reads the trip and its persisted stop times from SQLite (FR5, FR6).
+// The existing FR5 example is a fallback for a trip without persisted stop schedules.
 type SQLiteTripReader struct {
 	network *Store
 	demo    *MemoryTripStore
@@ -30,19 +31,55 @@ func NewSQLiteTripReader(network *Store) *SQLiteTripReader {
 }
 
 func (s *SQLiteTripReader) GetTripInstance(ctx context.Context, id string) (domain.TripInstance, error) {
-	var trip domain.TripInstance
-	err := s.network.db.QueryRowContext(ctx, `SELECT i.id, l.code
+	rows, err := s.network.db.QueryContext(ctx, `SELECT i.id, l.code,
+		CASE WHEN i.status = 'DELAYED' THEN i.delay_minutes ELSE 0 END, ss.stop_id,
+		COALESCE(p.name, ''), COALESCE(ss.scheduled_arrival, ''),
+		COALESCE(ss.estimated_arrival, ''), COALESCE(ss.status, '')
 		FROM trip_instances i
 		JOIN trip_templates t ON t.id = i.trip_template_id
 		JOIN lines l ON l.id = t.line_id
-		WHERE i.id = ?`, id).Scan(&trip.TripInstanceID, &trip.LineID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return domain.TripInstance{}, ErrTripNotFound
-	}
+		LEFT JOIN stop_schedules ss ON ss.trip_instance_id = i.id
+		LEFT JOIN stops p ON p.id = ss.stop_id
+		WHERE i.id = ? ORDER BY ss.sequence_order`, id)
 	if err != nil {
 		return domain.TripInstance{}, err
 	}
+	defer rows.Close()
 
+	var trip domain.TripInstance
+	for rows.Next() {
+		var stop domain.ScheduledStop
+		var stopID sql.NullString
+		var planned, estimated, status string
+		if err := rows.Scan(&trip.TripInstanceID, &trip.LineID, &trip.DelayMinutes,
+			&stopID, &stop.Name, &planned, &estimated, &status); err != nil {
+			return domain.TripInstance{}, err
+		}
+		if !stopID.Valid {
+			continue
+		}
+		stop.StopID = stopID.String
+		stop.NotServed = status != "SERVED"
+		stop.ScheduledArrivalUTC, err = time.Parse(time.RFC3339, planned)
+		if err != nil {
+			return domain.TripInstance{}, err
+		}
+		estimate, err := time.Parse(time.RFC3339, estimated)
+		if err != nil {
+			return domain.TripInstance{}, err
+		}
+		stop.EstimatedArrivalUTC = &estimate
+		trip.Stops = append(trip.Stops, stop)
+	}
+	if err := rows.Err(); err != nil {
+		return domain.TripInstance{}, err
+	}
+	if trip.TripInstanceID == "" {
+		return domain.TripInstance{}, ErrTripNotFound
+	}
+	if len(trip.Stops) > 0 {
+		return trip, nil
+	}
 	demo, err := s.demo.GetTripInstance(ctx, id)
 	if errors.Is(err, ErrTripNotFound) {
 		return trip, nil

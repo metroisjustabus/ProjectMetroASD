@@ -82,6 +82,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-051](#log-051) | 2026-12-07 | JLDuni | SDD / Verificação | Tarefa 18, T1 — integração Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
 | [LOG-052](#log-052) | 2026-12-08 | JLDuni | Integração / Git | Conflito entre registos Staff e métricas de IA (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
 | [LOG-053](#log-053) | 2026-12-04 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | 80% | 45–60 min | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d), [PR #56](https://github.com/metroisjustabus/ProjectMetroASD/pull/56), [registo local](../convo_log_files/2026-12-04/LOG-053-core-network-read-planning.md) |
+| [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
 
 ---
 
@@ -799,3 +800,18 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Revisão do PR #56** — A pedido de Rafael após a revisão de Sofia, a listagem de viagens inclui o template e a hora planeada de partida. O teste detetou os campos ausentes antes da correção. Passaram a verificação do OpenAPI, vet, build e testes do Core e Ticketing. A rota de detalhe foi alinhada durante a integração abaixo. [Comentário da revisão](https://github.com/metroisjustabus/ProjectMetroASD/pull/56#issuecomment-7519611365)
 - **Integração com `develop`** — Em 2026-12-08, foram resolvidos os conflitos no índice de IA e no `go.sum` do Core sobre a base anterior `388cea1`. Nessa base passaram o vet, os testes com deteção de corridas e os builds dos três serviços, os 24 testes da WebApp e o ensaio HTTP do Core. [CI do commit de correção](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48083900115)
 - **Merge do #63** — A `develop` avançou para `263bf39`. Rafael aprovou uma única rota de detalhe com existência confirmada em SQLite. A viagem de demonstração mantém as nove paragens quando consta da base. As restantes viagens sem horários devolvem `stops: []`. O ensaio Core–Ticketing confirmou 201 para viagem persistida e 422 para ID desconhecido. Passaram os testes com deteção de corridas nos três serviços e os 40 testes da WebApp. [PR #63](https://github.com/metroisjustabus/ProjectMetroASD/pull/63)
+
+### LOG-054
+
+- **Data** — 2026-12-05
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento, implementação e testes
+- **Tarefa / Módulo** — Issue #26, recálculo de chegadas por atraso no Core, spec 011
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a spec para recalcular chegadas das paragens restantes de uma viagem. Rafael aprovou as fases SDD e autorizou a implementação.
+- **Autonomia** — 80% (estimativa de Rafael)
+- **Tempo humano** — 80 min (estimativa de Rafael)
+- **Resultado / Erros** — Implementados a migração de horários, o recálculo transacional e a rota pública. Os testes confirmaram a repetição do atraso, a preservação das viagens existentes, a rejeição de horários fora de ordem e o rollback em caso de falha. A validação visual com a #21, o PR e o CI ficam pendentes.
+- **Evidência** — [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26) e [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md).
+
+- **Integração de 8 de dezembro** — Integrada a #26 localmente sobre `5728206`. O Chromium apresentou o atraso de seis minutos sem recarregar em cerca de 5,4 segundos e manteve o detalhe disponível quando a ocupação falhou. Passaram os testes com deteção de corridas dos três serviços e os 40 testes da WebApp. O registo detalhado distingue esta validação dos testes das branches locais de autenticação, rede e ocorrências.
