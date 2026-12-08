@@ -56,11 +56,22 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `3aa4f78`, PR #51, `5c36b3f` |
 | [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
 | [LOG-027](#log-027) | 2026-12-03 | João Canais | Implementação / Frontend | Tarefa 17: loja e carteira de bilhetes na web app (spec 006) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `ff5d905`, PR #53, `3e505a1` |
+| [LOG-028](#log-028) | 2026-12-03 | JLDuni | Governance / SDD | T1 da spec 003 (`003-m3-live-tracking-ui`): inicializar `prompt-log.md` e alinhar `.status` | Antigravity (Gemini) | 90% | POR COMPLETAR | `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
+| [LOG-029](#log-029) | 2026-12-03 | JLDuni | Ticketing / Domain | T2 da spec 003 (`FR16`, `AM-07`): calculadora configurável de capacidade e testes unitários | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/domain/occupancy.go`; commit pendente |
+| [LOG-030](#log-030) | 2026-12-03 | JLDuni | Ticketing / API | T3 da spec 003 (`FR16`, `IN-02`, `NFR7`): endpoint público `GET /api/occupancy/{tripInstanceId}`, store em memória, `/health` e testes HTTP | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/api/occupancy.go`; commit pendente |
+| [LOG-031](#log-031) | 2026-12-05 | JLDuni | Core / Domain | T4 da spec 003 (`FR5`, `FR6`–`FR8`, `AM-09`–`AM-11`, `MI-04`, `MI-09`): projeção de disrupções em instâncias de viagem e testes dos 4 estados | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/domain/trip_projection.go`; commit pendente |
+| [LOG-032](#log-032) | 2026-12-05 | JLDuni | Core / API | T5 da spec 003 (`FR5`, `IN-02`, `NFR7`): endpoint público `GET /api/trips/{tripInstanceId}`, store em memória e testes de contrato | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/api/trips.go`; commit pendente |
 | [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, sem push) |
 | [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | 70% | 60 min | `convo_log_files/2026-12-06/LOG-034-rabbitmq-events.md`; commit `1ee3426`, PR #58 |
 | [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-035-notification-subscriptions.md`; commit `9e312da` (local, sem push) |
 | [LOG-036](#log-036) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #28: match e deduplicação de notificações (spec 013) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-036-notification-matching.md`; commit `cb428c9`, PR #60 |
 | [LOG-037](#log-037) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #32: tolerância a falhas nas notificações (spec 014) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-037-notification-fault-tolerance.md`; commit `ab13016` (local, sem push) |
+| [LOG-038](#log-038) | 2026-12-05 | JLDuni | Frontend / UI | T6 da spec 003 (`FR5`, `FR16`, `AM-08`, `MI-09`, `NFR1`, `NFR2`): `TripTrackingPage`, `CapacityBadge`, polling de 5s, formatação `Europe/Lisbon`, degradação graciosa e testes Vitest | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/pages/passenger/TripTrackingPage.jsx`; commit pendente |
+| [LOG-039](#log-039) | 2026-12-05 | JLDuni | Verificação / Governance | T7 da spec 003 (`FR5`, `FR16`, `NFR8`): verificação final dos testes/linters (`core`, `ticketing`, `web`), confirmação de `prompt-log.md` (T1–T7) e transição de `.status` para `implementation:done` | Antigravity (Gemini) | 95% | POR COMPLETAR | `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
+| [LOG-040](#log-040) | 2026-12-07 | JLDuni | Frontend / Design System | T8 da spec 003 (`FR5`, `FR16`, `AGENTS.md §9.6`): alinhamento visual de `TripTrackingPage`, `CapacityBadge` e `App` com `design/README.md` e `design/index.html` (`Parkinsans`, `#FAC85A`, `#191428`) | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/App.css`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/components/CapacityBadge.jsx`; commit pendente |
+| [LOG-041](#log-041) | 2026-12-08 | JLDuni | Revisão / Integração | PR #63 — arranque Core e contratos FR5/FR16 | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification) |
+
+| [LOG-042](#log-042) | 2026-12-08 | JLDuni | Integração / Git | Conflito do PR #63 e verificação do arranque (FR5, FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md) |
 
 ---
 
@@ -435,6 +446,71 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência:** commit `ff5d905`; PR #53; `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`
 - **Revisão do PR #53 (2026-12-05):** 3 pedidos de alteração do Rafasta236 corrigidos: chave da compra pendente mantida em `sessionStorage` ao sair e voltar à loja; resposta não JSON mostra «Bilhetes temporariamente indisponíveis»; timeout cobre a leitura do corpo. 4 testes novos (falham com o código anterior); 24 verdes em Node 20; lint limpo. Evidência: commit `3e505a1`; `convo_log_files/2026-12-05/LOG-027-review-fixes.md`.
 
+### LOG-028
+
+- **Data:** 2026-12-03
+- **Membro:** JLDuni
+- **Fase SDLC:** Governance / SDD
+- **Tarefa / Módulo:** T1 da spec `003-m3-live-tracking-ui` (`FR5`, `FR16`) — Inicialização de `.ai/003-m3-live-tracking-ui/prompt-log.md` e alinhamento de `.status`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `plan.md`, `requirements.md`, `design.md`, `tasks.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T1 de `tasks.md`, com confirmação de seguir o formato `.status` de `AGENTS.md` e usar o caminho `.ai/003-m3-live-tracking-ui/prompt-log.md`.
+- **Autonomia:** 90%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Agente detetou conflito inicial de `.status` inválido e ambiguidade no caminho de `prompt-log.md` antes de editar ficheiros; após confirmação humana, criou `.ai/003-m3-live-tracking-ui/prompt-log.md` com cabeçalho, template e entrada T1, marcou T1 como concluída em `tasks.md` e atualizou `.status` para `implementation:in-progress`.
+- **Evidência:** `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-029
+
+- **Data:** 2026-12-03
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Ticketing Domain
+- **Tarefa / Módulo:** T2 da spec `003-m3-live-tracking-ui` (`FR16`, `AM-07`) — Calculadora configurável de estado de capacidade (`LOW`, `MEDIUM`, `FULL`) em `services/ticketing/internal/domain`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `plan.md`, `requirements.md`, `design.md`, `tasks.md`, `.status`) e `AGENTS.md`. Prompt: executar a tarefa T2 de `tasks.md` sob `implementation:in-progress`, correr testes/linters, atualizar `tasks.md` e registar o prompt em `.ai/003-m3-live-tracking-ui/prompt-log.md`.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Criados `services/ticketing/internal/domain/occupancy.go` (limiares configuráveis via `OCCUPANCY_MEDIUM_THRESHOLD=50` e `OCCUPANCY_FULL_THRESHOLD=90`, cálculo de percentagem inteira, guarda de capacidade zero/negativa devolvendo `UNAVAILABLE`) e `services/ticketing/internal/domain/occupancy_test.go` (testes de fronteira 0%, 49%, 49.5%, 50%, 89%, 89.5%, 90%, 100%, >100%, capacidade zero/negativa e configuração por variáveis de ambiente). `gofmt`, `go vet ./...` e `go test -v ./...` em `services/ticketing` passaram sem erros.
+- **Evidência:** `services/ticketing/internal/domain/occupancy.go`; `services/ticketing/internal/domain/occupancy_test.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-030
+
+- **Data:** 2026-12-03
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Ticketing API
+- **Tarefa / Módulo:** T3 da spec `003-m3-live-tracking-ui` (`FR16`, `IN-02`, `NFR7`) — Exposição do endpoint `GET /api/occupancy/{tripInstanceId}` no serviço `services/ticketing`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`.status`, `idea.md`, `requirements.md`, `plan.md`, `tasks.md`, `design.md`) e `AGENTS.md`. Prompt: executar apenas a tarefa T3 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Adicionado `github.com/gin-gonic/gin v1.10.0` em `services/ticketing/go.mod`, implementado `OccupancyReader` e `MemoryOccupancyStore` em `services/ticketing/internal/store/occupancy.go`, implementado `OccupancyHandler` e router Gin (`GET /health` e `GET /api/occupancy/:tripInstanceId` com resposta `200` conforme `design.md` e `404` quando a viagem não existe) em `services/ticketing/internal/api/occupancy.go` e `router.go`, ligado arranque com logs estruturados `slog` em `services/ticketing/main.go`, e adicionados testes unitários/handler em `internal/api/occupancy_test.go` e `internal/store/occupancy_test.go`. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/ticketing` passaram sem erros.
+- **Evidência:** `services/ticketing/internal/api/occupancy.go`; `services/ticketing/internal/api/router.go`; `services/ticketing/internal/api/occupancy_test.go`; `services/ticketing/internal/store/occupancy.go`; `services/ticketing/internal/store/occupancy_test.go`; `services/ticketing/main.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-031
+
+- **Data:** 2026-12-05
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Core Domain
+- **Tarefa / Módulo:** T4 da spec `003-m3-live-tracking-ui` (`FR5`, `FR6`–`FR8`, `AM-09`–`AM-11`, `MI-04`, `MI-09`) — Lógica de projeção de disrupções em viagens em `services/core/internal/domain`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T4 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Criados `services/core/internal/domain/trip_projection.go` (projeção de disrupções `ACTIVE` nos estados `ON_TIME`, `DELAYED`, `CANCELLED` e `DIVERTED`, normalização de timestamps para UTC, offset de atraso e override por paragem `AM-10`, marcação de paragens subsequentes `CANCELLED`, marcação `NOT_SERVED` / `DIVERTED_FROM_LINE` e `divertedToLine` `AM-11`, ignorando disrupções `RESOLVED` `MI-04` e aplicando precedência `CANCELLATION > DIVERSION > DELAY`) e `services/core/internal/domain/trip_projection_test.go` com testes unitários para os 4 estados e precedência. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/core` passaram sem erros.
+- **Evidência:** `services/core/internal/domain/trip_projection.go`; `services/core/internal/domain/trip_projection_test.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-032
+
+- **Data:** 2026-12-05
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Core API
+- **Tarefa / Módulo:** T5 da spec `003-m3-live-tracking-ui` (`FR5`, `IN-02`, `NFR7`) — Exposição do endpoint público `GET /api/trips/{tripInstanceId}` em `services/core`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T5 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Criados `services/core/internal/store/trip.go` e `trip_test.go` (`TripReader`, `MemoryTripStore`, `ErrTripNotFound`), `services/core/internal/api/trips.go`, `router.go` e `trips_test.go` (`GET /health` e endpoint público `GET /api/trips/:tripInstanceId` devolvendo a instância e timeline projetada em UTC conforme `design.md`, `404` quando inexistente, `400` para ID vazio e `500` em falhas de store), e ligado em `services/core/main.go` preservando `/api/hello` e rotas estáticas `TST-05`. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/core` passaram sem erros.
+- **Evidência:** `services/core/internal/api/trips.go`; `services/core/internal/api/router.go`; `services/core/internal/api/trips_test.go`; `services/core/internal/store/trip.go`; `services/core/internal/store/trip_test.go`; `services/core/main.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
 ### LOG-033
 
 - **Data:** 2026-12-03 a 2026-12-06
@@ -501,3 +577,68 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 40 min
 - **Resultado / Erros:** Consumer: erros permanentes (contrato) vão logo para a DLQ; os outros são repetidos após 0,5 s, 2 s e 5 s e só depois vão para a DLQ, com log `ERROR`; ao desligar durante a espera a mensagem volta à fila. Migração 0003 (`delivery_attempts`, `last_delivery_error`, `next_attempt_at`). Pacote `delivery`: envio por canal (in-app; email simulado com `EMAIL_FAILURE_RATE`), registo da falha com backoff (30 s a 10 min), desistência após 5 tentativas, reenvio periódico com reserva atómica (`UPDATE ... RETURNING`) e recuperação de notificações deixadas por um crash. `/health` com `pending_notifications`, `failed_deliveries` e `dlq_messages`; contrato atualizado. Testes unitários e de integração com RabbitMQ (incluindo falha depois do commit → retry → uma só notificação); testes de mutação (retirar a verificação de erro permanente, a reserva ou o limite de tentativas fazem os testes falhar). Simulação com compose dos 5 cenários com resultados em `docs/failure-simulation.md` (Notification em baixo, broker em baixo, falhas de email e reenvio, DLQ e recuperação). Dados_Seed (tabela 17), architecture.md e Plano_Tarefas atualizados. Erros/retrabalho: uma substituição automática alterou o `Scan` errado (corrigido); a imagem `rabbitmq:4.1` sem management falha no arranque nesta máquina (`.erlang.cookie: eacces`), o que parecia um erro de DNS nos testes de integração; os testes passaram a usar o RabbitMQ do compose; dois ficheiros precisaram de `gofmt`.
 - **Evidência:** `convo_log_files/2026-12-06/LOG-037-notification-fault-tolerance.md`; commit `ab13016` (local, ainda sem push nem PR)
+
+### LOG-038
+
+- **Data:** 2026-12-05
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Frontend UI
+- **Tarefa / Módulo:** T6 da spec `003-m3-live-tracking-ui` (`FR5`, `FR16`, `AM-08`, `MI-09`, `NFR1`, `NFR2`) — Construção da UI de acompanhamento de viagem em tempo real e estado de capacidade em `web/`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T6 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Adicionados clientes REST em `web/src/api/core.js` e `web/src/api/ticketing.js` (com timeout estrito de 2s e isolamento de erros para `capacityStatus: "UNAVAILABLE"`), utilitário de formatação UTC→`Europe/Lisbon` em `web/src/utils/time.js`, hook isolado de polling a cada 5s em `web/src/hooks/useTripTracking.js`, componentes `CapacityBadge` e `TripTrackingPage` em `web/src/components/CapacityBadge.jsx` e `web/src/pages/passenger/TripTrackingPage.jsx`, ligação em `web/src/App.jsx` e `web/src/pages/passenger/index.js`, e configuração de testes unitários/UI com `vitest`, `@testing-library/react`, `@testing-library/jest-dom` e `jsdom` (15 testes a passar). Detetado inicialmente erro ESLint `react-hooks/set-state-in-effect` no hook de polling e corrigido removendo `setState` síncrono dentro de `useEffect`. `npm run lint`, `npm test` e `npm run build` em `web/` passaram sem erros nem warnings.
+- **Evidência:** `web/src/api/core.js`; `web/src/api/ticketing.js`; `web/src/utils/time.js`; `web/src/hooks/useTripTracking.js`; `web/src/components/CapacityBadge.jsx`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/App.jsx`; `web/src/pages/passenger/TripTrackingPage.test.jsx`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-039
+
+- **Data:** 2026-12-05
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Governance
+- **Tarefa / Módulo:** T7 da spec `003-m3-live-tracking-ui` (`FR5`, `FR16`, `NFR8`) — Verificação final de testes e linters, validação do registo de prompts (T1–T7) e fecho da fase de implementação
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa final T7 sob `implementation:in-progress`, correr todos os testes e linters relevantes nos serviços/UI afetados, marcar T7 em `tasks.md`, atualizar `.status` para o estado concluído/revisão de `AGENTS.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada T7 no final de `.ai/003-m3-live-tracking-ui/prompt-log.md` sem alterar entradas anteriores nem commitar.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Verificação completa sem erros nos módulos afetados: em `services/core` e `services/ticketing`, `gofmt -l .` limpo, `go vet ./...`, `go test -count=1 -race ./...` e `go build ./...` passaram (todos os pacotes com testes passaram); em `services/notification` (placeholder não afetado pela spec 003), `gofmt -l .` e `go vet ./...` passaram, enquanto `go build ./...` falha apenas por ausência da função `main` no placeholder. Em `web/`, `npm run lint`, `npm test` (3 ficheiros, 15 testes) e `npm run build` passaram. Confirmadas as entradas T1–T6 em `.ai/003-m3-live-tracking-ui/prompt-log.md` e anexada T7; T7 marcada em `tasks.md`; `.status` atualizado para `implementation:done` conforme `AGENTS.md`.
+- **Evidência:** `.ai/sdd/specs/003-m3-live-tracking-ui/tasks.md`; `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-040
+
+- **Data:** 2026-12-07
+- **Membro:** JLDuni
+- **Fase SDLC:** Frontend / Design System
+- **Tarefa / Módulo:** T8 da spec `003-m3-live-tracking-ui` (`FR5`, `FR16`, `AGENTS.md §9.6`) — Alinhamento visual da UI de acompanhamento em tempo real com `design/README.md` e `design/index.html`
+- **Ferramenta IA:** Antigravity (Gemini)
+- **Prompt / Contexto:** Contexto: `design/README.md`, `design/index.html`, `AGENTS.md §9.6`, `.ai/sdd/specs/003-m3-live-tracking-ui/tasks.md` e `web/`. Prompt: executar a tarefa T8 de `tasks.md` e correr os testes e linters.
+- **Autonomia:** 95%
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Fonte `Parkinsans` adicionada em `web/index.html`; tokens visuais aprovados (`#FAC85A`, `#191428`, `#F7F6F2`, `#FFFFFF`, `#625D72`, `#E6E3EC`, estados `#137A43`/`#9A5700`/`#B3261E`, e `#1F5FAD`/`#D7262E`/`#5FA334`/`#8C8C8C` apenas nos símbolos de linha `L1`–`L4`) aplicados em `web/src/App.css`, `web/src/App.jsx`, `web/src/components/CapacityBadge.jsx` e `web/src/pages/passenger/TripTrackingPage.jsx`, preservando as abas/rotas existentes (`Início`, `Bilhetes`, `Carteira` e `/trips/:id`) e todas as asserções Vitest; adicionados testes em `App.test.jsx` e `CapacityBadge.test.jsx`. `npm run lint`, `npm test` (9 ficheiros, 40 testes) e `npm run build` em `web/`, bem como `gofmt -l .`, `go vet ./...` e `go test -count=1 -race ./...` em `services/core` e `services/ticketing`, passaram sem erros.
+- **Evidência:** `web/index.html`; `web/src/App.css`; `web/src/App.jsx`; `web/src/App.test.jsx`; `web/src/components/CapacityBadge.jsx`; `web/src/components/CapacityBadge.test.jsx`; `web/src/pages/passenger/TripTrackingPage.jsx`; `.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
+
+### LOG-041
+
+- **Data:** 2026-12-08
+- **Membro:** JLDuni
+- **Fase SDLC:** Revisão / Integração
+- **Tarefa / Módulo:** PR #63 — Live Trip Tracking (FR5, FR16)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Corrigir o arranque sem seed, alinhar os contratos e reutilizar a ocupação da spec 005. Verificar os serviços e o browser.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O Core serviu a viagem L3 com nove paragens e devolveu 404 para um UUID desconhecido. Os dois endpoints Ticketing devolveram o formato canónico. Chromium manteve o itinerário visível depois de parar Ticketing. Passaram testes Go com race, vet, 40 testes WebApp, lint, build e verificações YAML. A sandbox inicial bloqueava sockets locais. A verificação passou com acesso a loopback. A integração SQLite fica dependente do PR #56 e dos horários por paragem.
+- **Evidência:** PR #63; [verificação HTTP e Chromium](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification); [prompt integral](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).
+
+### LOG-042
+
+- **Data:** 2026-12-08
+- **Membro:** JLDuni
+- **Fase SDLC:** Integração / Git
+- **Tarefa / Módulo:** Resolução de conflitos e verificação do PR #63 (FR5, FR16)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Resolver a integração de `origin/develop` (`388cea1`) em `feature/create-live-tracking-UI` e verificar serviços e WebApp.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O único ficheiro em conflito foi este registo. Foram mantidos os IDs de develop e renumerados os quatro registos de tracking com IDs duplicados (LOG-033–036 → LOG-038–041). O Core arrancou com um único handler de detalhe, devolveu 200 com nove paragens para a viagem L3 de demonstração e 404 para um UUID desconhecido. Passaram `go test -race ./...` nos três serviços, 40 testes WebApp com a opção de compatibilidade do Node 26, lint e build.
+- **Evidência:** PR #63; [registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).

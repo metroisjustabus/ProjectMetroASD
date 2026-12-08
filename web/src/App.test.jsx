@@ -21,4 +21,54 @@ describe("App (WS-05, NFR1)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Início" }));
     expect(await screen.findByText("hi")).toBeInTheDocument();
   });
+
+  it("navigates to TripTrackingPage from the Live Trip Tracking form and returns home", async () => {
+    vi.stubGlobal("__BUILD_TIME__", "2026-12-03T00:00:00Z");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url) => {
+        const s = String(url);
+        if (s.includes("/api/trips/")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                id: "trip-2026-12-02-L1-0805",
+                line_id: "L1",
+                status: "ON_TIME",
+                disruption: null,
+                stops: [],
+              }),
+              { status: 200, headers: { "Content-Type": "application/json" } },
+            ),
+          );
+        }
+        if (s.includes("/api/occupancy/")) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                trip_instance_id: "trip-2026-12-02-L1-0805",
+                current_occupancy: 12,
+                max_capacity: 80,
+                status: "LOW",
+              }),
+              { status: 200, headers: { "Content-Type": "application/json" } },
+            ),
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({ status: "ok", message: "hi" })));
+      }),
+    );
+
+    render(<App />);
+    fireEvent.change(screen.getByLabelText("Trip Instance ID"), {
+      target: { value: "trip-2026-12-02-L1-0805" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Track Trip" }));
+
+    expect(await screen.findByRole("heading", { name: "Trip trip-2026-12-02-L1-0805" })).toBeInTheDocument();
+    expect(screen.getByTestId("capacity-badge")).toHaveTextContent("Capacity: Low Occupancy");
+
+    fireEvent.click(screen.getByRole("button", { name: "← Back" }));
+    expect(await screen.findByRole("heading", { name: "Live Trip Tracking" })).toBeInTheDocument();
+  });
 });
