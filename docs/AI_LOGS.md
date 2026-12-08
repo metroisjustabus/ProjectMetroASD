@@ -71,15 +71,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-040](#log-040) | 2026-12-07 | JLDuni | Frontend / Design System | T8 da spec 003 (`FR5`, `FR16`, `AGENTS.md §9.6`): alinhamento visual de `TripTrackingPage`, `CapacityBadge` e `App` com `design/README.md` e `design/index.html` (`Parkinsans`, `#FAC85A`, `#191428`) | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/App.css`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/components/CapacityBadge.jsx`; commit pendente |
 | [LOG-041](#log-041) | 2026-12-08 | JLDuni | Revisão / Integração | PR #63 — arranque Core e contratos FR5/FR16 | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification) |
 | [LOG-042](#log-042) | 2026-12-08 | JLDuni | Integração / Git | Conflito do PR #63 e verificação do arranque (FR5, FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md) |
-| [LOG-043](#log-043) | 2026-12-03 | João Canais | Medição / Análise | Tarefa 32: script de métricas de IA e rascunho da análise (spec 007) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `0890d82`, PR #54 |
-| [LOG-044](#log-044) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T2 — acesso Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-045](#log-045) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T3 — inspeção de bilhetes (FR14) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-046](#log-046) | 2026-12-08 | JLDuni | Integração / Git | Conflitos Staff e tracking (FR5, FR14–FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-047](#log-047) | 2026-12-08 | JLDuni | Implementação / Frontend | Tarefa 18, T4 — ocupação da viagem (FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-048](#log-048) | 2026-12-08 | JLDuni | Verificação / Frontend | Tarefa 18, T5 — resiliência e apresentação (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-049](#log-049) | 2026-12-08 | JLDuni | Verificação / Integração | Tarefa 18, T6 — verificação final (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Verificação T6](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t6-verification-fr14-fr15-nfr1-nfr8) |
-| [LOG-050](#log-050) | 2026-12-07 | JLDuni | SDD / Verificação | Tarefa 18, T1 — integração Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-051](#log-051) | 2026-12-08 | JLDuni | Integração / Git | Conflito entre registos Staff e métricas de IA (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-043](#log-028) | 2026-12-03 | João Canais | Medição / Análise | Tarefa 32: script de métricas de IA e rascunho da análise (spec 007) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `0890d82`, PR #54 |
+| [LOG-044](#log-044) | 2026-12-08 | Rafael Gomes | DevOps / Implementação e testes | Deploy em Dev após o CI | ChatGPT Work / Codex | 60% | 15 min | [Issue #12](https://github.com/metroisjustabus/ProjectMetroASD/issues/12), [spec e evidência](../.ai/sdd/specs/015-dev-cicd/tasks.md) |
+| [LOG-045](#log-045) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T2 — acesso Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-046](#log-046) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T3 — inspeção de bilhetes (FR14) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-047](#log-047) | 2026-12-08 | JLDuni | Integração / Git | Conflitos Staff e tracking (FR5, FR14–FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-048](#log-048) | 2026-12-08 | JLDuni | Implementação / Frontend | Tarefa 18, T4 — ocupação da viagem (FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-049](#log-049) | 2026-12-08 | JLDuni | Verificação / Frontend | Tarefa 18, T5 — resiliência e apresentação (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-050](#log-050) | 2026-12-08 | JLDuni | Verificação / Integração | Tarefa 18, T6 — verificação final (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Verificação T6](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t6-verification-fr14-fr15-nfr1-nfr8) |
+| [LOG-051](#log-051) | 2026-12-07 | JLDuni | SDD / Verificação | Tarefa 18, T1 — integração Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-052](#log-052) | 2026-12-08 | JLDuni | Integração / Git | Conflito entre registos Staff e métricas de IA (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
 
 ---
 
@@ -668,6 +669,18 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 ### LOG-044
 
+- **Data** — 2026-12-08
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — DevOps, implementação e testes
+- **Tarefa** — Ligar o deploy de Dev à publicação da imagem validada pelo CI ([issue #12](https://github.com/metroisjustabus/ProjectMetroASD/issues/12), NFR5, NFR7, NFR8).
+- **Ferramenta de IA** — ChatGPT Work / Codex
+- **Contexto** — Rafael pediu uma explicação sobre o paralelismo entre o CI e o CD. Após rever a sequência proposta, autorizou a alteração numa branch para posterior PR a `develop`.
+- **Autonomia e tempo humano** — 60% de autonomia e 15 min de trabalho humano para esta implementação (estimativas de Rafael). O planeamento anterior foi estimado por Rafael em 60% de autonomia e 90 minutos de trabalho humano.
+- **Resultado** — O CI publica por SHA a imagem que passou o smoke test. O CD é chamado depois da publicação em `develop` e aguarda pelo health check. `actionlint`, os cenários simulados e a resolução da imagem no Compose passaram. A execução integrada no GHCR e na VM fica para depois do merge.
+- **Evidência** — [Spec 015 e resultados locais](../.ai/sdd/specs/015-dev-cicd/tasks.md).
+
+### LOG-045
+
 - **Data:** 2026-12-07
 - **Membro:** JLDuni
 - **Fase SDLC:** Implementação / Frontend
@@ -679,7 +692,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Link Staff e acesso direto por fragmento com verificação da sessão. O conteúdo protegido é removido após perda de acesso. Passaram 32 testes WebApp, lint, build e testes da API Ticketing. No Node 26, o primeiro teste falhou por incompatibilidade de Web Storage com jsdom. A execução passou com `NODE_OPTIONS=--no-experimental-webstorage`.
 - **Evidência:** [Verificação T2](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t2-verification-s18-01-s18-07), [prompt log da Tarefa 18, entrada 6](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
 
-### LOG-045
+### LOG-046
 
 - **Data:** 2026-12-07
 - **Membro:** JLDuni
@@ -692,7 +705,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Pesquisa Staff por bilhete ou viagem, histórico e validações aceites, cancelamento de pedidos obsoletos. A primeira execução revelou que o jsdom não fornece `AbortSignal.any`. A propagação do cancelamento passou a usar eventos de `AbortSignal`. Passaram 38 testes WebApp com a opção de compatibilidade do Node 26, lint e build.
 - **Evidência:** [Verificação T3](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t3-verification-fr14-s18-020305), [prompt log da Tarefa 18, entrada 7](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
 
-### LOG-046
+### LOG-047
 
 - **Data:** 2026-12-08
 - **Membro:** JLDuni
@@ -705,7 +718,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Preservados o acompanhamento de viagens, a navegação e a proteção Staff e os registos dos dois ramos. Os três IDs Staff sobrepostos passaram de LOG-028–030 para LOG-043–045. Passaram 55 testes WebApp (com a opção de compatibilidade de armazenamento do Node 26), lint, build e os testes Go com race nos três serviços.
 - **Evidência:** [Registo da integração](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md); teste de navegação em `web/src/App.test.jsx`.
 
-### LOG-047
+### LOG-048
 
 - **Data:** 2026-12-08
 - **Membro:** JLDuni
@@ -718,7 +731,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Painel Staff com leitura partilhada pelo cliente Ticketing, atualização a cada cinco segundos e distinção entre zero observado e ausência de observação. Passaram 62 testes WebApp (com a opção de armazenamento para Node 26), lint e build. Os sete casos novos usaram respostas simuladas.
 - **Evidência:** [Verificação T4](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t4-verification-fr15-s18-0406), [prompt log, entrada 9](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
 
-### LOG-048
+### LOG-049
 
 - **Data:** 2026-12-08
 - **Membro:** JLDuni
@@ -731,7 +744,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Cinco testes novos passaram. Total de 67 testes WebApp, lint e build verdes. Chromium verificou teclado, texto inglês, hora de Lisboa e ausência de deslocamento horizontal a 1280, 375 e 320 px. O guião de browser precisou de activar o domínio Page e distinguir a largura da janela da área útil com scrollbar. Os testes usaram respostas simuladas.
 - **Evidência:** [Verificação T5](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t5-verification-fr14-fr15-s18-050708), [prompt log, entrada 10](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
 
-### LOG-049
+### LOG-050
 
 - **Data:** 2026-12-08
 - **Membro:** JLDuni
@@ -744,7 +757,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Passaram 67 testes WebApp, lint e build. Core e Ticketing locais confirmaram consulta Staff 200, consulta do passageiro 403 e ocupação 1/80. Chromium verificou navegação e acesso direto, histórico e ocupação, e a manutenção do itinerário quando Ticketing parou. Confirmada issue #25. T6 concluída com estado `implementation:done`.
 - **Evidência:** [Verificação T6](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t6-verification-fr14-fr15-nfr1-nfr8); [prompt log, entrada 11](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md); [issue #25](https://github.com/metroisjustabus/ProjectMetroASD/issues/25).
 
-### LOG-050
+### LOG-051
 
 - **Data:** 2026-12-07
 - **Membro:** JLDuni
@@ -757,7 +770,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** T1 concluída e estado `implementation:in-progress`. Contratos e exemplos verificados em `dd80236`. Testes `go test ./internal/api ./internal/store` passaram. A navegação e o acesso direto ficam para T2.
 - **Evidência:** [Checklist e verificação T1](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t1-verification-fr14-fr15), [prompt log da Tarefa 18, entrada 5](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
 
-### LOG-051
+### LOG-052
 
 - **Data:** 2026-12-08
 - **Membro:** JLDuni
@@ -767,5 +780,5 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Prompt / Contexto:** Resolver os conflitos da integração de `origin/develop` (`727b21c`) no ramo Staff.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
-- **Resultado / Erros:** Preservados ambos os registos que usavam LOG-043. O registo Staff T1 passou a LOG-050 e a ligação do registo de métricas passou a apontar para LOG-043. Verificada a correspondência entre os IDs do resumo e os detalhes.
+- **Resultado / Erros:** Preservados ambos os registos que usavam LOG-043. O registo Staff T1 passou a LOG-051 e a ligação do registo de métricas passou a apontar para LOG-043. Verificada a correspondência entre os IDs do resumo e os detalhes.
 - **Evidência:** [Registo da integração](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).

@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/metroisjustabus/metroisjustabus:${IMAGE_TAG:-latest}
+    image: "ghcr.io/metroisjustabus/projectmetroasd:${IMAGE_TAG:?Set IMAGE_TAG to the SHA published by CI}"
     ports:
       - "5000:5000"
     environment:

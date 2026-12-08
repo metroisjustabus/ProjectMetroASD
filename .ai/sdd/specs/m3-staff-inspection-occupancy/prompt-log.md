@@ -126,7 +126,7 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 [@App.jsx](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/web/src/App.jsx)fix all merge conflicts that resulted in merging origin/develop into current feature branch
 ~~~~
 
-- **Outcome:** Preserved the shared shell, passenger trip tracking, protected Staff inspection and both branches' AI records. Staff entries formerly LOG-028–030 are now LOG-043–045. Passed 55 WebApp tests, lint, build and the three Go race suites. LOG-046 records the merge resolution.
+- **Outcome:** Preserved the shared shell, passenger trip tracking, protected Staff inspection and both branches' AI records. Staff entries formerly LOG-028–030 are now LOG-043–045. Passed 55 WebApp tests, lint, build and the three Go race suites. LOG-047 records the merge resolution.
 
 ## Entry 9 — 2026-12-08T17:28:03Z
 
@@ -137,7 +137,7 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 [@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/requirements.md)[@plan.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/plan.md)[@.status](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/.status)Complete only T4 in .ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md. Follow the approved spec and AGENTS.md. Run the checks required for T4, mark it complete when they pass, update docs/AI_LOGS.md, and append this exact prompt and its outcome to the feature’s prompt-log.md. Report what changed and which checks passed. Stop after T4. Do not commit but paste commit message in chat.
 ~~~~
 
-- **Outcome:** Added the Staff occupancy panel with trip selection, a shared Ticketing read, a five-second refresh, Lisbon observation times and cleanup on selection or access changes. Seven new route-level tests passed against mocked responses. All 62 WebApp tests passed with the Node 26 storage compatibility option, and lint and build passed. Marked T4 complete and added LOG-047. Stopped before T5 without a commit.
+- **Outcome:** Added the Staff occupancy panel with trip selection, a shared Ticketing read, a five-second refresh, Lisbon observation times and cleanup on selection or access changes. Seven new route-level tests passed against mocked responses. All 62 WebApp tests passed with the Node 26 storage compatibility option, and lint and build passed. Marked T4 complete and added LOG-048. Stopped before T5 without a commit.
 
 ## Entry 10 — 2026-12-08T17:37:12Z
 
@@ -148,7 +148,7 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 [@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/requirements.md)[@plan.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/plan.md)[@.status](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/.status)Complete only T5 in .ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md. Follow the approved spec and AGENTS.md. Run the checks required for T5, mark it complete when they pass, update docs/AI_LOGS.md, and append this exact prompt and its outcome to the feature’s prompt-log.md. Report what changed and which checks passed. Stop after T5. Do not commit but write commit message.
 ~~~~
 
-- **Outcome:** Verified stale responses, panel failure isolation, timeout and 503 recovery, and 401/403 cleanup with five added route tests. Chromium verified keyboard search and clear, English labels, Lisbon timestamps and no horizontal overflow at 1280, 375 and 320 px. These checks used mocked Ticketing responses. All 67 WebApp tests, lint and build passed. Marked T5 complete and added LOG-048. Stopped before T6 without a commit.
+- **Outcome:** Verified stale responses, panel failure isolation, timeout and 503 recovery, and 401/403 cleanup with five added route tests. Chromium verified keyboard search and clear, English labels, Lisbon timestamps and no horizontal overflow at 1280, 375 and 320 px. These checks used mocked Ticketing responses. All 67 WebApp tests, lint and build passed. Marked T5 complete and added LOG-049. Stopped before T6 without a commit.
 
 ## Entry 11 — 2026-12-08T17:42:57Z
 
@@ -159,7 +159,7 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 [@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md)Complete only T6 in .ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md. Follow the approved spec and AGENTS.md. Run the checks required for T6, mark it complete when they pass, update docs/AI_LOGS.md, and append this exact prompt and its outcome to the feature’s prompt-log.md. Report what changed and which checks passed. Stop after T6. Do not commit but write commit message in chat.
 ~~~~
 
-- **Outcome:** Passed all 67 WebApp tests, lint and build. Verified Staff navigation and direct access, live accepted history and occupancy, passenger history refusal, and passenger tracking fallback after stopping Ticketing. Confirmed issue #25, recorded the live and mocked evidence, marked T6 complete, advanced `.status` to `implementation:done` and added LOG-049. Stopped after T6 without committing.
+- **Outcome:** Passed all 67 WebApp tests, lint and build. Verified Staff navigation and direct access, live accepted history and occupancy, passenger history refusal, and passenger tracking fallback after stopping Ticketing. Confirmed issue #25, recorded the live and mocked evidence, marked T6 complete, advanced `.status` to `implementation:done` and added LOG-050. Stopped after T6 without committing.
 
 ## Entry 12 — 2026-12-08T19:51:01Z
 
@@ -170,4 +170,4 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 [@AI_LOGS.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/docs/AI_LOGS.md)fix the conflicts that occurred by mergingdevelop into feature branch
 ~~~~
 
-- **Outcome:** Resolved both conflict hunks in the AI log. Kept the develop metrics record at LOG-043, fixed its summary link, and moved Staff T1 to LOG-050. Verified that all summary IDs and headings match. Added LOG-051 for the merge resolution.
+- **Outcome:** Resolved both conflict hunks in the AI log. Kept the develop metrics record at LOG-043, fixed its summary link, and moved Staff T1 to LOG-051. Verified that all summary IDs and headings match. Added LOG-052 for the merge resolution.
