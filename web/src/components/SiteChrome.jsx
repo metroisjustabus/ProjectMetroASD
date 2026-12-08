@@ -67,7 +67,7 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
             ))}
             {session?.role === "STAFF" && (
               <a
-                className="staff-link"
+                className="nav-staff"
                 href={STAFF_ROUTE}
                 aria-current={staffRoute ? "page" : undefined}
                 onClick={() => setOpen(false)}

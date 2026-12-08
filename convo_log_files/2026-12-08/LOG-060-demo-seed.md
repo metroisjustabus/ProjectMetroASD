@@ -33,3 +33,7 @@
 > mas depois na pesquisa mostra o mais proximo da hora
 
 - "Leave at" preenchido com a hora atual; a lista começa na partida mais próxima dessa hora.
+
+> o staff inspection aparece mal, corrige tambem
+
+- Link do menu com o estilo dos restantes itens; captura no Chrome com sessão de Staff.
