@@ -16,6 +16,7 @@ services/
 web/               Web App (React + Vite), passenger UI and staff back-office
 contracts/         The agreed interfaces between components (REST + events)
 deploy/            Docker Compose files per environment
+design/            Visual design preview of the web app (static page, not built; spec 008)
 ```
 
 ```
