@@ -9,13 +9,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
 func TestHealthEndpoint(t *testing.T) {
-	router := testCoreRouter(t)
+	router := testCoreRouter(t, false)
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/health", nil)
 
@@ -37,7 +38,7 @@ func TestHealthEndpoint(t *testing.T) {
 }
 
 func TestHelloEndpoint(t *testing.T) {
-	router := testCoreRouter(t)
+	router := testCoreRouter(t, false)
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/api/hello", nil)
 
@@ -60,7 +61,7 @@ func TestHelloEndpoint(t *testing.T) {
 	}
 }
 
-func testCoreRouter(t *testing.T) *gin.Engine {
+func testCoreRouter(t *testing.T, seed bool) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	network, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "core.db"))
@@ -68,11 +69,21 @@ func testCoreRouter(t *testing.T) *gin.Engine {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { network.Close() })
-	return newRouter(network)
+	if seed {
+		demoDate := time.Date(2026, 12, 8, 12, 0, 0, 0, time.UTC)
+		if err := network.SeedNetwork(context.Background(), demoDate); err != nil {
+			t.Fatal(err)
+		}
+	}
+	router, err := newRouter(network)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return router
 }
 
 func TestFrontendFallbackAndAPINotFound(t *testing.T) {
-	router := testCoreRouter(t)
+	router := testCoreRouter(t, false)
 	dir := t.TempDir()
 	if err := os.Mkdir(filepath.Join(dir, "static"), 0755); err != nil {
 		t.Fatal(err)
@@ -102,5 +113,41 @@ func TestFrontendFallbackAndAPINotFound(t *testing.T) {
 	router.ServeHTTP(api, httptest.NewRequest(http.MethodGet, "/api/missing", nil))
 	if api.Code != http.StatusNotFound || !strings.HasPrefix(api.Header().Get("Content-Type"), "application/json") {
 		t.Fatalf("unknown API response: %d %s", api.Code, api.Body)
+	}
+}
+
+func TestStartupServesSeededTripTimeline(t *testing.T) {
+	router := testCoreRouter(t, true)
+	const id = "4ea49409-ffbb-5ba8-a1e5-8473809e35ee"
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/trips/"+id, nil))
+	if response.Code != http.StatusOK {
+		t.Fatalf("seeded trip: %d %s", response.Code, response.Body)
+	}
+	var trip struct {
+		ID     string `json:"id"`
+		LineID string `json:"line_id"`
+		Stops  []struct {
+			ID      string `json:"stop_id"`
+			Name    string `json:"name"`
+			Arrival string `json:"scheduled_arrival_utc"`
+		} `json:"stops"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &trip); err != nil {
+		t.Fatal(err)
+	}
+	if trip.ID != id || trip.LineID != "L3" || len(trip.Stops) != 9 {
+		t.Fatalf("unexpected seeded trip: %+v", trip)
+	}
+	if first, last := trip.Stops[0], trip.Stops[8]; first.Name != "Coimbra-B" ||
+		first.ID != "ca49fd23-b99b-5e27-80b3-fff6be8b0a30" || first.Arrival != "2026-12-08T09:00:00Z" ||
+		last.Name != "República" || last.Arrival != "2026-12-08T09:16:00Z" {
+		t.Fatalf("unexpected terminal stops: %+v / %+v", first, last)
+	}
+
+	response = httptest.NewRecorder()
+	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/trips/00000000-0000-4000-8000-000000000001", nil))
+	if response.Code != http.StatusNotFound {
+		t.Fatalf("unknown trip: %d %s", response.Code, response.Body)
 	}
 }

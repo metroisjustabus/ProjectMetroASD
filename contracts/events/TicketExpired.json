@@ -1,3 +1,14 @@
 {
-  "$comment": "JSON Schema for the TicketExpired event payload, published by Ticketing and consumed by Notification. Not defined yet."
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "TicketExpired.json",
+  "title": "TicketExpired payload",
+  "description": "A ticket reached its validity end and became EXPIRED (FR12). Published by Ticketing to metro.events with routing key TicketExpired.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ticket_id", "user_id", "expired_at"],
+  "properties": {
+    "ticket_id": { "type": "string", "format": "uuid", "description": "passenger_tickets.id" },
+    "user_id": { "type": "string", "format": "uuid", "description": "passenger_tickets.user_id" },
+    "expired_at": { "type": "string", "format": "date-time", "description": "When the ticket was marked EXPIRED, UTC" }
+  }
 }

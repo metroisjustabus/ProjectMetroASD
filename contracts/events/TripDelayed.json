@@ -1,3 +1,14 @@
 {
-  "$comment": "JSON Schema for the TripDelayed event payload, published by Core and consumed by Notification. Not defined yet."
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "TripDelayed.json",
+  "title": "TripDelayed payload",
+  "description": "A trip instance is running late (FR5, FR6). Published by Core to metro.events with routing key TripDelayed.",
+  "allOf": [{ "$ref": "trip-disruption-base.json" }],
+  "type": "object",
+  "required": ["delay_minutes"],
+  "properties": {
+    "disruption_type": { "const": "DELAY" },
+    "delay_minutes": { "type": "integer", "minimum": 0, "description": "trip_instances.delay_minutes" }
+  },
+  "unevaluatedProperties": false
 }

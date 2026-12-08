@@ -6,25 +6,24 @@ paths:
   /api/trips/{trip_instance_id}:
     get:
       operationId: getTripInstance
-      summary: Confirm that a dated trip instance exists
-      description: Ticketing uses this endpoint to confirm a trip before validating a ticket.
+      summary: Confirm a dated trip and return its projected stop timeline (RN-01, FR5, IN-02)
+      description: >
+        The Core checks the trip ID in SQLite. Ticketing consumes 200 or 404 to
+        confirm trip existence. The stop timeline is currently available for the
+        seeded example. Other persisted trips return an empty stops array until
+        stop schedules are available.
       parameters:
-        - name: trip_instance_id
-          in: path
-          required: true
-          schema: { type: string }
+        - { name: trip_instance_id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         "200":
-          description: The trip instance exists
+          description: The trip instance and its stops in route order
           content:
             application/json:
               schema:
-                type: object
-                required: [id]
-                properties:
-                  id: { type: string }
-        "404": { $ref: '#/components/responses/NotFound' }
-        "500": { $ref: '#/components/responses/InternalError' }
+                $ref: "#/components/schemas/ProjectedTrip"
+        "400": { description: The trip identifier is blank }
+        "404": { description: Unknown trip instance }
+        "500": { description: Trip data could not be read }
   /api/lines:
     get:
       operationId: listLines
@@ -183,3 +182,31 @@ components:
         date: { type: string, format: date }
         direction: { type: string, enum: [OUTBOUND, INBOUND] }
         status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
+    ProjectedTrip:
+      type: object
+      required: [id, line_id, status, disruption, stops]
+      properties:
+        id: { type: string, format: uuid, description: Dated trip instance identifier }
+        line_id: { type: string, description: Line code, example: L3 }
+        status: { type: string, enum: [ON_TIME, DELAYED, DIVERTED, CANCELLED] }
+        disruption:
+          type: object
+          nullable: true
+          required: [type, delay_minutes, diverted_to_line, message]
+          properties:
+            type: { type: string, enum: [DELAY, CANCELLATION, DIVERSION] }
+            delay_minutes: { type: integer, nullable: true }
+            diverted_to_line: { type: string, nullable: true }
+            message: { type: string }
+        stops:
+          type: array
+          items:
+            type: object
+            required: [stop_id, name, scheduled_arrival_utc, estimated_arrival_utc, stop_status]
+            properties:
+              stop_id: { type: string, format: uuid }
+              name: { type: string }
+              scheduled_arrival_utc: { type: string, format: date-time }
+              estimated_arrival_utc: { type: string, format: date-time, nullable: true }
+              stop_status: { type: string, enum: [ON_TIME, DELAYED, CANCELLED, NOT_SERVED, DIVERTED_FROM_LINE] }
+              diverted_from_line: { type: string }

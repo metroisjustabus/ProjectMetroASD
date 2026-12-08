@@ -23,7 +23,6 @@ func RegisterNetwork(router *gin.RouterGroup, network *store.Store) {
 	router.GET("/stops", handler.stops)
 	router.GET("/stops/:stop_id", handler.stop)
 	router.GET("/trips", handler.trips)
-	router.GET("/trips/:trip_instance_id", handler.trip)
 }
 
 func (h networkAPI) lines(c *gin.Context) {
@@ -59,11 +58,6 @@ func (h networkAPI) trips(c *gin.Context) {
 	}
 	trips, err := h.store.Trips(c.Request.Context(), date, lineID)
 	respond(c, trips, err)
-}
-
-func (h networkAPI) trip(c *gin.Context) {
-	id, err := h.store.TripID(c.Request.Context(), c.Param("trip_instance_id"))
-	respond(c, gin.H{"id": id}, err)
 }
 
 func respond(c *gin.Context, result any, err error) {

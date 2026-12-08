@@ -14,12 +14,11 @@ import (
 	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
-func newRouter(network *store.Store) *gin.Engine {
-	router := gin.Default()
-
-	router.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok"})
-	})
+func newRouter(network *store.Store) (*gin.Engine, error) {
+	router, err := api.NewRouter(store.NewSQLiteTripReader(network), slog.Default())
+	if err != nil {
+		return nil, err
+	}
 
 	router.GET("/api/hello", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "Hello from MetroIsJustABus backend"})
@@ -38,7 +37,7 @@ func newRouter(network *store.Store) *gin.Engine {
 		c.File("./static/index.html")
 	})
 
-	return router
+	return router, nil
 }
 
 func run() error {
@@ -60,7 +59,12 @@ func run() error {
 	if port == "" {
 		port = "5000"
 	}
-	return newRouter(network).Run(":" + port)
+	router, err := newRouter(network)
+	if err != nil {
+		return err
+	}
+	slog.Info("starting core service", "port", port)
+	return router.Run(":" + port)
 }
 
 func main() {

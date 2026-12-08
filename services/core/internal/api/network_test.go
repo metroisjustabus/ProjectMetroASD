@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jlduni/projectmetroasd/services/core/internal/domain"
 	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
@@ -27,7 +28,10 @@ func testNetworkRouter(t *testing.T, seed bool) (*gin.Engine, *store.Store) {
 			t.Fatal(err)
 		}
 	}
-	router := gin.New()
+	router, err := NewRouter(store.NewSQLiteTripReader(network), discardLogger())
+	if err != nil {
+		t.Fatal(err)
+	}
 	RegisterNetwork(router.Group("/api"), network)
 	return router, network
 }
@@ -59,21 +63,26 @@ func TestTripLookup(t *testing.T) {
 	}
 
 	tripID := trips[0].ID
-	found := decode[map[string]string](t, get(t, router, "/api/trips/"+tripID, http.StatusOK))
-	if len(found) != 1 || found["id"] != tripID {
+	found := decode[domain.ProjectedTrip](t, get(t, router, "/api/trips/"+tripID, http.StatusOK))
+	if found.TripInstanceID != tripID || found.Stops == nil || len(found.Stops) != 0 {
 		t.Fatalf("trip reply: %+v", found)
 	}
 	missing := decode[map[string]string](t, get(t, router, "/api/trips/missing", http.StatusNotFound))
-	if missing["error"] != "not_found" {
+	if missing["error"] != "trip instance not found" {
 		t.Fatalf("missing trip reply: %+v", missing)
 	}
 	if err := network.Close(); err != nil {
 		t.Fatal(err)
 	}
 	failed := decode[map[string]string](t, get(t, router, "/api/trips/"+tripID, http.StatusInternalServerError))
-	if failed["error"] != "internal_error" {
+	if failed["error"] != "failed to retrieve trip instance" {
 		t.Fatalf("failed trip reply: %+v", failed)
 	}
+}
+
+func TestDemoTripRequiresPersistedInstance(t *testing.T) {
+	router, _ := testNetworkRouter(t, false)
+	get(t, router, "/api/trips/4ea49409-ffbb-5ba8-a1e5-8473809e35ee", http.StatusNotFound)
 }
 
 func TestLinesAndStops(t *testing.T) {

@@ -120,16 +120,6 @@ func (s *Store) Stop(ctx context.Context, stopID string) (StopDetails, error) {
 	return stop, err
 }
 
-// TripID checks that an ID refers to a dated instance (AM-02).
-func (s *Store) TripID(ctx context.Context, id string) (string, error) {
-	var tripID string
-	err := s.db.QueryRowContext(ctx, "SELECT id FROM trip_instances WHERE id = ?", id).Scan(&tripID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", ErrNotFound
-	}
-	return tripID, err
-}
-
 func (s *Store) Trips(ctx context.Context, date, lineID string) ([]TripInstance, error) {
 	query := `SELECT i.id, t.line_id, i.trip_template_id, t.departure_time, i.date, t.direction, i.status
         FROM trip_instances i JOIN trip_templates t ON t.id = i.trip_template_id

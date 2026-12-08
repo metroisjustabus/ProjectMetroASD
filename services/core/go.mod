@@ -2,7 +2,10 @@ module github.com/jlduni/projectmetroasd/services/core
 
 go 1.23
 
-require github.com/gin-gonic/gin v1.10.0
+require (
+	github.com/gin-gonic/gin v1.10.0
+	github.com/rabbitmq/amqp091-go v1.10.0
+)
 
 require (
 	github.com/dustin/go-humanize v1.0.1 // indirect

@@ -1,3 +1,13 @@
 {
-  "$comment": "JSON Schema for the TripCancelled event payload, published by Core and consumed by Notification. Not defined yet."
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "TripCancelled.json",
+  "title": "TripCancelled payload",
+  "description": "A trip instance will not run (FR7). Published by Core to metro.events with routing key TripCancelled.",
+  "allOf": [{ "$ref": "trip-disruption-base.json" }],
+  "type": "object",
+  "required": [],
+  "properties": {
+    "disruption_type": { "const": "CANCELLATION" }
+  },
+  "unevaluatedProperties": false
 }
