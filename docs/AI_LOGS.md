@@ -72,7 +72,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-041](#log-041) | 2026-12-08 | JLDuni | Revisão / Integração | PR #63 — arranque Core e contratos FR5/FR16 | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification) |
 
 | [LOG-042](#log-042) | 2026-12-08 | JLDuni | Integração / Git | Conflito do PR #63 e verificação do arranque (FR5, FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md) |
-| [LOG-044](#log-044) | 2026-12-08 | Rafael Gomes | DevOps / Implementação e testes | Deploy em Dev após o CI | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #12](https://github.com/metroisjustabus/ProjectMetroASD/issues/12), [spec e evidência](../.ai/sdd/specs/015-dev-cicd/tasks.md) |
+| [LOG-044](#log-044) | 2026-12-08 | Rafael Gomes | DevOps / Implementação e testes | Deploy em Dev após o CI | ChatGPT Work / Codex | 60% | 15 min | [Issue #12](https://github.com/metroisjustabus/ProjectMetroASD/issues/12), [spec e evidência](../.ai/sdd/specs/015-dev-cicd/tasks.md) |
 
 ---
 
@@ -652,6 +652,6 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa** — Ligar o deploy de Dev à publicação da imagem validada pelo CI ([issue #12](https://github.com/metroisjustabus/ProjectMetroASD/issues/12), NFR5, NFR7, NFR8).
 - **Ferramenta de IA** — ChatGPT Work / Codex
 - **Contexto** — Rafael pediu uma explicação sobre o paralelismo entre o CI e o CD. Após rever a sequência proposta, autorizou a alteração numa branch para posterior PR a `develop`.
-- **Autonomia e tempo humano** — Por confirmar para esta implementação. O planeamento anterior foi estimado por Rafael em 60% de autonomia e 90 minutos de trabalho humano.
+- **Autonomia e tempo humano** — 60% de autonomia e 15 min de trabalho humano para esta implementação (estimativas de Rafael). O planeamento anterior foi estimado por Rafael em 60% de autonomia e 90 minutos de trabalho humano.
 - **Resultado** — O CI publica por SHA a imagem que passou o smoke test. O CD é chamado depois da publicação em `develop` e aguarda pelo health check. `actionlint`, os cenários simulados e a resolução da imagem no Compose passaram. A execução integrada no GHCR e na VM fica para depois do merge.
 - **Evidência** — [Spec 015 e resultados locais](../.ai/sdd/specs/015-dev-cicd/tasks.md).
