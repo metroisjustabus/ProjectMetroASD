@@ -11,7 +11,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o /out/service .
 
 FROM alpine:3.20
-RUN apk add --no-cache ca-certificates  && adduser -D -u 10001 app
+RUN apk add --no-cache ca-certificates && adduser -D -u 10001 app && mkdir /data && chown app /data
 USER app
 WORKDIR /app
 COPY --from=build /out/service ./service

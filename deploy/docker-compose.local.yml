@@ -59,10 +59,15 @@ services:
     build: ../services/notification
     environment:
       PORT: "8082"
+      DB_PATH: /data/notification.db
+      JWT_SECRET: ${JWT_SECRET:-}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD:-metro}@rabbitmq:5672/
+    volumes:
+      - notification-data:/data
     ports:
       - "8082:8082"
 
 volumes:
   rabbitmq-data:
   ticketing-data:
+  notification-data:

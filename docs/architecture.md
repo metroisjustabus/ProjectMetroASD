@@ -144,7 +144,7 @@ network pages keep working.
 | `services/core/` | Contains the existing skeleton (`/health`, `/api/hello`) and its tests, moved from `backend/` |
 | `web/` | Contains the existing React app, moved from `frontend/` |
 | `services/ticketing/` | Purchase, validation and occupancy implemented (specs 003–005, PRs #50–#52). Checked by CI |
-| `services/notification/` | `GET /health` (spec 010) and the event consumer, which only logs events for now (spec 011); subscriptions, matching and notifications are still placeholders. Checked by CI |
+| `services/notification/` | `GET /health` (spec 010), the event consumer, which only logs events for now (spec 011), and the subscriptions and preferences API with its own SQLite database (spec 012); matching and notifications are still placeholders. Checked by CI |
 | Events | Contracts, publishers in Core and Ticketing (not yet called by any business flow) and the Notification consumer (spec 011). Integration tests run in the CI job `integration-broker` |
 | `contracts/openapi/notification.yaml`, `deploy/docker-compose.prod.yml` | Placeholders only |
 | Images | CI/CD still build **one image**: the root `Dockerfile` (Core + web app). `services/ticketing/Dockerfile` and `services/notification/Dockerfile` exist (spec 011) and are used by the local compose; `services/core/Dockerfile` is still a placeholder |
@@ -164,7 +164,8 @@ network pages keep working.
    database, so it would keep its own copy built from `TicketPurchased` / `TicketExpired`.
    That table is not in the 17-table model. Linked to IN-01, which is still open.
 2. **`AGENTS.md` §3.2 lists REST only for Web App → Core / Ticketing,** but passengers manage
-   subscriptions in Notification through the web app.
+   subscriptions in Notification through the web app. **Decided 2026-12-06 (Sofia, spec 012):**
+   Web App → Notification REST is allowed; AGENTS.md §3.2 updated.
 3. **Reliable event publishing.** If Core saves a change and crashes before publishing, the
    event is lost. The usual fix is an outbox table written in the same transaction, which is
    also not in the model. **Decided 2026-12-06 (Sofia, spec 011):** no outbox for now; accepted
