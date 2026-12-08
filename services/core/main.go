@@ -40,20 +40,41 @@ func newRouter(network *store.Store) (*gin.Engine, error) {
 	return router, nil
 }
 
-func run() error {
-	ctx := context.Background()
+func openNetwork(ctx context.Context, demo bool) (*store.Store, func(), error) {
+	now := time.Now()
+	if demo {
+		network, cleanup, err := store.OpenDemoTimetable(ctx, now)
+		if err != nil {
+			return nil, nil, fmt.Errorf("open demo timetable: %w", err)
+		}
+		slog.Info("Using a temporary timetable demonstration database")
+		return network, cleanup, nil
+	}
+
 	dbPath := os.Getenv("DB_PATH")
 	if dbPath == "" {
 		dbPath = "core.db"
 	}
 	network, err := store.Open(ctx, dbPath)
 	if err != nil {
-		return fmt.Errorf("open Core database: %w", err)
+		return nil, nil, fmt.Errorf("open Core database: %w", err)
 	}
-	defer network.Close()
-	if err := network.SeedNetwork(ctx, time.Now()); err != nil {
+	cleanup := func() { _ = network.Close() }
+	if err := network.SeedNetwork(ctx, now); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	return network, cleanup, nil
+}
+
+func run() error {
+	ctx := context.Background()
+	demo := os.Getenv("NETWORK_TIMETABLE_DEMO") == "1"
+	network, closeNetwork, err := openNetwork(ctx, demo)
+	if err != nil {
 		return err
 	}
+	defer closeNetwork()
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -95,8 +116,12 @@ func run() error {
 	defer cancel()
 	go auth.CleanupSessions(cleanup)
 
+	address := ":" + port
+	if demo {
+		address = "127.0.0.1" + address
+	}
 	server := http.Server{
-		Addr: ":" + port, Handler: router,
+		Addr: address, Handler: router,
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
 		WriteTimeout: 12 * time.Second, IdleTimeout: time.Minute,
 	}

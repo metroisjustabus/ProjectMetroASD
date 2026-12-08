@@ -9,9 +9,9 @@ paths:
       summary: Confirm a dated trip and return its projected stop timeline (RN-01, FR5, IN-02)
       description: >
         The Core checks the trip ID in SQLite. Ticketing consumes 200 or 404 to
-        confirm trip existence. The stop timeline is currently available for the
-        seeded example. Other persisted trips return an empty stops array until
-        stop schedules are available.
+        confirm trip existence. The timeline reflects persisted planned and
+        estimated arrivals when they exist. The seeded example remains available
+        as a fallback. Other trips without schedules return an empty stops array.
       parameters:
         - { name: trip_instance_id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -24,6 +24,24 @@ paths:
         "400": { description: The trip identifier is blank }
         "404": { description: Unknown trip instance }
         "500": { description: Trip data could not be read }
+  /api/trips/{trip_instance_id}/stop-schedules:
+    get:
+      operationId: getTripStopSchedules
+      summary: Read planned and estimated arrivals in trip order
+      parameters:
+        - name: trip_instance_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The trip and its stop occurrences, including an empty list when no schedules are available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripStopSchedules'
+        "404": { $ref: '#/components/responses/NotFound' }
+        "500": { $ref: '#/components/responses/InternalError' }
   /api/lines:
     get:
       operationId: listLines
@@ -98,6 +116,29 @@ paths:
                       lines:
                         type: array
                         items: { $ref: '#/components/schemas/Line' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "500": { $ref: '#/components/responses/InternalError' }
+  /api/stops/{stop_id}/schedules:
+    get:
+      operationId: getStopTimetable
+      summary: Read planned arrivals and departures for a stop and service date
+      parameters:
+        - name: stop_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: date
+          in: query
+          required: true
+          description: Service date in Europe/Lisbon, in YYYY-MM-DD format
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Timetable, with an empty schedules array when no data exists for the selected date
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StopTimetable' }
+        "400": { $ref: '#/components/responses/BadRequest' }
         "404": { $ref: '#/components/responses/NotFound' }
         "500": { $ref: '#/components/responses/InternalError' }
   /api/trips:
@@ -525,6 +566,31 @@ components:
       properties:
         id:
           type: string
+    StopTimetable:
+      type: object
+      required: [stop_id, service_date, available_dates, is_demo, schedules]
+      properties:
+        stop_id: { type: string }
+        service_date: { type: string, format: date }
+        available_dates:
+          type: array
+          description: Generated dates in the current Lisbon service window, in ascending order
+          items: { type: string, format: date }
+        is_demo: { type: boolean, description: Timetable comes from the isolated demonstration database }
+        schedules:
+          type: array
+          description: Planned passages ordered by departure and occurrence ID
+          items: { $ref: '#/components/schemas/PlannedStopPassage' }
+    PlannedStopPassage:
+      type: object
+      required: [id, line_id, line_code, direction, scheduled_arrival, scheduled_departure]
+      properties:
+        id: { type: string, description: Stop occurrence identifier }
+        line_id: { type: string }
+        line_code: { type: string }
+        direction: { type: string, enum: [OUTBOUND, INBOUND] }
+        scheduled_arrival: { type: string, format: date-time, description: Planned arrival in UTC }
+        scheduled_departure: { type: string, format: date-time, description: Planned departure in UTC }
     Error:
       type: object
       required: [error, message]
@@ -593,3 +659,26 @@ components:
               estimated_arrival_utc: { type: string, format: date-time, nullable: true }
               stop_status: { type: string, enum: [ON_TIME, DELAYED, CANCELLED, NOT_SERVED, DIVERTED_FROM_LINE] }
               diverted_from_line: { type: string }
+    TripStopSchedules:
+      type: object
+      required: [trip_instance_id, status, delay_minutes, stops]
+      properties:
+        trip_instance_id: { type: string }
+        status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
+        delay_minutes: { type: integer, minimum: 0 }
+        stops:
+          type: array
+          description: Stop occurrences ordered by sequence_order
+          items:
+            $ref: '#/components/schemas/StopSchedule'
+    StopSchedule:
+      type: object
+      required: [id, stop_id, sequence_order, scheduled_arrival, scheduled_departure, estimated_arrival, status]
+      properties:
+        id: { type: string, description: Identifies one occurrence within the trip schedule }
+        stop_id: { type: string }
+        sequence_order: { type: integer, minimum: 1 }
+        scheduled_arrival: { type: string, format: date-time, description: Planned arrival in UTC }
+        scheduled_departure: { type: string, format: date-time, description: Planned departure in UTC }
+        estimated_arrival: { type: string, format: date-time, description: Estimated arrival in UTC }
+        status: { type: string, enum: [SERVED, SKIPPED, NOT_SERVED] }

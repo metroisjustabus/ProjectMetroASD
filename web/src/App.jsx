@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { TripTrackingPage } from "./pages/passenger";
+import NetworkPage from "./pages/passenger/NetworkPage.jsx";
 import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
 import StaffInspection from "./pages/staff/StaffInspection.jsx";
@@ -22,6 +23,7 @@ function getStaffRoute() {
 // Simple page switch without a router dependency (spec 006 design).
 const PAGES = [
   { id: "home", label: "Home" },
+  { id: "network", label: "Network" },
   { id: "tickets", label: "Tickets" },
   { id: "wallet", label: "Wallet" },
 ];
@@ -241,6 +243,7 @@ export default function App() {
                 onOpenTrip={openTrip}
               />
             )}
+            {page === "network" && <NetworkPage />}
             {checkingTicketSession ? <p role="status">Checking your session…</p> : (
               <>
                 {page === "tickets" && <TicketStore key={sessionKey} onBought={() => setPage("wallet")} />}

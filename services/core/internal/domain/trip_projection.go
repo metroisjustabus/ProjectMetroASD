@@ -71,6 +71,7 @@ type ScheduledStop struct {
 type TripInstance struct {
 	TripInstanceID string
 	LineID         string
+	DelayMinutes   int
 	Stops          []ScheduledStop
 }
 
@@ -126,7 +127,7 @@ func ProjectTrip(trip TripInstance, disruptions []Disruption) ProjectedTrip {
 	primary := selectPrimaryDisruption(active)
 
 	if primary == nil {
-		return projectOnTimeTrip(trip)
+		return projectScheduledTrip(trip)
 	}
 
 	switch primary.Type {
@@ -137,11 +138,12 @@ func ProjectTrip(trip TripInstance, disruptions []Disruption) ProjectedTrip {
 	case DisruptionTypeDelay:
 		return projectDelayedTrip(trip, *primary)
 	default:
-		return projectOnTimeTrip(trip)
+		return projectScheduledTrip(trip)
 	}
 }
 
-func projectOnTimeTrip(trip TripInstance) ProjectedTrip {
+// projectScheduledTrip uses the estimates already saved by FR6.
+func projectScheduledTrip(trip TripInstance) ProjectedTrip {
 	stops := make([]ProjectedStop, 0, len(trip.Stops))
 	for _, stop := range trip.Stops {
 		sched := stop.ScheduledArrivalUTC.UTC()
@@ -156,22 +158,36 @@ func projectOnTimeTrip(trip TripInstance) ProjectedTrip {
 			continue
 		}
 		est := sched
+		if stop.EstimatedArrivalUTC != nil {
+			est = stop.EstimatedArrivalUTC.UTC()
+		}
+		status := StopStatusOnTime
+		if est.After(sched) {
+			status = StopStatusDelayed
+		}
 		stops = append(stops, ProjectedStop{
 			StopID:              stop.StopID,
 			Name:                stop.Name,
 			ScheduledArrivalUTC: sched,
 			EstimatedArrivalUTC: &est,
-			StopStatus:          StopStatusOnTime,
+			StopStatus:          status,
 		})
 	}
 
-	return ProjectedTrip{
+	projected := ProjectedTrip{
 		TripInstanceID: trip.TripInstanceID,
 		LineID:         trip.LineID,
 		Status:         TripStatusOnTime,
-		Disruption:     nil,
 		Stops:          stops,
 	}
+	if trip.DelayMinutes > 0 {
+		projected.Status = TripStatusDelayed
+		projected.Disruption = &ProjectedDisruption{
+			Type:         DisruptionTypeDelay,
+			DelayMinutes: &trip.DelayMinutes,
+		}
+	}
+	return projected
 }
 
 func projectDelayedTrip(trip TripInstance, d Disruption) ProjectedTrip {

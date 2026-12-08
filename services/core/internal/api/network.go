@@ -22,7 +22,9 @@ func RegisterNetwork(router *gin.RouterGroup, network *store.Store) {
 	router.GET("/lines/:line_id/stops", handler.lineStops)
 	router.GET("/stops", handler.stops)
 	router.GET("/stops/:stop_id", handler.stop)
+	router.GET("/stops/:stop_id/schedules", handler.stopTimetable)
 	router.GET("/trips", handler.trips)
+	router.GET("/trips/:trip_instance_id/stop-schedules", handler.tripStopSchedules)
 }
 
 func (h networkAPI) lines(c *gin.Context) {
@@ -45,6 +47,16 @@ func (h networkAPI) stop(c *gin.Context) {
 	respond(c, stop, err)
 }
 
+func (h networkAPI) stopTimetable(c *gin.Context) {
+	date := c.Query("date")
+	if _, err := time.Parse(time.DateOnly, date); err != nil {
+		writeError(c, http.StatusBadRequest, "invalid_date", "date must be a valid YYYY-MM-DD service date")
+		return
+	}
+	schedule, err := h.store.Timetable(c.Request.Context(), c.Param("stop_id"), date, time.Now())
+	respond(c, schedule, err)
+}
+
 func (h networkAPI) trips(c *gin.Context) {
 	date := c.Query("date")
 	if _, err := time.Parse(time.DateOnly, date); err != nil {
@@ -58,6 +70,11 @@ func (h networkAPI) trips(c *gin.Context) {
 	}
 	trips, err := h.store.Trips(c.Request.Context(), date, lineID)
 	respond(c, trips, err)
+}
+
+func (h networkAPI) tripStopSchedules(c *gin.Context) {
+	schedules, err := h.store.StopSchedules(c.Request.Context(), c.Param("trip_instance_id"))
+	respond(c, schedules, err)
 }
 
 func respond(c *gin.Context, result any, err error) {
