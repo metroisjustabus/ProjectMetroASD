@@ -8,6 +8,12 @@
   --ink: #191428;
   --muted: #625D72;
   --rule: #E6E3EC;
+  --metro-navy: var(--k);
+  --metro-yellow: var(--y);
+  --metro-surface: var(--paper);
+  --metro-background: var(--bg);
+  --metro-muted: var(--muted);
+  --metro-border: var(--rule);
   /* Line colours: strictly for line badges, symbols and maps only. */
   --L1: #1F5FAD;
   --L2: #D7262E;
@@ -110,6 +116,10 @@ h4 {
 .site-header nav :is(button, .staff-link)[aria-current="page"] {
   background: var(--y);
   color: var(--k);
+  border-color: var(--y);
+}
+
+.site-header nav .account-link {
   border-color: var(--y);
 }
 

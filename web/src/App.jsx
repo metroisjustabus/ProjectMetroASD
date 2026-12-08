@@ -4,7 +4,8 @@ import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
 import StaffInspection from "./pages/staff/StaffInspection.jsx";
 import StaffAccess from "./pages/staff/StaffAccess.jsx";
-import { getSession, getToken } from "./auth.js";
+import { getSession, refreshSession, subscribeSession } from "./auth.js";
+import AuthPanel from "./pages/auth/AuthPanel.jsx";
 import "./App.css";
 
 const STAFF_ROUTE = "#/staff/inspection";
@@ -18,37 +19,11 @@ function getStaffRoute() {
   return window.location.hash === STAFF_ROUTE;
 }
 
-function getActiveToken() {
-  const token = getToken();
-  return getSession(Date.now(), token) ? token : null;
-}
-
-function subscribeToSession(update) {
-  let timer;
-  function refresh() {
-    clearTimeout(timer);
-    const expiresAt = getSession()?.expiresAt;
-    if (expiresAt != null) {
-      timer = setTimeout(refresh, Math.min(expiresAt - Date.now(), 2_147_483_647));
-    }
-    update();
-  }
-
-  window.addEventListener("storage", refresh);
-  window.addEventListener("focus", refresh);
-  refresh();
-  return () => {
-    clearTimeout(timer);
-    window.removeEventListener("storage", refresh);
-    window.removeEventListener("focus", refresh);
-  };
-}
-
 // Simple page switch without a router dependency (spec 006 design).
 const PAGES = [
-  { id: "inicio", label: "Início" },
-  { id: "bilhetes", label: "Bilhetes" },
-  { id: "carteira", label: "Carteira" },
+  { id: "home", label: "Home" },
+  { id: "tickets", label: "Tickets" },
+  { id: "wallet", label: "Wallet" },
 ];
 
 function getTripIdFromLocation() {
@@ -166,12 +141,20 @@ function Home({ tripInput, onTripInputChange, onOpenTrip }) {
 }
 
 export default function App() {
-  const [page, setPage] = useState("inicio");
+  const [page, setPage] = useState("home");
   const [activeTripId, setActiveTripId] = useState(getTripIdFromLocation);
   const [tripInput, setTripInput] = useState(activeTripId);
   const staffRoute = useSyncExternalStore(subscribeToHash, getStaffRoute);
-  const token = useSyncExternalStore(subscribeToSession, getActiveToken);
-  const session = getSession(undefined, token);
+  const session = useSyncExternalStore(subscribeSession, getSession);
+  const sessionKey = session?.userId ?? "guest";
+  const checkingTicketSession = session === undefined && (page === "tickets" || page === "wallet");
+
+  useEffect(() => {
+    const refresh = () => { refreshSession().catch(() => {}); };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -195,7 +178,7 @@ export default function App() {
   const handleBack = () => {
     window.history.pushState({}, "", "/");
     setActiveTripId("");
-    setPage("inicio");
+    setPage("home");
   };
 
   const handleSelectPage = (nextPage) => {
@@ -216,7 +199,7 @@ export default function App() {
             <BrandLogoMark />
             <h1>MetroIsJustABus</h1>
           </div>
-          <nav aria-label="Principal">
+          <nav aria-label="Main">
             {PAGES.map((p) => (
               <button
                 key={p.id}
@@ -232,29 +215,39 @@ export default function App() {
                 Staff inspection
               </a>
             )}
+            <button type="button" className="account-link"
+              aria-current={!staffRoute && !activeTripId && page === "account" ? "page" : undefined}
+              onClick={() => handleSelectPage("account")}>
+              {session ? "Account" : "Sign in"}
+            </button>
           </nav>
         </div>
       </header>
       <main className="app-main">
         {staffRoute ? (
-          <StaffAccess key={token} session={session}>
-            {(onAccessError) => <StaffInspection onAccessError={onAccessError} />}
-          </StaffAccess>
+          session === undefined ? <p role="status">Checking your session…</p> : (
+            <StaffAccess key={sessionKey} session={session}>
+              {(onAccessError) => <StaffInspection onAccessError={onAccessError} />}
+            </StaffAccess>
+          )
         ) : activeTripId ? (
           <TripTrackingPage tripInstanceId={activeTripId} onBack={handleBack} />
         ) : (
           <>
-            {page === "inicio" && (
+            {page === "home" && (
               <Home
                 tripInput={tripInput}
                 onTripInputChange={setTripInput}
                 onOpenTrip={openTrip}
               />
             )}
-            {page === "bilhetes" && (
-              <TicketStore onBought={() => setPage("carteira")} />
+            {checkingTicketSession ? <p role="status">Checking your session…</p> : (
+              <>
+                {page === "tickets" && <TicketStore key={sessionKey} onBought={() => setPage("wallet")} />}
+                {page === "wallet" && <TicketWallet key={sessionKey} />}
+              </>
             )}
-            {page === "carteira" && <TicketWallet />}
+            {page === "account" && <AuthPanel session={session} />}
           </>
         )}
       </main>

@@ -1,8 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App.jsx";
-import { TOKEN_KEY } from "./auth.js";
-import { fakeToken, loginAs } from "./test/helpers.js";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -16,15 +14,15 @@ describe("App (WS-05, NFR1)", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url) =>
-        String(url).startsWith("/ticketing")
+        String(url).startsWith("/api/ticketing")
           ? Promise.reject(new TypeError("Failed to fetch"))
           : Promise.resolve(new Response(JSON.stringify({ status: "ok", message: "hi" }))),
       ),
     );
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Bilhetes" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Bilhetes temporariamente indisponíveis");
-    fireEvent.click(screen.getByRole("button", { name: "Início" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tickets" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tickets are temporarily unavailable");
+    fireEvent.click(screen.getByRole("button", { name: "Home", exact: true }));
     expect(await screen.findByText("hi")).toBeInTheDocument();
   });
 
@@ -82,34 +80,42 @@ describe("App (WS-05, NFR1)", () => {
 describe("Staff inspection route (S18-01)", () => {
   const route = "#/staff/inspection";
 
+  function sessionResponse(role) {
+    return role ? Response.json({ user_id: "staff-test", role }) : new Response(null, { status: 401 });
+  }
+
+  function mockStaffSession(fetch = () => Response.json({ status: "ok", message: "hi" })) {
+    vi.stubGlobal("fetch", vi.fn(async (url, options) =>
+      url === "/api/auth/session" ? sessionResponse("STAFF") : fetch(url, options),
+    ));
+  }
+
   function openDirectLink() {
     window.history.replaceState(null, "", route);
   }
 
   it("offers a direct link to Staff and opens it through navigation", async () => {
-    loginAs("STAFF");
     vi.stubGlobal("__BUILD_TIME__", "2026-12-03T00:00:00Z");
-    vi.stubGlobal("fetch", vi.fn(async () => new Response('{"status":"ok","message":"hi"}')));
+    mockStaffSession();
     render(<App />);
     await screen.findByText("hi");
-    const link = screen.getByRole("link", { name: "Staff inspection" });
+    const link = await screen.findByRole("link", { name: "Staff inspection" });
     expect(link).toHaveAttribute("href", route);
     fireEvent.click(link);
     expect(await screen.findByRole("heading", { name: "Staff inspection" })).toBeVisible();
     expect(link).toHaveAttribute("aria-current", "page");
-    fireEvent.click(screen.getByRole("button", { name: "Início" }));
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
     expect(await screen.findByText("hi")).toBeVisible();
   });
 
   it("opens Staff inspection from a tracking URL and leaves both routes through home", async () => {
-    loginAs("STAFF");
     vi.stubGlobal("__BUILD_TIME__", "2026-12-03T00:00:00Z");
     window.history.replaceState(null, "", "/trips/trip-1");
-    vi.stubGlobal("fetch", vi.fn(async (url) => new Response(JSON.stringify(
+    mockStaffSession((url) => Response.json(
       String(url).startsWith("/api/trips/")
         ? { id: "trip-1", line_id: "L1", status: "ON_TIME", disruption: null, stops: [] }
         : { status: "ok", message: "hi" },
-    ))));
+    ));
     render(<App />);
     expect(await screen.findByRole("heading", { name: "Trip trip-1" })).toBeVisible();
 
@@ -117,43 +123,43 @@ describe("Staff inspection route (S18-01)", () => {
     expect(await screen.findByRole("heading", { name: "Staff inspection" })).toBeVisible();
     expect(screen.queryByRole("heading", { name: "Trip trip-1" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Início" }));
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
     expect(await screen.findByRole("heading", { name: "Live Trip Tracking" })).toBeVisible();
     expect(window.location.pathname).toBe("/");
     expect(window.location.hash).toBe("");
   });
 
-  it("opens the direct URL for Staff", () => {
-    loginAs("STAFF");
+  it("opens the direct URL for Staff", async () => {
+    mockStaffSession();
     openDirectLink();
     render(<App />);
-    expect(screen.getByRole("heading", { name: "Staff inspection" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Staff inspection" })).toBeVisible();
   });
 
   it.each([
-    ["PASSENGER", () => loginAs(), /Access denied/],
-    ["missing", () => {}, /Sign in/],
-    ["expired", () => localStorage.setItem(TOKEN_KEY, fakeToken({ role: "STAFF", exp: 1 })), /Sign in/],
-  ])("blocks a %s session without a history request", (_label, setSession, message) => {
-    setSession();
+    ["PASSENGER", "PASSENGER", /Access denied/],
+    ["missing", null, /Sign in/],
+    ["expired", null, /Sign in/],
+  ])("blocks a %s session without a history request", async (_label, role, message) => {
     openDirectLink();
-    const request = vi.fn();
+    const request = vi.fn(async () => sessionResponse(role));
     vi.stubGlobal("fetch", request);
     render(<App />);
+    await screen.findByRole("alert");
     expect(screen.queryByRole("link", { name: "Staff inspection" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Staff inspection" })).toBeNull();
     expect(screen.getByRole("alert")).toHaveTextContent(message);
-    expect(request).not.toHaveBeenCalled();
+    expect(request.mock.calls.map(([url]) => url)).toEqual(["/api/auth/session"]);
   });
 
-  it("closes the protected area and hides its link when Staff access expires", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-12-07T12:00:00Z"));
-    localStorage.setItem(TOKEN_KEY, fakeToken({ role: "STAFF", exp: Date.now() / 1000 + 1 }));
+  it("closes the protected area and hides its link when Core reports expiry", async () => {
+    let role = "STAFF";
+    vi.stubGlobal("fetch", vi.fn(async () => sessionResponse(role)));
     openDirectLink();
     render(<App />);
-    expect(screen.getByRole("heading", { name: "Staff inspection" })).toBeVisible();
-    act(() => vi.advanceTimersByTime(1000));
+    expect(await screen.findByRole("heading", { name: "Staff inspection" })).toBeVisible();
+    role = null;
+    await act(async () => window.dispatchEvent(new Event("focus")));
     expect(screen.queryByRole("heading", { name: "Staff inspection" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Staff inspection" })).toBeNull();
     expect(screen.getByRole("alert")).toHaveTextContent("Sign in");

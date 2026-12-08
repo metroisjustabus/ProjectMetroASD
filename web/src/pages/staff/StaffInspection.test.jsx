@@ -1,8 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../../App.jsx";
-import { TOKEN_KEY } from "../../auth.js";
-import { loginAs } from "../../test/helpers.js";
 
 const accepted = {
   id: "validation-1",
@@ -18,11 +16,15 @@ function historyResponse(records) {
   return new Response(JSON.stringify(records));
 }
 
-function openInspection(fetch) {
-  loginAs("STAFF");
-  vi.stubGlobal("fetch", fetch);
+async function openInspection(fetch) {
+  vi.stubGlobal("fetch", (url, options) =>
+    url === "/api/auth/session"
+      ? Promise.resolve(Response.json({ user_id: "staff-test", role: "STAFF" }))
+      : fetch(url, options),
+  );
   window.history.replaceState(null, "", "/#/staff/inspection");
   render(<App />);
+  await screen.findByRole("heading", { name: "Staff inspection" });
 }
 
 function search(label, value) {
@@ -45,16 +47,14 @@ it("requests ticket history with one encoded filter and shows usage newest first
     validation_timestamp: "2026-07-14T08:01:00Z",
   };
   const fetch = vi.fn(async () => historyResponse([newest, accepted]));
-  openInspection(fetch);
+  await openInspection(fetch);
   search("Ticket ID", "  ticket+1  ");
 
   const history = await screen.findByRole("region", { name: "Validation history" });
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch).toHaveBeenCalledWith(
-    "/ticketing/api/validations?ticket_id=ticket%2B1",
-    expect.objectContaining({ method: "GET", headers: expect.objectContaining({
-      Authorization: `Bearer ${localStorage.getItem(TOKEN_KEY)}`,
-    }) }),
+    "/api/ticketing/validations?ticket_id=ticket%2B1",
+    expect.objectContaining({ method: "GET", credentials: "same-origin" }),
   );
   const [first, second] = within(history).getAllByRole("listitem");
   expect(first).toHaveTextContent("DUPLICATE");
@@ -70,16 +70,16 @@ it("requests the dated trip and keeps every outcome in history", async () => {
   const rejected = { ...accepted, id: "validation-2", status: "REJECTED" };
   const duplicate = { ...accepted, id: "validation-3", status: "DUPLICATE" };
   const fetch = vi.fn(async () => historyResponse([duplicate, rejected, accepted]));
-  openInspection(fetch);
+  await openInspection(fetch);
   fireEvent.change(screen.getByRole("combobox", { name: "Search by" }), {
     target: { value: "trip_instance_id" },
   });
   search("Trip instance ID", accepted.trip_instance_id);
 
   const history = await screen.findByRole("region", { name: "Validation history" });
-  expect(fetch.mock.calls.filter(([url]) => url.includes("/api/validations?"))).toHaveLength(1);
+  expect(fetch.mock.calls.filter(([url]) => url.includes("/validations?"))).toHaveLength(1);
   expect(fetch).toHaveBeenCalledWith(
-    "/ticketing/api/validations?trip_instance_id=trip%2F2026-07-14",
+    "/api/ticketing/validations?trip_instance_id=trip%2F2026-07-14",
     expect.anything(),
   );
   for (const status of ["ACCEPTED", "REJECTED", "DUPLICATE"]) {
@@ -92,7 +92,7 @@ it("requests the dated trip and keeps every outcome in history", async () => {
 
 it("rejects empty identifiers, shows empty history and clears the result", async () => {
   const fetch = vi.fn(async () => historyResponse([]));
-  openInspection(fetch);
+  await openInspection(fetch);
   search("Ticket ID", "  ");
   expect(screen.getByRole("button", { name: "Search" })).toBeDisabled();
   expect(fetch).not.toHaveBeenCalled();
@@ -107,7 +107,7 @@ it("rejects empty identifiers, shows empty history and clears the result", async
 it("discards a pending response after changing the filter", async () => {
   let complete;
   const fetch = vi.fn(() => new Promise((resolve) => { complete = resolve; }));
-  openInspection(fetch);
+  await openInspection(fetch);
   search("Ticket ID", accepted.ticket_id);
   expect(screen.getByText("Loading validation history…")).toBeVisible();
 
@@ -123,7 +123,7 @@ it("discards a pending response after changing the filter", async () => {
 it.each([[401, "Sign in"], [403, "Access denied"]])(
   "returns control to the Staff gate on Ticketing %i",
   async (status, message) => {
-    openInspection(vi.fn()
+    await openInspection(vi.fn()
       .mockResolvedValueOnce(historyResponse([accepted]))
       .mockResolvedValueOnce(new Response(null, { status })));
     search("Ticket ID", accepted.ticket_id);

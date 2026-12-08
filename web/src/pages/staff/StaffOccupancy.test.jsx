@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../../App.jsx";
-import { TOKEN_KEY } from "../../auth.js";
-import { fakeToken, loginAs } from "../../test/helpers.js";
+import { expireSession } from "../../auth.js";
+import { loginAs } from "../../test/helpers.js";
 
 const stopTime = "2026-07-14T08:00:00Z";
 const trip = "trip/2026-07-14";
@@ -24,15 +24,16 @@ function reading(tripId, count, updatedAt = stopTime) {
   });
 }
 
-function setup(occupancy, history = []) {
+async function setup(occupancy, history = []) {
   vi.useFakeTimers();
-  loginAs("STAFF");
+  await loginAs("STAFF");
   vi.stubGlobal("__BUILD_TIME__", "2026-12-03T00:00:00Z");
   vi.stubGlobal("fetch", vi.fn(async (url, options) => {
+    if (url === "/api/auth/session") return response({ user_id: "user-a", role: "STAFF" });
     if (url.startsWith(occupancyPath)) {
       return occupancy(decodeURIComponent(url.slice(occupancyPath.length)), options);
     }
-    if (url.includes("/api/validations?")) {
+    if (url.includes("/validations?")) {
       return typeof history === "function" ? history(url, options) : response(history);
     }
     return response({ message: "Ready", status: "ok" });
@@ -67,7 +68,7 @@ afterEach(() => {
 it("loads an encoded trip immediately and shows the updated reading after five seconds", async () => {
   const occupancy = vi.fn().mockImplementationOnce(() => reading(trip, 12))
     .mockImplementationOnce(() => reading(trip, 18, "2026-07-14T08:00:05Z"));
-  setup(occupancy);
+  await setup(occupancy);
   selectTripMode();
   await search("Trip instance ID", trip);
 
@@ -83,14 +84,14 @@ it("loads an encoded trip immediately and shows the updated reading after five s
   await act(() => vi.advanceTimersByTimeAsync(1));
   expect(panel().getByText("18 / 80 passengers")).toBeVisible();
   expect(panel().getByText("62")).toBeVisible();
-  expect(fetch.mock.calls.filter(([url]) => url.includes("/api/validations?"))).toHaveLength(1);
+  expect(fetch.mock.calls.filter(([url]) => url.includes("/validations?"))).toHaveLength(1);
 });
 
 it.each([
   ["recorded zero", stopTime, "0 / 80 passengers"],
   ["no observation", null, "No occupancy data yet"],
 ])("distinguishes a %s", async (_label, time, text) => {
-  setup(() => reading(trip, 0, time));
+  await setup(() => reading(trip, 0, time));
   selectTripMode();
   await search("Trip instance ID", trip);
   expect(panel().getByText(text)).toBeVisible();
@@ -99,7 +100,7 @@ it.each([
 
 it("waits for explicit trip selection in ticket mode and stops when cleared", async () => {
   const occupancy = vi.fn(() => reading(trip, 2));
-  setup(occupancy, [{
+  await setup(occupancy, [{
     id: "validation-1", ticket_id: "ticket-1", trip_instance_id: trip,
     validation_timestamp: stopTime, status: "ACCEPTED",
   }]);
@@ -120,7 +121,7 @@ it("stops the old refresh and ignores its pending response when switching trips"
   const occupancy = vi.fn()
     .mockImplementationOnce(() => new Promise((resolve) => { complete = resolve; }))
     .mockImplementation((id) => reading(id, 8));
-  setup(occupancy);
+  await setup(occupancy);
   selectTripMode();
   await search("Trip instance ID", trip);
   const oldSignal = occupancy.mock.calls[0][1].signal;
@@ -135,15 +136,14 @@ it("stops the old refresh and ignores its pending response when switching trips"
 
 it.each(["navigation", "access loss"])("aborts pending occupancy and stops refresh on %s", async (cause) => {
   const occupancy = vi.fn(() => new Promise(() => {}));
-  setup(occupancy);
+  await setup(occupancy);
   selectTripMode();
   await search("Trip instance ID", trip);
   const signal = occupancy.mock.calls[0][1].signal;
   if (cause === "navigation") {
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Início" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Home" })));
   } else {
-    localStorage.setItem(TOKEN_KEY, fakeToken({ role: "PASSENGER" }));
-    act(() => window.dispatchEvent(new Event("storage")));
+    act(() => expireSession());
   }
   expect(signal.aborted).toBe(true);
   await act(() => vi.advanceTimersByTimeAsync(10000));
@@ -164,7 +164,7 @@ function historyRecord(tripId) {
 it("keeps history and occupancy for trip B when both trip A responses arrive late", async () => {
   let finishOccupancy;
   let finishHistory;
-  setup(
+  await setup(
     (id) => id === trip
       ? new Promise((resolve) => { finishOccupancy = resolve; })
       : reading(id, 8),
@@ -194,7 +194,7 @@ it("retains history and the last occupancy observation after a timeout, then rec
       signal.addEventListener("abort", () => reject(signal.reason), { once: true });
     }))
     .mockImplementationOnce(() => reading(trip, 9));
-  setup(occupancy, [historyRecord(trip)]);
+  await setup(occupancy, [historyRecord(trip)]);
   selectTripMode();
   await search("Trip instance ID", trip);
   await act(() => vi.advanceTimersByTimeAsync(5000 + 2000));
@@ -207,14 +207,14 @@ it("retains history and the last occupancy observation after a timeout, then rec
   await act(async () => fireEvent.click(panel().getByRole("button", { name: "Retry occupancy" })));
   expect(panel().getByText("9 / 80 passengers")).toBeVisible();
   expect(panel().queryByRole("alert")).toBeNull();
-  expect(fetch.mock.calls.filter(([url]) => url.includes("/api/validations?"))).toHaveLength(1);
+  expect(fetch.mock.calls.filter(([url]) => url.includes("/validations?"))).toHaveLength(1);
 });
 
 it("keeps valid occupancy during a history 503 and recovers when history is retried", async () => {
   const history = vi.fn().mockResolvedValueOnce(new Response(null, { status: 503 }))
     .mockResolvedValueOnce(response([historyRecord(trip)]));
   const occupancy = vi.fn(() => reading(trip, 7));
-  setup(occupancy, history);
+  await setup(occupancy, history);
   selectTripMode();
   await search("Trip instance ID", trip);
   expect(screen.getByRole("alert")).toHaveTextContent("Could not load validation history");
@@ -234,7 +234,7 @@ it.each([[401, "Sign in"], [403, "Access denied"]])(
       .mockResolvedValueOnce(new Response(null, { status }));
     const occupancy = vi.fn().mockImplementationOnce(() => reading(trip, 7))
       .mockImplementationOnce(() => new Promise(() => {}));
-    setup(occupancy, history);
+    await setup(occupancy, history);
     selectTripMode();
     await search("Trip instance ID", trip);
     expect(screen.getByRole("region", { name: "Validation history" })).toBeVisible();
