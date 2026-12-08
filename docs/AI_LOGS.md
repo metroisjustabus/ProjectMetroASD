@@ -87,7 +87,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
 | [LOG-057](#log-057) | 2026-12-05 | Rafael Gomes | Planeamento / Implementação / Testes | Cancelamentos e desvios no Core | ChatGPT Work / Codex | 75% | 60 min | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [registo local](../convo_log_files/2026-12-05/LOG-057-trip-disruptions-planning.md) |
 | [LOG-058](#log-058) | 2026-12-08 | Rafael Gomes | Implementação e testes | Seleção de partidas no Live Tracking | ChatGPT Work / Codex | 80% | 30 min | [Issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), [registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) |
-| [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-058-webapp-shell-https.md` |
+| [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
+| [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 
 ---
 
@@ -892,3 +893,18 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência:** spec `.ai/sdd/specs/017-webapp-shell-https/`; ramo `feature/M3-webapp-shell-https`, commit `80c700d`, PR #77 para `develop`; `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md`
 - **Seguimento (2026-12-08):** o membro pediu as páginas Lines e Map do design, menu conforme o papel (Tickets, Wallet e Buy ticket só para passageiro com sessão; Staff só para Staff) e o merge do PR #76. Spec 017 atualizada (SH-09 a SH-12) e aprovada pelo membro, sem minutos por paragem por não existirem na API. Feito o merge dos PRs #74, #75 e #76 a pedido do membro. Erros encontrados: conflito de nomes "Lines" com o botão da página Network (teste ajustado) e regra do corredor presa a linhas com mais de 20 paragens (passou a depender dos dados).
 - **Seguimento 2 (2026-12-08):** Home mais rica a pedido do membro (estado das linhas, linhas num relance, como funciona, tarifas, todas escolhidas por ele) e pesquisa no formato do planeador do design (From ⇅ To, Date + Search, sem hora). Erro encontrado nas capturas: os nomes acessíveis dos campos incluíam as opções do `<select>`; corrigido.
+
+### LOG-060
+
+- **Data:** 2026-12-08
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Backend / DevOps
+- **Tarefa / Módulo:** `stop_schedules` de todas as viagens a partir dos minutos do `docs/seed/01`; `deploy/seed-demo.py` com os cenários do `docs/seed/02`, a ocupação do `docs/seed/04` e um passageiro com bilhetes; rota pública de ocupação no Caddy (spec 018)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 1 prompt e 3 decisões do membro, em texto integral em `convo_log_files/2026-12-08/LOG-060-demo-seed.md`. Contexto: `docs/seed/`, `services/core/internal/store/`, APIs de perturbações e de ocupação, specs 009, 011 e 013.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Pesquisa direta, horários por paragem e acompanhamento com dados reais (ex.: Coimbra-B → Serpins com 33 partidas num dia útil). Script corrido 5 vezes com o mesmo resultado (carteira com 4 bilhetes). Erros: o desvio exige as paragens omitidas (passou a enviar as da L2 que a L1 não serve); a segunda execução bateu no limite de registos por IP (passou a entrar primeiro e só registar se a conta não existir); a ocupação aparecia "Unavailable" em HTTPS porque o Caddy não encaminhava `/ticketing` (rota só para a leitura pública). O atraso L1 08:30 ficou de fora: não há endpoint de atraso (spec 011 / #26).
+- **Evidência:** spec `.ai/sdd/specs/018-demo-seed/`; ramo `feature/M3-demo-seed`; testes Go do Core (incluindo `stop_schedule_seed_test.go`); `convo_log_files/2026-12-08/LOG-060-demo-seed.md`
+- **Seguimento (2026-12-08):** o membro pediu que o cartão "Where are you going today?" mostrasse logo resultados. Passou a abrir em Coimbra-B → Lousã - Estação como no design, com as próximas partidas (partida → chegada, terminal, duração e estado). Se já não houver viagens hoje, mostra as do dia seguinte. Spec 017 SH-15. Erro apanhado pelos testes: o botão "See tomorrow" passava o evento do clique como argumento.
+- **Seguimento 2 (2026-12-08):** a pedido do membro, o planeador ganhou o filtro "Leave at" do design, ao lado da data (spec 017 SH-16), revertendo a decisão anterior de mostrar só o dia. O campo vem preenchido com a hora atual de Lisboa, para a pesquisa mostrar primeiro as partidas mais próximas.

@@ -64,6 +64,9 @@ describe("App (WS-05, NFR1)", () => {
     render(<App />);
     // SH-13: From ⇅ To, then Date + Search; results open the trip tracking.
     fireEvent.change(await screen.findByLabelText("Date"), { target: { value: "2026-12-02" } });
+    // SH-16: "Leave at" starts at the current Lisbon time; cleared, the whole day is listed.
+    expect(screen.getByLabelText("Leave at").value).toMatch(/^\d{2}:\d{2}$/);
+    fireEvent.change(screen.getByLabelText("Leave at"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("From"), { target: { value: "destination-stop" } });
     fireEvent.change(screen.getByLabelText("To"), { target: { value: "origin-stop" } });
     expect(screen.queryByLabelText("Line")).not.toBeInTheDocument();
@@ -102,6 +105,7 @@ describe("App (WS-05, NFR1)", () => {
 
     render(<App />);
     fireEvent.change(await screen.findByLabelText("Date"), { target: { value: "2026-12-02" } });
+    fireEvent.change(screen.getByLabelText("Leave at"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("From"), { target: { value: "origin-stop" } });
     fireEvent.change(screen.getByLabelText("To"), { target: { value: "destination-stop" } });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));

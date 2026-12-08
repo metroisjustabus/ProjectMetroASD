@@ -19,6 +19,14 @@ export async function listLineTrips(lineId, date, signal) {
   return requireList(await requestCore(`/api/trips?${query}`, { signal }));
 }
 
+// Spec 017 (SH-15): stop occurrences of one dated trip, for the arrival time and the terminal.
+export async function getTripStopSchedules(tripId, signal) {
+  const trip = await requestCore(`/api/trips/${encodeURIComponent(tripId)}/stop-schedules`, { signal });
+  if (trip?.trip_instance_id !== tripId) throw new ServiceUnavailableError();
+  requireList(trip.stops);
+  return trip;
+}
+
 export async function listStops(signal) {
   return requireList(await requestCore("/api/stops", { signal }));
 }

@@ -7,7 +7,7 @@ import StaffInspection from "./pages/staff/StaffInspection.jsx";
 import StaffAccess from "./pages/staff/StaffAccess.jsx";
 import { getSession, refreshSession, subscribeSession } from "./auth.js";
 import AuthPanel from "./pages/auth/AuthPanel.jsx";
-import { lisbonServiceDate } from "./format.js";
+import { lisbonClock, lisbonServiceDate } from "./format.js";
 import HomeSections from "./components/HomeSections.jsx";
 import { HomeHero, SiteFooter, SiteHeader } from "./components/SiteChrome.jsx";
 import { canOpenPage, STAFF_ROUTE } from "./routes.js";
@@ -44,7 +44,7 @@ export default function App() {
   const [page, setPage] = useState("home");
   const [linesTab, setLinesTab] = useState("");
   const [activeTripId, setActiveTripId] = useState(getTripIdFromLocation);
-  const [tripQuery, setTripQuery] = useState(() => ({ originId: "", destinationId: "", date: lisbonServiceDate(), submitted: null }));
+  const [tripQuery, setTripQuery] = useState(() => ({ originId: "", destinationId: "", date: lisbonServiceDate(), time: lisbonClock(), submitted: null }));
   const staffRoute = useSyncExternalStore(subscribeToHash, getStaffRoute);
   const session = useSyncExternalStore(subscribeSession, getSession);
   const sessionKey = session?.userId ?? "guest";

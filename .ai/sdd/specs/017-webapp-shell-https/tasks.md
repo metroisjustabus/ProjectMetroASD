@@ -32,6 +32,15 @@
 - [x] **T13 - Home sections** (SH-14)
   - Validation: tests for each section with mocked API, roles on the fares buttons, error states.
 
+- [x] **T14 - Planner shows trips at once** (SH-15)
+  - Validation: `TripFinder.test.jsx` (default route and next trips, swap, empty date, next day
+    automatic and manual); 100 WebApp tests, lint and build pass; checked in Chrome at 23:30, when
+    the opening search moved to Wednesday 9 December.
+
+- [x] **T15 - "Leave at" filter** (SH-16)
+  - Validation: `TripFinder.test.jsx` (prefilled time on another date, earlier time today, no trip
+    after the time, next day clears it) and App test for the prefilled value; 102 WebApp tests, lint and build pass; Chrome: Coimbra-B → Serpins from 17:40 lists 18:00 → 19:17; from 08:10, 08:30 → 09:38 first.
+
 ## Evidence (2026-12-08)
 
 - T1: stack up with `deploy/docker-compose.local.yml`; on `https://localhost:8443` signup 200, login 200
