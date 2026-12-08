@@ -18,11 +18,16 @@ var ErrNotFound = errors.New("resource not found")
 
 // Store owns the Core SQLite connection pool.
 type Store struct {
-	db *sql.DB
+	db            *sql.DB
+	timetableDemo bool
 }
 
 // Open initializes the Core database and applies its pending migrations.
 func Open(ctx context.Context, path string) (*Store, error) {
+	return open(ctx, path, false)
+}
+
+func open(ctx context.Context, path string, timetableDemo bool) (*Store, error) {
 	absolutePath, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err
@@ -33,7 +38,7 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Store{db: db}
+	s := &Store{db: db, timetableDemo: timetableDemo}
 	if err := s.migrate(ctx); err != nil {
 		db.Close()
 		return nil, err

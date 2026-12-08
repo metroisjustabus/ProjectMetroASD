@@ -82,6 +82,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-051](#log-051) | 2026-12-07 | JLDuni | SDD / Verificação | Tarefa 18, T1 — integração Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
 | [LOG-052](#log-052) | 2026-12-08 | JLDuni | Integração / Git | Conflito entre registos Staff e métricas de IA (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
 | [LOG-055](#log-055) | 2026-12-04 | Rafael Gomes | Planeamento / Implementação / Testes | Login e registo na WebApp | ChatGPT Work / Codex | 85% | 60 min | [Issue #20](https://github.com/metroisjustabus/ProjectMetroASD/issues/20), [registo local](../convo_log_files/2026-12-04/LOG-055-authentication-planning.md) |
+| [LOG-056](#log-056) | 2026-12-07 | Rafael Gomes | Planeamento / SDD / Implementação e testes | Consulta pública da rede na WebApp | ChatGPT Work / Codex | 80% | 40 min | [Issue #16](https://github.com/metroisjustabus/ProjectMetroASD/issues/16), [Registo](../convo_log_files/2026-12-07/LOG-056-webapp-network-consultation-planning.md) |
 | [LOG-053](#log-053) | 2026-12-04 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | 80% | 45–60 min | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d), [PR #56](https://github.com/metroisjustabus/ProjectMetroASD/pull/56), [registo local](../convo_log_files/2026-12-04/LOG-053-core-network-read-planning.md) |
 | [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
 
@@ -800,6 +801,21 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência** — [Issue #20](https://github.com/metroisjustabus/ProjectMetroASD/issues/20) e [registo local](../convo_log_files/2026-12-04/LOG-055-authentication-planning.md).
 - **Integração de 8 de dezembro** — A cópia local integra a sessão com a loja e carteira do #53. Passaram 28 testes, lint e build da WebApp, vet, testes com deteção de corridas e compilações do Core e Ticketing. O percurso de conta e compra passou no Chromium com HTTPS. A publicação e o CI aguardam o #56.
 - **Ajuste visual** — A navegação, os formulários e a interface de bilhetes foram alinhados com o design inglês do [#65](https://github.com/metroisjustabus/ProjectMetroASD/pull/65). Passaram os 28 testes e o ensaio no Chromium a 1280 e 390 px.
+
+### LOG-056
+
+- **Data** — 2026-12-07
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento, SDD, implementação e testes
+- **Tarefa / Módulo** — Consulta pública da rede na WebApp, FR2–FR4
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a #16 e identificar as decisões necessárias para consultar horários por paragem.
+- **Autonomia e tempo humano** — 80% de autonomia e 40 min de trabalho humano (estimativas de Rafael).
+- **Resultado / Erros** — Rafael aprovou plano, requisitos, desenho e tarefas. Ao testar a primeira versão, pediu a pesquisa direta por paragem como entrada principal e a manutenção da vista Linhas. A página Rede mostra os percursos diretos e os horários planeados do dia selecionado, com identificação dos dados de demonstração. Passaram a validação do OpenAPI, vet, testes do Core e de Ticketing, lint, 29 testes e build da WebApp e o ensaio WebApp + Core a 1440, 390 e 320 px. A spec está em `implementation:in-progress`, com validação dos valores de demonstração, PR e CI pendentes.
+- **Evidência** — [Issue #16](https://github.com/metroisjustabus/ProjectMetroASD/issues/16), [Registo](../convo_log_files/2026-12-07/LOG-056-webapp-network-consultation-planning.md).
+- **Integração de 8 de dezembro** — A página Network foi alinhada com a navegação inglesa da #20 e com o guia do #65. A pré-visualização conjunta permite a consulta pública e mantém a autenticação e a compra disponíveis. Passaram 33 testes da WebApp, lint, build, testes do Core com deteção de corridas e o percurso HTTPS em desktop e telemóvel.
+- **Revisão visual** — A página passou a abrir a primeira paragem do catálogo e a apresentar pesquisa lateral, lista com seleção visível e horário expansível. Passaram 34 testes da WebApp, lint e build.
+- **Ensaio de integração** — O ensaio em Chromium a 390 e 1280 px confirmou consulta pública com horários do Core, mudança de dia, dados de demonstração assinalados e correspondências entre linhas, com Ticketing e Notification parados. Passaram o lint, os 73 testes e o build da WebApp, vet e os testes do Core com deteção de corridas. Na base final com os PRs #72 e #73, também passaram os 77 testes da WebApp, o lint, o build, o vet e os testes do Core com deteção de corridas.
 
 ### LOG-053
 
