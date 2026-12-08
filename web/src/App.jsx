@@ -1,8 +1,48 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { TripTrackingPage } from "./pages/passenger";
 import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
+import StaffInspection from "./pages/staff/StaffInspection.jsx";
+import StaffAccess from "./pages/staff/StaffAccess.jsx";
+import { getSession, getToken } from "./auth.js";
 import "./App.css";
+
+const STAFF_ROUTE = "#/staff/inspection";
+
+function subscribeToHash(update) {
+  window.addEventListener("hashchange", update);
+  return () => window.removeEventListener("hashchange", update);
+}
+
+function getStaffRoute() {
+  return window.location.hash === STAFF_ROUTE;
+}
+
+function getActiveToken() {
+  const token = getToken();
+  return getSession(Date.now(), token) ? token : null;
+}
+
+function subscribeToSession(update) {
+  let timer;
+  function refresh() {
+    clearTimeout(timer);
+    const expiresAt = getSession()?.expiresAt;
+    if (expiresAt != null) {
+      timer = setTimeout(refresh, Math.min(expiresAt - Date.now(), 2_147_483_647));
+    }
+    update();
+  }
+
+  window.addEventListener("storage", refresh);
+  window.addEventListener("focus", refresh);
+  refresh();
+  return () => {
+    clearTimeout(timer);
+    window.removeEventListener("storage", refresh);
+    window.removeEventListener("focus", refresh);
+  };
+}
 
 // Simple page switch without a router dependency (spec 006 design).
 const PAGES = [
@@ -129,6 +169,9 @@ export default function App() {
   const [page, setPage] = useState("inicio");
   const [activeTripId, setActiveTripId] = useState(getTripIdFromLocation);
   const [tripInput, setTripInput] = useState(activeTripId);
+  const staffRoute = useSyncExternalStore(subscribeToHash, getStaffRoute);
+  const token = useSyncExternalStore(subscribeToSession, getActiveToken);
+  const session = getSession(undefined, token);
 
   useEffect(() => {
     const onPopState = () => {
@@ -156,9 +199,11 @@ export default function App() {
   };
 
   const handleSelectPage = (nextPage) => {
-    if (activeTripId) {
+    if (activeTripId || staffRoute) {
       window.history.pushState({}, "", "/");
       setActiveTripId("");
+      // pushState does not notify the FR14 hash route subscriber.
+      if (staffRoute) window.dispatchEvent(new Event("hashchange"));
     }
     setPage(nextPage);
   };
@@ -176,17 +221,26 @@ export default function App() {
               <button
                 key={p.id}
                 type="button"
-                aria-current={!activeTripId && page === p.id ? "page" : undefined}
+                aria-current={!staffRoute && !activeTripId && page === p.id ? "page" : undefined}
                 onClick={() => handleSelectPage(p.id)}
               >
                 {p.label}
               </button>
             ))}
+            {session?.role === "STAFF" && (
+              <a className="staff-link" href={STAFF_ROUTE} aria-current={staffRoute ? "page" : undefined}>
+                Staff inspection
+              </a>
+            )}
           </nav>
         </div>
       </header>
       <main className="app-main">
-        {activeTripId ? (
+        {staffRoute ? (
+          <StaffAccess key={token} session={session}>
+            {(onAccessError) => <StaffInspection onAccessError={onAccessError} />}
+          </StaffAccess>
+        ) : activeTripId ? (
           <TripTrackingPage tripInstanceId={activeTripId} onBack={handleBack} />
         ) : (
           <>
