@@ -38,9 +38,11 @@ func TestOccupancyConfig(t *testing.T) {
 	}
 	t.Setenv("OCCUPANCY_MEDIUM_THRESHOLD", "")
 	t.Setenv("OCCUPANCY_FULL_THRESHOLD", "")
-	t.Setenv("DEFAULT_MAX_CAPACITY", "x")
-	if _, err = occupancyConfig(); err == nil {
-		t.Fatal("non-numeric capacity accepted")
+	for _, invalid := range []string{"x", "0"} {
+		t.Setenv("DEFAULT_MAX_CAPACITY", invalid)
+		if _, err = occupancyConfig(); err == nil {
+			t.Fatalf("invalid capacity %q accepted", invalid)
+		}
 	}
 
 	t.Setenv("DEFAULT_MAX_CAPACITY", "80")

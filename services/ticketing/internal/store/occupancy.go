@@ -24,9 +24,6 @@ var DefaultOccupancyConfig = OccupancyConfig{DefaultMaxCapacity: 80, Thresholds:
 // SetOccupancyConfig replaces the defaults; call it before serving requests.
 func (s *Store) SetOccupancyConfig(c OccupancyConfig) { s.occ = c }
 
-// OccupancyConfig returns the active occupancy defaults and threshold configuration.
-func (s *Store) OccupancyConfig() OccupancyConfig { return s.occ }
-
 // Occupancy is a trip_occupancy row as returned by the API (FR15, FR16).
 type Occupancy struct {
 	TripInstanceID   string

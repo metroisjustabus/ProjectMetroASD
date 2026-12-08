@@ -111,7 +111,7 @@ function Home({ tripInput, onTripInputChange, onOpenTrip }) {
           <input
             type="text"
             aria-label="Trip Instance ID"
-            placeholder="e.g. trip-2026-12-02-L12-0805"
+            placeholder="e.g. 4ea49409-ffbb-5ba8-a1e5-8473809e35ee"
             value={tripInput}
             onChange={(e) => onTripInputChange(e.target.value)}
             className="field-input"

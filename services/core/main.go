@@ -15,7 +15,7 @@ func newRouter() *gin.Engine {
 }
 
 func newRouterWithLogger(logger *slog.Logger) *gin.Engine {
-	tripStore := store.NewMemoryTripStore(nil, nil)
+	tripStore := store.NewSeededTripStore()
 	router, err := api.NewRouter(tripStore, logger)
 	if err != nil {
 		panic(err)

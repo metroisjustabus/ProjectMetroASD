@@ -32,8 +32,8 @@ describe("App (WS-05, NFR1)", () => {
           return Promise.resolve(
             new Response(
               JSON.stringify({
-                tripInstanceId: "trip-2026-12-02-L1-0805",
-                lineId: "L1",
+                id: "trip-2026-12-02-L1-0805",
+                line_id: "L1",
                 status: "ON_TIME",
                 disruption: null,
                 stops: [],
@@ -46,11 +46,10 @@ describe("App (WS-05, NFR1)", () => {
           return Promise.resolve(
             new Response(
               JSON.stringify({
-                tripInstanceId: "trip-2026-12-02-L1-0805",
-                currentOccupancy: 12,
-                maxCapacity: 80,
-                occupancyPercentage: 15,
-                capacityStatus: "LOW",
+                trip_instance_id: "trip-2026-12-02-L1-0805",
+                current_occupancy: 12,
+                max_capacity: 80,
+                status: "LOW",
               }),
               { status: 200, headers: { "Content-Type": "application/json" } },
             ),

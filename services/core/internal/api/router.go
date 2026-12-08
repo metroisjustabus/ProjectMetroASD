@@ -29,7 +29,7 @@ func NewRouter(tripStore store.TripReader, logger *slog.Logger) (*gin.Engine, er
 	})
 
 	// IN-02: trip tracking consultation is public and does not require authentication.
-	router.GET("/api/trips/:tripInstanceId", tripHandler.GetTripByID)
+	router.GET("/api/trips/:trip_instance_id", tripHandler.GetTripByID)
 
 	return router, nil
 }

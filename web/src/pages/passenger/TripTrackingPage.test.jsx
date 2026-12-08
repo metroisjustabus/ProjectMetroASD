@@ -23,17 +23,17 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
       if (String(url).includes("/api/trips/")) {
         return Promise.resolve(
           jsonResponse({
-            tripInstanceId: "trip-2026-07-15-L1-0805",
-            lineId: "L1",
+            id: "trip-2026-07-15-L1-0805",
+            line_id: "L1",
             status: "ON_TIME",
             disruption: null,
             stops: [
               {
-                stopId: "S01",
+                stop_id: "S01",
                 name: "Estação Central",
-                scheduledArrivalUtc: "2026-07-15T08:05:00Z",
-                estimatedArrivalUtc: "2026-07-15T08:05:00Z",
-                stopStatus: "ON_TIME",
+                scheduled_arrival_utc: "2026-07-15T08:05:00Z",
+                estimated_arrival_utc: "2026-07-15T08:05:00Z",
+                stop_status: "ON_TIME",
               },
             ],
           })
@@ -41,11 +41,10 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
       }
       return Promise.resolve(
         jsonResponse({
-          tripInstanceId: "trip-2026-07-15-L1-0805",
-          currentOccupancy: 10,
-          maxCapacity: 50,
-          occupancyPercentage: 20,
-          capacityStatus: "LOW",
+          trip_instance_id: "trip-2026-07-15-L1-0805",
+          current_occupancy: 10,
+          max_capacity: 50,
+          status: "LOW",
         })
       );
     });
@@ -76,22 +75,22 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
       if (String(url).includes("/api/trips/")) {
         return Promise.resolve(
           jsonResponse({
-            tripInstanceId: "trip-2026-12-02-L12-0805",
-            lineId: "L12",
+            id: "trip-2026-12-02-L12-0805",
+            line_id: "L12",
             status: "DELAYED",
             disruption: {
               type: "DELAY",
-              delayMinutes: 10,
-              divertedToLine: null,
+              delay_minutes: 10,
+              diverted_to_line: null,
               message: "Traffic congestion on Avenida Central",
             },
             stops: [
               {
-                stopId: "S01",
+                stop_id: "S01",
                 name: "Estação Central",
-                scheduledArrivalUtc: "2026-12-02T08:05:00Z",
-                estimatedArrivalUtc: "2026-12-02T08:15:00Z",
-                stopStatus: "DELAYED",
+                scheduled_arrival_utc: "2026-12-02T08:05:00Z",
+                estimated_arrival_utc: "2026-12-02T08:15:00Z",
+                stop_status: "DELAYED",
               },
             ],
           })
@@ -99,11 +98,10 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
       }
       return Promise.resolve(
         jsonResponse({
-          tripInstanceId: "trip-2026-12-02-L12-0805",
-          currentOccupancy: 46,
-          maxCapacity: 50,
-          occupancyPercentage: 92,
-          capacityStatus: "FULL",
+          trip_instance_id: "trip-2026-12-02-L12-0805",
+          current_occupancy: 46,
+          max_capacity: 50,
+          status: "FULL",
         })
       );
     });
@@ -139,37 +137,37 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
       if (String(url).includes("/api/trips/")) {
         return Promise.resolve(
           jsonResponse({
-            tripInstanceId: "trip-2026-12-02-L2-1700",
-            lineId: "L2",
+            id: "trip-2026-12-02-L2-1700",
+            line_id: "L2",
             status: "DIVERTED",
             disruption: {
               type: "DIVERSION",
-              delayMinutes: null,
-              divertedToLine: "L1",
+              delay_minutes: null,
+              diverted_to_line: "L1",
               message: "Roadworks on Rua da Sofia",
             },
             stops: [
               {
-                stopId: "S02",
+                stop_id: "S02",
                 name: "Praça Velha",
-                scheduledArrivalUtc: "2026-12-02T17:10:00Z",
-                estimatedArrivalUtc: null,
-                stopStatus: "NOT_SERVED",
+                scheduled_arrival_utc: "2026-12-02T17:10:00Z",
+                estimated_arrival_utc: null,
+                stop_status: "NOT_SERVED",
               },
               {
-                stopId: "S09",
+                stop_id: "S09",
                 name: "Avenida Alternativa",
-                scheduledArrivalUtc: "2026-12-02T17:15:00Z",
-                estimatedArrivalUtc: "2026-12-02T17:15:00Z",
-                stopStatus: "DIVERTED_FROM_LINE",
-                divertedFromLine: "L2",
+                scheduled_arrival_utc: "2026-12-02T17:15:00Z",
+                estimated_arrival_utc: "2026-12-02T17:15:00Z",
+                stop_status: "DIVERTED_FROM_LINE",
+                diverted_from_line: "L2",
               },
               {
-                stopId: "S03",
+                stop_id: "S03",
                 name: "Terminal Sul",
-                scheduledArrivalUtc: "2026-12-02T17:25:00Z",
-                estimatedArrivalUtc: null,
-                stopStatus: "CANCELLED",
+                scheduled_arrival_utc: "2026-12-02T17:25:00Z",
+                estimated_arrival_utc: null,
+                stop_status: "CANCELLED",
               },
             ],
           })
@@ -177,11 +175,10 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
       }
       return Promise.resolve(
         jsonResponse({
-          tripInstanceId: "trip-2026-12-02-L2-1700",
-          currentOccupancy: 25,
-          maxCapacity: 80,
-          occupancyPercentage: 31,
-          capacityStatus: "LOW",
+          trip_instance_id: "trip-2026-12-02-L2-1700",
+          current_occupancy: 25,
+          max_capacity: 80,
+          status: "LOW",
         })
       );
     });
@@ -215,17 +212,17 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
         if (String(url).includes("/api/trips/")) {
           return Promise.resolve(
             jsonResponse({
-              tripInstanceId: "trip-2026-12-02-L12-0805",
-              lineId: "L12",
+              id: "trip-2026-12-02-L12-0805",
+              line_id: "L12",
               status: "ON_TIME",
               disruption: null,
               stops: [
                 {
-                  stopId: "S01",
+                  stop_id: "S01",
                   name: "Estação Central",
-                  scheduledArrivalUtc: "2026-12-02T08:05:00Z",
-                  estimatedArrivalUtc: "2026-12-02T08:05:00Z",
-                  stopStatus: "ON_TIME",
+                  scheduled_arrival_utc: "2026-12-02T08:05:00Z",
+                  estimated_arrival_utc: "2026-12-02T08:05:00Z",
+                  stop_status: "ON_TIME",
                 },
               ],
             })
@@ -254,17 +251,17 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
       if (String(url).includes("/api/trips/")) {
         return Promise.resolve(
           jsonResponse({
-            tripInstanceId: "trip-2026-12-02-L12-0900",
-            lineId: "L12",
+            id: "trip-2026-12-02-L12-0900",
+            line_id: "L12",
             status: "ON_TIME",
             disruption: null,
             stops: [
               {
-                stopId: "S02",
+                stop_id: "S02",
                 name: "Praça da República",
-                scheduledArrivalUtc: "2026-12-02T09:00:00Z",
-                estimatedArrivalUtc: "2026-12-02T09:00:00Z",
-                stopStatus: "ON_TIME",
+                scheduled_arrival_utc: "2026-12-02T09:00:00Z",
+                estimated_arrival_utc: "2026-12-02T09:00:00Z",
+                stop_status: "ON_TIME",
               },
             ],
           })
@@ -292,17 +289,17 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
       if (String(url).includes("/api/trips/")) {
         return Promise.resolve(
           jsonResponse({
-            tripInstanceId: "trip-timeout",
-            lineId: "L3",
+            id: "trip-timeout",
+            line_id: "L3",
             status: "ON_TIME",
             disruption: null,
             stops: [
               {
-                stopId: "S01",
+                stop_id: "S01",
                 name: "Estação Central",
-                scheduledArrivalUtc: "2026-12-02T10:00:00Z",
-                estimatedArrivalUtc: "2026-12-02T10:00:00Z",
-                stopStatus: "ON_TIME",
+                scheduled_arrival_utc: "2026-12-02T10:00:00Z",
+                estimated_arrival_utc: "2026-12-02T10:00:00Z",
+                stop_status: "ON_TIME",
               },
             ],
           })
@@ -359,17 +356,17 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
           if (pollCount === 1) {
             return Promise.resolve(
               jsonResponse({
-                tripInstanceId: "trip-poll",
-                lineId: "L1",
+                id: "trip-poll",
+                line_id: "L1",
                 status: "ON_TIME",
                 disruption: null,
                 stops: [
                   {
-                    stopId: "S01",
+                    stop_id: "S01",
                     name: "Estação Central",
-                    scheduledArrivalUtc: "2026-12-02T08:05:00Z",
-                    estimatedArrivalUtc: "2026-12-02T08:05:00Z",
-                    stopStatus: "ON_TIME",
+                    scheduled_arrival_utc: "2026-12-02T08:05:00Z",
+                    estimated_arrival_utc: "2026-12-02T08:05:00Z",
+                    stop_status: "ON_TIME",
                   },
                 ],
               })
@@ -377,22 +374,22 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
           }
           return Promise.resolve(
             jsonResponse({
-              tripInstanceId: "trip-poll",
-              lineId: "L1",
+              id: "trip-poll",
+              line_id: "L1",
               status: "DELAYED",
               disruption: {
                 type: "DELAY",
-                delayMinutes: 5,
-                divertedToLine: null,
+                delay_minutes: 5,
+                diverted_to_line: null,
                 message: "Minor delay",
               },
               stops: [
                 {
-                  stopId: "S01",
+                  stop_id: "S01",
                   name: "Estação Central",
-                  scheduledArrivalUtc: "2026-12-02T08:05:00Z",
-                  estimatedArrivalUtc: "2026-12-02T08:10:00Z",
-                  stopStatus: "DELAYED",
+                  scheduled_arrival_utc: "2026-12-02T08:05:00Z",
+                  estimated_arrival_utc: "2026-12-02T08:10:00Z",
+                  stop_status: "DELAYED",
                 },
               ],
             })
@@ -401,11 +398,10 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
 
         return Promise.resolve(
           jsonResponse({
-            tripInstanceId: "trip-poll",
-            currentOccupancy: pollCount <= 1 ? 15 : 46,
-            maxCapacity: 50,
-            occupancyPercentage: pollCount <= 1 ? 30 : 92,
-            capacityStatus: pollCount <= 1 ? "LOW" : "FULL",
+            trip_instance_id: "trip-poll",
+            current_occupancy: pollCount <= 1 ? 15 : 46,
+            max_capacity: 50,
+            status: pollCount <= 1 ? "LOW" : "FULL",
           })
         );
       });

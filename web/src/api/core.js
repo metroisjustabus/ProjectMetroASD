@@ -5,7 +5,7 @@ function getDefaultBaseUrl() {
 }
 
 /**
- * Fetches a projected dated trip instance from GET /api/trips/{tripInstanceId} (FR5, IN-02).
+ * Fetches a projected dated trip instance from GET /api/trips/{trip_instance_id} (FR5, IN-02).
  */
 export async function fetchTripById(tripInstanceId, { signal, baseUrl } = {}) {
   const id = typeof tripInstanceId === "string" ? tripInstanceId.trim() : "";
@@ -41,5 +41,24 @@ export async function fetchTripById(tripInstanceId, { signal, baseUrl } = {}) {
     throw error;
   }
 
-  return response.json();
+  const trip = await response.json();
+  return {
+    tripInstanceId: trip.id,
+    lineId: trip.line_id,
+    status: trip.status,
+    disruption: trip.disruption && {
+      type: trip.disruption.type,
+      delayMinutes: trip.disruption.delay_minutes,
+      divertedToLine: trip.disruption.diverted_to_line,
+      message: trip.disruption.message,
+    },
+    stops: trip.stops.map((stop) => ({
+      stopId: stop.stop_id,
+      name: stop.name,
+      scheduledArrivalUtc: stop.scheduled_arrival_utc,
+      estimatedArrivalUtc: stop.estimated_arrival_utc,
+      stopStatus: stop.stop_status,
+      divertedFromLine: stop.diverted_from_line,
+    })),
+  };
 }

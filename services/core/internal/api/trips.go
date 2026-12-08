@@ -37,11 +37,11 @@ func NewTripHandler(tripStore store.TripReader, logger *slog.Logger) (*TripHandl
 	}, nil
 }
 
-// GetTripByID handles GET /api/trips/:tripInstanceId and returns the projected stop timeline in UTC (FR5, IN-02).
+// GetTripByID handles GET /api/trips/:trip_instance_id and returns the projected stop timeline in UTC (FR5, IN-02).
 func (h *TripHandler) GetTripByID(c *gin.Context) {
-	tripInstanceID := strings.TrimSpace(c.Param("tripInstanceId"))
+	tripInstanceID := strings.TrimSpace(c.Param("trip_instance_id"))
 	if tripInstanceID == "" {
-		c.JSON(http.StatusBadRequest, ErrorResponse{Error: "tripInstanceId is required"})
+		c.JSON(http.StatusBadRequest, ErrorResponse{Error: "trip_instance_id is required"})
 		return
 	}
 
@@ -52,14 +52,14 @@ func (h *TripHandler) GetTripByID(c *gin.Context) {
 			return
 		}
 		// NFR7: log unexpected storage failures with structured context.
-		h.logger.Error("failed to retrieve trip instance", "tripInstanceId", tripInstanceID, "error", err)
+		h.logger.Error("failed to retrieve trip instance", "trip_instance_id", tripInstanceID, "error", err)
 		c.JSON(http.StatusInternalServerError, ErrorResponse{Error: "failed to retrieve trip instance"})
 		return
 	}
 
 	disruptions, err := h.store.ListActiveDisruptions(c.Request.Context())
 	if err != nil {
-		h.logger.Error("failed to retrieve active disruptions", "tripInstanceId", tripInstanceID, "error", err)
+		h.logger.Error("failed to retrieve active disruptions", "trip_instance_id", tripInstanceID, "error", err)
 		c.JSON(http.StatusInternalServerError, ErrorResponse{Error: "failed to retrieve trip disruptions"})
 		return
 	}

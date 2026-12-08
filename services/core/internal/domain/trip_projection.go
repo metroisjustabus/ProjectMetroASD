@@ -95,25 +95,25 @@ type Disruption struct {
 // ProjectedDisruption summarizes the active disruption projected onto a trip instance (design.md §2.A).
 type ProjectedDisruption struct {
 	Type           DisruptionType `json:"type"`
-	DelayMinutes   *int           `json:"delayMinutes"`
-	DivertedToLine *string        `json:"divertedToLine"`
+	DelayMinutes   *int           `json:"delay_minutes"`
+	DivertedToLine *string        `json:"diverted_to_line"`
 	Message        string         `json:"message"`
 }
 
 // ProjectedStop is a single stop in the projected trip timeline, with timestamps in UTC (FR5.4, MI-09).
 type ProjectedStop struct {
-	StopID              string     `json:"stopId"`
+	StopID              string     `json:"stop_id"`
 	Name                string     `json:"name"`
-	ScheduledArrivalUTC time.Time  `json:"scheduledArrivalUtc"`
-	EstimatedArrivalUTC *time.Time `json:"estimatedArrivalUtc"`
-	StopStatus          StopStatus `json:"stopStatus"`
-	DivertedFromLine    *string    `json:"divertedFromLine,omitempty"`
+	ScheduledArrivalUTC time.Time  `json:"scheduled_arrival_utc"`
+	EstimatedArrivalUTC *time.Time `json:"estimated_arrival_utc"`
+	StopStatus          StopStatus `json:"stop_status"`
+	DivertedFromLine    *string    `json:"diverted_from_line,omitempty"`
 }
 
 // ProjectedTrip is the full projected view of a dated trip instance and its stops (FR5, design.md §2.A).
 type ProjectedTrip struct {
-	TripInstanceID string               `json:"tripInstanceId"`
-	LineID         string               `json:"lineId"`
+	TripInstanceID string               `json:"id"`
+	LineID         string               `json:"line_id"`
 	Status         TripStatus           `json:"status"`
 	Disruption     *ProjectedDisruption `json:"disruption"`
 	Stops          []ProjectedStop      `json:"stops"`

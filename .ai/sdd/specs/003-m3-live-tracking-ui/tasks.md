@@ -20,9 +20,7 @@ Verify: Unit tests pass.
 
 [x] T3 — Expose GET /api/occupancy/{tripInstanceId} Endpoint (FR16)
 
-Wire the handler/route returning currentOccupancy, maxCapacity, occupancyPercentage, and capacityStatus.
-
-Return 404 if the trip instance does not exist.
+Serve the spec 005 occupancy schema. A trip with no observation returns HTTP 200 with a default-capacity LOW response and null `updated_at` (PR #63 review).
 
 Verify: Endpoint unit/handler tests pass.
 
@@ -67,3 +65,10 @@ Set .ai/sdd/specs/003-m3-live-tracking-ui/.status to implementation:in-progress,
 - Update the Live Trip Tracking UI (TripTrackingPage, CapacityBadge, and related stylesheets/font imports in web/) to match the approved design system (#FAC85A yellow, #191428 navy, Parkinsans typography, spacing, and component patterns).
 - Preserve existing App.jsx shell routes/tabs and all existing Vitest assertions (or record any approved shell preservation note in design.md per §9.6).
 - Run `npm run lint && npm test && npm run build` in web/, check off T8 in tasks.md, set .status back to implementation:done, append the T8 entry to .ai/003-m3-live-tracking-ui/prompt-log.md, and log LOG-035 in docs/AI_LOGS.md. Do not commit.
+
+[x] PR #63 review — FR5 startup and FR16 contract corrections
+
+- Core startup serves the approved dated L3 example through the same router used by `main`. The startup regression checks its UUID, line, terminal stops, and the unknown-trip 404.
+- Both Ticketing GET endpoints return the same seven-field snake_case schema with the spec 005 status. HTTP contract tests cover exact fields, batch order, missing observations and configured thresholds.
+- Confirmed the real trip and both occupancy responses over HTTP. Chromium rendered all nine stops and kept the timeline visible after Ticketing stopped, when the capacity badge changed to Unavailable.
+- Core and Ticketing race tests and vet, all 40 WebApp tests, lint, build and OpenAPI YAML checks passed. Full SQLite trip/timeline integration remains follow-up work with PR #56.

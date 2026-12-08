@@ -118,11 +118,11 @@ func TestGetTripByIDMatchesDesignContract(t *testing.T) {
 		t.Fatalf("unmarshal response: %v", err)
 	}
 
-	if payload["tripInstanceId"] != "trip-2026-12-02-L12-0805" {
-		t.Errorf("tripInstanceId = %v", payload["tripInstanceId"])
+	if payload["id"] != "trip-2026-12-02-L12-0805" {
+		t.Errorf("id = %v", payload["id"])
 	}
-	if payload["lineId"] != "L12" {
-		t.Errorf("lineId = %v", payload["lineId"])
+	if payload["line_id"] != "L12" {
+		t.Errorf("line_id = %v", payload["line_id"])
 	}
 	if payload["status"] != "DELAYED" {
 		t.Errorf("status = %v", payload["status"])
@@ -135,11 +135,11 @@ func TestGetTripByIDMatchesDesignContract(t *testing.T) {
 	if disruption["type"] != "DELAY" {
 		t.Errorf("disruption.type = %v", disruption["type"])
 	}
-	if disruption["delayMinutes"] != float64(10) {
-		t.Errorf("disruption.delayMinutes = %v", disruption["delayMinutes"])
+	if disruption["delay_minutes"] != float64(10) {
+		t.Errorf("disruption.delay_minutes = %v", disruption["delay_minutes"])
 	}
-	if val, exists := disruption["divertedToLine"]; !exists || val != nil {
-		t.Errorf("disruption.divertedToLine = (%v, exists=%v), want (nil, true)", val, exists)
+	if val, exists := disruption["diverted_to_line"]; !exists || val != nil {
+		t.Errorf("disruption.diverted_to_line = (%v, exists=%v), want (nil, true)", val, exists)
 	}
 	if disruption["message"] != "Traffic congestion on Avenida Central" {
 		t.Errorf("disruption.message = %v", disruption["message"])
@@ -150,20 +150,20 @@ func TestGetTripByIDMatchesDesignContract(t *testing.T) {
 		t.Fatalf("stops = %#v, want 1 item", payload["stops"])
 	}
 	firstStop := stops[0].(map[string]any)
-	if firstStop["stopId"] != "S01" {
-		t.Errorf("stopId = %v", firstStop["stopId"])
+	if firstStop["stop_id"] != "S01" {
+		t.Errorf("stop_id = %v", firstStop["stop_id"])
 	}
 	if firstStop["name"] != "Estação Central" {
 		t.Errorf("name = %v", firstStop["name"])
 	}
-	if firstStop["scheduledArrivalUtc"] != "2026-12-02T08:05:00Z" {
-		t.Errorf("scheduledArrivalUtc = %v", firstStop["scheduledArrivalUtc"])
+	if firstStop["scheduled_arrival_utc"] != "2026-12-02T08:05:00Z" {
+		t.Errorf("scheduled_arrival_utc = %v", firstStop["scheduled_arrival_utc"])
 	}
-	if firstStop["estimatedArrivalUtc"] != "2026-12-02T08:15:00Z" {
-		t.Errorf("estimatedArrivalUtc = %v", firstStop["estimatedArrivalUtc"])
+	if firstStop["estimated_arrival_utc"] != "2026-12-02T08:15:00Z" {
+		t.Errorf("estimated_arrival_utc = %v", firstStop["estimated_arrival_utc"])
 	}
-	if firstStop["stopStatus"] != "DELAYED" {
-		t.Errorf("stopStatus = %v", firstStop["stopStatus"])
+	if firstStop["stop_status"] != "DELAYED" {
+		t.Errorf("stop_status = %v", firstStop["stop_status"])
 	}
 }
 
@@ -303,7 +303,7 @@ func TestGetTripByIDAllOperationalStates(t *testing.T) {
 			t.Fatalf("Status = %q, want %q", got.Status, domain.TripStatusDiverted)
 		}
 		if got.Disruption == nil || got.Disruption.DivertedToLine == nil || *got.Disruption.DivertedToLine != "L1" {
-			t.Fatalf("Disruption = %+v, want divertedToLine=L1", got.Disruption)
+			t.Fatalf("Disruption = %+v, want diverted_to_line=L1", got.Disruption)
 		}
 		if len(got.Stops) != 3 {
 			t.Fatalf("len(Stops) = %d, want 3", len(got.Stops))
@@ -346,7 +346,7 @@ func TestGetTripByIDErrors(t *testing.T) {
 		}
 	})
 
-	t.Run("returns 400 when tripInstanceId is blank", func(t *testing.T) {
+	t.Run("returns 400 when id is blank", func(t *testing.T) {
 		router, err := NewRouter(store.NewMemoryTripStore(nil, nil), discardLogger())
 		if err != nil {
 			t.Fatalf("NewRouter unexpected error: %v", err)

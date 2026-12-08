@@ -9,12 +9,7 @@ export const TICKETING_URL = import.meta.env.VITE_TICKETING_URL ?? "/ticketing";
 export const TIMEOUT_MS = 5000;
 export const OCCUPANCY_TIMEOUT_MS = 2000;
 
-const VALID_CAPACITY_STATUSES = new Set([
-  "LOW",
-  "MEDIUM",
-  "FULL",
-  "UNAVAILABLE",
-]);
+const VALID_CAPACITY_STATUSES = new Set(["LOW", "MEDIUM", "FULL"]);
 
 function getDefaultBaseUrl() {
   return (import.meta.env?.VITE_TICKETING_API_BASE_URL ?? TICKETING_URL).replace(
@@ -73,28 +68,21 @@ export async function fetchTripOccupancy(
     }
 
     const payload = await response.json();
-    const rawStatus = payload?.capacityStatus ?? payload?.status;
     if (
-      !payload ||
-      typeof rawStatus !== "string" ||
-      !VALID_CAPACITY_STATUSES.has(rawStatus)
+      !VALID_CAPACITY_STATUSES.has(payload?.status) ||
+      !Number.isInteger(payload.current_occupancy) ||
+      !Number.isInteger(payload.max_capacity) ||
+      payload.max_capacity < 1
     ) {
       return createUnavailableOccupancy(id);
     }
 
-    const rawCurrent = payload.currentOccupancy ?? payload.current_occupancy;
-    const rawMax = payload.maxCapacity ?? payload.max_capacity;
-    let rawPct = payload.occupancyPercentage;
-    if (typeof rawPct !== "number" && typeof rawCurrent === "number" && typeof rawMax === "number") {
-      rawPct = rawMax > 0 ? Math.floor((rawCurrent * 100) / rawMax) : 0;
-    }
-
     return {
-      tripInstanceId: payload.tripInstanceId ?? payload.trip_instance_id ?? id,
-      currentOccupancy: typeof rawCurrent === "number" ? rawCurrent : null,
-      maxCapacity: typeof rawMax === "number" ? rawMax : null,
-      occupancyPercentage: typeof rawPct === "number" ? rawPct : null,
-      capacityStatus: rawStatus,
+      tripInstanceId: payload.trip_instance_id,
+      currentOccupancy: payload.current_occupancy,
+      maxCapacity: payload.max_capacity,
+      occupancyPercentage: Math.floor((payload.current_occupancy * 100) / payload.max_capacity),
+      capacityStatus: payload.status,
     };
   } catch {
     // NFR1, NFR2: timeout, network error, or invalid JSON degrades gracefully to UNAVAILABLE.

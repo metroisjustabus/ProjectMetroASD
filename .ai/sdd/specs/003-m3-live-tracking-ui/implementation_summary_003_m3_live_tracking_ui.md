@@ -77,3 +77,17 @@
 | **`services/ticketing`** | `gofmt -l .`, `go vet ./...`, `go test -count=1 -race ./...`, `go build ./...` | Passed |
 | **`web/`** | `npm run lint` (`eslint .`), `npm test` (`vitest run` — 15/15 tests), `npm run build` (`vite build`) | Passed |
 | **`services/notification`** | `gofmt -l .`, `go vet ./...` *(unaffected placeholder; no `main` yet)* | Clean / Unaffected |
+## PR #63 review verification
+
+Core now loads a dated example at normal startup. The following requests used the actual service binaries.
+
+| Request | Observed response |
+|---|---|
+| `GET /api/trips/4ea49409-ffbb-5ba8-a1e5-8473809e35ee` | HTTP 200. `id` matches the requested UUID, `line_id: "L3"`, `status: "ON_TIME"`, `disruption: null`, and nine ordered stops. |
+| `GET /api/trips/00000000-0000-4000-8000-000000000001` | HTTP 404 with `{"error":"trip instance not found"}`. |
+| `GET /api/occupancy/4ea49409-ffbb-5ba8-a1e5-8473809e35ee` | HTTP 200. `current_occupancy: 0`, `max_capacity: 80`, `remaining: 80`, `status: "LOW"`, `manual_adjustment: 0`, and `updated_at: null`. |
+| `GET /api/occupancy?trip_instance_id=4ea49409-ffbb-5ba8-a1e5-8473809e35ee,00000000-0000-4000-8000-000000000001` | HTTP 200. The same canonical object shape for each UUID, in request order. |
+
+The seed timeline on 2026-12-08 runs from Coimbra-B at 09:00 UTC through Casa do Sal, Açude, Arnado, Aeminium, Loja do Cidadão, Câmara and Mercado to República at 09:16 UTC, in two-minute increments. Chromium verified all nine stops with Ticketing running and verified that the timeline remained visible with “Capacity: Unavailable” after stopping Ticketing.
+
+The branch uses an in-memory sample. The separate Core SQLite branch supplies a dated trip catalogue but its seed has no populated `stop_schedules` or persisted active-disruption feed for this projection. PR #56 and PR #63 both register the trip detail route, so the integration needs one handler backed by the SQLite data. The verified sample uses the approved stop offsets until that integration is available.
