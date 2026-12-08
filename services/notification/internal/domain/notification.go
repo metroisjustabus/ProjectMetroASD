@@ -34,6 +34,7 @@ type Notification struct {
 	Channel          string
 	Status           string
 	CreatedAt        string // UTC ISO-8601
+	DeliveryAttempts int    // failed deliveries so far (spec 014)
 }
 
 // DeduplicationKey is <user_id>:<disruption_id>:<type> (AM-12, AGENTS.md section 4.5).

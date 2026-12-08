@@ -316,8 +316,12 @@ func TestHealth(t *testing.T) {
 	s := newTestServer(t, func() string { return consumer.StateConnected })
 	rec := s.do(http.MethodGet, "/health", "", "")
 	expect(t, rec, http.StatusOK)
-	if h := decode[map[string]string](t, rec); h["status"] != "ok" || h["broker"] != "connected" {
+	h := decode[map[string]any](t, rec)
+	if h["status"] != "ok" || h["broker"] != "connected" || h["pending_notifications"] != 0.0 || h["failed_deliveries"] != 0.0 {
 		t.Errorf("health = %v", h)
+	}
+	if _, ok := h["dlq_messages"]; ok {
+		t.Errorf("dlq_messages must be omitted when unknown: %v", h)
 	}
 	s.store.Close()
 	expect(t, s.do(http.MethodGet, "/health", "", ""), http.StatusServiceUnavailable)
@@ -338,7 +342,7 @@ func TestServiceWorksWhileBrokerIsDown(t *testing.T) {
 	s := newTestServer(t, c.State)
 	rec := s.do(http.MethodGet, "/health", "", "")
 	expect(t, rec, http.StatusOK)
-	if h := decode[map[string]string](t, rec); h["broker"] != consumer.StateDisconnected {
+	if h := decode[map[string]any](t, rec); h["broker"] != consumer.StateDisconnected {
 		t.Errorf("health = %v", h)
 	}
 	expect(t, s.do(http.MethodPost, "/api/subscriptions", passenger(t, alice), subBody("LINE", lineA)), http.StatusCreated)
@@ -375,4 +379,38 @@ func TestListNotifications(t *testing.T) {
 	}
 	expect(t, s.do(http.MethodGet, "/api/notifications", "", ""), http.StatusUnauthorized)
 	expect(t, s.do(http.MethodGet, "/api/notifications", token(t, alice, RoleStaff, now.Add(time.Hour), secret), ""), http.StatusForbidden)
+}
+
+// FT-10: /health shows pending and given-up deliveries and the DLQ depth when known.
+func TestHealthCounts(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	st, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "n.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { st.Close() })
+	s := &testServer{t: t, store: st, router: NewRouter(st, Config{
+		JWTSecret: []byte(secret), Logger: slog.New(slog.NewJSONHandler(io.Discard, nil)), Now: func() time.Time { return now },
+		BrokerState:     func() string { return consumer.StateConnected },
+		DeadLetterCount: func() (int, bool) { return 3, true },
+	})}
+	mk := func(id, user string) domain.Notification {
+		return domain.Notification{ID: id, UserID: user, DisruptionID: lineA, Title: "t", Message: "m",
+			DeduplicationKey: domain.DeduplicationKey(user, lineA, domain.NotificationDelay), Channel: domain.ChannelEmail,
+			Status: domain.StatusPending, CreatedAt: "2026-12-11T08:00:00Z"}
+	}
+	if _, _, err := st.SaveEventNotifications(context.Background(), "e1", "TripDelayed", now, []domain.Notification{mk("n1", alice), mk("n2", bob)}); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < store.MaxDeliveryAttempts; i++ {
+		if _, err := st.RecordDeliveryFailure(context.Background(), "n2", "smtp down", now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rec := s.do(http.MethodGet, "/health", "", "")
+	expect(t, rec, http.StatusOK)
+	h := decode[map[string]any](t, rec)
+	if h["pending_notifications"] != 1.0 || h["failed_deliveries"] != 1.0 || h["dlq_messages"] != 3.0 {
+		t.Errorf("health = %v", h)
+	}
 }
