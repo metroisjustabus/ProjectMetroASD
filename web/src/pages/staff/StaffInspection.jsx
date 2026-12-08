@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { listValidations } from "../../api/ticketing.js";
 import { formatLisbon } from "../../format.js";
+import StaffOccupancy from "./StaffOccupancy.jsx";
 
 function ValidationList({ records, emptyMessage }) {
   if (!records.length) return <p role="status">{emptyMessage}</p>;
@@ -30,6 +31,7 @@ export default function StaffInspection({ onAccessError }) {
   const [filter, setFilter] = useState("ticket_id");
   const [identifier, setIdentifier] = useState("");
   const [result, setResult] = useState(null);
+  const [selectedTrip, setSelectedTrip] = useState("");
   const request = useRef(null);
   const byTrip = filter === "trip_instance_id";
   const id = identifier.trim();
@@ -40,11 +42,13 @@ export default function StaffInspection({ onAccessError }) {
     request.current?.abort();
     request.current = null;
     setResult(null);
+    setSelectedTrip("");
   }
 
   async function search(event) {
     event.preventDefault();
     if (!id) return;
+    if (byTrip) setSelectedTrip(id);
 
     request.current?.abort();
     const controller = new AbortController();
@@ -92,6 +96,20 @@ export default function StaffInspection({ onAccessError }) {
           setIdentifier("");
         }}>Clear</button>
       </form>
+      {!byTrip && result?.status === "ready" && result.records.length > 0 && (
+        <div className="inspection-form">
+          <label>
+            Trip for occupancy
+            <select value={selectedTrip} onChange={(event) => setSelectedTrip(event.target.value)}>
+              <option value="">Select a dated trip</option>
+              {Array.from(new Set(result.records.map((record) => record.trip_instance_id)), (trip) => (
+                <option key={trip} value={trip}>{trip}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      {selectedTrip && <StaffOccupancy key={selectedTrip} tripId={selectedTrip} />}
       {result?.status === "loading" && <p role="status">Loading validation history…</p>}
       {result?.status === "error" && <p role="alert">Could not load validation history. Select Search to try again.</p>}
       {result?.status === "ready" && (

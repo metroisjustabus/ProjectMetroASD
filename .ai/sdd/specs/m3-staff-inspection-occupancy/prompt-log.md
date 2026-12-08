@@ -127,3 +127,14 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 ~~~~
 
 - **Outcome:** Preserved the shared shell, passenger trip tracking, protected Staff inspection and both branches' AI records. Staff entries formerly LOG-028–030 are now LOG-043–045. Passed 55 WebApp tests, lint, build and the three Go race suites. LOG-046 records the merge resolution.
+
+## Entry 9 — 2026-12-08T17:28:03Z
+
+- **Task / Phase:** T4 · `implementation:in-progress`
+- **Prompt:**
+
+~~~~text
+[@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/requirements.md)[@plan.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/plan.md)[@.status](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/.status)Complete only T4 in .ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md. Follow the approved spec and AGENTS.md. Run the checks required for T4, mark it complete when they pass, update docs/AI_LOGS.md, and append this exact prompt and its outcome to the feature’s prompt-log.md. Report what changed and which checks passed. Stop after T4. Do not commit but paste commit message in chat.
+~~~~
+
+- **Outcome:** Added the Staff occupancy panel with trip selection, a shared Ticketing read, a five-second refresh, Lisbon observation times and cleanup on selection or access changes. Seven new route-level tests passed against mocked responses. All 62 WebApp tests passed with the Node 26 storage compatibility option, and lint and build passed. Marked T4 complete and added LOG-047. Stopped before T5 without a commit.

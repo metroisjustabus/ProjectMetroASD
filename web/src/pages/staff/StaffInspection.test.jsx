@@ -77,7 +77,7 @@ it("requests the dated trip and keeps every outcome in history", async () => {
   search("Trip instance ID", accepted.trip_instance_id);
 
   const history = await screen.findByRole("region", { name: "Validation history" });
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch.mock.calls.filter(([url]) => url.includes("/api/validations?"))).toHaveLength(1);
   expect(fetch).toHaveBeenCalledWith(
     "/ticketing/api/validations?trip_instance_id=trip%2F2026-07-14",
     expect.anything(),

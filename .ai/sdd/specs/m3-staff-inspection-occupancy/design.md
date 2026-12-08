@@ -6,7 +6,7 @@ Add a Staff-only inspection link to the application navigation in `web/src/App.j
 
 ## Read Contracts
 
-Reference checked on `develop` at commit `dd80236`. See `contracts/openapi/ticketing.yaml`, `services/ticketing/internal/api/router.go` and `web/src/api/ticketing.js`. Paths are relative to the configured Ticketing service base URL.
+The initial contract review used `dd80236`. The Staff branch integrated `develop` (`263bf39`, including PR #63) at `3e0692a`. See `contracts/openapi/ticketing.yaml`, `services/ticketing/internal/api/router.go` and `web/src/api/ticketing.js`. Paths are relative to the configured Ticketing service base URL.
 
 | Operation | Request | Use |
 |---|---|---|
@@ -15,6 +15,12 @@ Reference checked on `develop` at commit `dd80236`. See `contracts/openapi/ticke
 | Trip occupancy | `GET /api/occupancy/{trip_instance_id}` | Read `current_occupancy`, `max_capacity`, `remaining` and `updated_at`. The current count incorporates `manual_adjustment`. |
 
 Build queries with `URLSearchParams` and encode the trip identifier in the URL path. Reuse timeout and error handling from the Ticketing client. In ticket mode, load occupancy only after an operator explicitly selects a dated trip.
+
+## Shared occupancy client after the merge
+
+In `web/src/api/ticketing.js`, the existing passenger helper `fetchTripOccupancy` reads the single-trip endpoint, maps the JSON to badge fields and converts failures to the UI state `UNAVAILABLE`. Its current result omits `remaining` and `updated_at`. Staff needs both fields and must distinguish a failed request from a successful empty observation. Reuse the underlying HTTP read, exposing these fields and the outcome to Staff while preserving the passenger helper’s return values and timeout behaviour. Keep the existing Ticketing calculation authoritative. The public occupancy read and the authenticated history query retain their separate access rules.
+
+Drive Staff polling from the selected dated trip in the Staff panel. Only occupancy refreshes automatically. A failed refresh may retain the last successful observation for the same trip, labelled as stale. A successful response with null `updated_at` shows “No occupancy data yet”; a valid timestamp with zero occupancy shows zero. Use `formatLisbonDateTime` from `web/src/utils/time.js` for the observation time. Clear the panel on deselection or access loss.
 
 ## FR14 Inspection View
 

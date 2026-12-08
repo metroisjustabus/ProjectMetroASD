@@ -9,9 +9,11 @@ For every human prompt about Task 18, including reviews, decisions, corrections 
 - [x] **T1 — Confirm integration.** Verify the current contracts, Staff entry point and the approved definitions of active validation and occupancy refresh. Identify representative responses for both inspection filters.
 - [x] **T2 — Protect Staff access (S18-01).** Integrate the session, navigation and direct entry. Test STAFF, PASSENGER, missing and expired sessions. Check that unauthorised states issue no history request and that 401/403 clears protected results.
 - [x] **T3 — Implement inspection (S18-02/03/05).** Query with exactly one filter. Show ticket usage, history and the approved inspection view. Test both filter modes, each validation outcome, empty input, clearing and empty history.
-- [ ] **T4 — Implement occupancy (S18-04/06).** Show current count, maximum, remaining places and last observation time. Test changes between successive readings, measured zero and no observation. Verify that switching trips or leaving the page stops the previous refresh.
-- [ ] **T5 — Verify failure handling and layout (S18-05/07/08).** Simulate trip A responding after trip B, timeout, 503, isolated panel failures and successful retry. Check English labels, Lisbon time, keyboard use and desktop and mobile layouts.
-- [ ] **T6 — Verify the delivery.** Run `npm run lint`, `npm test` and `npm run build` in `web/`. Verify a Staff query against the running service and confirm that a passenger session cannot read the protected history. Record results and limitations in the PR and update the AI log and SDD state per AGENTS.md.
+- [x] **T4 — Show occupancy for the selected trip (S18-04/06).** Use the merged Ticketing client and the single-trip endpoint described in design.md. In trip mode, load on selection. In ticket mode, require explicit selection of a dated trip. Display current count, maximum, remaining places and the observation time in Lisbon. Test the initial read, a changed reading after five seconds, a recorded zero, and a successful response without an observation. Verify that clearing the selection, changing trips, leaving the page or losing Staff access stops the old refresh and prevents stale results.
+- [ ] **T5 — Verify failure handling and layout (S18-05/07/08).** Delay trip A until after trip B, simulate timeout and 503, and verify recovery on retry. Exercise both directions of panel failure: history remains usable during an occupancy outage, and an inspection service failure leaves valid occupancy available while Staff access is valid. Confirm 401/403 on protected history clears protected content. Check keyboard navigation, English labels, Lisbon times and desktop/mobile layouts.
+- [ ] **T6 — Verify the delivery.** Run `npm run lint`, `npm test` and `npm run build` in `web/`. Against running services, check Staff navigation and direct entry, a Staff history query, passenger refusal on protected history, and occupancy for the selected trip. Smoke-test the passenger tracking route and capacity fallback after the shared-client changes. Record the commands, results and any limitations for the PR. Update the AI log and SDD state per AGENTS.md.
+
+For each completed task, append its verification before Completion Evidence. Record which checks used mocks and which exercised running services.
 
 ## T1 Verification (FR14, FR15)
 
@@ -43,6 +45,13 @@ Reviewed branch `feature/M3-back-office-inspection-occupation` at `dd80236` (als
 - Trip inspection shows the accepted subset for the selected trip and retains all outcomes in history. Empty identifiers, loading, clear, and empty history have explicit behavior.
 - Six route-level tests cover ticket and trip query encoding, all outcomes, Lisbon summer time, unlimited and zero journeys, blank searches, clearing, empty history, stale responses, and the 401/403 gate. The suite uses mocked Ticketing responses.
 - `NODE_OPTIONS=--no-experimental-webstorage npm test` (38 tests), `npm run lint` and `npm run build` passed.
+
+## T4 Verification (FR15, S18-04/06)
+
+- Trip search selects a dated trip for occupancy. Ticket search shows a separate selector populated from the history and waits for explicit selection.
+- The panel uses the shared public Ticketing read and displays the observation in Lisbon time. It refreshes every five seconds without repeating the history query and cancels pending requests when the selection or access changes.
+- Seven route-level tests using mocked Ticketing responses cover the initial read, changed reading after five seconds, recorded zero, missing observation, explicit selection and clearing, changing trips, leaving the page, and access loss.
+- `NODE_OPTIONS=--no-experimental-webstorage npm test` (62 tests), `npm run lint` and `npm run build` passed. Live service verification is tracked in T6.
 
 ## Completion Evidence
 

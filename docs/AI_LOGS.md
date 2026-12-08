@@ -77,6 +77,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 | [LOG-046](#log-046) | 2026-12-08 | JLDuni | Integração / Git | Conflitos Staff e tracking (FR5, FR14–FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
 
+| [LOG-047](#log-047) | 2026-12-08 | JLDuni | Implementação / Frontend | Tarefa 18, T4 — ocupação da viagem (FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+
 ---
 
 ## Registos detalhados
@@ -698,3 +700,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Preservados o acompanhamento de viagens, a navegação e a proteção Staff e os registos dos dois ramos. Os três IDs Staff sobrepostos passaram de LOG-028–030 para LOG-043–045. Passaram 55 testes WebApp (com a opção de compatibilidade de armazenamento do Node 26), lint, build e os testes Go com race nos três serviços.
 - **Evidência:** [Registo da integração](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md); teste de navegação em `web/src/App.test.jsx`.
+
+### LOG-047
+
+- **Data:** 2026-12-08
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** Tarefa 18, T4 — ocupação da viagem (FR15, S18-04/06)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Implementar apenas T4 e verificar a seleção, atualização e cancelamento da leitura de ocupação.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Painel Staff com leitura partilhada pelo cliente Ticketing, atualização a cada cinco segundos e distinção entre zero observado e ausência de observação. Passaram 62 testes WebApp (com a opção de armazenamento para Node 26), lint e build. Os sete casos novos usaram respostas simuladas.
+- **Evidência:** [Verificação T4](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t4-verification-fr15-s18-0406), [prompt log, entrada 9](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
