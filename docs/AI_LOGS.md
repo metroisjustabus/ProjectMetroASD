@@ -83,6 +83,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-052](#log-052) | 2026-12-08 | JLDuni | Integração / Git | Conflito entre registos Staff e métricas de IA (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
 | [LOG-055](#log-055) | 2026-12-04 | Rafael Gomes | Planeamento / Implementação / Testes | Login e registo na WebApp | ChatGPT Work / Codex | 85% | 60 min | [Issue #20](https://github.com/metroisjustabus/ProjectMetroASD/issues/20), [registo local](../convo_log_files/2026-12-04/LOG-055-authentication-planning.md) |
 | [LOG-053](#log-053) | 2026-12-04 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | 80% | 45–60 min | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d), [PR #56](https://github.com/metroisjustabus/ProjectMetroASD/pull/56), [registo local](../convo_log_files/2026-12-04/LOG-053-core-network-read-planning.md) |
+| [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
+| [LOG-057](#log-057) | 2026-12-05 | Rafael Gomes | Planeamento / Implementação / Testes | Cancelamentos e desvios no Core | ChatGPT Work / Codex | 75% | 60 min | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [registo local](../convo_log_files/2026-12-05/LOG-057-trip-disruptions-planning.md) |
 
 ---
 
@@ -815,3 +817,32 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Revisão do PR #56** — A pedido de Rafael após a revisão de Sofia, a listagem de viagens inclui o template e a hora planeada de partida. O teste detetou os campos ausentes antes da correção. Passaram a verificação do OpenAPI, vet, build e testes do Core e Ticketing. A rota de detalhe foi alinhada durante a integração abaixo. [Comentário da revisão](https://github.com/metroisjustabus/ProjectMetroASD/pull/56#issuecomment-7519611365)
 - **Integração com `develop`** — Em 2026-12-08, foram resolvidos os conflitos no índice de IA e no `go.sum` do Core sobre a base anterior `388cea1`. Nessa base passaram o vet, os testes com deteção de corridas e os builds dos três serviços, os 24 testes da WebApp e o ensaio HTTP do Core. [CI do commit de correção](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48083900115)
 - **Merge do #63** — A `develop` avançou para `263bf39`. Rafael aprovou uma única rota de detalhe com existência confirmada em SQLite. A viagem de demonstração mantém as nove paragens quando consta da base. As restantes viagens sem horários devolvem `stops: []`. O ensaio Core–Ticketing confirmou 201 para viagem persistida e 422 para ID desconhecido. Passaram os testes com deteção de corridas nos três serviços e os 40 testes da WebApp. [PR #63](https://github.com/metroisjustabus/ProjectMetroASD/pull/63)
+
+### LOG-054
+
+- **Data** — 2026-12-05
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento, implementação e testes
+- **Tarefa / Módulo** — Issue #26, recálculo de chegadas por atraso no Core, spec 011
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a spec para recalcular chegadas das paragens restantes de uma viagem. Rafael aprovou as fases SDD e autorizou a implementação.
+- **Autonomia** — 80% (estimativa de Rafael)
+- **Tempo humano** — 80 min (estimativa de Rafael)
+- **Resultado / Erros** — Implementados a migração de horários, o recálculo transacional e a rota pública. Os testes confirmaram a repetição do atraso, a preservação das viagens existentes, a rejeição de horários fora de ordem e o rollback em caso de falha. A validação visual com a #21, o PR e o CI ficam pendentes.
+- **Evidência** — [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26) e [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md).
+
+- **Integração de 8 de dezembro** — Integrada a #26 localmente sobre `5728206`. O Chromium apresentou o atraso de seis minutos sem recarregar em cerca de 5,4 segundos e manteve o detalhe disponível quando a ocupação falhou. Passaram os testes com deteção de corridas dos três serviços e os 40 testes da WebApp. O registo detalhado distingue esta validação dos testes das branches locais de autenticação, rede e ocorrências.
+
+### LOG-057
+
+- **Data** — 2026-12-05
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento, implementação e testes
+- **Tarefa / Módulo** — Issue #22, cancelamentos e desvios no Core, spec 012
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a spec para ocorrências por viagem e distinguir resolução de retoma. Rafael aprovou as fases SDD e autorizou o avanço.
+- **Autonomia** — 75% (estimativa de Rafael)
+- **Tempo humano** — 60 min (estimativa de Rafael)
+- **Resultado / Erros** — O checkout de integração reúne o Core do #56, a autenticação e os horários. Passaram os testes de migração, autorização, cancelamento, desvio, resolução e retoma, incluindo rollback e concorrência. A validação visual e os eventos estão pendentes.
+- **Evidência** — [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22) e [registo local](../convo_log_files/2026-12-05/LOG-057-trip-disruptions-planning.md).
+- **Ensaio de integração** — A projeção utilizada pelo tracking passou a ler a ocorrência operacional na mesma consulta de SQLite. Em Chromium, um cancelamento parcial manteve as duas primeiras paragens, a resolução manteve o cancelamento e a retoma atualizou as duas últimas estimativas para 08:26/08:36. O desvio indicou a linha de destino, omitiu a paragem escolhida e preservou o histórico. Passaram os testes do Core com deteção de corridas, lint, os 71 testes e o build da WebApp.

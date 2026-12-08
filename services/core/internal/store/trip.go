@@ -2,9 +2,9 @@ package store
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"sync"
+	"time"
 
 	"github.com/jlduni/projectmetroasd/services/core/internal/domain"
 )
@@ -18,8 +18,8 @@ type TripReader interface {
 	ListActiveDisruptions(ctx context.Context) ([]domain.Disruption, error)
 }
 
-// SQLiteTripReader reads trip identity from SQLite (FR5, NFR4). The existing
-// FR5 example supplies stop times until issue #26 persists stop schedules.
+// SQLiteTripReader reads the trip and its persisted stop times from SQLite (FR5, FR6).
+// The existing FR5 example is a fallback for a trip without persisted stop schedules.
 type SQLiteTripReader struct {
 	network *Store
 	demo    *MemoryTripStore
@@ -30,19 +30,43 @@ func NewSQLiteTripReader(network *Store) *SQLiteTripReader {
 }
 
 func (s *SQLiteTripReader) GetTripInstance(ctx context.Context, id string) (domain.TripInstance, error) {
-	var trip domain.TripInstance
-	err := s.network.db.QueryRowContext(ctx, `SELECT i.id, l.code
-		FROM trip_instances i
-		JOIN trip_templates t ON t.id = i.trip_template_id
-		JOIN lines l ON l.id = t.line_id
-		WHERE i.id = ?`, id).Scan(&trip.TripInstanceID, &trip.LineID)
-	if errors.Is(err, sql.ErrNoRows) {
+	schedules, err := s.network.StopSchedules(ctx, id)
+	if errors.Is(err, ErrNotFound) {
 		return domain.TripInstance{}, ErrTripNotFound
 	}
 	if err != nil {
 		return domain.TripInstance{}, err
 	}
-
+	trip := domain.TripInstance{TripInstanceID: schedules.TripInstanceID, LineID: schedules.lineCode}
+	if schedules.Status == "DELAYED" {
+		trip.DelayMinutes = schedules.DelayMinutes
+	}
+	if effect := schedules.Disruption; effect != nil {
+		trip.OperationalDisruption = &domain.ProjectedDisruption{
+			Type: domain.DisruptionType(effect.Type), Message: effect.description,
+		}
+		if effect.destinationLineCode != "" {
+			trip.OperationalDisruption.DivertedToLine = &effect.destinationLineCode
+		}
+	}
+	for _, schedule := range schedules.Stops {
+		planned, err := time.Parse(time.RFC3339, schedule.ScheduledArrival)
+		if err != nil {
+			return domain.TripInstance{}, err
+		}
+		estimated, err := time.Parse(time.RFC3339, schedule.EstimatedArrival)
+		if err != nil {
+			return domain.TripInstance{}, err
+		}
+		trip.Stops = append(trip.Stops, domain.ScheduledStop{
+			StopID: schedule.StopID, Name: schedule.stopName,
+			ScheduledArrivalUTC: planned, EstimatedArrivalUTC: &estimated,
+			NotServed: schedule.Status != "SERVED", ServiceEffect: domain.StopStatus(schedule.ServiceEffect),
+		})
+	}
+	if len(trip.Stops) > 0 {
+		return trip, nil
+	}
 	demo, err := s.demo.GetTripInstance(ctx, id)
 	if errors.Is(err, ErrTripNotFound) {
 		return trip, nil

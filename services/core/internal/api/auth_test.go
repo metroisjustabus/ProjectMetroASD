@@ -27,6 +27,7 @@ const (
 )
 
 type authFixture struct {
+	dbPath string
 	router *gin.Engine
 	db     *store.Store
 	clock  time.Time
@@ -36,12 +37,13 @@ type authFixture struct {
 func setupAuth(t *testing.T, upstream string) *authFixture {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
-	db, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "auth.db"))
+	dbPath := filepath.Join(t.TempDir(), "auth.db")
+	db, err := store.Open(context.Background(), dbPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { db.Close() })
-	f := &authFixture{db: db, clock: time.Now().Truncate(time.Second), router: gin.New()}
+	f := &authFixture{dbPath: dbPath, db: db, clock: time.Now().Truncate(time.Second), router: gin.New()}
 	auth, err := NewAuth(db, AuthSettings{
 		WebOrigin: testOrigin, TicketingURL: upstream, JWTSecret: testSecret,
 	}, func() time.Time { return f.clock })

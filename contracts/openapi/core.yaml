@@ -9,9 +9,9 @@ paths:
       summary: Confirm a dated trip and return its projected stop timeline (RN-01, FR5, IN-02)
       description: >
         The Core checks the trip ID in SQLite. Ticketing consumes 200 or 404 to
-        confirm trip existence. The stop timeline is currently available for the
-        seeded example. Other persisted trips return an empty stops array until
-        stop schedules are available.
+        confirm trip existence. The timeline reflects persisted planned and
+        estimated arrivals when they exist. The seeded example remains available
+        as a fallback. Other trips without schedules return an empty stops array.
       parameters:
         - { name: trip_instance_id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -24,6 +24,125 @@ paths:
         "400": { description: The trip identifier is blank }
         "404": { description: Unknown trip instance }
         "500": { description: Trip data could not be read }
+  /api/trips/{trip_instance_id}/stop-schedules:
+    get:
+      operationId: getTripStopSchedules
+      summary: Read planned and estimated arrivals in trip order
+      parameters:
+        - name: trip_instance_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The trip and its stop occurrences, including an empty list when no schedules are available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripStopSchedules'
+        "404": { $ref: '#/components/responses/NotFound' }
+        "500": { $ref: '#/components/responses/InternalError' }
+  /api/trips/{trip_instance_id}/disruptions:
+    parameters:
+      - name: trip_instance_id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getTripDisruptions
+      summary: Read the current and historical disruption outcomes for a trip
+      responses:
+        "200":
+          description: The trip's public disruption history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisruptionHistory'
+        "404": { $ref: '#/components/responses/NotFound' }
+        "500": { $ref: '#/components/responses/InternalError' }
+    post:
+      operationId: createTripDisruption
+      summary: Record a cancellation or diversion as staff
+      security:
+        - BrowserSession: []
+          CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDisruption'
+      responses:
+        "201":
+          description: Occurrence created and applied to the trip
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisruptionChange'
+        "400": { $ref: '#/components/responses/InvalidDisruption' }
+        "401": { $ref: '#/components/responses/Unauthenticated' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "409": { $ref: '#/components/responses/DisruptionConflict' }
+        "500": { $ref: '#/components/responses/InternalError' }
+        "503": { $ref: '#/components/responses/Unavailable' }
+  /api/disruptions/{disruption_id}/resolve:
+    post:
+      operationId: resolveTripDisruption
+      summary: Resolve the occurrence and preserve the trip's current operating state
+      parameters:
+        - $ref: '#/components/parameters/DisruptionID'
+      security:
+        - BrowserSession: []
+          CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [outcome]
+              properties:
+                outcome: { type: string, enum: [AWAITING_RESUME, KEEP_OUTCOME] }
+      responses:
+        "200": { $ref: '#/components/responses/DisruptionUpdated' }
+        "400": { $ref: '#/components/responses/InvalidDisruption' }
+        "401": { $ref: '#/components/responses/Unauthenticated' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "409": { $ref: '#/components/responses/DisruptionConflict' }
+        "500": { $ref: '#/components/responses/InternalError' }
+        "503": { $ref: '#/components/responses/Unavailable' }
+  /api/disruptions/{disruption_id}/resume:
+    post:
+      operationId: resumeTripAfterDisruption
+      summary: Resume a trip after an occurrence resolved with a pending restart
+      parameters:
+        - $ref: '#/components/parameters/DisruptionID'
+      security:
+        - BrowserSession: []
+          CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [first_stop_schedule_id, delay_minutes]
+              properties:
+                first_stop_schedule_id: { type: string }
+                delay_minutes: { type: integer, minimum: 0 }
+      responses:
+        "200": { $ref: '#/components/responses/DisruptionUpdated' }
+        "400": { $ref: '#/components/responses/InvalidDisruption' }
+        "401": { $ref: '#/components/responses/Unauthenticated' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "409": { $ref: '#/components/responses/DisruptionConflict' }
+        "500": { $ref: '#/components/responses/InternalError' }
+        "503": { $ref: '#/components/responses/Unavailable' }
   /api/lines:
     get:
       operationId: listLines
@@ -397,6 +516,12 @@ paths:
           type: string
           maxLength: 128
 components:
+  parameters:
+    DisruptionID:
+      name: disruption_id
+      in: path
+      required: true
+      schema: { type: string }
   securitySchemes:
     BrowserSession:
       type: apiKey
@@ -409,6 +534,24 @@ components:
       description: The token is bound to the session. State-changing browser requests
         also require the configured Origin.
   responses:
+    DisruptionUpdated:
+      description: Occurrence updated and current trip state returned
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/DisruptionChange'
+    InvalidDisruption:
+      description: The request fields or affected stop occurrences are invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    DisruptionConflict:
+      description: The current trip or occurrence state prevents the change
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     BadRequest:
       description: A query parameter is missing or invalid
       content:
@@ -593,3 +736,85 @@ components:
               estimated_arrival_utc: { type: string, format: date-time, nullable: true }
               stop_status: { type: string, enum: [ON_TIME, DELAYED, CANCELLED, NOT_SERVED, DIVERTED_FROM_LINE] }
               diverted_from_line: { type: string }
+    TripStopSchedules:
+      type: object
+      required: [trip_instance_id, status, delay_minutes, stops]
+      properties:
+        trip_instance_id: { type: string }
+        status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
+        delay_minutes: { type: integer, minimum: 0 }
+        disruption:
+          $ref: '#/components/schemas/DisruptionEffect'
+        stops:
+          type: array
+          description: Stop occurrences ordered by sequence_order
+          items:
+            $ref: '#/components/schemas/StopSchedule'
+    StopSchedule:
+      type: object
+      required: [id, stop_id, sequence_order, scheduled_arrival, scheduled_departure, estimated_arrival, status]
+      properties:
+        id: { type: string, description: Identifies one occurrence within the trip schedule }
+        stop_id: { type: string }
+        sequence_order: { type: integer, minimum: 1 }
+        scheduled_arrival: { type: string, format: date-time, description: Planned arrival in UTC }
+        scheduled_departure: { type: string, format: date-time, description: Planned departure in UTC }
+        estimated_arrival: { type: string, format: date-time, description: Estimated arrival in UTC }
+        status: { type: string, enum: [SERVED, SKIPPED, NOT_SERVED] }
+        service_effect: { type: string, enum: [CANCELLED, NOT_SERVED] }
+    CreateDisruption:
+      type: object
+      additionalProperties: false
+      required: [type, first_stop_schedule_id, description]
+      properties:
+        type: { type: string, enum: [CANCELLATION, DIVERSION] }
+        first_stop_schedule_id: { type: string }
+        description: { type: string }
+        destination_line_id: { type: string, description: Required for a diversion }
+        omitted_stop_schedule_ids:
+          type: array
+          uniqueItems: true
+          description: Required for a diversion. Can be empty if all original stops are still served.
+          items: { type: string }
+    DisruptionEffect:
+      type: object
+      required: [id, type, status]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [CANCELLATION, DIVERSION] }
+        status: { type: string, enum: [ACTIVE, RESOLVED] }
+        destination_line_id: { type: string }
+    Disruption:
+      allOf:
+        - $ref: '#/components/schemas/DisruptionEffect'
+        - type: object
+          required: [trip_instance_id, first_stop_schedule_id, description, start_time]
+          properties:
+            trip_instance_id: { type: string }
+            first_stop_schedule_id: { type: string }
+            description: { type: string }
+            omitted_stop_schedule_ids:
+              type: array
+              items: { type: string }
+            start_time: { type: string, format: date-time }
+            end_time: { type: string, format: date-time }
+            resolution_outcome: { type: string, enum: [AWAITING_RESUME, KEEP_OUTCOME] }
+            resumed_at: { type: string, format: date-time }
+    DisruptionHistory:
+      type: object
+      required: [trip_instance_id, disruptions]
+      properties:
+        trip_instance_id: { type: string }
+        current_disruption_id: { type: string }
+        disruptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Disruption'
+    DisruptionChange:
+      type: object
+      required: [disruption, trip_status, delay_minutes]
+      properties:
+        disruption:
+          $ref: '#/components/schemas/Disruption'
+        trip_status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
+        delay_minutes: { type: integer, minimum: 0 }
