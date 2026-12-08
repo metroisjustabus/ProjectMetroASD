@@ -374,6 +374,10 @@ func TestListNotifications(t *testing.T) {
 	if list[0]["title"] != "Trip delayed" || list[0]["status"] != "SENT" || list[0]["channel"] != "IN_APP" {
 		t.Errorf("fields: %v", list[0])
 	}
+	// Spec 015 WN-01: the type comes from the deduplication key.
+	if list[0]["type"] != domain.NotificationResolved || list[1]["type"] != domain.NotificationDelay {
+		t.Errorf("types: %q, %q", list[0]["type"], list[1]["type"])
+	}
 	if empty := decode[[]map[string]string](t, s.do(http.MethodGet, "/api/notifications", passenger(t, "0d1e2f3a-4b5c-4d6e-8f7a-8b9c0d1e2f3a"), "")); len(empty) != 0 {
 		t.Errorf("other user sees %v", empty)
 	}

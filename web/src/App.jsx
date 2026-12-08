@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
+import Notifications from "./pages/passenger/Notifications.jsx";
 import "./App.css";
 
 // Simple page switch without a router dependency (spec 006 design).
@@ -8,6 +9,7 @@ const PAGES = [
   { id: "inicio", label: "Início" },
   { id: "bilhetes", label: "Bilhetes" },
   { id: "carteira", label: "Carteira" },
+  { id: "notifications", label: "Notifications" },
 ];
 
 function Home() {
@@ -64,6 +66,7 @@ export default function App() {
         {page === "inicio" && <Home />}
         {page === "bilhetes" && <TicketStore onBought={() => setPage("carteira")} />}
         {page === "carteira" && <TicketWallet />}
+        {page === "notifications" && <Notifications />}
       </main>
     </div>
   );

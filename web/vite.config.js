@@ -15,6 +15,11 @@ export default defineConfig({
         target: process.env.TICKETING_PROXY_TARGET || "http://localhost:5001",
         rewrite: (path) => path.replace(/^\/ticketing/, ""),
       },
+      // Notification service (spec 015): /notification/api/... -> http://localhost:8082/api/...
+      "/notification": {
+        target: process.env.NOTIFICATION_PROXY_TARGET || "http://localhost:8082",
+        rewrite: (path) => path.replace(/^\/notification/, ""),
+      },
     },
   },
   // Vitest + Testing Library (spec 006, decision D17).

@@ -61,6 +61,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-035-notification-subscriptions.md`; commit `9e312da` (local, sem push) |
 | [LOG-036](#log-036) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #28: match e deduplicação de notificações (spec 013) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-036-notification-matching.md`; commit `cb428c9`, PR #60 |
 | [LOG-037](#log-037) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #32: tolerância a falhas nas notificações (spec 014) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-037-notification-fault-tolerance.md`; commit `ab13016` (local, sem push) |
+| [LOG-038](#log-038) | 2026-12-08 | Sofia Saraiva | Implementação / Frontend | Issue #62: área de notificações do passageiro na web app (spec 015) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | ainda sem commit |
 
 ---
 
@@ -500,3 +501,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 40 min
 - **Resultado / Erros:** Consumer: erros permanentes (contrato) vão logo para a DLQ; os outros são repetidos após 0,5 s, 2 s e 5 s e só depois vão para a DLQ, com log `ERROR`; ao desligar durante a espera a mensagem volta à fila. Migração 0003 (`delivery_attempts`, `last_delivery_error`, `next_attempt_at`). Pacote `delivery`: envio por canal (in-app; email simulado com `EMAIL_FAILURE_RATE`), registo da falha com backoff (30 s a 10 min), desistência após 5 tentativas, reenvio periódico com reserva atómica (`UPDATE ... RETURNING`) e recuperação de notificações deixadas por um crash. `/health` com `pending_notifications`, `failed_deliveries` e `dlq_messages`; contrato atualizado. Testes unitários e de integração com RabbitMQ (incluindo falha depois do commit → retry → uma só notificação); testes de mutação (retirar a verificação de erro permanente, a reserva ou o limite de tentativas fazem os testes falhar). Simulação com compose dos 5 cenários com resultados em `docs/failure-simulation.md` (Notification em baixo, broker em baixo, falhas de email e reenvio, DLQ e recuperação). Dados_Seed (tabela 17), architecture.md e Plano_Tarefas atualizados. Erros/retrabalho: uma substituição automática alterou o `Scan` errado (corrigido); a imagem `rabbitmq:4.1` sem management falha no arranque nesta máquina (`.erlang.cookie: eacces`), o que parecia um erro de DNS nos testes de integração; os testes passaram a usar o RabbitMQ do compose; dois ficheiros precisaram de `gofmt`.
 - **Evidência:** `convo_log_files/2026-12-06/LOG-037-notification-fault-tolerance.md`; commit `ab13016` (local, ainda sem push nem PR)
+
+### LOG-038
+
+- **Data:** 2026-12-08
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** Issue #62 (FR20; FR9 adiado por IN-01): área de notificações do passageiro na web app (spec `015-webapp-passenger-notifications`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #62, `design/` (PR #64, regra 9.6 do AGENTS.md), contrato `notification.yaml` (spec 013), padrão da web do PR #53 (cliente, testes Vitest). Resumo: o agente propôs o plano; a humana decidiu acrescentar `type` à API, ramo empilhado sobre #32, design só na página nova; pediu para ver como os colegas tratam a língua; o agente encontrou a MI-09 («Single language (English)») em conflito com a web e o design em português; a humana levou a questão à equipa, que decidiu inglês, e o agente passou a página para inglês.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Notification: campo `type` em `GET /api/notifications` (tirado da `deduplication_key`, sem migração) e no contrato. Web: cliente `api/notification.js` (timeout, indisponível em erro de rede/5xx/não JSON, 401/403), página «Notifications» em inglês (MI-09) com estados de carregamento, vazio, indisponível e sessão, etiqueta por tipo, data em Europe/Lisbon, botão «Refresh», estilos só com os tokens de `design/`, proxy Vite `/notification` e fonte Parkinsans. Testes: Go do Notification verdes (`-race`, gofmt, vet); web 39 testes (15 novos), lint e build verdes em Node 20; 6 mutações apanhadas pelos testes. Revisão automática: data inválida já não deita a app abaixo e, depois de um 401/403, a página recarrega com um novo token e mostra «Try again». Verificação manual com compose + Vite: subscrição, `TripDelayed` publicado no RabbitMQ e notificação lida pelo proxy com `type: DELAY`; sem token → 401. Erro do agente: recomendou textos em português sem ver a MI-09; corrigido antes do commit (alteração descartada depois de a equipa decidir inglês).
+- **Evidência:** ainda sem commit nem PR
+
