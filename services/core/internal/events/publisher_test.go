@@ -95,3 +95,56 @@ func TestPublishFailsFastWhenBrokerDown(t *testing.T) {
 		t.Errorf("Publish took %v, want at most about %v", elapsed, DefaultTimeout)
 	}
 }
+
+// PR #58 review: a payload whose stop lists were never filled must be sent with [] and not null,
+// because the contracts require arrays and Notification rejects null (the event would go to the
+// DLQ and nobody would be notified).
+func TestNewEnvelopeSendsEmptyListsNotNull(t *testing.T) {
+	cases := map[string]struct {
+		eventType string
+		payload   any
+		lists     []string
+	}{
+		"delayed value":     {TripDelayed, TripDelayedPayload{}, []string{"stop_ids"}},
+		"delayed pointer":   {TripDelayed, &TripDelayedPayload{}, []string{"stop_ids"}},
+		"cancelled value":   {TripCancelled, TripCancelledPayload{}, []string{"stop_ids"}},
+		"cancelled pointer": {TripCancelled, &TripCancelledPayload{}, []string{"stop_ids"}},
+		"diverted value":    {TripDiverted, TripDivertedPayload{}, []string{"stop_ids", "skipped_stop_ids"}},
+		"diverted pointer":  {TripDiverted, &TripDivertedPayload{}, []string{"stop_ids", "skipped_stop_ids"}},
+		"resolved value":    {DisruptionResolved, DisruptionResolvedPayload{}, []string{"stop_ids"}},
+		"resolved pointer":  {DisruptionResolved, &DisruptionResolvedPayload{}, []string{"stop_ids"}},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			env, err := NewEnvelope(tc.eventType, tc.payload, time.Now())
+			if err != nil {
+				t.Fatal(err)
+			}
+			body, err := json.Marshal(env)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var decoded struct {
+				Payload map[string]json.RawMessage `json:"payload"`
+			}
+			if err := json.Unmarshal(body, &decoded); err != nil {
+				t.Fatal(err)
+			}
+			for _, field := range tc.lists {
+				if got := string(decoded.Payload[field]); got != "[]" {
+					t.Errorf("%s = %s, want []", field, got)
+				}
+			}
+		})
+	}
+
+	// The caller's payload is not changed, and filled lists are kept as they are.
+	p := &TripDivertedPayload{TripDisruption: TripDisruption{StopIDs: []string{"a"}}}
+	env, _ := NewEnvelope(TripDiverted, p, time.Now())
+	if p.SkippedStopIDs != nil {
+		t.Error("NewEnvelope changed the caller's payload")
+	}
+	if sent := env.Payload.(TripDivertedPayload); len(sent.StopIDs) != 1 || sent.StopIDs[0] != "a" {
+		t.Errorf("stop_ids = %v, want [a]", sent.StopIDs)
+	}
+}
