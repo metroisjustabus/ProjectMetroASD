@@ -41,7 +41,8 @@ type Envelope struct {
 // ErrUnknownEventType is returned for an event type this service does not publish.
 var ErrUnknownEventType = errors.New("unknown event type")
 
-// NewEnvelope wraps payload with a new event_id and occurred_at = now in UTC (MI-09).
+// NewEnvelope wraps payload with a new event_id and occurred_at = now in UTC (MI-09). Nil stop
+// lists in the payload are sent as [] (withEmptyLists).
 func NewEnvelope(eventType string, payload any, now time.Time) (Envelope, error) {
 	switch eventType {
 	case TripDelayed, TripCancelled, TripDiverted, DisruptionResolved:
@@ -58,7 +59,7 @@ func NewEnvelope(eventType string, payload any, now time.Time) (Envelope, error)
 		SchemaVersion: SchemaVersion,
 		OccurredAt:    now.UTC(),
 		Producer:      Producer,
-		Payload:       payload,
+		Payload:       withEmptyLists(payload),
 	}, nil
 }
 

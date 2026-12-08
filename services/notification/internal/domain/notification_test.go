@@ -90,6 +90,35 @@ func TestParseDisruptionEventRejects(t *testing.T) {
 	}
 }
 
+// PR #58/#60 review: a stop list sent as null (an empty Go slice from the producer) is read as
+// empty, so the event is still processed instead of going to the DLQ.
+func TestParseDisruptionEventAcceptsNullLists(t *testing.T) {
+	for _, eventType := range []string{"TripDelayed", "TripCancelled", "TripDiverted", "DisruptionResolved"} {
+		p := examplePayload(t, eventType)
+		p["stop_ids"] = nil
+		ev, err := ParseDisruptionEvent(eventType, mustJSON(t, p))
+		if err != nil {
+			t.Fatalf("%s with stop_ids null: %v", eventType, err)
+		}
+		if ev.Payload.StopIDs == nil || len(ev.Payload.StopIDs) != 0 {
+			t.Errorf("%s: stop_ids = %#v, want empty", eventType, ev.Payload.StopIDs)
+		}
+	}
+
+	p := examplePayload(t, "TripDiverted")
+	p["skipped_stop_ids"] = nil
+	ev, err := ParseDisruptionEvent("TripDiverted", mustJSON(t, p))
+	if err != nil {
+		t.Fatalf("TripDiverted with skipped_stop_ids null: %v", err)
+	}
+	if ev.Payload.SkippedStopIDs == nil || len(ev.Payload.SkippedStopIDs) != 0 {
+		t.Errorf("skipped_stop_ids = %#v, want empty", ev.Payload.SkippedStopIDs)
+	}
+	if _, msg := ev.Text(); strings.Contains(msg, "will not be served") {
+		t.Errorf("message %q mentions skipped stops, but there are none", msg)
+	}
+}
+
 // MAT-01: ids are lower-cased so they compare equal to stored subscription targets.
 func TestParseDisruptionEventNormalisesIDs(t *testing.T) {
 	p := examplePayload(t, "TripCancelled")

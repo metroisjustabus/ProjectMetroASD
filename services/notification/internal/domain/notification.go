@@ -99,6 +99,7 @@ func ParseDisruptionEvent(eventType string, payload []byte) (DisruptionEvent, er
 	if err := dec.Decode(&p); err != nil {
 		return DisruptionEvent{}, fmt.Errorf("%w: payload: %v", ErrInvalid, err)
 	}
+	p.acceptNullLists(eventType, payload)
 	if err := p.normalise(); err != nil {
 		return DisruptionEvent{}, err
 	}
@@ -126,6 +127,23 @@ func ParseDisruptionEvent(eventType string, payload []byte) (DisruptionEvent, er
 		ev.NotificationType = NotificationResolved
 	}
 	return ev, nil
+}
+
+// acceptNullLists reads a stop list sent as null as an empty list. A producer that encodes an
+// empty Go slice sends null instead of [], and rejecting it would send the event to the DLQ and
+// notify nobody (PR #58/#60 review). Only a field that is present is changed: a missing stop_ids,
+// or a missing skipped_stop_ids on TripDiverted, is still rejected as the contract requires.
+func (p *DisruptionPayload) acceptNullLists(eventType string, payload []byte) {
+	var keys map[string]json.RawMessage
+	if json.Unmarshal(payload, &keys) != nil {
+		return // not a single JSON object: leave the payload as decoded, normalise rejects it
+	}
+	if _, ok := keys["stop_ids"]; ok && p.StopIDs == nil {
+		p.StopIDs = []string{}
+	}
+	if _, ok := keys["skipped_stop_ids"]; ok && p.SkippedStopIDs == nil && eventType == "TripDiverted" {
+		p.SkippedStopIDs = []string{}
+	}
 }
 
 // normalise checks the required base fields and lower-cases every id.
