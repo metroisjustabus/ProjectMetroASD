@@ -1,0 +1,43 @@
+code,name,zone,L1,L2,L3,L4
+STOP_01,Coimbra-B,Z1,1,,1,
+STOP_02,Casa do Sal,Z1,2,,2,
+STOP_03,Açude,Z1,3,,3,
+STOP_04,Arnado,Z1,4,,4,
+STOP_05,Aeminium,Z1,5,5,5,
+STOP_06,Portagem,Z1,6,6,,
+STOP_07,Parque,Z1,7,7,,
+STOP_08,Colégios,Z1,8,8,,
+STOP_09,Arregaça,Z1,9,9,,
+STOP_10,Norton de Matos,Z1,10,10,,
+STOP_11,São José,Z1,11,11,,
+STOP_12,Solum,Z1,12,12,,
+STOP_13,Fernando Namora,Z1,13,13,,
+STOP_14,Casa Branca,Z1,14,14,,
+STOP_15,Vale das Flores,Z1,15,15,,
+STOP_16,Alto de São João,Z1,,,,
+STOP_17,Portela,Z1,16,16,,
+STOP_18,Quinta da Ponte,Z1,17,17,,
+STOP_19,Ceira,Z1,18,18,,
+STOP_20,Sobral de Ceira,Z1,19,19,,
+STOP_21,Vale de Açor,Z2,20,20,,
+STOP_22,Trémoa,Z2,21,21,,
+STOP_23,Moinhos,Z2,22,22,,
+STOP_24,Lobazes,Z2,23,23,,
+STOP_25,Miranda do Corvo,Z2,24,24,,
+STOP_26,Corvo,Z2,25,25,,
+STOP_27,Padrão,Z3,26,26,,
+STOP_28,Meiral,Z3,27,27,,
+STOP_29,Lousã - Parque de Exposições,Z3,28,28,,
+STOP_30,Lousã - Estação,Z3,29,29,,
+STOP_31,Casal do Espírito Santo,Z3,30,30,,
+STOP_32,Casal de Santo António,Z3,31,31,,
+STOP_33,Serpins,Z3,32,32,,
+STOP_34,Loja do Cidadão,Z1,,4,6,
+STOP_35,Câmara,Z1,,3,7,
+STOP_36,Mercado,Z1,,2,8,
+STOP_37,República,Z1,,1,9,1
+STOP_38,Sereia,Z1,,,,2
+STOP_39,Celas,Z1,,,,3
+STOP_40,Polo Ciências da Saúde,Z1,,,,4
+STOP_41,Hospitais (HUC),Z1,,,,5
+STOP_42,Pediátrico,Z1,,,,6

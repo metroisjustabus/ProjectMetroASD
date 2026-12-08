@@ -81,6 +81,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-050](#log-050) | 2026-12-08 | JLDuni | Verificação / Integração | Tarefa 18, T6 — verificação final (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Verificação T6](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t6-verification-fr14-fr15-nfr1-nfr8) |
 | [LOG-051](#log-051) | 2026-12-07 | JLDuni | SDD / Verificação | Tarefa 18, T1 — integração Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
 | [LOG-052](#log-052) | 2026-12-08 | JLDuni | Integração / Git | Conflito entre registos Staff e métricas de IA (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-053](#log-053) | 2026-12-04 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | 80% | 45–60 min | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d), [PR #56](https://github.com/metroisjustabus/ProjectMetroASD/pull/56), [registo local](../convo_log_files/2026-12-04/LOG-053-core-network-read-planning.md) |
 
 ---
 
@@ -782,3 +783,19 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Preservados ambos os registos que usavam LOG-043. O registo Staff T1 passou a LOG-051 e a ligação do registo de métricas passou a apontar para LOG-043. Verificada a correspondência entre os IDs do resumo e os detalhes.
 - **Evidência:** [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md).
+
+### LOG-053
+
+- **Data** — 2026-12-04 a 2026-12-08
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento, implementação e testes
+- **Tarefa / Módulo** — Issue #24, API de leitura da rede no Core, spec 009
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a spec da API da rede, alinhar o contrato de consulta de viagens com o PR #51 e implementar as tarefas após aprovação humana.
+- **Autonomia** — 80% (estimativa do revisor humano)
+- **Tempo humano** — 45–60 min (estimativa)
+- **Resultado / Erros** — Rafael reviu o contrato e as alterações antes de publicar a branch. Implementadas seis rotas públicas com SQLite, migrações, seed e OpenAPI. Testes do Core e integração local com Ticketing passaram. O teste de seed detetou e permitiu corrigir o horário inicial de sábado da L1.
+- **Evidência** — [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d) e [registo local](../convo_log_files/2026-12-04/LOG-053-core-network-read-planning.md). [PR #56](https://github.com/metroisjustabus/ProjectMetroASD/pull/56) aberto para `develop`. Os três checks passaram no [CI em `87bd136`](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/47381973678).
+- **Revisão do PR #56** — A pedido de Rafael após a revisão de Sofia, a listagem de viagens inclui o template e a hora planeada de partida. O teste detetou os campos ausentes antes da correção. Passaram a verificação do OpenAPI, vet, build e testes do Core e Ticketing. A rota de detalhe foi alinhada durante a integração abaixo. [Comentário da revisão](https://github.com/metroisjustabus/ProjectMetroASD/pull/56#issuecomment-7519611365)
+- **Integração com `develop`** — Em 2026-12-08, foram resolvidos os conflitos no índice de IA e no `go.sum` do Core sobre a base anterior `388cea1`. Nessa base passaram o vet, os testes com deteção de corridas e os builds dos três serviços, os 24 testes da WebApp e o ensaio HTTP do Core. [CI do commit de correção](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48083900115)
+- **Merge do #63** — A `develop` avançou para `263bf39`. Rafael aprovou uma única rota de detalhe com existência confirmada em SQLite. A viagem de demonstração mantém as nove paragens quando consta da base. As restantes viagens sem horários devolvem `stops: []`. O ensaio Core–Ticketing confirmou 201 para viagem persistida e 422 para ID desconhecido. Passaram os testes com deteção de corridas nos três serviços e os 40 testes da WebApp. [PR #63](https://github.com/metroisjustabus/ProjectMetroASD/pull/63)

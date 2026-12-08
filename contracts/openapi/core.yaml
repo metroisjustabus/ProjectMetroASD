@@ -1,11 +1,17 @@
 openapi: 3.0.3
 info:
   title: MetroIsJustABus - Core
-  version: 0.0.1
+  version: 0.1.0
 paths:
   /api/trips/{trip_instance_id}:
     get:
-      summary: Public dated trip with its projected stop timeline (FR5, IN-02)
+      operationId: getTripInstance
+      summary: Confirm a dated trip and return its projected stop timeline (RN-01, FR5, IN-02)
+      description: >
+        The Core checks the trip ID in SQLite. Ticketing consumes 200 or 404 to
+        confirm trip existence. The stop timeline is currently available for the
+        seeded example. Other persisted trips return an empty stops array until
+        stop schedules are available.
       parameters:
         - { name: trip_instance_id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -18,8 +24,164 @@ paths:
         "400": { description: The trip identifier is blank }
         "404": { description: Unknown trip instance }
         "500": { description: Trip data could not be read }
+  /api/lines:
+    get:
+      operationId: listLines
+      summary: List lines by code
+      responses:
+        "200":
+          description: Lines ordered by code
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Line' }
+        "500": { $ref: '#/components/responses/InternalError' }
+  /api/lines/{line_id}/stops:
+    get:
+      operationId: listLineStops
+      summary: List stops in the stored order of the line
+      parameters:
+        - name: line_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Stops ordered by sequence
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/Stop'
+                    - type: object
+                      required: [sequence_order]
+                      properties:
+                        sequence_order: { type: integer, minimum: 1 }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "500": { $ref: '#/components/responses/InternalError' }
+  /api/stops:
+    get:
+      operationId: listStops
+      summary: List stops by code
+      responses:
+        "200":
+          description: Stops ordered by code
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Stop' }
+        "500": { $ref: '#/components/responses/InternalError' }
+  /api/stops/{stop_id}:
+    get:
+      operationId: getStop
+      summary: Read a stop and the lines that serve it
+      parameters:
+        - name: stop_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Stop with its lines, ordered by line code
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Stop'
+                  - type: object
+                    required: [lines]
+                    properties:
+                      lines:
+                        type: array
+                        items: { $ref: '#/components/schemas/Line' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "500": { $ref: '#/components/responses/InternalError' }
+  /api/trips:
+    get:
+      operationId: listTripInstances
+      summary: List trip instances on a service date
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: Service date in Europe/Lisbon, in YYYY-MM-DD format
+          schema: { type: string, format: date }
+        - name: line_id
+          in: query
+          required: false
+          schema: { type: string, minLength: 1 }
+      responses:
+        "200":
+          description: Trips ordered by template departure time and then ID
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TripInstance' }
+        "400": { $ref: '#/components/responses/BadRequest' }
+        "500": { $ref: '#/components/responses/InternalError' }
 components:
+  responses:
+    BadRequest:
+      description: A query parameter is missing or invalid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: No resource matches the identifier
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    InternalError:
+      description: The Core could not read the data
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
   schemas:
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: { type: string }
+        message: { type: string }
+    Line:
+      type: object
+      required: [id, code, name, color, is_active]
+      properties:
+        id: { type: string }
+        code: { type: string }
+        name: { type: string }
+        color: { type: string }
+        is_active: { type: boolean }
+    Stop:
+      type: object
+      required: [id, code, name, zone, latitude, longitude]
+      properties:
+        id: { type: string }
+        code: { type: string }
+        name: { type: string }
+        zone: { type: string }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+    TripInstance:
+      type: object
+      required: [id, line_id, trip_template_id, departure_time, date, direction, status]
+      properties:
+        id: { type: string }
+        line_id: { type: string }
+        trip_template_id: { type: string, description: Identifier of the recurring trip template behind this instance }
+        departure_time:
+          type: string
+          description: Scheduled departure at the origin in Europe/Lisbon on the service date (HH:mm:ss).
+          pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$'
+          example: '06:30:00'
+        date: { type: string, format: date }
+        direction: { type: string, enum: [OUTBOUND, INBOUND] }
+        status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
     ProjectedTrip:
       type: object
       required: [id, line_id, status, disruption, stops]

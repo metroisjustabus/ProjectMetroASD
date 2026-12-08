@@ -1,52 +1,76 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jlduni/projectmetroasd/services/core/internal/api"
 	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
-func newRouter() *gin.Engine {
-	return newRouterWithLogger(slog.Default())
-}
-
-func newRouterWithLogger(logger *slog.Logger) *gin.Engine {
-	tripStore := store.NewSeededTripStore()
-	router, err := api.NewRouter(tripStore, logger)
+func newRouter(network *store.Store) (*gin.Engine, error) {
+	router, err := api.NewRouter(store.NewSQLiteTripReader(network), slog.Default())
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 
 	router.GET("/api/hello", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "Hello from MetroIsJustABus backend"})
 	})
 
-	// TST-05: preserve the production frontend and fallback routes covered by smoke tests.
+	api.RegisterNetwork(router.Group("/api"), network)
+
+	// TST-05: preserve the frontend fallback and return JSON for unknown API routes.
 	router.Static("/assets", "./static/assets")
 	router.NoRoute(func(c *gin.Context) {
+		path := c.Request.URL.Path
+		if path == "/api" || strings.HasPrefix(path, "/api/") {
+			api.NotFound(c)
+			return
+		}
 		c.File("./static/index.html")
 	})
 
-	return router
+	return router, nil
 }
 
-func main() {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	slog.SetDefault(logger)
-
-	router := newRouterWithLogger(logger)
+func run() error {
+	ctx := context.Background()
+	dbPath := os.Getenv("DB_PATH")
+	if dbPath == "" {
+		dbPath = "core.db"
+	}
+	network, err := store.Open(ctx, dbPath)
+	if err != nil {
+		return fmt.Errorf("open Core database: %w", err)
+	}
+	defer network.Close()
+	if err := network.SeedNetwork(ctx, time.Now()); err != nil {
+		return err
+	}
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "5000"
 	}
-	logger.Info("starting core service", "port", port)
-	if err := router.Run(":" + port); err != nil {
-		logger.Error("core service stopped with error", "error", err)
+	router, err := newRouter(network)
+	if err != nil {
+		return err
+	}
+	slog.Info("starting core service", "port", port)
+	return router.Run(":" + port)
+}
+
+func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	if err := run(); err != nil {
+		slog.Error("Core stopped", "error", err)
 		os.Exit(1)
 	}
 }
