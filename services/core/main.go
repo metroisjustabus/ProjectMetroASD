@@ -64,6 +64,11 @@ func openNetwork(ctx context.Context, demo bool) (*store.Store, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
+	// Spec 018: complete stop timetable from docs/seed/01 for the seeded trips (FR4, FR5).
+	if err := network.SeedStopSchedules(ctx); err != nil {
+		cleanup()
+		return nil, nil, fmt.Errorf("seed stop schedules: %w", err)
+	}
 	return network, cleanup, nil
 }
 

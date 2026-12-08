@@ -9,5 +9,20 @@
 
 {$PUBLIC_HOST:localhost}:8443 {
 	tls internal
+
+	# Spec 018: the WebApp reads public occupancy at /ticketing/api/occupancy (as the Vite dev
+	# proxy does). Only that public read is routed; when Ticketing is absent the WebApp shows
+	# "Unavailable" and the rest keeps working (NFR1).
+	handle_path /ticketing/* {
+		@occupancy {
+			method GET
+			path /api/occupancy /api/occupancy/*
+		}
+		handle @occupancy {
+			reverse_proxy ticketing:5001
+		}
+		respond 404
+	}
+
 	reverse_proxy core:5000
 }

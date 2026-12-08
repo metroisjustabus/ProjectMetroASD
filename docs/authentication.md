@@ -32,6 +32,20 @@ Dev VM (`deploy/docker-compose.dev.yml`, run by `cd.yml`): set the `development`
 variable `PUBLIC_HOST` to the VM address and the secrets `JWT_SECRET`, `AUTH_STAFF_EMAIL` and
 `AUTH_STAFF_PASSWORD` in GitHub. The app is then served on `https://<PUBLIC_HOST>:8443`.
 
+### Demo data (spec 018)
+
+The Core seed already creates the stop timetable of every trip from `docs/seed/01`. To add the
+day-D scenarios of `docs/seed/02` and `docs/seed/04` and a passenger with one ticket of each type,
+run against the started stack (staff credentials and `JWT_SECRET` come from the env file):
+
+```sh
+python3 deploy/seed-demo.py --env-file deploy/.env                  # today
+python3 deploy/seed-demo.py --env-file deploy/.env --date 2026-12-09
+```
+
+Set `DEMO_PASSENGER_EMAIL` / `DEMO_PASSENGER_PASSWORD` to choose the passenger; otherwise a password
+is generated and printed. Running it again changes nothing that is already there.
+
 ## Run locally
 
 1. Start the Core using its usual command from `services/core`. Start Ticketing with the same `JWT_SECRET` and the address of the Core in `CORE_URL`.
