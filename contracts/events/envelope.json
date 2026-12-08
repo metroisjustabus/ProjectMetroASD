@@ -1,3 +1,29 @@
 {
-  "$comment": "Common envelope for every event: event_id (consumers drop duplicates by it, AGENTS.md section 4.4), event type, time in UTC and payload. Not defined yet."
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "envelope.json",
+  "title": "Event envelope",
+  "description": "Common wrapper for every event published to the metro.events exchange (spec 011). Delivery is at-least-once: consumers drop repeats by event_id (AM-15, AGENTS.md section 4.4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "schema_version", "occurred_at", "producer", "payload"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid", "description": "Unique id of this event; also the AMQP message_id." },
+    "event_type": {
+      "type": "string",
+      "enum": ["TripDelayed", "TripCancelled", "TripDiverted", "DisruptionResolved", "TicketPurchased", "TicketExpired"],
+      "description": "Event name; also the routing key on metro.events."
+    },
+    "schema_version": { "type": "integer", "const": 1, "description": "Version of the envelope and payload schemas." },
+    "occurred_at": { "type": "string", "format": "date-time", "description": "When the change happened, UTC ISO-8601 (MI-09)." },
+    "producer": { "type": "string", "enum": ["core", "ticketing"], "description": "Service that published the event." },
+    "payload": { "type": "object", "description": "Event data; its schema depends on event_type." }
+  },
+  "allOf": [
+    { "if": { "properties": { "event_type": { "const": "TripDelayed" } } }, "then": { "properties": { "producer": { "const": "core" }, "payload": { "$ref": "TripDelayed.json" } } } },
+    { "if": { "properties": { "event_type": { "const": "TripCancelled" } } }, "then": { "properties": { "producer": { "const": "core" }, "payload": { "$ref": "TripCancelled.json" } } } },
+    { "if": { "properties": { "event_type": { "const": "TripDiverted" } } }, "then": { "properties": { "producer": { "const": "core" }, "payload": { "$ref": "TripDiverted.json" } } } },
+    { "if": { "properties": { "event_type": { "const": "DisruptionResolved" } } }, "then": { "properties": { "producer": { "const": "core" }, "payload": { "$ref": "DisruptionResolved.json" } } } },
+    { "if": { "properties": { "event_type": { "const": "TicketPurchased" } } }, "then": { "properties": { "producer": { "const": "ticketing" }, "payload": { "$ref": "TicketPurchased.json" } } } },
+    { "if": { "properties": { "event_type": { "const": "TicketExpired" } } }, "then": { "properties": { "producer": { "const": "ticketing" }, "payload": { "$ref": "TicketExpired.json" } } } }
+  ]
 }

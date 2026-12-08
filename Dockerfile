@@ -1,8 +1,9 @@
 # ---- Stage 1: build the React frontend ----
 FROM node:20-alpine AS frontend
 WORKDIR /frontend
-COPY web/package.json ./package.json
-RUN npm install
+# CI-05 (spec 010): install exactly the versions locked in package-lock.json.
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
 COPY web/ ./ 
 RUN npm run build
 

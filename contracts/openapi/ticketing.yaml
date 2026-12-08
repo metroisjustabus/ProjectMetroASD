@@ -173,7 +173,7 @@ paths:
       parameters:
         - { name: trip_instance_id, in: query, required: true, description: 1 to 100 comma-separated ids, schema: { type: string } }
       responses:
-        "200": { description: One entry per id, in the order asked; unknown trips have zero occupancy and LOW, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Occupancy" } } } } }
+        "200": { description: "One entry per id in request order. Trips without an observation have zero occupancy, default capacity, LOW status and null updated_at.", content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Occupancy" } } } } }
         "400": { description: No ids or more than 100, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
   /api/occupancy/{trip_instance_id}:
     get:
@@ -181,7 +181,7 @@ paths:
       parameters:
         - { name: trip_instance_id, in: path, required: true, schema: { type: string } }
       responses:
-        "200": { description: Occupancy (zero and LOW for an unknown trip), content: { application/json: { schema: { $ref: "#/components/schemas/Occupancy" } } } }
+        "200": { description: "Occupancy. Trips without an observation have zero occupancy, default capacity, LOW status and null updated_at.", content: { application/json: { schema: { $ref: "#/components/schemas/Occupancy" } } } }
   /api/occupancy/{trip_instance_id}/adjustment:
     put:
       summary: Set the manual adjustment of a trip (STAFF, AM-06)

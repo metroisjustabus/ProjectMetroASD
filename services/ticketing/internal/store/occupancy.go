@@ -12,7 +12,7 @@ import (
 )
 
 // OccupancyConfig holds the defaults of spec 005 (env DEFAULT_MAX_CAPACITY,
-// OCCUPANCY_MEDIUM_PCT, OCCUPANCY_FULL_PCT).
+// OCCUPANCY_MEDIUM_PCT / OCCUPANCY_MEDIUM_THRESHOLD, OCCUPANCY_FULL_PCT / OCCUPANCY_FULL_THRESHOLD).
 type OccupancyConfig struct {
 	DefaultMaxCapacity int
 	Thresholds         domain.Thresholds

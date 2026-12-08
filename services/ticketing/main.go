@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -44,25 +45,35 @@ func parseInterval(v string) (time.Duration, error) {
 	return d, err
 }
 
-// occupancyConfig reads DEFAULT_MAX_CAPACITY, OCCUPANCY_MEDIUM_PCT and OCCUPANCY_FULL_PCT
-// (spec 005; defaults 80, 50, 90 from AM-06/AM-07).
+func firstNonEmptyEnv(keys ...string) (string, string, bool) {
+	for _, key := range keys {
+		if raw := strings.TrimSpace(os.Getenv(key)); raw != "" {
+			return key, raw, true
+		}
+	}
+	return "", "", false
+}
+
+// occupancyConfig reads DEFAULT_MAX_CAPACITY and configurable medium/full thresholds
+// (OCCUPANCY_MEDIUM_THRESHOLD / OCCUPANCY_MEDIUM_PCT, OCCUPANCY_FULL_THRESHOLD / OCCUPANCY_FULL_PCT;
+// defaults 80, 50, 90 from AM-06/AM-07).
 func occupancyConfig() (store.OccupancyConfig, error) {
 	c := store.DefaultOccupancyConfig
 	for _, v := range []struct {
-		key string
-		dst *int
+		keys []string
+		dst  *int
 	}{
-		{"DEFAULT_MAX_CAPACITY", &c.DefaultMaxCapacity},
-		{"OCCUPANCY_MEDIUM_PCT", &c.Thresholds.MediumPct},
-		{"OCCUPANCY_FULL_PCT", &c.Thresholds.FullPct},
+		{[]string{"DEFAULT_MAX_CAPACITY"}, &c.DefaultMaxCapacity},
+		{[]string{"OCCUPANCY_MEDIUM_THRESHOLD", "OCCUPANCY_MEDIUM_PCT"}, &c.Thresholds.MediumPct},
+		{[]string{"OCCUPANCY_FULL_THRESHOLD", "OCCUPANCY_FULL_PCT"}, &c.Thresholds.FullPct},
 	} {
-		raw := os.Getenv(v.key)
-		if raw == "" {
+		key, raw, ok := firstNonEmptyEnv(v.keys...)
+		if !ok {
 			continue
 		}
 		n, err := strconv.Atoi(raw)
 		if err != nil {
-			return c, fmt.Errorf("%s: %w", v.key, err)
+			return c, fmt.Errorf("%s: %w", key, err)
 		}
 		*v.dst = n
 	}
