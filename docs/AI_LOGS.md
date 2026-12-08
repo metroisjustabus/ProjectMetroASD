@@ -79,6 +79,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 | [LOG-047](#log-047) | 2026-12-08 | JLDuni | Implementação / Frontend | Tarefa 18, T4 — ocupação da viagem (FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
 
+| [LOG-048](#log-048) | 2026-12-08 | JLDuni | Verificação / Frontend | Tarefa 18, T5 — resiliência e apresentação (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md) |
+
 ---
 
 ## Registos detalhados
@@ -713,3 +715,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Painel Staff com leitura partilhada pelo cliente Ticketing, atualização a cada cinco segundos e distinção entre zero observado e ausência de observação. Passaram 62 testes WebApp (com a opção de armazenamento para Node 26), lint e build. Os sete casos novos usaram respostas simuladas.
 - **Evidência:** [Verificação T4](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t4-verification-fr15-s18-0406), [prompt log, entrada 9](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).
+
+### LOG-048
+
+- **Data:** 2026-12-08
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Frontend
+- **Tarefa / Módulo:** Tarefa 18, T5 — resiliência e apresentação (FR14, FR15, S18-05/07/08)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar apenas T5 e verificar respostas fora de ordem, falhas isoladas, recuperação, acesso e apresentação da interface Staff.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Cinco testes novos passaram. Total de 67 testes WebApp, lint e build verdes. Chromium verificou teclado, texto inglês, hora de Lisboa e ausência de deslocamento horizontal a 1280, 375 e 320 px. O guião de browser precisou de activar o domínio Page e distinguir a largura da janela da área útil com scrollbar. Os testes usaram respostas simuladas.
+- **Evidência:** [Verificação T5](../.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md#t5-verification-fr14-fr15-s18-050708), [prompt log, entrada 10](../.ai/sdd/specs/m3-staff-inspection-occupancy/prompt-log.md).

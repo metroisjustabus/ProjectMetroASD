@@ -32,7 +32,9 @@ function setup(occupancy, history = []) {
     if (url.startsWith(occupancyPath)) {
       return occupancy(decodeURIComponent(url.slice(occupancyPath.length)), options);
     }
-    if (url.includes("/api/validations?")) return response(history);
+    if (url.includes("/api/validations?")) {
+      return typeof history === "function" ? history(url, options) : response(history);
+    }
     return response({ message: "Ready", status: "ok" });
   }));
   window.history.replaceState(null, "", "/#/staff/inspection");
@@ -148,3 +150,103 @@ it.each(["navigation", "access loss"])("aborts pending occupancy and stops refre
   expect(occupancy).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole("region", { name: "Trip occupancy" })).toBeNull();
 });
+
+function historyRecord(tripId) {
+  return {
+    id: `validation-${tripId}`,
+    ticket_id: `ticket-${tripId}`,
+    trip_instance_id: tripId,
+    validation_timestamp: stopTime,
+    status: "ACCEPTED",
+  };
+}
+
+it("keeps history and occupancy for trip B when both trip A responses arrive late", async () => {
+  let finishOccupancy;
+  let finishHistory;
+  setup(
+    (id) => id === trip
+      ? new Promise((resolve) => { finishOccupancy = resolve; })
+      : reading(id, 8),
+    (url) => new URLSearchParams(url.split("?")[1]).get("trip_instance_id") === trip
+      ? new Promise((resolve) => { finishHistory = resolve; })
+      : response([historyRecord("trip-b")]),
+  );
+  selectTripMode();
+  await search("Trip instance ID", trip);
+  await search("Trip instance ID", "trip-b");
+  await act(async () => {
+    finishHistory(response([historyRecord(trip)]));
+    finishOccupancy(reading(trip, 12));
+  });
+
+  const history = within(screen.getByRole("region", { name: "Validation history" }));
+  expect(history.getByText("ticket-trip-b")).toBeVisible();
+  expect(history.queryByText(`ticket-${trip}`)).toBeNull();
+  expect(panel().getByText("8 / 80 passengers")).toBeVisible();
+  expect(panel().queryByText("12 / 80 passengers")).toBeNull();
+});
+
+it("retains history and the last occupancy observation after a timeout, then recovers on retry", async () => {
+  const occupancy = vi.fn()
+    .mockImplementationOnce(() => reading(trip, 6))
+    .mockImplementationOnce((_id, { signal }) => new Promise((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    }))
+    .mockImplementationOnce(() => reading(trip, 9));
+  setup(occupancy, [historyRecord(trip)]);
+  selectTripMode();
+  await search("Trip instance ID", trip);
+  await act(() => vi.advanceTimersByTimeAsync(5000 + 2000));
+
+  expect(occupancy.mock.calls[1][1].signal.aborted).toBe(true);
+  expect(panel().getByRole("alert")).toHaveTextContent("Showing the last available observation");
+  expect(panel().getByText("6 / 80 passengers")).toBeVisible();
+  expect(screen.getByRole("region", { name: "Validation history" })).toBeVisible();
+
+  await act(async () => fireEvent.click(panel().getByRole("button", { name: "Retry occupancy" })));
+  expect(panel().getByText("9 / 80 passengers")).toBeVisible();
+  expect(panel().queryByRole("alert")).toBeNull();
+  expect(fetch.mock.calls.filter(([url]) => url.includes("/api/validations?"))).toHaveLength(1);
+});
+
+it("keeps valid occupancy during a history 503 and recovers when history is retried", async () => {
+  const history = vi.fn().mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(response([historyRecord(trip)]));
+  const occupancy = vi.fn(() => reading(trip, 7));
+  setup(occupancy, history);
+  selectTripMode();
+  await search("Trip instance ID", trip);
+  expect(screen.getByRole("alert")).toHaveTextContent("Could not load validation history");
+  expect(panel().getByText("7 / 80 passengers")).toBeVisible();
+
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Search" })));
+  expect(screen.getByRole("region", { name: "Validation history" })).toBeVisible();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(panel().getByText("7 / 80 passengers")).toBeVisible();
+  expect(occupancy).toHaveBeenCalledTimes(1);
+});
+
+it.each([[401, "Sign in"], [403, "Access denied"]])(
+  "clears both panels and aborts occupancy on history %i",
+  async (status, message) => {
+    const history = vi.fn().mockResolvedValueOnce(response([historyRecord(trip)]))
+      .mockResolvedValueOnce(new Response(null, { status }));
+    const occupancy = vi.fn().mockImplementationOnce(() => reading(trip, 7))
+      .mockImplementationOnce(() => new Promise(() => {}));
+    setup(occupancy, history);
+    selectTripMode();
+    await search("Trip instance ID", trip);
+    expect(screen.getByRole("region", { name: "Validation history" })).toBeVisible();
+    expect(panel().getByText("7 / 80 passengers")).toBeVisible();
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Search" })));
+    expect(screen.getByRole("alert")).toHaveTextContent(message);
+    expect(screen.queryByRole("region", { name: "Trip occupancy" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Validation history" })).toBeNull();
+    expect(occupancy.mock.calls[1][1].signal.aborted).toBe(true);
+    await act(() => vi.advanceTimersByTimeAsync(10000));
+    expect(occupancy).toHaveBeenCalledTimes(2);
+  },
+);
