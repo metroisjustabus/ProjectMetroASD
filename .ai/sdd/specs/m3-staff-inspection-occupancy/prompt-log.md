@@ -149,3 +149,14 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 ~~~~
 
 - **Outcome:** Verified stale responses, panel failure isolation, timeout and 503 recovery, and 401/403 cleanup with five added route tests. Chromium verified keyboard search and clear, English labels, Lisbon timestamps and no horizontal overflow at 1280, 375 and 320 px. These checks used mocked Ticketing responses. All 67 WebApp tests, lint and build passed. Marked T5 complete and added LOG-048. Stopped before T6 without a commit.
+
+## Entry 11 — 2026-12-08T17:42:57Z
+
+- **Task / Phase:** T6 · `implementation:done`
+- **Prompt:**
+
+~~~~text
+[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md)Complete only T6 in .ai/sdd/specs/m3-staff-inspection-occupancy/tasks.md. Follow the approved spec and AGENTS.md. Run the checks required for T6, mark it complete when they pass, update docs/AI_LOGS.md, and append this exact prompt and its outcome to the feature’s prompt-log.md. Report what changed and which checks passed. Stop after T6. Do not commit but write commit message in chat.
+~~~~
+
+- **Outcome:** Passed all 67 WebApp tests, lint and build. Verified Staff navigation and direct access, live accepted history and occupancy, passenger history refusal, and passenger tracking fallback after stopping Ticketing. Confirmed issue #25, recorded the live and mocked evidence, marked T6 complete, advanced `.status` to `implementation:done` and added LOG-049. Stopped after T6 without committing.
