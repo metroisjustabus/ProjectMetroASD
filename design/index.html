@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -127,24 +127,24 @@ footer b{color:#fff;display:block;margin-bottom:10px}footer a{display:block;text
 </head>
 <body>
 <header><div class="wrap nav">
-<a class="logo" href="#inicio" aria-label="MetroIsJustABus, início">
+<a class="logo" href="#inicio" aria-label="MetroIsJustABus, home">
 <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="12" fill="#FAC85A"/><path d="M11 33V14.5c0-1 1.2-1.5 1.9-.8L23 23.8l10.1-10.1c.7-.7 1.9-.2 1.9.8V33" fill="none" stroke="#191428" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="33" r="3.4" fill="#191428"/><circle cx="35" cy="33" r="3.4" fill="#191428"/><circle cx="23" cy="23.8" r="3.4" fill="#FAC85A" stroke="#191428" stroke-width="2.4"/></svg>
 <span class="wm">metro is<span>just a bus</span></span></a>
-<nav class="links" id="links" aria-label="Principal"><a class="on" href="#inicio">Viajar</a><a href="#linhas">Linhas</a><a href="#rede">Mapa</a><a href="#tempo-real">Tempo real</a><a href="#bilhetes">Bilhetes</a></nav>
-<div class="acct"><a class="btn o" href="#conta">Entrar</a><a class="btn y" href="#bilhetes">Comprar bilhete</a></div>
+<nav class="links" id="links" aria-label="Main"><a class="on" href="#inicio">Travel</a><a href="#linhas">Lines</a><a href="#rede">Map</a><a href="#tempo-real">Live</a><a href="#bilhetes">Tickets</a></nav>
+<div class="acct"><a class="btn o" href="#conta">Sign in</a><a class="btn y" href="#bilhetes">Buy ticket</a></div>
 <button class="btn burger" id="burger" aria-expanded="false" aria-controls="links">Menu</button>
 </div></header>
 
 <section class="hero" id="inicio"><div class="wrap">
 <div>
-<h1>Coimbra até à Lousã, <em>sem semáforos</em> pelo meio.</h1>
-<p class="l">Autocarros elétricos em canal próprio, 32 paragens até Serpins e partidas ao minuto.</p>
-<div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn k" href="#linhas">Ver as linhas</a><a class="btn o" href="#rede">Mapa da rede</a></div>
+<h1>Coimbra to Lousã, <em>no traffic lights</em> in between.</h1>
+<p class="l">Electric buses on their own busway, 32 stops to Serpins and departures to the minute.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn k" href="#linhas">See the lines</a><a class="btn o" href="#rede">Network map</a></div>
 </div>
-<form class="plan" id="plan" aria-label="Planear viagem">
-<h3>Para onde vai hoje?</h3>
-<div class="r"><label for="from">De<select id="from"></select></label><button type="button" class="swap" id="swap" aria-label="Trocar origem e destino">⇅</button><label for="to">Para<select id="to"></select></label></div>
-<div class="r2"><label for="when">Sair às<input id="when" type="time" value="08:00"></label><button class="btn y" type="submit" style="min-height:52px;justify-content:center">Procurar</button></div>
+<form class="plan" id="plan" aria-label="Plan a journey">
+<h3>Where are you going today?</h3>
+<div class="r"><label for="from">From<select id="from"></select></label><button type="button" class="swap" id="swap" aria-label="Swap origin and destination">⇅</button><label for="to">To<select id="to"></select></label></div>
+<div class="r2"><label for="when">Leave at<input id="when" type="time" value="08:00"></label><button class="btn y" type="submit" style="min-height:52px;justify-content:center">Search</button></div>
 <div class="opts" id="opts" aria-live="polite"></div>
 </form>
 <div class="scene" aria-hidden="true"><svg viewBox="0 0 1400 300" preserveAspectRatio="xMidYMax slice">
@@ -179,36 +179,36 @@ footer b{color:#fff;display:block;margin-bottom:10px}footer a{display:block;text
 </svg></div>
 </div></section>
 
-<section class="ribbon" aria-label="Estado das linhas"><div class="wrap" id="ribbon"></div></section>
+<section class="ribbon" aria-label="Line status"><div class="wrap" id="ribbon"></div></section>
 
 <section class="band" id="linhas"><div class="wrap">
-<div class="sec-h"><h2>As linhas, paragem a paragem</h2><p>O diagrama que vai por cima das portas, com todas as paragens, correspondências e zonas tarifárias.</p></div>
+<div class="sec-h"><h2>The lines, stop by stop</h2><p>The diagram above the bus doors, with every stop, interchange and fare zone.</p></div>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div class="diag" id="diag"></div>
 </div></section>
 
 <section class="band" id="rede" style="padding-top:0"><div class="wrap">
-<div class="sec-h"><h2>Mapa da rede</h2><p>A Azul e a Vermelha partilham o canal de Aeminium a Serpins. A Verde liga a estação de Coimbra-B à República pela Baixa.</p></div>
-<div class="mapbox"><svg id="map" viewBox="0 0 1180 560" role="img" aria-label="Mapa esquemático das linhas L1, L2, L3 e L4"></svg></div>
+<div class="sec-h"><h2>Network map</h2><p>The Blue and Red lines share the busway from Aeminium to Serpins. The Green line links Coimbra-B station to República through the Baixa.</p></div>
+<div class="mapbox"><svg id="map" viewBox="0 0 1180 560" role="img" aria-label="Schematic map of lines L1, L2, L3 and L4"></svg></div>
 </div></section>
 
 <section class="band boardband" id="tempo-real"><div class="wrap">
-<div class="sec-h"><h2>Partidas em tempo real</h2><label class="stopsel" for="stop">Paragem<select id="stop"></select></label></div>
-<div class="pole"><div class="flag" id="flag"></div><div class="led" aria-live="polite"><div class="lh"><span>Linha</span><span>Destino</span><span>Lotação</span><span style="text-align:right">Parte em</span></div><div id="deps"></div></div></div>
-<p class="demo">Horas calculadas a partir dos horários de dia útil do seed. Atrasos e lotação são exemplos.</p>
+<div class="sec-h"><h2>Live departures</h2><label class="stopsel" for="stop">Stop<select id="stop"></select></label></div>
+<div class="pole"><div class="flag" id="flag"></div><div class="led" aria-live="polite"><div class="lh"><span>Line</span><span>Destination</span><span>Occupancy</span><span style="text-align:right">Departs in</span></div><div id="deps"></div></div></div>
+<p class="demo">Times are calculated from the weekday timetables in the seed. Delays and occupancy are examples.</p>
 </div></section>
 
 <section class="band" id="bilhetes"><div class="wrap">
-<div class="sec-h"><h2>Bilhetes</h2><p>Compre no telemóvel e valide à entrada. Se a rede falhar a meio da compra, pode repetir: não paga duas vezes.</p></div>
+<div class="sec-h"><h2>Tickets</h2><p>Buy on your phone and validate when you board. If the connection drops mid-purchase, just try again: you will not pay twice.</p></div>
 <div class="tix" id="tix"></div>
 </div></section>
 
 <footer><div class="wrap">
-<div><a class="logo" href="#inicio" style="margin-bottom:14px"><span class="wm">metro is<span>just a bus</span></span></a>Projeto académico de uma plataforma de transporte inspirada na rede de Coimbra, Miranda do Corvo e Lousã.</div>
-<div><b>Viajar</b><a href="#linhas">Linhas</a><a href="#rede">Mapa</a><a href="#tempo-real">Tempo real</a></div>
-<div><b>Bilhetes</b><a href="#bilhetes">Tarifário</a><a href="#conta">Os meus bilhetes</a><a href="#conta">Avisos</a></div>
-<div><b>Staff</b><a href="#conta">Back-office</a><a href="#conta">Validações</a><a href="#conta">Ocupação</a></div>
-</div><div class="fbar"><div class="wrap">Proposta de design da web app · ilustrações originais, sem marcas de terceiros</div></div></footer>
+<div><a class="logo" href="#inicio" style="margin-bottom:14px"><span class="wm">metro is<span>just a bus</span></span></a>Academic project: a public-transport platform inspired by the Coimbra, Miranda do Corvo and Lousã network.</div>
+<div><b>Travel</b><a href="#linhas">Lines</a><a href="#rede">Map</a><a href="#tempo-real">Live</a></div>
+<div><b>Tickets</b><a href="#bilhetes">Fares</a><a href="#conta">My tickets</a><a href="#conta">Alerts</a></div>
+<div><b>Staff</b><a href="#conta">Back-office</a><a href="#conta">Validations</a><a href="#conta">Occupancy</a></div>
+</div><div class="fbar"><div class="wrap">Web app design proposal · original illustrations, no third-party brands</div></div></footer>
 
 <script>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -217,15 +217,15 @@ const CORE=['Aeminium','Portagem','Parque','Colégios','Arregaça','Norton de Ma
 const CORE_M=[8,10,12,14,16,18,20,22,24,26,28,30,32,35,38,41,44,47,50,53,56,59,62,65,68,71,74,77];
 const Z=s=>{const i=CORE.indexOf(s);return i>=15&&i<=20?'Z2':i>=21?'Z3':'Z1'};
 const LINES={
-L1:{n:'Linha Azul',s:['Coimbra-B','Casa do Sal','Açude','Arnado',...CORE],m:[0,2,4,6,...CORE_M],f:30,first:'06:30',last:'22:30'},
-L2:{n:'Linha Vermelha',s:['República','Mercado','Câmara','Loja do Cidadão',...CORE],m:[0,2,4,6,...CORE_M],f:30,first:'07:00',last:'21:00'},
-L3:{n:'Linha Verde',s:['Coimbra-B','Casa do Sal','Açude','Arnado','Aeminium','Loja do Cidadão','Câmara','Mercado','República'],m:[0,2,4,6,8,10,12,14,16],f:15,first:'07:00',last:'20:45'},
-L4:{n:'Linha do Hospital',s:['República','Sereia','Celas','Polo Ciências da Saúde','Hospitais (HUC)','Pediátrico'],m:[0,2,4,6,8,10],soon:1}};
+L1:{n:'Blue Line',s:['Coimbra-B','Casa do Sal','Açude','Arnado',...CORE],m:[0,2,4,6,...CORE_M],f:30,first:'06:30',last:'22:30'},
+L2:{n:'Red Line',s:['República','Mercado','Câmara','Loja do Cidadão',...CORE],m:[0,2,4,6,...CORE_M],f:30,first:'07:00',last:'21:00'},
+L3:{n:'Green Line',s:['Coimbra-B','Casa do Sal','Açude','Arnado','Aeminium','Loja do Cidadão','Câmara','Mercado','República'],m:[0,2,4,6,8,10,12,14,16],f:15,first:'07:00',last:'20:45'},
+L4:{n:'Hospital Line',s:['República','Sereia','Celas','Polo Ciências da Saúde','Hospitais (HUC)','Pediátrico'],m:[0,2,4,6,8,10],soon:1}};
 const at=s=>Object.keys(LINES).filter(k=>LINES[k].s.includes(s));
 const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b},hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const bul=(c,cls='')=>`<span class="bul ${c} ${cls}">${c}</span>`;
 /* ribbon */
-const st={L1:['A circular','Intervalos de 30 min','ok'],L2:['Atrasos ligeiros','Até 4 min na Portagem','warn'],L3:['A circular','Intervalos de 15 min','ok'],L4:['Em construção','Abertura prevista 2027','muted']};
+const st={L1:['Running','Every 30 min','ok'],L2:['Minor delays','Up to 4 min at Portagem','warn'],L3:['Running','Every 15 min','ok'],L4:['Under construction','Opening 2027','muted']};
 document.getElementById('ribbon').innerHTML=Object.keys(LINES).map(k=>`<div class="rs">${bul(k)}<div><b style="color:${st[k][2]==='muted'?'#B7B2C7':'var(--'+st[k][2]+')'}">${esc(st[k][0])}</b><small>${esc(LINES[k].n)} · ${esc(st[k][1])}</small></div></div>`).join('');
 /* planner */
 const all=[...new Set(Object.keys(LINES).filter(k=>!LINES[k].soon).flatMap(k=>LINES[k].s))].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -233,15 +233,15 @@ const fs=document.getElementById('from'),ts=document.getElementById('to');
 fs.innerHTML=ts.innerHTML=all.map(s=>`<option>${esc(s)}</option>`).join('');fs.value='Coimbra-B';ts.value='Lousã - Estação';
 const trips=(a,b,t0)=>{const out=[];for(const k of['L1','L2','L3']){const L=LINES[k],i=L.s.indexOf(a),j=L.s.indexOf(b);if(i<0||j<0)continue;const fw=i<j,tot=L.m[L.m.length-1],off=fw?L.m[i]:tot-L.m[i],dur=Math.abs(L.m[j]-L.m[i]);
 let d=toMin(L.first)+off;while(d<t0)d+=L.f;if(d-off<=toMin(L.last))out.push({k,d,dur,dir:fw?L.s[L.s.length-1]:L.s[0]})}return out.sort((x,y)=>x.d-y.d)};
-const plan=e=>{e&&e.preventDefault();const o=document.getElementById('opts'),a=fs.value,b=ts.value;if(a===b){o.innerHTML='<div class="opt"><span></span><span>Escolha duas paragens diferentes.</span><span></span></div>';return}
+const plan=e=>{e&&e.preventDefault();const o=document.getElementById('opts'),a=fs.value,b=ts.value;if(a===b){o.innerHTML='<div class="opt"><span></span><span>Choose two different stops.</span><span></span></div>';return}
 let r=trips(a,b,toMin(document.getElementById('when').value||'08:00'));let via='';
-if(!r.length){const x=trips(a,'Aeminium',toMin(document.getElementById('when').value||'08:00'))[0];if(x){const y=trips('Aeminium',b,x.d+x.dur+2)[0];if(y){r=[{k:x.k,d:x.d,dur:y.d+y.dur-x.d,dir:x.dir,k2:y.k}];via=' · mudança em Aeminium'}}}
-o.innerHTML=r.length?r.slice(0,2).map(t=>`<div class="opt"><span style="display:flex;gap:4px">${bul(t.k,'s')}${t.k2?bul(t.k2,'s'):''}</span><div><span class="t num">${hm(t.d)} → ${hm(t.d+t.dur)}</span><small>Direção ${esc(t.dir)}${via}</small></div><b class="num">${t.dur} min</b></div>`).join(''):'<div class="opt"><span></span><span>Sem viagens a esta hora.</span><span></span></div>'};
+if(!r.length){const x=trips(a,'Aeminium',toMin(document.getElementById('when').value||'08:00'))[0];if(x){const y=trips('Aeminium',b,x.d+x.dur+2)[0];if(y){r=[{k:x.k,d:x.d,dur:y.d+y.dur-x.d,dir:x.dir,k2:y.k}];via=' · change at Aeminium'}}}
+o.innerHTML=r.length?r.slice(0,2).map(t=>`<div class="opt"><span style="display:flex;gap:4px">${bul(t.k,'s')}${t.k2?bul(t.k2,'s'):''}</span><div><span class="t num">${hm(t.d)} → ${hm(t.d+t.dur)}</span><small>Towards ${esc(t.dir)}${via}</small></div><b class="num">${t.dur} min</b></div>`).join(''):'<div class="opt"><span></span><span>No trips at this time.</span><span></span></div>'};
 document.getElementById('plan').addEventListener('submit',plan);document.getElementById('swap').addEventListener('click',()=>{const v=fs.value;fs.value=ts.value;ts.value=v;plan()});plan();
 /* line diagram */
 const tabs=document.getElementById('tabs'),diag=document.getElementById('diag');let cur='L1';
 const drawDiag=()=>{const L=LINES[cur],c=COL[cur],n=L.s.length,gap=n>20?46:82,pad=60,W=pad*2+gap*(n-1),H=300,y=200;
-let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama da ${esc(L.n)}">`;
+let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagram of the ${esc(L.n)}">`;
 let zs=null,zx=0;const zones=[];L.s.forEach((s,i)=>{const z=cur==='L4'?'Z1':Z(s),x=pad+i*gap;if(z!==zs){if(zs)zones.push([zs,zx,x-gap/2]);zs=z;zx=i?x-gap/2:pad-30}});zones.push([zs,zx,pad+(n-1)*gap+30]);
 zones.forEach(([z,a,b],i)=>{svg+=`<rect x="${a}" y="${y+34}" width="${b-a}" height="26" rx="6" fill="${i%2?'var(--bg)':'transparent'}" stroke="var(--rule)"/><text x="${a+10}" y="${y+52}" font-family="Parkinsans" font-weight="600" font-size="13" fill="var(--muted)">Zona ${z.slice(1)}</text>`});
 svg+=`<line x1="${pad}" y1="${y}" x2="${pad+(n-1)*gap}" y2="${y}" stroke="${c}" stroke-width="14" stroke-linecap="round"${L.soon?' stroke-dasharray="2 22" stroke-width="10"':''}/>`;
@@ -252,9 +252,9 @@ others.forEach((k,j)=>{svg+=`<circle cx="${x}" cy="${y+80+j*24}" r="10" fill="${
 svg+=`<text x="${x}" y="${y+28}" text-anchor="middle" font-family="Parkinsans" font-weight="700" font-size="11" fill="var(--muted)">${L.m[i]}′</text>`});
 svg+='</svg>';
 diag.innerHTML=`<div class="dh">${bul(cur)}<div><h3>${esc(L.n)}</h3><div style="color:var(--muted);font-weight:700">${esc(L.s[0])} ⟷ ${esc(L.s[n-1])}</div></div>
-<div class="meta">${L.soon?'<span><b>Em construção</b>Abertura prevista 2027</span>':`<span><b class="num">${n}</b>paragens</span><span><b class="num">${L.m[n-1]} min</b>de ponta a ponta</span><span><b class="num">${L.f} min</b>entre autocarros</span><span><b class="num">${L.first}–${L.last}</b>dias úteis</span>`}</div></div>
-<div class="strip" tabindex="0" aria-label="Diagrama com deslocação horizontal">${svg}</div>
-<div class="dfoot"><span class="key"><svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="#fff" stroke="${c}" stroke-width="4"/></svg>Paragem</span><span class="key"><svg width="30" height="22"><rect x="3" y="3" width="24" height="16" rx="8" fill="#fff" stroke="#191428" stroke-width="3"/></svg>Correspondência</span><span class="key">3′ minutos desde o início da linha</span></div>`};
+<div class="meta">${L.soon?'<span><b>Under construction</b>Opening 2027</span>':`<span><b class="num">${n}</b>stops</span><span><b class="num">${L.m[n-1]} min</b>end to end</span><span><b class="num">${L.f} min</b>between buses</span><span><b class="num">${L.first}–${L.last}</b>weekdays</span>`}</div></div>
+<div class="strip" tabindex="0" aria-label="Diagram, scrolls horizontally">${svg}</div>
+<div class="dfoot"><span class="key"><svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="#fff" stroke="${c}" stroke-width="4"/></svg>Stop</span><span class="key"><svg width="30" height="22"><rect x="3" y="3" width="24" height="16" rx="8" fill="#fff" stroke="#191428" stroke-width="3"/></svg>Interchange</span><span class="key">3′ minutes from the start of the line</span></div>`};
 tabs.innerHTML=Object.keys(LINES).map(k=>`<button class="tab" role="tab" aria-selected="${k===cur}" data-k="${k}">${bul(k,'s')}${esc(LINES[k].n)}</button>`).join('');
 tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.k;tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));drawDiag()});drawDiag();
 /* network map: octilinear, parallel offsets on shared corridors */
@@ -268,7 +268,7 @@ const corKeys=corr.map((s,i)=>'c'+i);
 const L1k=['cb','cds','acu','arn','aem',...corKeys],L2k=['rep','mer','cam','lc','aem',...corKeys],L3k=['cb','cds','acu','arn','aem','lc','cam','mer','rep'];
 const poly=(pts,c,w,dash)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash?' stroke-dasharray="3 16"':''}/>`;
 let m=`<rect x="0" y="0" width="1180" height="560" fill="transparent"/>`;
-m+=`<path d="M60 330 C200 300 260 260 300 240 S360 160 380 120" fill="none" stroke="#9CC9E8" stroke-width="26" opacity=".35" stroke-linecap="round"/><text x="200" y="300" font-family="Parkinsans" font-style="italic" font-weight="700" font-size="14" fill="#5d93b8" transform="rotate(-24 200 300)">rio Mondego</text>`;
+m+=`<path d="M60 330 C200 300 260 260 300 240 S360 160 380 120" fill="none" stroke="#9CC9E8" stroke-width="26" opacity=".35" stroke-linecap="round"/><text x="200" y="300" font-family="Parkinsans" font-style="italic" font-weight="700" font-size="14" fill="#5d93b8" transform="rotate(-24 200 300)">Mondego river</text>`;
 m+=poly(l4,COL.L4,9,1);
 const split=(keys,a,b)=>keys.slice(keys.indexOf(a),keys.indexOf(b)+1);
 m+=poly(seq(split(L3k,'cb','aem'),6),COL.L3,10)+poly(seq(split(L1k,'cb','aem'),-6),COL.L1,10);
@@ -285,7 +285,7 @@ corr.forEach((s,i)=>{const[x,y]=P['c'+i],vert=i>=12,key=['Portagem','Portela','C
 if(term){m+=inter(x,y,34,22)+lab(x+26,y+6,s,'start',1);return}
 m+=inter(x,y,vert?34:22,vert?22:34);m+=vert?lab(x+26,y+4,s,'start',0):`<text transform="translate(${x+4} ${y-24}) rotate(-40)" font-family="Parkinsans" font-weight="${key?600:400}" font-size="12.5" fill="var(--ink)">${esc(s)}</text>`});
 l4.slice(1).forEach((p,i)=>{m+=`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#fff" stroke="${COL.L4}" stroke-width="4"/>`+lab(p[0],p[1]+26,LINES.L4.s[i+1],'middle')});
-m+=`<g transform="translate(560 330)"><text font-family="Parkinsans" font-weight="600" font-size="15" fill="var(--ink)">Legenda</text>${['L1','L2','L3','L4'].map((k,i)=>`<g transform="translate(0 ${26+i*26})"><line x1="0" y1="0" x2="40" y2="0" stroke="${COL[k]}" stroke-width="9" stroke-linecap="round"${k==='L4'?' stroke-dasharray="3 12"':''}/><text x="54" y="5" font-family="Parkinsans" font-weight="700" font-size="14" fill="var(--ink)">${k} ${esc(LINES[k].n)}${k==='L4'?' (futura)':''}</text></g>`).join('')}</g>`;
+m+=`<g transform="translate(560 330)"><text font-family="Parkinsans" font-weight="600" font-size="15" fill="var(--ink)">Key</text>${['L1','L2','L3','L4'].map((k,i)=>`<g transform="translate(0 ${26+i*26})"><line x1="0" y1="0" x2="40" y2="0" stroke="${COL[k]}" stroke-width="9" stroke-linecap="round"${k==='L4'?' stroke-dasharray="3 12"':''}/><text x="54" y="5" font-family="Parkinsans" font-weight="700" font-size="14" fill="var(--ink)">${k} ${esc(LINES[k].n)}${k==='L4'?' (future)':''}</text></g>`).join('')}</g>`;
 document.getElementById('map').innerHTML=m;
 /* live board */
 const ss=document.getElementById('stop');ss.innerHTML=all.map(s=>`<option>${esc(s)}</option>`).join('');ss.value='Aeminium';
@@ -296,14 +296,14 @@ document.getElementById('flag').innerHTML=`<span class="bus">BUS</span><span cla
 let rows=[];ls.forEach(k=>{const L=LINES[k],i=L.s.indexOf(s),tot=L.m[L.m.length-1];[[1,L.s[L.s.length-1],L.m[i]],[0,L.s[0],tot-L.m[i]]].forEach(([fw,dest,off])=>{if((fw&&i===L.s.length-1)||(!fw&&i===0))return;let d=toMin(L.first)+off;const end=toMin(L.last)+off;while(d<now)d+=L.f;for(let n=0;n<2&&d<=end;n++,d+=L.f)rows.push({k,dest,d,via:L.s[fw?Math.min(i+3,L.s.length-1):Math.max(i-3,0)]})})});
 rows.sort((a,b)=>a.d-b.d);rows=rows.slice(0,6);
 document.getElementById('deps').innerHTML=rows.length?rows.map(r=>{const h=hash(r.k+r.dest+r.d),late=h%5===0?3+h%4:0,canc=h%23===0,w=r.d+late-now,cap=20+h%60,lvl=cap>=72?'bad':cap>=40?'warn':'ok',segs=10,on=Math.round(cap/80*segs);
-return `<div class="dep">${bul(r.k)}<div class="to">${esc(r.dest)}<small>via ${esc(r.via)} · ${hm(r.d)}${late?` <span class="flagst" style="color:var(--warn)">+${late} min</span>`:''}${canc?' <span class="flagst" style="color:var(--bad)">Cancelada</span>':''}</small></div>
-<div class="cap">${canc?'':`${lvl==='ok'?'Lugares livres':lvl==='warn'?'Bastante cheio':'Cheio'}<span class="seg">${Array.from({length:segs},(_,i)=>`<i style="${i<on?'background:var(--'+lvl+')':''}"></i>`).join('')}</span>`}</div>
-<div class="w num">${canc?'—':w<=0?'agora':w+'<small> min</small>'}</div></div>`}).join(''):'<div class="dep"><span></span><div class="to">Sem mais partidas hoje<small>O serviço recomeça amanhã de manhã</small></div></div>'};
+return `<div class="dep">${bul(r.k)}<div class="to">${esc(r.dest)}<small>via ${esc(r.via)} · ${hm(r.d)}${late?` <span class="flagst" style="color:var(--warn)">+${late} min</span>`:''}${canc?' <span class="flagst" style="color:var(--bad)">Cancelled</span>':''}</small></div>
+<div class="cap">${canc?'':`${lvl==='ok'?'Seats free':lvl==='warn'?'Busy':'Full'}<span class="seg">${Array.from({length:segs},(_,i)=>`<i style="${i<on?'background:var(--'+lvl+')':''}"></i>`).join('')}</span>`}</div>
+<div class="w num">${canc?'—':w<=0?'now':w+'<small> min</small>'}</div></div>`}).join(''):'<div class="dep"><span></span><div class="to">No more departures today<small>Service resumes tomorrow morning</small></div></div>'};
 ss.addEventListener('change',drawBoard);drawBoard();const tmr=setInterval(drawBoard,30000);
 /* tickets */
-const eur=c=>new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'}).format(c/100);
-const tix=[['Bilhete Simples',150,['1 viagem','Válido 2 horas','Todas as zonas']],['Pack 10 Viagens',1000,['10 viagens','Válido 30 dias','Sai a 1,00 € por viagem'],1],['Passe Diário',500,['Viagens ilimitadas','Válido 24 horas','Ideal para visitar a Lousã']],['Passe Mensal',3000,['Viagens ilimitadas','Válido 30 dias','Para quem anda todos os dias']]];
-document.getElementById('tix').innerHTML=tix.map(t=>`<article class="tk${t[3]?' k':''}"><div class="top"><h3>${esc(t[0])}</h3><div class="p num">${esc(eur(t[1]))}</div></div><div class="bot"><ul>${t[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="btn ${t[3]?'y':'k'}" href="#conta" style="justify-content:center">Comprar</a></div></article>`).join('');
+const eur=c=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'}).format(c/100);
+const tix=[['Single Ticket',150,['1 journey','Valid for 2 hours','All zones']],['10-Journey Pack',1000,['10 journeys','Valid for 30 days','Works out at €1.00 per journey'],1],['Day Pass',500,['Unlimited journeys','Valid for 24 hours','Ideal for visiting Lousã']],['Monthly Pass',3000,['Unlimited journeys','Valid for 30 days','For everyday travellers']]];
+document.getElementById('tix').innerHTML=tix.map(t=>`<article class="tk${t[3]?' k':''}"><div class="top"><h3>${esc(t[0])}</h3><div class="p num">${esc(eur(t[1]))}</div></div><div class="bot"><ul>${t[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><a class="btn ${t[3]?'y':'k'}" href="#conta" style="justify-content:center">Buy</a></div></article>`).join('');
 /* nav */
 const bg=document.getElementById('burger'),lk=document.getElementById('links');bg.addEventListener('click',()=>{const o=lk.classList.toggle('open');bg.setAttribute('aria-expanded',o)});
 lk.addEventListener('click',e=>{if(e.target.tagName==='A'){lk.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a===e.target));lk.classList.remove('open');bg.setAttribute('aria-expanded','false')}});
