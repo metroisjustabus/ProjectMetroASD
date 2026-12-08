@@ -56,7 +56,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `3aa4f78`, PR #51, `5c36b3f` |
 | [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
 | [LOG-027](#log-027) | 2026-12-03 | João Canais | Implementação / Frontend | Tarefa 17: loja e carteira de bilhetes na web app (spec 006) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `ff5d905`, PR #53, `3e505a1` |
-
+| [LOG-028](#log-028) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
 ---
 
 ## Registos detalhados
@@ -428,3 +428,69 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Loja e carteira com compra idempotente na UI e estado "indisponível"; 19 testes Vitest verdes (Node 25 e Node 20), lint e build OK; compra real pelo proxy com a mesma chave → 201 e 200. Erro do agente: `beforeEach` que devolvia o mock fazia falhar 2 testes (diagnóstico demorado). Faltam capturas de ecrã (T7), por isso fica em `implementation:in-progress`.
 - **Evidência:** commit `ff5d905`; PR #53; `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`
 - **Revisão do PR #53 (2026-12-05):** 3 pedidos de alteração do Rafasta236 corrigidos: chave da compra pendente mantida em `sessionStorage` ao sair e voltar à loja; resposta não JSON mostra «Bilhetes temporariamente indisponíveis»; timeout cobre a leitura do corpo. 4 testes novos (falham com o código anterior); 24 verdes em Node 20; lint limpo. Evidência: commit `3e505a1`; `convo_log_files/2026-12-05/LOG-027-review-fixes.md`.
+
+
+### LOG-028
+
+- **Data:** 2026-12-08
+- **Membro:** Rodrigo Rodrigues
+- **Fase SDLC:** Implementação / Infra
+- **Tarefa / Módulo:** Tarefa 5 — Dockerfiles independentes por serviço (spec 009, Issue #5)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: spec 009 aprovada (`tasks:approved`), `AGENTS.md`,
+  `docs/architecture.md`, `.ai/steering/tech-stack.md`, código atual de
+  `services/core/main.go`, `services/ticketing/main.go`, `services/notification/main.go`
+  (stub de 4 linhas), `web/package.json`, `web/nginx.conf` (placeholder). Resumo: preencher
+  os quatro Dockerfiles já versionados mas vazios, escrever `web/nginx.conf`, adicionar
+  `.dockerignore`s e validar localmente. Sessão completa em
+  `convo_log_files/2026-12-08/LOG-028-independent-dockerfiles.md`.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:**
+  - **Escritos:** `services/core/Dockerfile`, `services/ticketing/Dockerfile`,
+    `services/notification/Dockerfile` (build deferido, D4 — `main.go` é stub de 4 linhas
+    sem `func main`), `web/Dockerfile`, `web/nginx.conf` (substituído o placeholder),
+    `.dockerignore` em `services/core/`, `services/ticketing/`, `services/notification/`,
+    `web/`. Spec 009 ajustada durante a implementação (portas `5000`/`5001` do código em vez
+    de `8080` do draft inicial; Ticketing passa a ser construído, Notification continua
+    deferido; `web/nginx.conf` deixa de ser cópia para `conf.d/default.conf` e passa a ser
+    config principal em `/etc/nginx/nginx.conf`).
+  - **Correções durante a validação:**
+    - Draft inicial da spec usava `8080`; `services/core/main.go` usa `PORT` com default
+      `5000` e `services/ticketing/main.go` usa `PORT` com default `5001`. Spec atualizada
+      antes da implementação (D5).
+    - `web/nginx.conf` na primeira versão colocou `pid /run/nginx.pid` em
+      `conf.d/default.conf` → `[emerg] "pid" directive is not allowed here`. Corrigido:
+      ficheiro reescrito como config principal, `pid /tmp/nginx.pid`, `listen 8080`.
+    - `USER nginx` + `listen 80` = `bind() ... (13: Permission denied)` — antecipado e
+      evitado mudando a porta interna para `8080`.
+    - `metro-web` `docker history | grep KEY` deu **falso positivo**: as entradas
+      correspondem ao `nginx_signing.rsa.pub` (chave pública) e a `--build-deps` do próprio
+      build script do `nginx:alpine`, não a segredos nossos. Confirmado com
+      `docker run --rm metro-web sh -c 'env | grep ...'` → `no env secrets (expected)` e
+      `docker history | grep -v 'nginx_signing\|KEY_SHA512\|\.build-deps'` → `no matches
+      in our layers (expected)`. O comando T5b em `tasks.md` foi ajustado para incluir o
+      filtro das camadas da imagem base do nginx.
+  - **Validação local (2026-12-08):**
+    - **T1 Core:** `docker build` OK; `docker run -p 5000:5000`; `curl /health` →
+      `{"status":"ok"}` (NFR7); `curl /api/hello` → `{"message":"Hello from MetroIsJustABus
+      backend"}`.
+    - **T2 Web:** `docker build` OK; `docker run -p 8081:8080`; `curl /` → `<!doctype html>`;
+      `curl /healthz` → `ok`.
+    - **T3 Ticketing:** `docker build` OK; `docker run -p 5001:5001`; logs JSON de arranque
+      (2 warns esperados: `JWT_SECRET`, `CORE_URL`); `curl /health` → `{"status":"ok"}`.
+    - **T4 Notification:** escrito, build deferido (D4, `main.go` sem `func main`).
+    - **T5a Reproducibilidade:** criado `web/.env.local` untracked; rebuild →
+      todos os passos em `CACHED`; `grep VITE_FAKE /usr/share/nginx/html` →
+      `not in image (expected)`. Prova positiva de que o build não depende de ficheiros
+      não versionados (DS-05).
+    - **T5b Sem segredos:** `metro-core` e `metro-ticketing` sem matches; `metro-web`
+      com falso positivo nas camadas base do nginx (ver acima), sem matches nas camadas
+      nossas. `docker run env` sem segredos.
+    - **T5c Tamanhos:** `metro-core` 26.2 MB, `metro-ticketing` 33.1 MB,
+      `metro-web` 79.6 MB — dentro do esperado.
+  - **Não feito por desenho (D2/D3):** root `Dockerfile` inalterado;
+    `.github/workflows/*` inalterados; job CI para estas imagens é issue separada;
+    `deploy/.env.example` não tocado (Task 5 não introduz env vars).
+- **Evidência:** commit pendente; PR pendente; output local de build/curl em
+  `convo_log_files/2026-12-08/LOG-028-independent-dockerfiles.md`; **sem CI** (D3).
