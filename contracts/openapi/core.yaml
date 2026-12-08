@@ -233,6 +233,11 @@ paths:
           required: true
           description: Service date in Europe/Lisbon, in YYYY-MM-DD format
           schema: { type: string, format: date }
+        - name: destination_stop_id
+          in: query
+          required: false
+          description: Limit departures to a later served stop on the same dated trip.
+          schema: { type: string, minLength: 1 }
       responses:
         "200":
           description: Timetable, with an empty schedules array when no data exists for the selected date
@@ -708,9 +713,10 @@ components:
           items: { $ref: '#/components/schemas/PlannedStopPassage' }
     PlannedStopPassage:
       type: object
-      required: [id, line_id, line_code, direction, scheduled_arrival, scheduled_departure]
+      required: [id, trip_instance_id, line_id, line_code, direction, scheduled_arrival, scheduled_departure]
       properties:
         id: { type: string, description: Stop occurrence identifier }
+        trip_instance_id: { type: string, description: Dated trip identifier for live tracking }
         line_id: { type: string }
         line_code: { type: string }
         direction: { type: string, enum: [OUTBOUND, INBOUND] }

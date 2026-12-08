@@ -8,6 +8,7 @@ import (
 
 type PlannedPassage struct {
 	ID                 string `json:"id"`
+	TripInstanceID     string `json:"trip_instance_id"`
 	LineID             string `json:"line_id"`
 	LineCode           string `json:"line_code"`
 	Direction          string `json:"direction"`
@@ -24,13 +25,14 @@ type StopTimetable struct {
 }
 
 // Timetable reads scheduled occurrences by service date, including those after midnight (FR4, AM-02).
-func (s *Store) Timetable(ctx context.Context, stopID, serviceDate string, now time.Time) (StopTimetable, error) {
-	var exists bool
-	if err := s.db.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM stops WHERE id = ?)", stopID).
-		Scan(&exists); err != nil {
+// With a destination, FR5 matches a later served occurrence on the same dated trip.
+func (s *Store) Timetable(ctx context.Context, stopID, serviceDate, destinationID string, now time.Time) (StopTimetable, error) {
+	var stopsFound int
+	if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM stops WHERE id = ? OR id = ?", stopID, destinationID).
+		Scan(&stopsFound); err != nil {
 		return StopTimetable{}, err
 	}
-	if !exists {
+	if stopsFound == 0 || (destinationID != "" && stopsFound != 2) {
 		return StopTimetable{}, ErrNotFound
 	}
 	location, err := time.LoadLocation(serviceZone)
@@ -47,18 +49,25 @@ func (s *Store) Timetable(ctx context.Context, stopID, serviceDate string, now t
 	if err != nil {
 		return StopTimetable{}, err
 	}
-	passages, err := queryList(ctx, s.db, `SELECT s.id, l.id, l.code, t.direction, s.scheduled_arrival, s.scheduled_departure
+	passages, err := queryList(ctx, s.db, `SELECT s.id, i.id, l.id, l.code, t.direction, s.scheduled_arrival, s.scheduled_departure
 		FROM stop_schedules s
 		JOIN trip_instances i ON i.id = s.trip_instance_id
 		JOIN trip_templates t ON t.id = i.trip_template_id
 		JOIN lines l ON l.id = t.line_id
 		WHERE s.stop_id = ? AND i.date = ?
+			AND (? = '' OR (s.status = 'SERVED' AND EXISTS (
+				SELECT 1 FROM stop_schedules destination
+				WHERE destination.trip_instance_id = s.trip_instance_id
+					AND destination.stop_id = ?
+					AND destination.sequence_order > s.sequence_order
+					AND destination.status = 'SERVED'
+			)))
 		ORDER BY s.scheduled_departure, s.id`, func(row *sql.Rows) (PlannedPassage, error) {
 		var passage PlannedPassage
-		err := row.Scan(&passage.ID, &passage.LineID, &passage.LineCode, &passage.Direction,
+		err := row.Scan(&passage.ID, &passage.TripInstanceID, &passage.LineID, &passage.LineCode, &passage.Direction,
 			&passage.ScheduledArrival, &passage.ScheduledDeparture)
 		return passage, err
-	}, stopID, serviceDate)
+	}, stopID, serviceDate, destinationID, destinationID)
 	if err != nil {
 		return StopTimetable{}, err
 	}

@@ -24,8 +24,9 @@ export async function getStop(id, signal) {
   return stop;
 }
 
-async function getTimetable(id, date, signal) {
+async function getTimetable(id, date, signal, destinationId) {
   const query = new URLSearchParams({ date });
+  if (destinationId) query.set("destination_stop_id", destinationId);
   const schedule = await requestCore(`/api/stops/${encodeURIComponent(id)}/schedules?${query}`, { signal });
   if (schedule?.stop_id !== id || schedule.service_date !== date || typeof schedule.is_demo !== "boolean") {
     throw new ServiceUnavailableError();
@@ -40,6 +41,18 @@ export async function getStopTimetable(id, date, signal) {
   const firstDate = timetable.available_dates[0];
   if (firstDate && !timetable.available_dates.includes(date)) {
     return getTimetable(id, firstDate, signal);
+  }
+  return timetable;
+}
+
+export async function getDirectDepartures(originId, destinationId, date, signal) {
+  // A requested date with no direct departure stays empty.
+  const timetable = await getTimetable(originId, date, signal, destinationId);
+  if (timetable.schedules.some((departure) =>
+    typeof departure?.trip_instance_id !== "string" || !departure.trip_instance_id ||
+    !Number.isFinite(Date.parse(departure.scheduled_departure))
+  )) {
+    throw new ServiceUnavailableError();
   }
   return timetable;
 }
