@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jlduni/projectmetroasd/services/notification/internal/domain"
+	"github.com/jlduni/projectmetroasd/services/notification/migrations"
 )
 
 const (
@@ -43,6 +44,10 @@ func activeCount(t *testing.T, s *Store, userID string) int {
 
 // SUB-01: migrations apply once; opening an existing database again changes nothing.
 func TestOpenIsRepeatable(t *testing.T) {
+	files, err := migrations.Files.ReadDir(".")
+	if err != nil || len(files) == 0 {
+		t.Fatalf("migrations: %d files, %v", len(files), err)
+	}
 	path := filepath.Join(t.TempDir(), "n.db")
 	for i := 0; i < 2; i++ {
 		s, err := Open(context.Background(), path)
@@ -50,8 +55,8 @@ func TestOpenIsRepeatable(t *testing.T) {
 			t.Fatalf("open %d: %v", i, err)
 		}
 		var n int
-		if err := s.db.QueryRow("SELECT COUNT(*) FROM schema_migrations").Scan(&n); err != nil || n != 1 {
-			t.Errorf("schema_migrations rows = %d, %v; want 1", n, err)
+		if err := s.db.QueryRow("SELECT COUNT(*) FROM schema_migrations").Scan(&n); err != nil || n != len(files) {
+			t.Errorf("schema_migrations rows = %d, %v; want %d", n, err, len(files))
 		}
 		s.Close()
 	}

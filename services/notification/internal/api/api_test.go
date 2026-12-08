@@ -17,6 +17,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 
 	"github.com/jlduni/projectmetroasd/services/notification/internal/consumer"
+	"github.com/jlduni/projectmetroasd/services/notification/internal/domain"
 	"github.com/jlduni/projectmetroasd/services/notification/internal/store"
 )
 
@@ -341,4 +342,37 @@ func TestServiceWorksWhileBrokerIsDown(t *testing.T) {
 		t.Errorf("health = %v", h)
 	}
 	expect(t, s.do(http.MethodPost, "/api/subscriptions", passenger(t, alice), subBody("LINE", lineA)), http.StatusCreated)
+}
+
+// MAT-06: GET /api/notifications returns only the caller's notifications, newest first.
+func TestListNotifications(t *testing.T) {
+	s := newTestServer(t, nil)
+	mk := func(id, user, typ string, at time.Time) domain.Notification {
+		return domain.Notification{ID: id, UserID: user, DisruptionID: lineA, Title: "Trip delayed", Message: "m",
+			DeduplicationKey: domain.DeduplicationKey(user, lineA, typ), Channel: domain.ChannelInApp,
+			Status: domain.StatusSent, CreatedAt: at.UTC().Format("2006-01-02T15:04:05Z")}
+	}
+	_, _, err := s.store.SaveEventNotifications(context.Background(), "e1", "TripDelayed", now, []domain.Notification{
+		mk("n1", alice, domain.NotificationDelay, now), mk("n2", alice, domain.NotificationResolved, now.Add(time.Hour)),
+		mk("n3", bob, domain.NotificationDelay, now)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := s.do(http.MethodGet, "/api/notifications", passenger(t, alice), "")
+	expect(t, rec, http.StatusOK)
+	list := decode[[]map[string]string](t, rec)
+	if len(list) != 2 || list[0]["id"] != "n2" || list[1]["id"] != "n1" {
+		t.Fatalf("list = %v", list)
+	}
+	if _, leaked := list[0]["user_id"]; leaked {
+		t.Error("user_id must not be returned")
+	}
+	if list[0]["title"] != "Trip delayed" || list[0]["status"] != "SENT" || list[0]["channel"] != "IN_APP" {
+		t.Errorf("fields: %v", list[0])
+	}
+	if empty := decode[[]map[string]string](t, s.do(http.MethodGet, "/api/notifications", passenger(t, "0d1e2f3a-4b5c-4d6e-8f7a-8b9c0d1e2f3a"), "")); len(empty) != 0 {
+		t.Errorf("other user sees %v", empty)
+	}
+	expect(t, s.do(http.MethodGet, "/api/notifications", "", ""), http.StatusUnauthorized)
+	expect(t, s.do(http.MethodGet, "/api/notifications", token(t, alice, RoleStaff, now.Add(time.Hour), secret), ""), http.StatusForbidden)
 }

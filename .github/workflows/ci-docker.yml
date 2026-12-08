@@ -132,7 +132,9 @@ jobs:
 
       - name: Integration tests ${{ matrix.service }} service
         working-directory: services/${{ matrix.service }}
-        run: go test -race -count=1 -tags=integration -run Integration -v ./...
+        # -p 1: test packages share the real broker queues and must not consume each other's
+        # messages (spec 013).
+        run: go test -p 1 -race -count=1 -tags=integration -run Integration -v ./...
 
   build-and-verify:
     needs: [quality-go, quality-web, tests, integration-broker]
