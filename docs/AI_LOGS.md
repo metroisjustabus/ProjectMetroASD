@@ -56,6 +56,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `3aa4f78`, PR #51, `5c36b3f` |
 | [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
 | [LOG-027](#log-027) | 2026-12-03 | João Canais | Implementação / Frontend | Tarefa 17: loja e carteira de bilhetes na web app (spec 006) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `ff5d905`, PR #53, `3e505a1` |
+| [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, sem push) |
 
 ---
 
@@ -429,3 +430,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Loja e carteira com compra idempotente na UI e estado "indisponível"; 19 testes Vitest verdes (Node 25 e Node 20), lint e build OK; compra real pelo proxy com a mesma chave → 201 e 200. Erro do agente: `beforeEach` que devolvia o mock fazia falhar 2 testes (diagnóstico demorado). Faltam capturas de ecrã (T7), por isso fica em `implementation:in-progress`.
 - **Evidência:** commit `ff5d905`; PR #53; `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`
 - **Revisão do PR #53 (2026-12-05):** 3 pedidos de alteração do Rafasta236 corrigidos: chave da compra pendente mantida em `sessionStorage` ao sair e voltar à loja; resposta não JSON mostra «Bilhetes temporariamente indisponíveis»; timeout cobre a leitura do corpo. 4 testes novos (falham com o código anterior); 24 verdes em Node 20; lint limpo. Evidência: commit `3e505a1`; `convo_log_files/2026-12-05/LOG-027-review-fixes.md`.
+
+### LOG-033
+
+- **Data:** 2026-12-03 a 2026-12-06
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** DevOps / CI
+- **Tarefa / Módulo:** Issue #17 (Tarefa 2, NFR8): pôr o CI a verificar todos os serviços Go e tornar o build reproduzível (spec `010-m3-ci-all-services`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issues atribuídas (#17, #28, #30, #31, #32), AGENTS.md, `docs/requirements.md`, `docs/architecture.md`, `Plano_Tarefas.md`, workflows de CI/CD, Dockerfile. Resumo: o agente analisou as issues e propôs uma ordem de trabalho; para a #17 identificou o que faltava face aos critérios de aceitação, escreveu a spec (aprovada pela humana) e implementou-a.
+- **Autonomia:** 70%
+- **Tempo humano:** 45 min
+- **Resultado / Erros:** Verificado que o trigger de CI para PRs para `main` já tinha sido feito no PR #45 (retirado do âmbito). `services/notification` passou a ter `main.go` mínimo com `GET /health`, teste unitário e Gin no `go.mod`. CI: `quality` dividido em `quality-go` (matriz core/ticketing/notification) e `quality-web`; `tests` passou a matriz com `go test -race` para todos os serviços; `build-and-verify` depende dos três. Dockerfile: `npm install` → `npm ci` com `package-lock.json`. Retrabalho: enquanto o ramo estava por submeter, a `develop` recebeu a implementação do Ticketing (PRs #50–#52), que já tinha `main.go`, testes e passos de CI próprios; o stub `/health` do ticketing foi descartado, os passos de CI do ticketing foram absorvidos pela matriz (mantendo o `-race`), e a spec e o log foram renumerados (003 → 010, LOG-020 → LOG-033) por colisão com números já usados noutros ramos. Verificado pela API do GitHub (2026-12-06) que `develop` e `main` não têm branch protection: exigir os checks antes do merge precisa de um admin. Nota: localmente o gofmt acusa ficheiros por causa de CRLF (`core.autocrlf=true`); no repositório estão em LF e o CI passa.
+- **Evidência:** `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, ainda sem push nem PR)

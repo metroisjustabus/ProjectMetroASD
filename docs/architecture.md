@@ -118,7 +118,8 @@ network pages keep working.
 |---|---|
 | `services/core/` | Contains the existing skeleton (`/health`, `/api/hello`) and its tests, moved from `backend/` |
 | `web/` | Contains the existing React app, moved from `frontend/` |
-| `services/ticketing/`, `services/notification/` | Placeholders only: each file holds a comment describing its purpose. Not built by CI yet |
+| `services/ticketing/` | Purchase, validation and occupancy implemented (specs 003–005, PRs #50–#52). Checked by CI |
+| `services/notification/` | Only `GET /health` (and its test) is implemented; the other files are placeholders with a comment describing their purpose. Checked by CI since spec 010 |
 | `contracts/`, `deploy/docker-compose.prod.yml`, `deploy/.env.example` | Placeholders only |
 | Images | Still **one image**: the root `Dockerfile` builds Core and the web app together, and CI/CD use it. The per-service `Dockerfile`s are placeholders until the images are split |
 | `deploy/docker-compose.local.yml` | Not changed; it still points to the old `backend/` and `frontend/` folders |
