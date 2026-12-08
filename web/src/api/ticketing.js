@@ -41,33 +41,8 @@ export async function fetchTripOccupancy(
     return createUnavailableOccupancy(id);
   }
 
-  const controller = new AbortController();
-  const onParentAbort = () => controller.abort();
-  if (signal) {
-    signal.addEventListener("abort", onParentAbort, { once: true });
-  }
-
-  const timerId = setTimeout(() => {
-    controller.abort();
-  }, timeoutMs);
-
   try {
-    const resolvedBase = (baseUrl ?? getDefaultBaseUrl()).replace(/\/$/, "");
-    const response = await fetch(
-      `${resolvedBase}/api/occupancy/${encodeURIComponent(id)}`,
-      {
-        signal: controller.signal,
-        headers: {
-          Accept: "application/json",
-        },
-      }
-    );
-
-    if (!response.ok) {
-      return createUnavailableOccupancy(id);
-    }
-
-    const payload = await response.json();
+    const payload = await readTripOccupancy(id, { signal, timeoutMs, baseUrl });
     if (
       !VALID_CAPACITY_STATUSES.has(payload?.status) ||
       !Number.isInteger(payload.current_occupancy) ||
@@ -87,12 +62,13 @@ export async function fetchTripOccupancy(
   } catch {
     // NFR1, NFR2: timeout, network error, or invalid JSON degrades gracefully to UNAVAILABLE.
     return createUnavailableOccupancy(id);
-  } finally {
-    clearTimeout(timerId);
-    if (signal) {
-      signal.removeEventListener("abort", onParentAbort);
-    }
   }
+}
+
+// FR15/FR16: Staff consumes the observation fields directly. Passenger tracking
+// maps this same public read to its existing capacity badge and failure state.
+export function readTripOccupancy(id, { timeoutMs = OCCUPANCY_TIMEOUT_MS, baseUrl = getDefaultBaseUrl(), signal } = {}) {
+  return request(`/api/occupancy/${encodeURIComponent(id)}`, { timeoutMs, baseUrl, signal });
 }
 
 // The service did not answer: network error, timeout or 5xx (WS-05).
@@ -113,9 +89,12 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = "GET", body, headers = {}, auth = false, timeoutMs = TIMEOUT_MS } = {}) {
+async function request(path, { method = "GET", body, headers = {}, auth = false, timeoutMs = TIMEOUT_MS, signal, baseUrl = TICKETING_URL } = {}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(abort, timeoutMs);
   const allHeaders = { Accept: "application/json", ...headers };
   if (body !== undefined) allHeaders["Content-Type"] = "application/json";
   if (auth) {
@@ -126,7 +105,7 @@ async function request(path, { method = "GET", body, headers = {}, auth = false,
   // (PR #53 review).
   let response, text;
   try {
-    response = await fetch(`${TICKETING_URL}${path}`, {
+    response = await fetch(`${baseUrl.replace(/\/$/, "")}${path}`, {
       method,
       headers: allHeaders,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -137,6 +116,7 @@ async function request(path, { method = "GET", body, headers = {}, auth = false,
     throw new ServiceUnavailableError();
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
   }
   if (response.status >= 500) throw new ServiceUnavailableError();
   const data = parseJson(text);
@@ -175,4 +155,10 @@ export function purchaseTicket(ticketTypeId, idempotencyKey, options) {
 
 export function listMyTickets(options) {
   return request("/api/tickets/me", { ...options, auth: true });
+}
+
+// FR14: send one filter value to the Staff-only history endpoint.
+export function listValidations(filter, id, options) {
+  const query = new URLSearchParams({ [filter]: id });
+  return request(`/api/validations?${query}`, { ...options, auth: true });
 }
