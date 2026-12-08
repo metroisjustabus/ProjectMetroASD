@@ -1,27 +1,27 @@
-# Design da web app (pré-visualização)
+# Web app design (preview)
 
-`index.html` é a proposta visual da web app (spec `008-webapp-design-system`, issue #48).
-É uma página única e estática: abre-se diretamente no browser (precisa de internet só para a
-fonte Parkinsans, do Google Fonts). Não é código de produção e não entra no build do `web/`.
+`index.html` is the visual design for the web app (spec `008-webapp-design-system`, issue #48).
+It is a single static page: open it directly in a browser (internet is only needed for the
+Parkinsans font, from Google Fonts). It is not production code and is not part of the `web/` build.
 
-Todas as páginas das tarefas de frontend devem seguir esta linguagem visual:
+Every page built in a frontend task must follow this visual language:
 
-| Token | Valor | Uso |
+| Token | Value | Use |
 |---|---|---|
-| Amarelo | `#FAC85A` | cor da marca: botões principais, logótipo, bilhetes, autocarro |
-| Navy | `#191428` | texto, navbar, rodapé, painel de partidas |
-| Fundo / superfície | `#F7F6F2` / `#FFFFFF` | fundo da página / cartões |
-| Texto secundário | `#625D72` | legendas, descrições |
-| Contornos | `#E6E3EC` | separadores e bordas |
-| L1 / L2 / L3 / L4 | `#1F5FAD` / `#D7262E` / `#5FA334` / `#8C8C8C` | só em linhas, símbolos e mapas (`docs/seed/01-rede-paragens-linhas.md`) |
-| Estados | ok `#137A43` · aviso `#9A5700` · erro `#B3261E` | sempre com texto, nunca só cor |
+| Yellow | `#FAC85A` | brand colour: primary buttons, logo, tickets, bus |
+| Navy | `#191428` | text, navbar, footer, departures board |
+| Background / surface | `#F7F6F2` / `#FFFFFF` | page background / cards |
+| Secondary text | `#625D72` | captions, descriptions |
+| Borders | `#E6E3EC` | dividers and borders |
+| L1 / L2 / L3 / L4 | `#1F5FAD` / `#D7262E` / `#5FA334` / `#8C8C8C` | only on lines, symbols and maps (`docs/seed/01-rede-paragens-linhas.md`) |
+| States | ok `#137A43` · warning `#9A5700` · error `#B3261E` | always with text, never colour alone |
 
-- Tipo de letra: **Parkinsans** (títulos 600, texto 400, botões e menus 500).
-- Tamanhos: texto 16 px, títulos de secção até 36 px, título principal até 52 px.
-- Cantos: cartões 16 px, botões em pílula.
-- Contraste verificado (WCAG AA): navy sobre amarelo 11,5:1, navy sobre branco 17,9:1,
-  texto secundário sobre branco 6,3:1.
+- Font: **Parkinsans** (headings 600, body 400, buttons and menus 500).
+- Sizes: body text 16 px, section headings up to 36 px, main heading up to 52 px.
+- Corners: cards 16 px, pill-shaped buttons.
+- Contrast checked (WCAG AA): navy on yellow 11.5:1, navy on white 17.9:1,
+  secondary text on white 6.3:1.
 
-Pasta na raiz do repositório (`design/`), fora do build do `web/` e da imagem Docker.
+Folder at the repository root (`design/`), outside the `web/` build and the Docker image.
 
-Pré-visualização online (privada até ser partilhada): https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs
+Online preview (private until shared): https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs
