@@ -160,3 +160,14 @@ Record these decisions in the spec. Use the existing T1 review as evidence and v
 ~~~~
 
 - **Outcome:** Passed all 67 WebApp tests, lint and build. Verified Staff navigation and direct access, live accepted history and occupancy, passenger history refusal, and passenger tracking fallback after stopping Ticketing. Confirmed issue #25, recorded the live and mocked evidence, marked T6 complete, advanced `.status` to `implementation:done` and added LOG-049. Stopped after T6 without committing.
+
+## Entry 12 — 2026-12-08T19:51:01Z
+
+- **Task / Phase:** Merge from `origin/develop` · `implementation:done`
+- **Prompt:**
+
+~~~~text
+[@AI_LOGS.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/docs/AI_LOGS.md)fix the conflicts that occurred by mergingdevelop into feature branch
+~~~~
+
+- **Outcome:** Resolved both conflict hunks in the AI log. Kept the develop metrics record at LOG-043, fixed its summary link, and moved Staff T1 to LOG-050. Verified that all summary IDs and headings match. Added LOG-051 for the merge resolution.
