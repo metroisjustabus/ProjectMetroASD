@@ -53,6 +53,8 @@ architecture, interfaces, communication); traceability; AI-assisted and agentic 
 testing and verification strategy; CI/CDE/CD process; deployment and operation; evidence,
 metrics and critical analysis; team contributions. Status: not started.
 
+Status: **Architecture, Traceability and CI/CD documented in `docs/report/architecture-and-processes.md`**.
+
 ### Video (10 min)
 
 Must show: passenger-side functionality, interactions between components, normal and failure

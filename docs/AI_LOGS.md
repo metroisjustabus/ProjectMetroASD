@@ -87,7 +87,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
 | [LOG-057](#log-057) | 2026-12-05 | Rafael Gomes | Planeamento / Implementação / Testes | Cancelamentos e desvios no Core | ChatGPT Work / Codex | 75% | 60 min | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [registo local](../convo_log_files/2026-12-05/LOG-057-trip-disruptions-planning.md) |
 | [LOG-058](#log-058) | 2026-12-08 | Rafael Gomes | Implementação e testes | Seleção de partidas no Live Tracking | ChatGPT Work / Codex | 80% | 30 min | [Issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), [registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) |
-
+| [LOG-059](#log-059) | 2026-12-08 | Rodrigo Rodrigues | Documentação / Processo | Tarefa 31: Arquitetura, Traceability e CI/CD (PROCESS) | Claude (Opus) | 90% | 30 min | commit pendente; PR pendente |
 ---
 
 ## Registos detalhados
@@ -876,3 +876,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado** — O Core filtra as partidas cuja viagem passa depois pelo destino. A WebApp mostra a hora na paragem de origem e mantém origem, destino e data ao voltar do detalhe.
 - **Evidência** — Passaram lint, build e 78 testes da WebApp. Em Chromium, Casa do Sal → Açude mostrou a partida às 08:02 e abriu a viagem esperada. O sentido inverso na demonstração devolveu uma lista vazia. Na integração com o #74, o tracking mostrou cancelamento, retoma com mais seis minutos e desvio, e preservou a lista de paragens quando a ocupação ficou indisponível. [Registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) e [validação técnica](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).
 - **Preparação para integração** — Atualizada a branch com a `develop` após a integração dos PRs #74 e #75. O conflito no índice de IA ficou resolvido mantendo os registos LOG-057 e LOG-058.
+
+### LOG-059
+
+- **Data:** 2026-12-08
+- **Membro:** Rodrigo Rodrigues
+- **Fase SDLC:** Documentação / Processo
+- **Tarefa / Módulo:** Tarefa 31 — Arquitetura, Traceability e CI/CD (PROCESS)
+- **Ferramenta IA:** Claude (Opus)
+- **Prompt / Contexto:** Contexto: `docs/requirements.md`, `docs/architecture.md`, `.github/workflows/`, `AGENTS.md`. Resumo: criar o documento técnico do relatório final em `docs/report/architecture-and-processes.md`.
+- **Autonomia:** 90%
+- **Tempo humano:** 30 min
+- **Resultado / Erros:** Criado `docs/report/architecture-and-processes.md` com as secções de Arquitetura, Matriz de Traceability (FR/NFR -> PR) e Pipeline de CI/CD. Atualizado o estado em `docs/deliveries.md`.
+- **Evidência:** `docs/report/architecture-and-processes.md`; commit pendente; PR pendente.
