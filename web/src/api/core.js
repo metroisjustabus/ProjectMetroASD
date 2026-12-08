@@ -62,3 +62,54 @@ export async function fetchTripById(tripInstanceId, { signal, baseUrl } = {}) {
     })),
   };
 }
+
+export class ServiceUnavailableError extends Error {
+  constructor() {
+    super("The service is temporarily unavailable.");
+    this.name = "ServiceUnavailableError";
+  }
+}
+
+export class ApiError extends Error {
+  constructor(status, code, message) {
+    super(message || `Request failed (${status}).`);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+// FR1 and WS-05: keep the session on the Core origin and apply the timeout to the full response.
+export async function requestCore(path, { method = "GET", body, headers, signal, timeoutMs = 5000 } = {}) {
+  const requestHeaders = new Headers(headers);
+  requestHeaders.set("Accept", "application/json");
+  if (body !== undefined) requestHeaders.set("Content-Type", "application/json");
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (signal?.aborted) cancel();
+  signal?.addEventListener("abort", cancel, { once: true });
+  const timeout = setTimeout(cancel, timeoutMs);
+  try {
+    const response = await fetch(path, {
+      method,
+      credentials: "same-origin",
+      redirect: "error",
+      headers: requestHeaders,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
+    });
+    if (response.status >= 500) throw new ServiceUnavailableError();
+    if (response.status === 204) return null;
+    const data = await response.json().catch(() => undefined);
+    if (controller.signal.aborted) throw new ServiceUnavailableError();
+    if (!response.ok) throw new ApiError(response.status, data?.error, data?.message);
+    if (data === undefined) throw new ServiceUnavailableError();
+    return data;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ServiceUnavailableError();
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", cancel);
+  }
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { listMyTickets } from "../../api/ticketing.js";
 import { isPassenger } from "../../auth.js";
 import TicketingUnavailable from "../../components/TicketingUnavailable.jsx";
-import { formatJourneys, formatLisbon, formatRemaining } from "../../format.js";
+import { formatJourneys, formatLisbon, formatRemaining, formatTicketName } from "../../format.js";
 
 function TicketList({ title, tickets }) {
   return (
@@ -11,20 +11,20 @@ function TicketList({ title, tickets }) {
         {title} ({tickets.length})
       </h3>
       {tickets.length === 0 ? (
-        <p className="muted">Nenhum bilhete.</p>
+        <p className="muted">No tickets.</p>
       ) : (
         <ul className="cards">
           {tickets.map((t) => (
             <li key={t.id} className={`card ${t.status === "EXPIRED" ? "expired" : ""}`}>
-              <h4>{t.ticket_type_name}</h4>
+              <h4>{formatTicketName(t.ticket_type_name)}</h4>
               <dl>
-                <dt>Comprado</dt>
+                <dt>Purchased</dt>
                 <dd>{formatLisbon(t.purchase_timestamp)}</dd>
-                <dt>Válido até</dt>
+                <dt>Valid until</dt>
                 <dd>{formatLisbon(t.valid_until)}</dd>
-                <dt>Tempo restante</dt>
+                <dt>Time remaining</dt>
                 <dd>{formatRemaining(t.remaining_seconds)}</dd>
-                <dt>Viagens restantes</dt>
+                <dt>Journeys left</dt>
                 <dd>{formatJourneys(t.remaining_journeys)}</dd>
               </dl>
             </li>
@@ -35,7 +35,7 @@ function TicketList({ title, tickets }) {
   );
 }
 
-// Passenger wallet (FR11): own tickets split into Ativos / Expirados, times in Europe/Lisbon (WS-04).
+// Passenger wallet (FR11): active and expired tickets, with times in Europe/Lisbon (WS-04).
 export default function TicketWallet() {
   const [tickets, setTickets] = useState(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -62,17 +62,17 @@ export default function TicketWallet() {
 
   const retry = () => setReload((n) => n + 1);
 
-  if (!loggedIn) return <p className="notice">Inicie sessão como passageiro para ver os seus bilhetes.</p>;
+  if (!loggedIn) return <p className="notice">Sign in as a passenger to view your tickets.</p>;
   if (unavailable) return <TicketingUnavailable onRetry={retry} />;
-  if (tickets === null) return <p aria-busy="true">A carregar a carteira…</p>;
+  if (tickets === null) return <p aria-busy="true">Loading your wallet…</p>;
 
   const active = tickets.filter((t) => t.status === "ACTIVE");
   const expired = tickets.filter((t) => t.status !== "ACTIVE");
   return (
     <section aria-labelledby="wallet-title">
-      <h2 id="wallet-title">A minha carteira</h2>
-      <TicketList title="Ativos" tickets={active} />
-      <TicketList title="Expirados" tickets={expired} />
+      <h2 id="wallet-title">My wallet</h2>
+      <TicketList title="Active" tickets={active} />
+      <TicketList title="Expired" tickets={expired} />
     </section>
   );
 }

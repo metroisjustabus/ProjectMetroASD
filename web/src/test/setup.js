@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
+import { expireSession } from "../auth.js";
 
 function createMemoryStorage() {
   const store = new Map();
@@ -41,6 +42,7 @@ for (const name of ["localStorage", "sessionStorage"]) {
 
 afterEach(() => {
   cleanup();
+  expireSession();
   window.localStorage.clear();
   window.sessionStorage.clear();
 });

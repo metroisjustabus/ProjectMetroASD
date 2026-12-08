@@ -1,39 +1,100 @@
-// Session helper: reads the JWT issued by the Core Backend (FR1). Task 14 (login) stores the
-// token; until then a token can be put in localStorage under TOKEN_KEY for manual tests.
-// The role shown here only decides what the UI offers: the server always checks it (AGENTS.md §6).
+import { requestCore, ServiceUnavailableError } from "./api/core.js";
 
-export const TOKEN_KEY = "metro.token";
+let session;
+let csrfToken;
+let pendingCSRF;
+let revision = 0;
+const listeners = new Set();
 
-export function getToken() {
+export function getSession() {
+  return session;
+}
+
+export function isPassenger(value = getSession()) {
+  return value?.role === "PASSENGER";
+}
+
+export function subscribeSession(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function setSession(value) {
+  session = value;
+  csrfToken = undefined;
+  pendingCSRF = undefined;
+  revision += 1;
+  for (const listener of listeners) listener();
+}
+
+export function expireSession(expected = session) {
+  if (session === expected) setSession(null);
+}
+
+function sessionProfile(data) {
+  if (typeof data?.user_id !== "string" || !data.user_id || !["PASSENGER", "STAFF"].includes(data.role)) {
+    throw new ServiceUnavailableError();
+  }
+  // Keep the WebApp's account key so pending purchases stay scoped to the passenger (WS-03).
+  return { userId: data.user_id, role: data.role };
+}
+
+export async function refreshSession() {
+  const expected = revision;
   try {
-    return window.localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
+    const current = await requestCore("/api/auth/session");
+    if (expected === revision) setSession(sessionProfile(current));
+  } catch (error) {
+    if (expected === revision) setSession(null);
+    if (error.status !== 401) throw error;
   }
 }
 
-function decodePayload(token) {
-  const part = token.split(".")[1];
-  if (!part) return null;
-  const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+async function currentCSRFToken() {
+  if (csrfToken) return csrfToken;
+  if (!pendingCSRF) {
+    const request = requestCore("/api/auth/csrf").then((data) => {
+      if (!data?.csrf_token) throw new Error("Could not load form protection. Try again.");
+      if (request === pendingCSRF) csrfToken = data.csrf_token;
+      return data.csrf_token;
+    }).finally(() => {
+      if (request === pendingCSRF) pendingCSRF = undefined;
+    });
+    pendingCSRF = request;
+  }
+  return pendingCSRF;
+}
+
+export async function protectedWrite(path, body, options = {}) {
+  const token = await currentCSRFToken();
   try {
-    return JSON.parse(atob(padded));
-  } catch {
-    return null;
+    return await requestCore(path, {
+      ...options,
+      method: "POST",
+      body,
+      headers: { ...options.headers, "X-CSRF-Token": token },
+    });
+  } catch (error) {
+    if (error.code === "invalid_csrf") csrfToken = undefined;
+    throw error;
   }
 }
 
-// getSession returns the UI session for a present, unexpired token, otherwise null.
-export function getSession(now = Date.now(), token = getToken()) {
-  if (!token) return null;
-  const payload = decodePayload(token);
-  if (!payload || !payload.sub || !payload.role) return null;
-  const expiresAt = typeof payload.exp === "number" ? payload.exp * 1000 : null;
-  if (expiresAt !== null && expiresAt <= now) return null;
-  return { userId: payload.sub, role: payload.role, expiresAt };
+export function signUp(credentials) {
+  return protectedWrite("/api/auth/signup", credentials);
 }
 
-export function isPassenger(session = getSession()) {
-  return session?.role === "PASSENGER";
+export async function signIn(credentials) {
+  const current = sessionProfile(await protectedWrite("/api/auth/login", credentials));
+  setSession(current);
+  return current;
+}
+
+export async function signOut() {
+  try {
+    await protectedWrite("/api/auth/logout");
+  } catch (error) {
+    if (error.status !== 401) throw error;
+  }
+  expireSession();
 }

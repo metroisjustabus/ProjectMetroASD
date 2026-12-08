@@ -1,0 +1,28 @@
+# Authentication development setup
+
+The WebApp sends authentication and ticket requests to the Core on the same origin. The Core owns the SQLite account and session tables. Ticketing receives a short-lived JWT issued by the Core.
+
+## Server configuration
+
+| Variable | Use |
+|---|---|
+| `AUTH_WEB_ORIGIN` | Exact public HTTPS origin of the WebApp, such as `https://localhost:5173`. Use the scheme, host and port. |
+| `JWT_SECRET` | Deployment secret shared by the Core and Ticketing. Supply at least 32 bytes through server-side configuration. |
+| `TICKETING_URL` | Base origin of the Ticketing service as reachable from the Core. |
+| `AUTH_TRUSTED_PROXIES` | Optional comma-separated proxy IPs or CIDRs. Supply only addresses belonging to your deployment proxies. |
+| `APP_ENV` | Use `development` or `test` to enable optional staff provisioning. |
+| `AUTH_STAFF_EMAIL`, `AUTH_STAFF_PASSWORD` | Provide both values to provision a staff account in the development or test profile. The password follows the signup password limits. |
+| `DB_PATH` | Core SQLite file. The Core applies the account and session migration at startup. |
+
+Set the server variables in the process environment. In a deployment, terminate HTTPS at the WebApp origin and route `/api` to the Core. Route Core-to-Ticketing traffic on the service network. The Core’s public network routes and `/health` remain available when auth or Ticketing is unconfigured.
+
+## Run locally
+
+1. Start the Core using its usual command from `services/core`. Start Ticketing with the same `JWT_SECRET` and the address of the Core in `CORE_URL`.
+2. Provide a locally trusted HTTPS certificate and key for the Vite origin. Set `AUTH_DEV_TLS_CERT` and `AUTH_DEV_TLS_KEY` to their paths and run `npm run dev` from `web`. Keep the key and database files outside the repository.
+3. Open the HTTPS address in the browser. The development server proxies `/api` and `/health` to the Core at port 5000.
+4. Open **Sign in** and choose **Create a passenger account**. Sign in, buy a ticket under **Tickets**, and confirm it is listed in **Wallet**. A test staff account can sign in with the configured seed credentials and open **Staff inspection** to search validation history.
+
+The WebApp reads a CSRF token from `/api/auth/csrf` and keeps it in memory. Browser writes send it in `X-CSRF-Token`. Purchase requests continue to carry the `Idempotency-Key` for the purchase attempt.
+
+The Core retries transient Ticketing failures once within a four-second deadline, reusing the original purchase key. A repeat failure returns HTTP 503. The public network API remains available.

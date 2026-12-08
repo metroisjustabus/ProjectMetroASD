@@ -63,8 +63,45 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	var trusted []string
+	if raw := strings.TrimSpace(os.Getenv("AUTH_TRUSTED_PROXIES")); raw != "" {
+		trusted = strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == ' ' })
+	}
+	if err := router.SetTrustedProxies(trusted); err != nil {
+		slog.Warn("Invalid trusted proxy configuration")
+		_ = router.SetTrustedProxies(nil)
+	}
+	auth, err := api.NewAuth(network, api.AuthSettings{
+		WebOrigin: os.Getenv("AUTH_WEB_ORIGIN"), TicketingURL: os.Getenv("TICKETING_URL"),
+		JWTSecret: os.Getenv("JWT_SECRET"),
+	}, time.Now)
+	if err != nil {
+		slog.Warn("Authentication configuration unavailable", "error", err)
+		auth, err = api.NewAuth(network, api.AuthSettings{}, time.Now)
+		if err != nil {
+			return err
+		}
+	}
+	if profile := os.Getenv("APP_ENV"); profile == "development" || profile == "test" {
+		email, password := os.Getenv("AUTH_STAFF_EMAIL"), os.Getenv("AUTH_STAFF_PASSWORD")
+		if email != "" || password != "" {
+			if err := auth.ProvisionTestStaff(ctx, email, password); err != nil {
+				return fmt.Errorf("provision development staff: %w", err)
+			}
+		}
+	}
+	auth.Register(router.Group("/api"))
+	cleanup, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go auth.CleanupSessions(cleanup)
+
+	server := http.Server{
+		Addr: ":" + port, Handler: router,
+		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
+		WriteTimeout: 12 * time.Second, IdleTimeout: time.Minute,
+	}
 	slog.Info("starting core service", "port", port)
-	return router.Run(":" + port)
+	return server.ListenAndServe()
 }
 
 func main() {

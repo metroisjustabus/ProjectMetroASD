@@ -81,6 +81,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-050](#log-050) | 2026-12-08 | JLDuni | Verificação / Integração | Tarefa 18, T6 — verificação final (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Verificação T6](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t6-verification-fr14-fr15-nfr1-nfr8) |
 | [LOG-051](#log-051) | 2026-12-07 | JLDuni | SDD / Verificação | Tarefa 18, T1 — integração Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
 | [LOG-052](#log-052) | 2026-12-08 | JLDuni | Integração / Git | Conflito entre registos Staff e métricas de IA (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-055](#log-055) | 2026-12-04 | Rafael Gomes | Planeamento / Implementação / Testes | Login e registo na WebApp | ChatGPT Work / Codex | 85% | 60 min | [Issue #20](https://github.com/metroisjustabus/ProjectMetroASD/issues/20), [registo local](../convo_log_files/2026-12-04/LOG-055-authentication-planning.md) |
 | [LOG-053](#log-053) | 2026-12-04 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | 80% | 45–60 min | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d), [PR #56](https://github.com/metroisjustabus/ProjectMetroASD/pull/56), [registo local](../convo_log_files/2026-12-04/LOG-053-core-network-read-planning.md) |
 | [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
 
@@ -784,6 +785,21 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Preservados ambos os registos que usavam LOG-043. O registo Staff T1 passou a LOG-051 e a ligação do registo de métricas passou a apontar para LOG-043. Verificada a correspondência entre os IDs do resumo e os detalhes.
 - **Evidência:** [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md).
+
+### LOG-055
+
+- **Data** — 2026-12-04
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento, implementação e testes
+- **Tarefa / Módulo** — Issue #20, login e registo na WebApp, spec 010
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a spec da autenticação, incluir proteção CSRF e validar a integração com o Core e o Ticketing. Rafael aprovou as fases SDD e autorizou a implementação.
+- **Autonomia** — 85% (estimativa de Rafael)
+- **Tempo humano** — 60 min (estimativa de Rafael)
+- **Resultado / Erros** — Implementados registo, login, logout, sessões e encaminhamento para o Ticketing. O teste de CSRF levou a corrigir a ordem da validação e do limite de pedidos. Os testes locais e o ensaio HTTPS passaram. Num navegador real passaram o registo, o login de passageiro e staff, a persistência da sessão e o logout. A integração da interface com o #53, o PR e o CI estão pendentes.
+- **Evidência** — [Issue #20](https://github.com/metroisjustabus/ProjectMetroASD/issues/20) e [registo local](../convo_log_files/2026-12-04/LOG-055-authentication-planning.md).
+- **Integração de 8 de dezembro** — A cópia local integra a sessão com a loja e carteira do #53. Passaram 28 testes, lint e build da WebApp, vet, testes com deteção de corridas e compilações do Core e Ticketing. O percurso de conta e compra passou no Chromium com HTTPS. A publicação e o CI aguardam o #56.
+- **Ajuste visual** — A navegação, os formulários e a interface de bilhetes foram alinhados com o design inglês do [#65](https://github.com/metroisjustabus/ProjectMetroASD/pull/65). Passaram os 28 testes e o ensaio no Chromium a 1280 e 390 px.
 
 ### LOG-053
 

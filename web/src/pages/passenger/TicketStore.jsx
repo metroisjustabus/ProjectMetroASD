@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { listTicketTypes, ServiceUnavailableError } from "../../api/ticketing.js";
 import { isPassenger } from "../../auth.js";
 import TicketingUnavailable from "../../components/TicketingUnavailable.jsx";
-import { formatEuros, formatJourneys, formatValidity } from "../../format.js";
+import { formatEuros, formatJourneys, formatTicketConditions, formatTicketName, formatValidity } from "../../format.js";
 import { usePurchase } from "./usePurchase.js";
 
 // Ticket store (FR10): lists ticket types and buys one with an idempotent request (WS-02, WS-03).
@@ -33,28 +33,28 @@ export default function TicketStore({ onBought }) {
   const retry = () => setReload((n) => n + 1);
 
   if (unavailable) return <TicketingUnavailable onRetry={retry} />;
-  if (types === null) return <p aria-busy="true">A carregar bilhetes…</p>;
+  if (types === null) return <p aria-busy="true">Loading tickets…</p>;
 
   return (
     <section aria-labelledby="store-title">
-      <h2 id="store-title">Bilhetes</h2>
-      {!canBuy && <p className="notice">Inicie sessão como passageiro para comprar bilhetes.</p>}
+      <h2 id="store-title">Tickets</h2>
+      {!canBuy && <p className="notice">Sign in as a passenger to buy tickets.</p>}
       {error instanceof ServiceUnavailableError && (
         <p role="alert" className="notice">
-          Bilhetes temporariamente indisponíveis. Pode tentar de novo: não paga duas vezes.
+          Tickets are temporarily unavailable. You can try again without paying twice.
         </p>
       )}
       {error && !(error instanceof ServiceUnavailableError) && (
         <p role="alert" className="notice">
-          Não foi possível comprar o bilhete ({error.message}).
+          We couldn't buy the ticket ({error.message}).
         </p>
       )}
       {ticket && (
         <p role="status" className="notice ok">
-          Bilhete comprado: {ticket.ticket_type_name}.{" "}
+          Ticket purchased: {formatTicketName(ticket.ticket_type_name)}.{" "}
           {onBought && (
             <button type="button" className="link" onClick={onBought}>
-              Ver na carteira
+              View in wallet
             </button>
           )}
         </p>
@@ -62,21 +62,21 @@ export default function TicketStore({ onBought }) {
       <ul className="cards">
         {types.map((t) => (
           <li key={t.id} className="card">
-            <h3>{t.name}</h3>
+            <h3>{formatTicketName(t.name)}</h3>
             <p className="price">{formatEuros(t.price_cents)}</p>
             <dl>
-              <dt>Validade</dt>
+              <dt>Valid for</dt>
               <dd>{formatValidity(t.validity_hours)}</dd>
-              <dt>Viagens</dt>
+              <dt>Journeys</dt>
               <dd>{formatJourneys(t.max_journeys)}</dd>
             </dl>
-            {t.conditions && <p className="muted">{t.conditions}</p>}
+            {t.conditions && <p className="muted">{formatTicketConditions(t.conditions)}</p>}
             <button
               type="button"
               disabled={!canBuy || pendingTypeId !== null}
               onClick={() => buy(t.id)}
             >
-              {pendingTypeId === t.id ? "A comprar…" : "Comprar"}
+              {pendingTypeId === t.id ? "Buying…" : "Buy ticket"}
             </button>
           </li>
         ))}

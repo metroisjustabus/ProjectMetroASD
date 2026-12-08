@@ -8,8 +8,7 @@ vi.mock("../../api/ticketing.js", async (importOriginal) => ({
 
 import { purchaseTicket, ServiceUnavailableError } from "../../api/ticketing.js";
 import { usePurchase } from "./usePurchase.js";
-import { fakeToken, loginAs } from "../../test/helpers.js";
-import { TOKEN_KEY } from "../../auth.js";
+import { loginAs } from "../../test/helpers.js";
 
 beforeEach(() => {
   purchaseTicket.mockReset();
@@ -61,7 +60,7 @@ describe("usePurchase (WS-03)", () => {
 
   // PR #53 review: leaving the store after an error and coming back must keep the same key.
   it("keeps the key of a failed attempt after leaving and reopening the store", async () => {
-    loginAs("PASSENGER");
+    await loginAs("PASSENGER");
     purchaseTicket.mockRejectedValueOnce(new ServiceUnavailableError()).mockResolvedValueOnce({ id: "ticket-1" });
     const first = renderHook(() => usePurchase());
     await act(() => first.result.current.buy("T1"));
@@ -76,13 +75,13 @@ describe("usePurchase (WS-03)", () => {
   });
 
   it("does not reuse another passenger's pending key", async () => {
-    loginAs("PASSENGER"); // user-a
+    await loginAs("PASSENGER", "user-a");
     purchaseTicket.mockRejectedValue(new ServiceUnavailableError());
     const first = renderHook(() => usePurchase());
     await act(() => first.result.current.buy("T1"));
     first.unmount();
 
-    window.localStorage.setItem(TOKEN_KEY, fakeToken({ sub: "user-b" }));
+    await loginAs("PASSENGER", "user-b");
     const second = renderHook(() => usePurchase());
     await act(() => second.result.current.buy("T1"));
     const keys = purchaseTicket.mock.calls.map((c) => c[1]);

@@ -142,7 +142,290 @@ paths:
                 items: { $ref: '#/components/schemas/TripInstance' }
         "400": { $ref: '#/components/responses/BadRequest' }
         "500": { $ref: '#/components/responses/InternalError' }
+  /api/auth/csrf:
+    get:
+      operationId: getCSRFToken
+      summary: Get the current CSRF token or create a pre-session
+      responses:
+        '200':
+          description: CSRF token bound to the current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CSRFToken'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Host-only Secure HttpOnly session cookie
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/auth/signup:
+    post:
+      operationId: registerPassenger
+      summary: Process public passenger registration
+      responses:
+        '200':
+          description: Registration request processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthMessage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      security:
+      - BrowserSession: []
+        CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupCredentials'
+  /api/auth/login:
+    post:
+      operationId: loginAccount
+      summary: Sign in and replace the pre-session
+      responses:
+        '200':
+          description: Authenticated account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionIdentity'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Host-only Secure HttpOnly session cookie
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      security:
+      - BrowserSession: []
+        CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginCredentials'
+  /api/auth/session:
+    get:
+      operationId: getBrowserSession
+      summary: Read the identity of the current browser session
+      responses:
+        '200':
+          description: Authenticated account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionIdentity'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      security:
+      - BrowserSession: []
+  /api/auth/logout:
+    post:
+      operationId: logoutAccount
+      summary: Invalidate the current session
+      responses:
+        '204':
+          description: Session ended
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: Host-only Secure HttpOnly session cookie
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      security:
+      - BrowserSession: []
+        CSRF: []
+  /api/ticketing/ticket-types:
+    get:
+      operationId: getTicketTypesThroughCore
+      summary: List public ticket types
+      responses:
+        '200':
+          description: Ticket types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/ticketing/validations:
+    get:
+      operationId: getValidationHistoryThroughCore
+      summary: List ticket or trip validation history for a signed-in Staff user
+      parameters:
+        - name: ticket_id
+          in: query
+          description: Supply exactly one of ticket_id and trip_instance_id.
+          schema: { type: string }
+        - name: trip_instance_id
+          in: query
+          description: Supply exactly one of ticket_id and trip_instance_id.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Validation history
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: './ticketing.yaml#/components/schemas/Validation' }
+        '400':
+          description: Invalid filter
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      security:
+        - BrowserSession: []
+  /api/ticketing/tickets/me:
+    get:
+      operationId: getWalletThroughCore
+      summary: List the signed-in passenger’s tickets
+      responses:
+        '200':
+          description: Passenger tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      security:
+      - BrowserSession: []
+  /api/ticketing/tickets:
+    post:
+      operationId: purchaseThroughCore
+      summary: Purchase a ticket as the signed-in passenger
+      responses:
+        '200':
+          description: Existing result for the same key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketResult'
+        '201':
+          description: Purchase created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketResult'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The key was used with different purchase data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      security:
+      - BrowserSession: []
+        CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketPurchase'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 128
 components:
+  securitySchemes:
+    BrowserSession:
+      type: apiKey
+      in: cookie
+      name: __Host-metro_session
+    CSRF:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: The token is bound to the session. State-changing browser requests
+        also require the configured Origin.
   responses:
     BadRequest:
       description: A query parameter is missing or invalid
@@ -159,7 +442,107 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+    Unauthenticated:
+      description: Credentials or the browser session are invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Origin, CSRF token or account role rejected
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: The temporary request limit was reached
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+    Unavailable:
+      description: The requested service is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
   schemas:
+    AuthMessage:
+      type: object
+      required:
+      - message
+      properties:
+        message:
+          type: string
+    CSRFToken:
+      type: object
+      required:
+      - csrf_token
+      properties:
+        csrf_token:
+          type: string
+    SessionIdentity:
+      type: object
+      required:
+      - user_id
+      - role
+      properties:
+        user_id:
+          type: string
+        role:
+          type: string
+          enum:
+          - PASSENGER
+          - STAFF
+    LoginCredentials:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+          description: At most 72 UTF-8 bytes
+      additionalProperties: false
+    SignupCredentials:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 15
+          writeOnly: true
+          description: At most 72 UTF-8 bytes
+      additionalProperties: false
+    TicketPurchase:
+      type: object
+      required:
+      - ticket_type_id
+      properties:
+        ticket_type_id:
+          type: string
+      additionalProperties: false
+    TicketResult:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
     Error:
       type: object
       required: [error, message]
