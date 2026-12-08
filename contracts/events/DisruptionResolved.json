@@ -1,3 +1,13 @@
 {
-  "$comment": "JSON Schema for the DisruptionResolved event payload, published by Core and consumed by Notification. Not defined yet."
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "DisruptionResolved.json",
+  "title": "DisruptionResolved payload",
+  "description": "A disruption ended (status RESOLVED); triggers an informational notification (MI-04). Published by Core to metro.events with routing key DisruptionResolved, one per affected trip instance.",
+  "allOf": [{ "$ref": "trip-disruption-base.json" }],
+  "type": "object",
+  "required": ["resolved_at"],
+  "properties": {
+    "resolved_at": { "type": "string", "format": "date-time", "description": "When the disruption was resolved, UTC (disruptions.end_time)" }
+  },
+  "unevaluatedProperties": false
 }

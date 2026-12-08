@@ -1,3 +1,18 @@
 {
-  "$comment": "JSON Schema for the TicketPurchased event payload, published by Ticketing and consumed by Notification. Not defined yet."
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "TicketPurchased.json",
+  "title": "TicketPurchased payload",
+  "description": "A passenger bought a ticket (FR10). Published by Ticketing to metro.events with routing key TicketPurchased. Lets Notification know who holds active tickets (FR9; IN-01 still open).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ticket_id", "user_id", "ticket_type_id", "line_restriction_id", "purchase_timestamp", "valid_until", "remaining_journeys"],
+  "properties": {
+    "ticket_id": { "type": "string", "format": "uuid", "description": "passenger_tickets.id" },
+    "user_id": { "type": "string", "format": "uuid", "description": "passenger_tickets.user_id" },
+    "ticket_type_id": { "type": "string", "format": "uuid", "description": "passenger_tickets.ticket_type_id" },
+    "line_restriction_id": { "type": ["string", "null"], "format": "uuid", "description": "ticket_types.line_restriction_id; null = any line" },
+    "purchase_timestamp": { "type": "string", "format": "date-time", "description": "passenger_tickets.purchase_timestamp, UTC" },
+    "valid_until": { "type": "string", "format": "date-time", "description": "passenger_tickets.valid_until, UTC" },
+    "remaining_journeys": { "type": ["integer", "null"], "minimum": 0, "description": "passenger_tickets.remaining_journeys; null = unlimited (AGENTS.md section 5.5)" }
+  }
 }

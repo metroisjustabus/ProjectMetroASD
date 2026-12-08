@@ -1,3 +1,15 @@
 {
-  "$comment": "JSON Schema for the TripDiverted event payload, published by Core and consumed by Notification. Not defined yet."
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "TripDiverted.json",
+  "title": "TripDiverted payload",
+  "description": "A trip instance follows a different route (FR8, AM-11). Published by Core to metro.events with routing key TripDiverted.",
+  "allOf": [{ "$ref": "trip-disruption-base.json" }],
+  "type": "object",
+  "required": ["skipped_stop_ids"],
+  "properties": {
+    "disruption_type": { "const": "DIVERSION" },
+    "diverted_to_line_id": { "type": ["string", "null"], "format": "uuid", "description": "trip_instances.diverted_to_line_id, or null" },
+    "skipped_stop_ids": { "type": "array", "items": { "type": "string", "format": "uuid" }, "uniqueItems": true, "description": "Stops that will not be served (stop_schedules.status NOT_SERVED)" }
+  },
+  "unevaluatedProperties": false
 }

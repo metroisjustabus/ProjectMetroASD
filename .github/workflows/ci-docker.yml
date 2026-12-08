@@ -11,8 +11,16 @@ permissions:
   packages: write
 
 jobs:
-  quality:
+  # CI-03 (spec 010): gofmt and go vet for every Go service in services/.
+  quality-go:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [core, ticketing, notification]
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,10 +29,9 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.23.x"
-          cache-dependency-path: services/core/go.sum
+          cache-dependency-path: services/${{ matrix.service }}/go.sum
 
       - name: Check Go formatting
-        working-directory: services/core
         run: |
           unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then
@@ -33,9 +40,18 @@ jobs:
             exit 1
           fi
 
-      - name: Vet core service
-        working-directory: services/core
+      - name: Vet ${{ matrix.service }} service
         run: go vet ./...
+
+      # Spec 011: integration test files are behind the "integration" build tag.
+      - name: Vet ${{ matrix.service }} integration tests
+        run: go vet -tags=integration ./...
+
+  quality-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -52,8 +68,18 @@ jobs:
         working-directory: web
         run: npm run lint
 
+      # NFR8 / spec 006: Vitest + Testing Library (key reuse on retry, unavailable state).
+      - name: Test web
+        working-directory: web
+        run: npm test
+
+  # CI-04 (spec 010): go test for every Go service in services/.
   tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [core, ticketing, notification]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,14 +88,56 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.23.x"
-          cache-dependency-path: services/core/go.sum
+          cache-dependency-path: services/${{ matrix.service }}/go.sum
 
-      - name: Test core service
-        working-directory: services/core
-        run: go test ./...
+      # NFR3/NFR8: -race checks the concurrent paths (e.g. the duplicate and 20-concurrent
+      # purchase tests in ticketing) and applies to every service.
+      - name: Test ${{ matrix.service }} service
+        working-directory: services/${{ matrix.service }}
+        run: go test -race ./...
+
+  # EV-06 (spec 011): integration tests (build tag "integration") against a real RabbitMQ.
+  integration-broker:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [core, ticketing, notification]
+    services:
+      rabbitmq:
+        image: rabbitmq:4.1-management
+        env:
+          # CI-only throwaway account: "guest" only accepts connections from localhost inside
+          # the container, and the runner connects through the Docker port mapping.
+          RABBITMQ_DEFAULT_USER: ci
+          RABBITMQ_DEFAULT_PASS: ci
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RABBITMQ_URL: amqp://ci:ci@localhost:5672/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+          cache-dependency-path: services/${{ matrix.service }}/go.sum
+
+      - name: Integration tests ${{ matrix.service }} service
+        working-directory: services/${{ matrix.service }}
+        # -p 1: test packages share the real broker queues and must not consume each other's
+        # messages (spec 013).
+        run: go test -p 1 -race -count=1 -tags=integration -run Integration -v ./...
 
   build-and-verify:
-    needs: [quality, tests]
+    needs: [quality-go, quality-web, tests, integration-broker]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

@@ -1,2 +1,252 @@
 # OpenAPI contract for the notification service: every REST endpoint, request and response. Written and
 # approved before the endpoints are implemented, and used by contract tests.
+openapi: 3.0.3
+info:
+  title: MetroIsJustABus - Notification
+  version: 0.1.0
+  description: >
+    Passenger subscriptions (FR18, AM-13) and notification preferences (FR19), spec 012;
+    the passenger's notifications (FR20, AM-12), spec 013; failure counts in /health, spec 014.
+    Every endpoint except /health needs a Core-issued JWT (HS256, claims sub, role, exp; decision D3
+    of spec 003) with role PASSENGER. The user id is always taken from the token, never from the
+    request (AGENTS.md section 6). Called directly by the Web App (spec 012, decision 5).
+servers:
+  - url: http://localhost:8082
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    SubscriptionId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  schemas:
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: { type: string, example: invalid_request }
+        message: { type: string }
+    TargetType:
+      type: string
+      enum: [LINE, STOP, TRIP_TEMPLATE, TRIP_INSTANCE]
+      description: >
+        What the passenger follows (AM-13). TRIP_TEMPLATE = the recurring trip (e.g. every weekday
+        08:30 on line 1); TRIP_INSTANCE = one dated trip.
+    SubscriptionInput:
+      type: object
+      additionalProperties: false
+      required: [target_type, target_id]
+      properties:
+        target_type: { $ref: "#/components/schemas/TargetType" }
+        target_id:
+          type: string
+          format: uuid
+          description: Id of the line, stop, trip template or trip instance in Core. Only the format is checked.
+    Subscription:
+      type: object
+      required: [id, target_type, target_id, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        target_type: { $ref: "#/components/schemas/TargetType" }
+        target_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time, description: UTC }
+    PreferencesInput:
+      type: object
+      additionalProperties: false
+      required: [notify_delays, notify_cancellations, notify_diversions, channel]
+      properties:
+        notify_delays: { type: boolean }
+        notify_cancellations: { type: boolean }
+        notify_diversions: { type: boolean }
+        channel: { type: string, enum: [IN_APP, EMAIL] }
+    Preferences:
+      allOf:
+        - $ref: "#/components/schemas/PreferencesInput"
+        - type: object
+          required: [is_default]
+          properties:
+            is_default:
+              type: boolean
+              description: true while the passenger has never saved preferences (all on, IN_APP).
+    Notification:
+      type: object
+      required: [id, disruption_id, title, message, channel, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        disruption_id: { type: string, format: uuid }
+        title: { type: string, example: Trip delayed }
+        message: { type: string, example: The 08:30 trip on 2026-12-11 is running 10 minutes late. }
+        channel: { type: string, enum: [IN_APP, EMAIL] }
+        status: { type: string, enum: [PENDING, SENT, READ] }
+        created_at: { type: string, format: date-time, description: UTC }
+  responses:
+    BadRequest:
+      description: Invalid JSON, unknown or missing field, unknown enum value or non-UUID id.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: Missing, malformed, wrongly signed or expired token.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: The token's role is not PASSENGER.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: No active subscription with this id belongs to the caller.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+paths:
+  /health:
+    get:
+      summary: Liveness, database and broker state, and failures needing attention (NFR7, spec 014)
+      security: []
+      responses:
+        "200":
+          description: Running and the database answers. The broker state is informational (NFR1).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, broker, pending_notifications, failed_deliveries]
+                properties:
+                  status: { type: string, enum: [ok] }
+                  broker: { type: string, enum: [connected, disconnected, disabled] }
+                  pending_notifications:
+                    type: integer
+                    description: Stored, not delivered yet; retried by the resender.
+                  failed_deliveries:
+                    type: integer
+                    description: Given up after 5 failed deliveries (still visible in-app).
+                  dlq_messages:
+                    type: integer
+                    description: Messages in notification.events.dlq. Omitted when the broker is not reachable.
+        "503":
+          description: The database does not answer.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [unavailable] }
+  /api/subscriptions:
+    get:
+      summary: List the caller's active subscriptions, newest first (FR18)
+      responses:
+        "200":
+          description: Active subscriptions.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Subscription" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      summary: Subscribe to a line, stop, trip template or trip instance (FR18, AM-13)
+      description: Idempotent. Subscribing again to the same target returns the existing subscription with 200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriptionInput" }
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Subscription" }
+        "200":
+          description: Already subscribed; the existing subscription.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Subscription" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/subscriptions/{id}:
+    parameters:
+      - $ref: "#/components/parameters/SubscriptionId"
+    put:
+      summary: Change what a subscription follows
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriptionInput" }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Subscription" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The caller already has another active subscription to the new target.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      summary: Unsubscribe (FR18)
+      description: The row is kept and marked inactive (MI-07); it stops matching events.
+      responses:
+        "204": { description: Removed. }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/preferences:
+    get:
+      summary: The caller's notification preferences, or the defaults (FR19)
+      responses:
+        "200":
+          description: Saved preferences, or the defaults with is_default true.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Preferences" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    put:
+      summary: Save the caller's notification preferences (FR19)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PreferencesInput" }
+      responses:
+        "200":
+          description: Saved preferences (is_default false).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Preferences" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/notifications:
+    get:
+      summary: The caller's notifications, newest first, at most 100 (spec 013, FR20, AM-12)
+      responses:
+        "200":
+          description: Notifications created from disruption events matching the caller's subscriptions and preferences.
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: "#/components/schemas/Notification" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
