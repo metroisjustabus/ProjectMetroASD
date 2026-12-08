@@ -1,11 +1,8 @@
-# Local stack: Core (+ web app), Ticketing, Notification and RabbitMQ (spec 011).
-# Rewritten in spec 011 (issue #31) so the broker can be tested; plan task 6 (Rodrigo) owns the
-# compose files and may refine it.
-#
+# Local stack: Core, Web, Ticketing, Notification and RabbitMQ (spec 011, task 6).
 #   cp deploy/.env.example deploy/.env      # optional: defaults below work for local use
 #   docker compose -f deploy/docker-compose.local.yml up --build
 #
-# Ports: web + Core 5000, Ticketing 5001, Notification 8082, RabbitMQ 5672 (AMQP) and
+# Ports: Web 8080, Core 5000, Ticketing 5001, Notification 8082, RabbitMQ 5672 (AMQP) and
 # 15672 (management UI, user/password from RABBITMQ_USER / RABBITMQ_PASSWORD).
 #
 # NFR1: no service waits for the broker (no depends_on on rabbitmq): each one starts on its own
@@ -32,15 +29,31 @@ services:
       start_period: 20s
 
   core:
-    # Until the images are split (task 5), the root Dockerfile builds Core together with the web app.
     build:
-      context: ..
-      dockerfile: Dockerfile
+      context: ../services/core
     environment:
       PORT: "5000"
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD:-metro}@rabbitmq:5672/
     ports:
       - "5000:5000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  web:
+    build:
+      context: ../web
+    ports:
+      - "8080:8080"
+    environment:
+      - VITE_CORE_URL=http://localhost:5000
+      - VITE_TICKETING_URL=http://localhost:5001
+      - VITE_NOTIFICATION_URL=http://localhost:8082
+    depends_on:
+      core:
+        condition: service_healthy
 
   ticketing:
     build: ../services/ticketing
@@ -54,6 +67,11 @@ services:
       - ticketing-data:/data
     ports:
       - "5001:5001"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
   notification:
     build: ../services/notification
@@ -62,12 +80,16 @@ services:
       DB_PATH: /data/notification.db
       JWT_SECRET: ${JWT_SECRET:-}
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD:-metro}@rabbitmq:5672/
-      # Spec 014: simulated email failures (0-1), see docs/failure-simulation.md.
       EMAIL_FAILURE_RATE: ${EMAIL_FAILURE_RATE:-0}
     volumes:
       - notification-data:/data
     ports:
       - "8082:8082"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8082/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
 volumes:
   rabbitmq-data:
