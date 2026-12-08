@@ -51,6 +51,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-020](#log-020) | 2026-11-30 | João Canais | Processo / Git / CI-CD | Integração dos ramos na `main`, sincronização da `develop` e fluxo GitFlow nos workflows | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #43, #44, #45; LOG-020 file |
 | [LOG-021](#log-021) | 2026-11-30 | João Canais | Planeamento | Divisão das tarefas 7–34 pelos 5 membros (issues + plano) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #46; LOG-021 file |
 | [LOG-022](#log-022) | 2026-12-03 | João Canais | Planeamento / SDD | Specs 003–007 (até `tasks:approved`) das tarefas 17, 22, 23, 24 e 32 | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `9554681`…`e81d08a`; cada spec no ramo da sua tarefa |
+| [LOG-023](#log-023) | 2026-12-03 | João Canais | Design / WebApp | Guia de design visual comum da web app (spec 008, `plan:draft`) e pré-visualização em `design/` (raiz) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | Issue #48; `5ec14af`, PR #49 |
 | [LOG-024](#log-024) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 22: compra idempotente, carteira e expiração de bilhetes (spec 003) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `161bc13`, PR #50, `118d16b` |
 | [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `3aa4f78`, PR #51, `5c36b3f` |
 | [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
@@ -358,6 +359,21 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** 5 specs criadas com `idea.md` e `plan.md`; o membro aprovou as 19 recomendações (`plan:approved`) e o agente escreveu `requirements.md` (`requirements:draft`). O agente apanhou na própria revisão uma coluna inventada (`is_active` em `ticket_types`) e removeu-a. Inicialmente 19 decisões em aberto (D1–D19) listadas com recomendação para aprovação humana, sem código de produção (`AGENTS.md` §7). Detetadas inconsistências na documentação (`price` vs `price_cents`, `code` em `ticket_types`, idempotência da compra, posse de `trip_occupancy`, formato do JWT) e dependências de tarefas de outros membros (10, 15, 20, 26).
 - **Evidência:** commits `9554681` a `e81d08a` (ramo `feature/M3-ticketing-specs`, integrado no ramo da tarefa 22 por `da56d88` e depois apagado a pedido do membro); cada spec ficou no ramo da sua tarefa; `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`
+
+### LOG-023
+
+- **Data:** 2026-12-03
+- **Membro:** João Canais
+- **Fase SDLC:** Design / WebApp
+- **Tarefa / Módulo:** Guia de design visual comum da web app, a cumprir por todos os membros que fazem páginas (issue #48)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 11 prompts e 1 resposta, em texto integral em `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`. Contexto: `web/src/`, `docs/seed/01-rede-paragens-linhas.md` e `03-tarifario.md`, CSS de gocoimbra.pt (referência visual pedida pelo membro).
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Spec 008 em `plan:draft` com decisões D20–D24 (D21 e D23 atualizadas: amarelo `#FAC85A`, navy `#191428`, Parkinsans) e pré-visualização em `design/index.html` (pasta na raiz, movida de `docs/design/` a pedido do membro) (também em https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs). Quatro iterações; as duas primeiras rejeitadas pelo membro por parecerem genéricas. O logótipo oficial do Metrobus não foi reproduzido (marca de terceiros). A verificação de contraste mostrou que L3 e L4 não podem ter texto branco (2,58:1 e 3,36:1); passam a texto escuro.
+- **Evidência:** Issue #48; commits `5ec14af`, `62f97d9` e seguinte; PR #49; `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`
+- **Integração na develop e regra no AGENTS.md (2026-12-07):** a pedido do membro, os 3 commits do design foram aplicados num ramo novo (o ramo do PR #49 vinha de uma `develop` antiga e tinha conflitos), integrado na `develop` pelo PR #64 e o `AGENTS.md` passou a obrigar todas as tarefas de frontend a seguir `design/` (fontes de verdade e regra 9.6). Evidência: commit `d6c9248`; `convo_log_files/2026-12-07/LOG-023-design-main-agents.md`.
+- **Tradução para inglês (2026-12-08):** a pedido do membro, `design/index.html` (textos, linhas, bilhetes, estados, `lang="en"`, preços em formato `en-IE`) e `design/README.md` passaram para inglês; os nomes das paragens ficam como no seed. Integrado na `develop` pelo PR do ramo `feature/M3-design-english`; `convo_log_files/2026-12-08/LOG-023-design-english.md`.
 
 ### LOG-024
 
