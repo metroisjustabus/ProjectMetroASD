@@ -72,6 +72,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-041](#log-041) | 2026-12-08 | JLDuni | Revisão / Integração | PR #63 — arranque Core e contratos FR5/FR16 | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification) |
 
 | [LOG-042](#log-042) | 2026-12-08 | JLDuni | Integração / Git | Conflito do PR #63 e verificação do arranque (FR5, FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md) |
+| [LOG-045](#log-045) | 2026-12-07 | Rafael Gomes | Planeamento / SDD / Implementação e testes | Consulta pública da rede na WebApp | ChatGPT Work / Codex | 80% | 40 min | [Issue #16](https://github.com/metroisjustabus/ProjectMetroASD/issues/16), [Registo](../convo_log_files/2026-12-07/LOG-045-webapp-network-consultation-planning.md) |
 
 ---
 
@@ -642,3 +643,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** O único ficheiro em conflito foi este registo. Foram mantidos os IDs de develop e renumerados os quatro registos de tracking com IDs duplicados (LOG-033–036 → LOG-038–041). O Core arrancou com um único handler de detalhe, devolveu 200 com nove paragens para a viagem L3 de demonstração e 404 para um UUID desconhecido. Passaram `go test -race ./...` nos três serviços, 40 testes WebApp com a opção de compatibilidade do Node 26, lint e build.
 - **Evidência:** PR #63; [registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).
+
+### LOG-045
+
+- **Data** — 2026-12-07
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento, SDD, implementação e testes
+- **Tarefa / Módulo** — Consulta pública da rede na WebApp, FR2–FR4
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a #16 e identificar as decisões necessárias para consultar horários por paragem.
+- **Autonomia e tempo humano** — 80% de autonomia e 40 min de trabalho humano (estimativas de Rafael).
+- **Resultado / Erros** — Rafael aprovou plano, requisitos, desenho e tarefas. Ao testar a primeira versão, pediu a pesquisa direta por paragem como entrada principal e a manutenção da vista Linhas. A página Rede mostra os percursos diretos e os horários planeados do dia selecionado, com identificação dos dados de demonstração. Passaram a validação do OpenAPI, vet, testes do Core e de Ticketing, lint, 29 testes e build da WebApp e o ensaio WebApp + Core a 1440, 390 e 320 px. A spec está em `implementation:in-progress`, com validação dos valores de demonstração, PR e CI pendentes.
+- **Evidência** — [Issue #16](https://github.com/metroisjustabus/ProjectMetroASD/issues/16), [Registo](../convo_log_files/2026-12-07/LOG-045-webapp-network-consultation-planning.md).
+- **Integração de 8 de dezembro** — A página Network foi alinhada com a navegação inglesa da #20 e com o guia do #65. A pré-visualização conjunta permite a consulta pública e mantém a autenticação e a compra disponíveis. Passaram 33 testes da WebApp, lint, build, testes do Core com deteção de corridas e o percurso HTTPS em desktop e telemóvel.
+- **Revisão visual** — A página passou a abrir a primeira paragem do catálogo e a apresentar pesquisa lateral, lista com seleção visível e horário expansível. Passaram 34 testes da WebApp, lint e build.
