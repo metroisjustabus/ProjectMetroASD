@@ -42,3 +42,49 @@ type DisruptionResolvedPayload struct {
 	TripDisruption
 	ResolvedAt time.Time `json:"resolved_at"`
 }
+
+// withEmptyLists returns payload with nil stop lists replaced by empty ones. A nil Go slice is
+// encoded as null, but the contracts require arrays and Notification rejects null, which would
+// send the event to the DLQ and notify nobody (PR #58 review). Pointers are copied, so the
+// caller's value is never changed; other types are returned as they are.
+func withEmptyLists(payload any) any {
+	switch p := payload.(type) {
+	case *TripDelayedPayload:
+		if p != nil {
+			return withEmptyLists(*p)
+		}
+	case *TripCancelledPayload:
+		if p != nil {
+			return withEmptyLists(*p)
+		}
+	case *TripDivertedPayload:
+		if p != nil {
+			return withEmptyLists(*p)
+		}
+	case *DisruptionResolvedPayload:
+		if p != nil {
+			return withEmptyLists(*p)
+		}
+	case TripDelayedPayload:
+		p.StopIDs = emptyIfNil(p.StopIDs)
+		return p
+	case TripCancelledPayload:
+		p.StopIDs = emptyIfNil(p.StopIDs)
+		return p
+	case TripDivertedPayload:
+		p.StopIDs = emptyIfNil(p.StopIDs)
+		p.SkippedStopIDs = emptyIfNil(p.SkippedStopIDs)
+		return p
+	case DisruptionResolvedPayload:
+		p.StopIDs = emptyIfNil(p.StopIDs)
+		return p
+	}
+	return payload
+}
+
+func emptyIfNil(ids []string) []string {
+	if ids == nil {
+		return []string{}
+	}
+	return ids
+}
