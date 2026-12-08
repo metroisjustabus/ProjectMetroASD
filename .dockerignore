@@ -1,6 +1,7 @@
 .git
 .github
 docs
+design
 *.md
 vault.txt
 
