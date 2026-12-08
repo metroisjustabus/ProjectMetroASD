@@ -33,6 +33,7 @@
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   font: 400 16px/1.6 "Parkinsans", "Helvetica Neue", Arial, sans-serif;
@@ -59,7 +60,13 @@ h4 {
   flex-direction: column;
 }
 
-/* Sticky navy navbar (design/index.html) */
+/* Spec 017 (SH-04): navbar from design/index.html */
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 max(4vw, 16px);
+}
+
 .site-header {
   position: sticky;
   top: 0;
@@ -68,62 +75,101 @@ h4 {
   color: #FFFFFF;
 }
 
-.site-header .nav-wrap {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0.75rem max(4vw, 16px);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-}
-
-.brand-lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: #FFFFFF;
-}
-
-.brand-lockup h1 {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #FFFFFF;
-}
-
-.site-header nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.site-header nav :is(button, .staff-link) {
+.site-header .nav {
   position: relative;
-  font: 500 15px/1.2 "Parkinsans", "Helvetica Neue", Arial, sans-serif;
-  padding: 0.55rem 1.1rem;
-  border-radius: 999px;
-  border: 1.5px solid #4A4460;
-  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-height: 76px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
   color: #FFFFFF;
+}
+
+.logo .wm {
+  font: 600 18px/1 "Parkinsans", sans-serif;
+  text-transform: lowercase;
+  letter-spacing: -0.01em;
+}
+
+.logo .wm span {
+  display: block;
+  color: var(--y);
+}
+
+.main-nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.links {
+  display: flex;
+  gap: 2px;
+  margin-right: auto;
+}
+
+.links :is(button, a) {
+  position: relative;
+  background: none;
+  border: 0;
+  text-decoration: none;
+  font: 500 15px/1.2 "Parkinsans", sans-serif;
+  padding: 30px 14px;
+  color: #D6D2E2;
   cursor: pointer;
 }
 
-.site-header nav :is(button, .staff-link):hover {
-  border-color: var(--y);
+.links :is(button, a):hover,
+.links :is(button, a)[aria-current="page"] {
+  color: #FFFFFF;
 }
 
-.site-header nav :is(button, .staff-link)[aria-current="page"] {
+.links :is(button, a)[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 5px;
   background: var(--y);
-  color: var(--k);
+}
+
+.acct {
+  display: flex;
+  gap: 10px;
+}
+
+.acct .btn {
+  min-height: 42px;
+}
+
+.site-header .acct .btn.o {
+  background: transparent;
+  color: #FFFFFF;
+  border-color: #4A4460;
+}
+
+.acct .btn.o[aria-current="page"] {
   border-color: var(--y);
 }
 
-.site-header nav .account-link {
-  border-color: var(--y);
+.site-header .burger {
+  display: none;
+  margin-left: auto;
+  background: none;
+  border: 2px solid #4A4460;
+  color: #FFFFFF;
 }
 
 .app-main {
+  flex: 1;
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
@@ -180,17 +226,21 @@ h4 {
 }
 
 .btn:focus-visible,
-.site-header nav :is(button, .staff-link):focus-visible,
+.links :is(button, a):focus-visible,
+.logo:focus-visible,
+.site-footer a:focus-visible,
+.plan input:focus-visible,
 .field-input:focus-visible {
   outline: 3px solid var(--k);
   outline-offset: 2px;
 }
 
-.site-header nav :is(button, .staff-link):focus-visible {
+.links :is(button, a):focus-visible {
   outline-color: var(--y);
 }
 
-.app button:not(.btn):not(.link):not([aria-current]) {
+/* Default look for plain buttons; :where keeps it weaker than any component class. */
+.app-main :where(button:not(.btn):not(.link):not([aria-current])) {
   font: 500 15px/1.2 "Parkinsans", "Helvetica Neue", Arial, sans-serif;
   padding: 0.55rem 1.1rem;
   border-radius: 999px;
@@ -751,3 +801,429 @@ h4 {
 .app .inspection-results { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .app .inspection-results dl { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
 .app .inspection-results dd { overflow-wrap: anywhere; }
+
+/* Spec 017 (SH-05): home hero from design/index.html. The dark card holds Live Trip Tracking. */
+.app-main--full {
+  max-width: none;
+  padding: 0;
+}
+
+.hero {
+  background: var(--paper);
+  color: var(--ink);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero .wrap > * {
+  min-width: 0;
+}
+
+.hero .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 40px;
+  align-items: center;
+  padding-top: 56px;
+}
+
+.hero h1 {
+  font: 600 clamp(34px, 4vw, 52px)/1.12 "Parkinsans", sans-serif;
+  letter-spacing: -0.015em;
+  margin: 0 0 20px;
+  text-wrap: balance;
+}
+
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(transparent 58%, var(--y) 58% 92%, transparent 92%);
+  padding: 0 0.06em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.hero .lead {
+  font-size: 18px;
+  max-width: 40ch;
+  margin: 0 0 28px;
+  color: var(--muted);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.plan {
+  color-scheme: dark;
+  background: var(--k);
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+}
+
+.plan h2 {
+  font: 500 19px "Parkinsans", sans-serif;
+  margin: 0;
+  color: var(--y);
+}
+
+.plan label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #B7B2C7;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.app .plan .trip-finder {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #FFFFFF;
+}
+
+.plan .trip-finder-field {
+  color: #B7B2C7;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.plan .trip-finder .muted,
+.plan .trip-finder [role="status"] {
+  color: #B7B2C7;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.plan .trip-finder [role="alert"] {
+  color: #FFB4AB;
+}
+
+.plan .field-input,
+.plan input {
+  font: 500 16px "Parkinsans", sans-serif;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid #3A3450;
+  background: #241F36;
+  color: #FFFFFF;
+  width: 100%;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.plan .btn {
+  min-height: 52px;
+  justify-content: center;
+}
+
+.plan .btn.o {
+  background: transparent;
+  color: #FFFFFF;
+  border-color: #4A4460;
+}
+
+
+
+.plan .plan-note {
+  margin: 0;
+  font-size: 13px;
+  color: #B7B2C7;
+}
+
+.scene {
+  grid-column: 1 / -1;
+  margin: 24px calc(-1 * max(4vw, 16px)) 0;
+  position: relative;
+  height: clamp(190px, 24vw, 300px);
+  --sky1: #EFEDE6;
+  --sky2: #E4E1D8;
+}
+
+.scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene .hero-bus {
+    animation: hero-roll 14s linear infinite;
+  }
+}
+
+@keyframes hero-roll {
+  from { transform: translateX(-1100px); }
+  to { transform: translateX(1500px); }
+}
+
+/* Spec 017 (SH-06): footer from design/index.html */
+.site-footer {
+  background: var(--k);
+  color: #B7B2C7;
+  font-size: 15px;
+}
+
+.site-footer .wrap {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-top: 56px;
+  padding-bottom: 40px;
+}
+
+.site-footer .logo {
+  margin-bottom: 14px;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer b {
+  color: #FFFFFF;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.site-footer a {
+  color: inherit;
+  display: block;
+  text-decoration: none;
+  padding: 4px 0;
+}
+
+.site-footer a:hover {
+  color: #FFFFFF;
+}
+
+.site-footer .fbar {
+  border-top: 1px solid #2D2840;
+  padding: 16px 0;
+  font-size: 13px;
+}
+
+.site-footer .fbar .wrap {
+  display: block;
+  padding: 0 max(4vw, 16px);
+}
+
+/* Spec 017 (SH-07): ticket card from design/index.html (yellow top with a notched edge). */
+.app .card.tk {
+  position: relative;
+  padding: 0;
+  gap: 0;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.tk .top {
+  background: var(--y);
+  color: var(--k);
+  padding: 20px 22px 26px;
+  position: relative;
+}
+
+.tk .top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 18px;
+  background: radial-gradient(circle at 9px 9px, var(--paper) 7px, transparent 7.5px) 0 0 / 18px 18px repeat-x;
+}
+
+.tk h3 {
+  font: 600 19px "Parkinsans", sans-serif;
+}
+
+.tk .top .price {
+  font: 600 38px/1 "Parkinsans", sans-serif;
+  margin-top: 10px;
+}
+
+.app .tk .bot .btn.k {
+  justify-content: center;
+  background: var(--k);
+  color: var(--y);
+  border-color: var(--k);
+}
+
+.tk .bot {
+  padding: 22px;
+  display: grid;
+  gap: 12px;
+  align-content: space-between;
+}
+
+@media (max-width: 1000px) {
+  .links {
+    display: none;
+  }
+
+  .links.open {
+    display: grid;
+    position: absolute;
+    top: 76px;
+    left: 0;
+    right: 0;
+    background: var(--k);
+    padding: 8px max(4vw, 16px) 16px;
+  }
+
+  .links.open :is(button, a) {
+    padding: 14px;
+    text-align: left;
+  }
+
+  .links.open :is(button, a)[aria-current="page"]::after {
+    left: 0;
+    right: auto;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    height: auto;
+  }
+
+  .main-nav {
+    justify-content: flex-end;
+  }
+
+  .site-header .burger {
+    display: inline-flex;
+    margin-left: 0;
+  }
+
+  .hero .wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .site-footer .wrap {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-header .nav {
+    gap: 12px;
+  }
+
+  .site-header .logo .wm,
+  .acct .buy-link {
+    display: none;
+  }
+}
+
+/* Spec 017 (SH-13): trip search laid out as the design planner (From ⇅ To, then Date + Search). */
+.trip-finder-form {
+  display: grid;
+  gap: 14px;
+}
+
+.trip-finder .r {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: end;
+}
+
+.trip-finder .r2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: end;
+}
+
+.trip-finder-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trip-finder .field-input {
+  width: 100%;
+}
+
+.app .trip-finder .swap {
+  width: 44px;
+  height: 52px;
+  padding: 0;
+  border-radius: 12px;
+  border: 2px solid #3A3450;
+  background: #241F36;
+  color: var(--y);
+  font: 700 20px "Parkinsans", sans-serif;
+  cursor: pointer;
+}
+
+.trip-finder .swap:focus-visible,
+.trip-finder .opt:focus-visible {
+  outline: 3px solid var(--y);
+  outline-offset: 2px;
+}
+
+.trip-finder .opts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.app .trip-finder .opt {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  background: #241F36;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #FFFFFF;
+  font: 400 15px "Parkinsans", sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app .trip-finder .opt:hover {
+  border-color: var(--y);
+}
+
+.trip-finder .opt .t {
+  display: block;
+  font: 600 22px "Parkinsans", sans-serif;
+}
+
+.trip-finder .opt small {
+  display: block;
+  color: #B7B2C7;
+  font-size: 13px;
+}
+
+.trip-finder .opt b {
+  color: var(--y);
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .trip-finder .r {
+    grid-template-columns: 1fr;
+  }
+
+  .app .trip-finder .swap {
+    display: none;
+  }
+}

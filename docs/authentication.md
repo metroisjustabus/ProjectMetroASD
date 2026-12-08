@@ -16,6 +16,22 @@ The WebApp sends authentication and ticket requests to the Core on the same orig
 
 Set the server variables in the process environment. In a deployment, terminate HTTPS at the WebApp origin and route `/api` to the Core. Route Core-to-Ticketing traffic on the service network. The Core’s public network routes and `/health` remain available when auth or Ticketing is unconfigured.
 
+## Run with Docker (spec 017)
+
+The Docker stacks put a Caddy proxy (`deploy/Caddyfile`) in front of the Core. Caddy's internal
+CA issues the certificate for `PUBLIC_HOST`, so no certificate or key is kept in the repository.
+The browser shows a warning for that CA the first time; accept it for local and dev use.
+
+1. `cp deploy/.env.example deploy/.env`, then set `JWT_SECRET` to `openssl rand -hex 32` and,
+   for a Staff test account, `AUTH_STAFF_EMAIL` and `AUTH_STAFF_PASSWORD` (15–72 characters).
+2. `docker compose --env-file deploy/.env -f deploy/docker-compose.local.yml up --build`
+3. Open `https://localhost:8443`. Sign-in, tickets and the wallet work there. Plain
+   `http://localhost:5000` still serves the public pages and `/health`, but login is refused.
+
+Dev VM (`deploy/docker-compose.dev.yml`, run by `cd.yml`): set the `development` environment
+variable `PUBLIC_HOST` to the VM address and the secrets `JWT_SECRET`, `AUTH_STAFF_EMAIL` and
+`AUTH_STAFF_PASSWORD` in GitHub. The app is then served on `https://<PUBLIC_HOST>:8443`.
+
 ## Run locally
 
 1. Start the Core using its usual command from `services/core`. Start Ticketing with the same `JWT_SECRET` and the address of the Core in `CORE_URL`.

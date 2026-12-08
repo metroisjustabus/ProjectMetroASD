@@ -87,6 +87,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
 | [LOG-057](#log-057) | 2026-12-05 | Rafael Gomes | Planeamento / Implementação / Testes | Cancelamentos e desvios no Core | ChatGPT Work / Codex | 75% | 60 min | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [registo local](../convo_log_files/2026-12-05/LOG-057-trip-disruptions-planning.md) |
 | [LOG-058](#log-058) | 2026-12-08 | Rafael Gomes | Implementação e testes | Seleção de partidas no Live Tracking | ChatGPT Work / Codex | 80% | 30 min | [Issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), [registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) |
+| [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-058-webapp-shell-https.md` |
 
 ---
 
@@ -876,3 +877,18 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado** — O Core filtra as partidas cuja viagem passa depois pelo destino. A WebApp mostra a hora na paragem de origem e mantém origem, destino e data ao voltar do detalhe.
 - **Evidência** — Passaram lint, build e 78 testes da WebApp. Em Chromium, Casa do Sal → Açude mostrou a partida às 08:02 e abriu a viagem esperada. O sentido inverso na demonstração devolveu uma lista vazia. Na integração com o #74, o tracking mostrou cancelamento, retoma com mais seis minutos e desvio, e preservou a lista de paragens quando a ocupação ficou indisponível. [Registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) e [validação técnica](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).
 - **Preparação para integração** — Atualizada a branch com a `develop` após a integração dos PRs #74 e #75. O conflito no índice de IA ficou resolvido mantendo os registos LOG-057 e LOG-058.
+
+### LOG-059
+
+- **Data:** 2026-12-08
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Frontend / DevOps
+- **Tarefa / Módulo:** HTTPS para o login no Docker e na VM de dev; barra de navegação, hero, rodapé e cartões de bilhete segundo `design/` (spec 017, FR1, FR5, FR10, NFR6)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** 3 prompts, em texto integral em `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md`. Contexto: `design/`, `docs/authentication.md`, compose de `deploy/`, `web/src/`, issues atribuídas.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Proxy Caddy com CA interna nas stacks local e dev; fluxo de registo, login, compra idempotente e carteira verificado em `https://localhost:8443`. Estrutura da WebApp segundo o design, sem tocar nas partes do #16, #22 e #62. Quatro erros de CSS detetados nas capturas e corrigidos; os testes `curl` falharam primeiro por erros do próprio script (expansão de chavetas, limite de registos).
+- **Evidência:** spec `.ai/sdd/specs/017-webapp-shell-https/`; ramo `feature/M3-webapp-shell-https` (por commitar); `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md`
+- **Seguimento (2026-12-08):** o membro pediu as páginas Lines e Map do design, menu conforme o papel (Tickets, Wallet e Buy ticket só para passageiro com sessão; Staff só para Staff) e o merge do PR #76. Spec 017 atualizada (SH-09 a SH-12) e aprovada pelo membro, sem minutos por paragem por não existirem na API. Feito o merge dos PRs #74, #75 e #76 a pedido do membro. Erros encontrados: conflito de nomes "Lines" com o botão da página Network (teste ajustado) e regra do corredor presa a linhas com mais de 20 paragens (passou a depender dos dados).
+- **Seguimento 2 (2026-12-08):** Home mais rica a pedido do membro (estado das linhas, linhas num relance, como funciona, tarifas, todas escolhidas por ele) e pesquisa no formato do planeador do design (From ⇅ To, Date + Search, sem hora). Erro encontrado nas capturas: os nomes acessíveis dos campos incluíam as opções do `<select>`; corrigido.

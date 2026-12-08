@@ -53,3 +53,27 @@ it("registers, signs in, restores the account after reopening and signs out", as
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   expect(await screen.findByRole("region", { name: "Sign in" })).toBeVisible();
 });
+
+it("explains that sign-in needs HTTPS when the page is served over HTTP (spec 017, SH-03)", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (path) => {
+    switch (path) {
+      case "/api/auth/session":
+        return Response.json({ error: "unauthenticated" }, { status: 401 });
+      case "/api/auth/csrf":
+        return Response.json({ csrf_token: "token" });
+      case "/api/auth/login":
+        return Response.json({ error: "invalid_csrf" }, { status: 403 });
+      default:
+        return Response.json({});
+    }
+  }));
+  render(<App />);
+  fireEvent.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "Sign in" }));
+  const link = await screen.findByRole("link", { name: /^https:\/\/localhost:8443/ });
+  expect(link).toHaveAttribute("href", "https://localhost:8443/");
+  const login = screen.getByRole("region", { name: "Sign in" });
+  fireEvent.change(within(login).getByLabelText("Email address"), { target: { value: "a@example.test" } });
+  fireEvent.change(within(login).getByLabelText(/^Password$/), { target: { value: "local password for tests" } });
+  fireEvent.click(within(login).getByRole("button", { name: "Sign in" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Sign-in needs the secure (HTTPS) address");
+});

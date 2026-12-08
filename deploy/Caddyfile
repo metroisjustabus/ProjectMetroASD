@@ -1,0 +1,13 @@
+# Spec 017 (FR1, NFR6): HTTPS origin for the WebApp. The Core only accepts an https://
+# AUTH_WEB_ORIGIN and sets Secure session cookies, so the browser must reach it over TLS.
+# Caddy's internal CA issues the certificate (works for a hostname or an IP address);
+# no certificate or key is stored in the repository.
+{
+	skip_install_trust
+	auto_https disable_redirects
+}
+
+{$PUBLIC_HOST:localhost}:8443 {
+	tls internal
+	reverse_proxy core:5000
+}

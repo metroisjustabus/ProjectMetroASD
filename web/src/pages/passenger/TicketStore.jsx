@@ -61,23 +61,29 @@ export default function TicketStore({ onBought }) {
       )}
       <ul className="cards">
         {types.map((t) => (
-          <li key={t.id} className="card">
-            <h3>{formatTicketName(t.name)}</h3>
-            <p className="price">{formatEuros(t.price_cents)}</p>
-            <dl>
-              <dt>Valid for</dt>
-              <dd>{formatValidity(t.validity_hours)}</dd>
-              <dt>Journeys</dt>
-              <dd>{formatJourneys(t.max_journeys)}</dd>
-            </dl>
-            {t.conditions && <p className="muted">{formatTicketConditions(t.conditions)}</p>}
-            <button
-              type="button"
-              disabled={!canBuy || pendingTypeId !== null}
-              onClick={() => buy(t.id)}
-            >
-              {pendingTypeId === t.id ? "Buying…" : "Buy ticket"}
-            </button>
+          <li key={t.id} className="card tk">
+            {/* Spec 017 (SH-07): ticket card from design/index.html. */}
+            <div className="top">
+              <h3>{formatTicketName(t.name)}</h3>
+              <p className="price">{formatEuros(t.price_cents)}</p>
+            </div>
+            <div className="bot">
+              <dl>
+                <dt>Valid for</dt>
+                <dd>{formatValidity(t.validity_hours)}</dd>
+                <dt>Journeys</dt>
+                <dd>{formatJourneys(t.max_journeys)}</dd>
+              </dl>
+              {t.conditions && <p className="muted">{formatTicketConditions(t.conditions)}</p>}
+              <button
+                type="button"
+                className="btn k"
+                disabled={!canBuy || pendingTypeId !== null}
+                onClick={() => buy(t.id)}
+              >
+                {pendingTypeId === t.id ? "Buying…" : "Buy ticket"}
+              </button>
+            </div>
           </li>
         ))}
       </ul>

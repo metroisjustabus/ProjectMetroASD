@@ -131,7 +131,8 @@ describe("Network (FR2–FR4)", () => {
   it("shows other active lines on shared stops and opens a stop with the previously chosen date", async () => {
     const fetch = demoFetch((date) => schedule(date));
     openNetwork(fetch);
-    fireEvent.click(screen.getByRole("button", { name: "Lines", exact: true }));
+    // Spec 017: the main navigation also has a "Lines" page, so look inside the page content.
+    fireEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lines", exact: true }));
     const line = await screen.findByRole("region", { name: "Blue Line stops" });
     const orderedStops = await within(line).findAllByRole("button");
     expect(orderedStops.map((item) => item.firstElementChild.textContent)).toEqual(["Coimbra-B", "Aeminium", "Serpins"]);
@@ -163,7 +164,9 @@ describe("Network (FR2–FR4)", () => {
     expect(screen.getByText("23:59")).toBeInTheDocument();
     expect(screen.getByText(/00:04 .*15 July/)).toBeInTheDocument();
     expect(screen.getByLabelText("Service date")).toHaveValue(today);
-    expect(fetch.mock.calls.some(([url]) => String(url).startsWith("/api/ticketing/"))).toBe(false);
+    // Spec 017: the home page asks for the public fares; the Network page itself never calls Ticketing.
+    expect(fetch.mock.calls.some(([url]) =>
+      String(url).startsWith("/api/ticketing/") && url !== "/api/ticketing/ticket-types")).toBe(false);
   });
 
   it("ignores an earlier date that returns after the current date", async () => {

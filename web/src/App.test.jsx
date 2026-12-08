@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App.jsx";
 
@@ -24,6 +24,7 @@ describe("App (WS-05, NFR1)", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url) => {
+        if (url === "/api/auth/session") return jsonResponse({ user_id: "passenger-1", role: "PASSENGER" });
         if (url === "/api/stops") return jsonResponse(stops);
         if (String(url).startsWith("/api/ticketing")) {
           return Promise.reject(new TypeError("Failed to fetch"));
@@ -32,10 +33,10 @@ describe("App (WS-05, NFR1)", () => {
       }),
     );
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Tickets" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Tickets" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Tickets are temporarily unavailable");
     fireEvent.click(screen.getByRole("button", { name: "Home", exact: true }));
-    expect(await screen.findByText("hi")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Coimbra to Lousã/ })).toBeInTheDocument();
   });
 
   it("finds a direct trip by origin, destination and date and preserves those fields on return", async () => {
@@ -61,23 +62,29 @@ describe("App (WS-05, NFR1)", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<App />);
-    fireEvent.change(await screen.findByLabelText("Service date"), { target: { value: "2026-12-02" } });
-    fireEvent.change(screen.getByLabelText("Origin stop"), { target: { value: "origin-stop" } });
+    // SH-13: From ⇅ To, then Date + Search; results open the trip tracking.
+    fireEvent.change(await screen.findByLabelText("Date"), { target: { value: "2026-12-02" } });
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "destination-stop" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "origin-stop" } });
     expect(screen.queryByLabelText("Line")).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Destination stop"), { target: { value: "destination-stop" } });
-    const departure = await screen.findByRole("option", { name: "08:07 · L1" });
+    fireEvent.click(screen.getByRole("button", { name: "Swap origin and destination" }));
+    expect(screen.getByLabelText("From")).toHaveValue("origin-stop");
+    expect(screen.getByLabelText("To")).toHaveValue("destination-stop");
+    expect(fetchMock).not.toHaveBeenCalledWith(timetablePath, expect.any(Object));
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const departures = await screen.findByRole("list", { name: "Direct departures" });
     expect(fetchMock).toHaveBeenCalledWith(timetablePath, expect.any(Object));
-    expect(screen.getByRole("button", { name: "Track trip" })).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Departure from origin"), { target: { value: departure.value } });
-    fireEvent.click(screen.getByRole("button", { name: "Track trip" }));
+    const departure = within(departures).getByRole("button", { name: /08:07.*Blue Line · leaves Casa do Sal/ });
+    fireEvent.click(departure);
     expect(await screen.findByRole("heading", { name: "Live trip tracking" })).toBeInTheDocument();
     expect(await screen.findByText("Capacity: Low Occupancy")).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/trips/${tripId}`);
 
     fireEvent.click(screen.getByRole("button", { name: "← Back" }));
-    expect(await screen.findByLabelText("Origin stop")).toHaveValue("origin-stop");
-    expect(screen.getByLabelText("Destination stop")).toHaveValue("destination-stop");
-    expect(screen.getByLabelText("Service date")).toHaveValue("2026-12-02");
+    expect(await screen.findByLabelText("From")).toHaveValue("origin-stop");
+    expect(screen.getByLabelText("To")).toHaveValue("destination-stop");
+    expect(screen.getByLabelText("Date")).toHaveValue("2026-12-02");
+    expect(await screen.findByRole("list", { name: "Direct departures" })).toBeInTheDocument();
   });
 
   it("allows retrying a failed lookup and keeps an empty result on the chosen date", async () => {
@@ -94,10 +101,11 @@ describe("App (WS-05, NFR1)", () => {
     }));
 
     render(<App />);
-    fireEvent.change(await screen.findByLabelText("Service date"), { target: { value: "2026-12-02" } });
-    fireEvent.change(screen.getByLabelText("Origin stop"), { target: { value: "origin-stop" } });
-    fireEvent.change(screen.getByLabelText("Destination stop"), { target: { value: "destination-stop" } });
-    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load departures");
+    fireEvent.change(await screen.findByLabelText("Date"), { target: { value: "2026-12-02" } });
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "origin-stop" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "destination-stop" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(await screen.findByText("Could not load departures.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("No direct departures found for these stops on this date.")).toBeInTheDocument();
     expect(attempts).toBe(2);
@@ -126,14 +134,13 @@ describe("Staff inspection route (S18-01)", () => {
     vi.stubGlobal("__BUILD_TIME__", "2026-12-03T00:00:00Z");
     mockStaffSession();
     render(<App />);
-    await screen.findByText("hi");
     const link = await screen.findByRole("link", { name: "Staff inspection" });
     expect(link).toHaveAttribute("href", route);
     fireEvent.click(link);
     expect(await screen.findByRole("heading", { name: "Staff inspection" })).toBeVisible();
     expect(link).toHaveAttribute("aria-current", "page");
     fireEvent.click(screen.getByRole("button", { name: "Home" }));
-    expect(await screen.findByText("hi")).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Where are you going today?" })).toBeVisible();
   });
 
   it("opens Staff inspection from a tracking URL and leaves both routes through home", async () => {
@@ -152,7 +159,7 @@ describe("Staff inspection route (S18-01)", () => {
     expect(screen.queryByRole("heading", { name: "Live trip tracking" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Home" }));
-    expect(await screen.findByRole("heading", { name: "Find a trip" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Where are you going today?" })).toBeVisible();
     expect(window.location.pathname).toBe("/");
     expect(window.location.hash).toBe("");
   });
@@ -191,5 +198,90 @@ describe("Staff inspection route (S18-01)", () => {
     expect(screen.queryByRole("heading", { name: "Staff inspection" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Staff inspection" })).toBeNull();
     expect(screen.getByRole("alert")).toHaveTextContent("Sign in");
+  });
+});
+
+describe("Site chrome and role-aware navigation (spec 017, SH-04..06, SH-09)", () => {
+  function stubSession(role) {
+    let current = role;
+    vi.stubGlobal("fetch", vi.fn(async (url) => {
+      if (url === "/api/auth/session") {
+        return current ? Response.json({ user_id: `${current}-1`, role: current }) : new Response(null, { status: 401 });
+      }
+      return Response.json([]);
+    }));
+    return { end: () => { current = null; } };
+  }
+  const nav = () => within(screen.getByRole("navigation", { name: "Main" }));
+  const footer = () => within(screen.getByRole("contentinfo"));
+
+  it("shows the design hero with the trip search and no M1 placeholder", async () => {
+    stubSession(null);
+    render(<App />);
+    expect(screen.getByRole("heading", { level: 1, name: /Coimbra to Lousã/ })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "Where are you going today?" })).toBeVisible();
+    expect(screen.queryByText(/Backend says/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "See the lines" }));
+    expect(await screen.findByRole("heading", { name: "The lines, stop by stop" })).toBeVisible();
+  });
+
+  it("shows guests only the public pages", async () => {
+    stubSession(null);
+    render(<App />);
+    await nav().findByRole("button", { name: "Sign in" });
+    for (const page of ["Home", "Lines", "Map", "Network"]) {
+      expect(nav().getByRole("button", { name: page, exact: true })).toBeVisible();
+    }
+    for (const page of ["Tickets", "Wallet", "Buy ticket"]) {
+      expect(nav().queryByRole("button", { name: page })).toBeNull();
+    }
+    expect(screen.queryByRole("link", { name: "Staff inspection" })).toBeNull();
+    expect(footer().queryByRole("link", { name: "Fares" })).toBeNull();
+    expect(footer().getByRole("link", { name: "Sign in or sign up" })).toBeVisible();
+  });
+
+  it("adds the ticket pages for a passenger and marks the current page", async () => {
+    stubSession("PASSENGER");
+    render(<App />);
+    fireEvent.click(await nav().findByRole("button", { name: "Buy ticket" }));
+    expect(nav().getByRole("button", { name: "Tickets" })).toHaveAttribute("aria-current", "page");
+    expect(nav().getByRole("button", { name: "Home" })).not.toHaveAttribute("aria-current");
+    expect(nav().getByRole("button", { name: "Wallet" })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Staff inspection" })).toBeNull();
+    fireEvent.click(footer().getByRole("link", { name: "My tickets" }));
+    expect(nav().getByRole("button", { name: "Wallet" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("returns home and hides the ticket pages when the passenger session ends", async () => {
+    const session = stubSession("PASSENGER");
+    render(<App />);
+    fireEvent.click(await nav().findByRole("button", { name: "Wallet" }));
+    session.end();
+    await act(async () => window.dispatchEvent(new Event("focus")));
+    expect(nav().queryByRole("button", { name: "Wallet" })).toBeNull();
+    expect(nav().getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("heading", { level: 1, name: /Coimbra to Lousã/ })).toBeVisible();
+  });
+
+  it("shows Staff inspection but not the ticket pages to staff", async () => {
+    stubSession("STAFF");
+    render(<App />);
+    expect(await screen.findByRole("link", { name: "Staff inspection" })).toBeVisible();
+    expect(nav().queryByRole("button", { name: "Tickets" })).toBeNull();
+    expect(nav().queryByRole("button", { name: "Buy ticket" })).toBeNull();
+    expect(footer().getByRole("link", { name: "Validations" })).toBeVisible();
+  });
+
+  it("toggles the mobile menu and closes it after choosing a page", async () => {
+    stubSession(null);
+    render(<App />);
+    const menu = screen.getByRole("button", { name: "Menu" });
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(menu);
+    expect(menu).toHaveAttribute("aria-expanded", "true");
+    expect(document.getElementById("main-links")).toHaveClass("open");
+    fireEvent.click(nav().getByRole("button", { name: "Map" }));
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(await screen.findByRole("heading", { name: "Network map" })).toBeVisible();
   });
 });

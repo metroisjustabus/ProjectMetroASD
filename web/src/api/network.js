@@ -13,6 +13,12 @@ export async function listLineStops(id, signal) {
   return requireList(await requestCore(`/api/lines/${encodeURIComponent(id)}/stops`, { signal }));
 }
 
+// Spec 017 (SH-10): dated trips of a line for the first/last departure and the interval.
+export async function listLineTrips(lineId, date, signal) {
+  const query = new URLSearchParams({ date, line_id: lineId });
+  return requireList(await requestCore(`/api/trips?${query}`, { signal }));
+}
+
 export async function listStops(signal) {
   return requireList(await requestCore("/api/stops", { signal }));
 }

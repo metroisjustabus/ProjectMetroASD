@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { getDirectDepartures, listStops } from "../../api/network.js";
+import LineSymbol from "../../components/LineSymbol.jsx";
 import { formatPassageTime } from "../../format.js";
+import { lineTitle } from "../../lines.js";
+
+// FR5 (PR #76): find a direct trip by origin, destination and date, then open its tracking.
+// Spec 017 (SH-13): laid out as the design planner: From ⇅ To, then Date + Search; no time field.
+// `query` lives in App so the fields and the last search survive a visit to the tracking page:
+// { originId, destinationId, date, submitted: { originId, destinationId, date } | null }.
 
 function RequestError({ message, onRetry }) {
   return (
@@ -11,11 +18,10 @@ function RequestError({ message, onRetry }) {
   );
 }
 
-function TripDepartures({ originId, destinationId, date, onOpenTrip }) {
+function TripDepartures({ originId, originName, destinationId, date, onOpenTrip }) {
   const [results, setResults] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [selectedId, setSelectedId] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,26 +44,24 @@ function TripDepartures({ originId, destinationId, date, onOpenTrip }) {
   if (!results) return <p role="status">Loading departures…</p>;
   if (!results.schedules.length) return <p role="status">No direct departures found for these stops on this date.</p>;
 
-  const selected = results.schedules.find((departure) => departure.id === selectedId);
   return (
-    <form className="trip-finder-fields" onSubmit={(event) => {
-      event.preventDefault();
-      if (selected) onOpenTrip(selected.trip_instance_id);
-    }}>
-      <div className="trip-finder-field">
-        <label htmlFor="trip-departure">Departure from origin</label>
-        <select id="trip-departure" className="field-input" value={selectedId} onChange={(event) => setSelectedId(event.target.value)} required>
-          <option value="">Choose a departure</option>
-          {results.schedules.map((departure) => (
-            <option key={departure.id} value={departure.id}>
-              {formatPassageTime(departure.scheduled_departure, date)} · {departure.line_code}
-            </option>
-          ))}
-        </select>
-        {results.is_demo && <p className="muted">Demo timetable</p>}
-      </div>
-      <button type="submit" className="btn y" disabled={!selected}>Track trip</button>
-    </form>
+    <div className="opts">
+      <ul aria-label="Direct departures">
+        {results.schedules.map((departure) => (
+          <li key={departure.id}>
+            <button type="button" className="opt" onClick={() => onOpenTrip(departure.trip_instance_id)}>
+              <LineSymbol code={departure.line_code} small />
+              <span>
+                <span className="t num">{formatPassageTime(departure.scheduled_departure, date)}</span>
+                <small>{lineTitle({ code: departure.line_code })} · leaves {originName}</small>
+              </span>
+              <b>Track ›</b>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {results.is_demo && <p className="muted">Demo timetable</p>}
+    </div>
   );
 }
 
@@ -79,7 +83,7 @@ export default function TripFinder({ query, onQueryChange, onOpenTrip }) {
   const [stops, setStops] = useState(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const { originId, destinationId, date } = query;
+  const { originId, destinationId, date, submitted } = query;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -95,9 +99,13 @@ export default function TripFinder({ query, onQueryChange, onOpenTrip }) {
     return () => controller.abort();
   }, [attempt]);
 
+  const known = (id) => stops?.some((stop) => stop.id === id);
+  const canSearch = known(originId) && known(destinationId) && originId !== destinationId && Boolean(date);
+  const update = (change) => onQueryChange({ ...query, ...change });
+
   return (
-    <section className="panel trip-finder" aria-labelledby="trip-finder-heading">
-      <h2 id="trip-finder-heading">Find a trip</h2>
+    <section className="trip-finder" aria-labelledby="trip-finder-heading">
+      <h2 id="trip-finder-heading">Where are you going today?</h2>
       {failed && <RequestError message="Could not load the stops." onRetry={() => {
         setFailed(false);
         setAttempt((value) => value + 1);
@@ -105,28 +113,38 @@ export default function TripFinder({ query, onQueryChange, onOpenTrip }) {
       {!stops && !failed && <p role="status">Loading stops…</p>}
       {stops?.length === 0 && <p role="status">No stops available.</p>}
       {!!stops?.length && (
-        <div className="trip-finder-fields">
-          <StopField id="trip-origin" label="Origin stop" value={originId} otherStopId={destinationId} stops={stops}
-            onChange={(stopId) => onQueryChange({ ...query, originId: stopId })} />
-          <StopField id="trip-destination" label="Destination stop" value={destinationId} otherStopId={originId} stops={stops}
-            onChange={(stopId) => onQueryChange({ ...query, destinationId: stopId })} />
-          <div className="trip-finder-field">
-            <label htmlFor="trip-date">Service date</label>
-            <input id="trip-date" className="field-input" type="date" value={date}
-              onChange={(event) => onQueryChange({ ...query, date: event.target.value })} />
+        <form className="trip-finder-form" onSubmit={(event) => {
+          event.preventDefault();
+          if (canSearch) update({ submitted: { originId, destinationId, date } });
+        }}>
+          <div className="r">
+            <StopField id="trip-origin" label="From" value={originId} otherStopId={destinationId} stops={stops}
+              onChange={(stopId) => update({ originId: stopId })} />
+            <button type="button" className="swap" aria-label="Swap origin and destination"
+              onClick={() => update({ originId: destinationId, destinationId: originId })}>⇅</button>
+            <StopField id="trip-destination" label="To" value={destinationId} otherStopId={originId} stops={stops}
+              onChange={(stopId) => update({ destinationId: stopId })} />
           </div>
-        </div>
+          <div className="r2">
+            <div className="trip-finder-field">
+              <label htmlFor="trip-date">Date</label>
+              <input id="trip-date" className="field-input" type="date" value={date} required
+                onChange={(event) => update({ date: event.target.value })} />
+            </div>
+            <button type="submit" className="btn y" disabled={!canSearch}>Search</button>
+          </div>
+        </form>
       )}
-      {originId && destinationId && date &&
-        stops?.some((stop) => stop.id === originId) && stops.some((stop) => stop.id === destinationId) && (
-          <TripDepartures
-            key={JSON.stringify([originId, destinationId, date])}
-            originId={originId}
-            destinationId={destinationId}
-            date={date}
-            onOpenTrip={onOpenTrip}
-          />
-        )}
+      {submitted && known(submitted.originId) && known(submitted.destinationId) && (
+        <TripDepartures
+          key={JSON.stringify(submitted)}
+          originId={submitted.originId}
+          originName={stops.find((stop) => stop.id === submitted.originId).name}
+          destinationId={submitted.destinationId}
+          date={submitted.date}
+          onOpenTrip={onOpenTrip}
+        />
+      )}
     </section>
   );
 }

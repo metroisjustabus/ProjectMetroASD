@@ -25,6 +25,12 @@ jobs:
       - name: Start the CI image and wait for its health check
         env:
           IMAGE_TAG: ${{ github.sha }}
+          # Spec 017 (FR1): HTTPS origin and auth settings for the dev VM. Set PUBLIC_HOST as a
+          # variable and JWT_SECRET / AUTH_STAFF_* as secrets of the `development` environment.
+          PUBLIC_HOST: ${{ vars.PUBLIC_HOST }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          AUTH_STAFF_EMAIL: ${{ secrets.AUTH_STAFF_EMAIL }}
+          AUTH_STAFF_PASSWORD: ${{ secrets.AUTH_STAFF_PASSWORD }}
         run: |
           docker compose -f deploy/docker-compose.dev.yml config --images
           docker compose -f deploy/docker-compose.dev.yml pull
