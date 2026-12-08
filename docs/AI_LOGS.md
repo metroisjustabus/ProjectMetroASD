@@ -73,6 +73,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 | [LOG-042](#log-042) | 2026-12-08 | JLDuni | Integração / Git | Conflito do PR #63 e verificação do arranque (FR5, FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md) |
 
+| [LOG-043](#log-043) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 30: Logs e observabilidade centralizados (NFR7) | Claude (Opus) | 80% | 45 min | commit pendente; PR pendente |
 ---
 
 ## Registos detalhados
@@ -642,3 +643,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** O único ficheiro em conflito foi este registo. Foram mantidos os IDs de develop e renumerados os quatro registos de tracking com IDs duplicados (LOG-033–036 → LOG-038–041). O Core arrancou com um único handler de detalhe, devolveu 200 com nove paragens para a viagem L3 de demonstração e 404 para um UUID desconhecido. Passaram `go test -race ./...` nos três serviços, 40 testes WebApp com a opção de compatibilidade do Node 26, lint e build.
 - **Evidência:** PR #63; [registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).
+
+
+### LOG-043
+
+- **Data:** 2026-12-08
+- **Membro:** Rodrigo Rodrigues
+- **Fase SDLC:** Implementação / Infra
+- **Tarefa / Módulo:** Tarefa 30 — Logs e observabilidade centralizados (NFR7)
+- **Ferramenta IA:** Claude (Opus)
+- **Prompt / Contexto:** Contexto: `services/core`, `services/ticketing`, `services/notification`, `AGENTS.md`, NFR7. Resumo: verificar e padronizar o uso de `slog` JSON e health checks profundos em todos os serviços.
+- **Autonomia:** 80%
+- **Tempo humano:** 45 min
+- **Resultado / Erros:** O Ticketing e o Notification já implementavam `request_id` e health checks profundos (integrados por outros membros nas specs 003 e 014). No Core, foi adicionado o `RequestIDMiddleware` e o `structuredLogger` passou a incluir o `request_id`. O `docs/architecture.md` foi atualizado com a secção de Observabilidade. Testes e validação manual (via `curl` com `X-Request-ID`) passaram nos 3 serviços. Nota: O teste `TestTripExistsOK` em `services/ticketing/internal/coreclient` falhou esporadicamente por timeout de rede local no Windows, não estando relacionado com esta tarefa.
+- **Evidência:** `services/core/internal/api/middleware.go`; `services/core/internal/api/router.go`; `docs/architecture.md`; commit pendente; PR pendente.

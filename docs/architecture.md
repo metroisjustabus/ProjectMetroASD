@@ -189,6 +189,16 @@ network pages keep working.
 | Images | CI/CD still build **one image**: the root `Dockerfile` (Core + web app). `services/ticketing/Dockerfile` and `services/notification/Dockerfile` exist (spec 011) and are used by the local compose; `services/core/Dockerfile` is still a placeholder |
 | `deploy/docker-compose.local.yml` | Rewritten in spec 011: Core (+ web), Ticketing, Notification and RabbitMQ 4.1 with the management UI |
 
+## Observability (NFR7)
+
+All three backend services follow a unified observability strategy:
+
+- **Structured Logging:** The services use Go's standard `log/slog` package to output JSON lines to `stdout`.
+- **Request Correlation:** Every incoming HTTP request passes through a middleware that reads the `X-Request-ID` header. If the header is missing, it generates a new UUIDv4. The ID is included in the response headers and in every log line for that request, allowing cross-service tracing.
+- **Deep Health Checks:** The `GET /health` endpoints do not blindly return `200 OK`. They ping the database (SQLite). The Notification service also reports its RabbitMQ broker state, pending notifications, and DLQ (Dead Letter Queue) depth. If a critical dependency is down, the service returns `503 Service Unavailable`.
+
+To query logs locally, run `docker compose logs -f <service>` and filter by the `request_id`.
+
 ## Next steps
 
 1. Split the images: one Dockerfile per service plus the web app, and a CI/CD matrix.
