@@ -67,11 +67,33 @@ func TestStopTimetableEndpoint(t *testing.T) {
 	if timetable.Schedules == nil || len(timetable.Schedules) != 0 {
 		t.Fatalf("expected an empty schedules array: %+v", timetable)
 	}
+	// Only boardings earlier than the destination occurrence on the same dated trip qualify (FR5).
+	filter := "?date=2026-12-04&destination_stop_id=other-stop"
+	readTimetableResponse(t, router, route+filter, http.StatusOK, &timetable)
+	if len(timetable.Schedules) != 3 || timetable.Schedules[0].TripInstanceID != "fixture-trip" ||
+		timetable.Schedules[2].ScheduledDeparture != "2026-12-05T00:02:00Z" {
+		t.Fatalf("unexpected direct departures: %+v", timetable)
+	}
+	readTimetableResponse(t, router, "/api/stops/other-stop/schedules?date=2026-12-04&destination_stop_id=stop",
+		http.StatusOK, &timetable)
+	if len(timetable.Schedules) != 0 {
+		t.Fatalf("included a destination that precedes the origin: %+v", timetable)
+	}
+	readTimetableResponse(t, router, route+"?date=2026-12-05&destination_stop_id=other-stop", http.StatusOK, &timetable)
+	if len(timetable.Schedules) != 0 {
+		t.Fatalf("matched a destination from a different trip: %+v", timetable)
+	}
+
 	var response map[string]string
 	readTimetableResponse(t, router, route+"?date=2026-02-30", http.StatusBadRequest, &response)
 	if response["error"] != "invalid_date" {
 		t.Fatalf("expected invalid_date: %v", response)
 	}
+	readTimetableResponse(t, router, route+"?date=2026-12-04&destination_stop_id=stop", http.StatusBadRequest, &response)
+	if response["error"] != "invalid_destination" {
+		t.Fatalf("expected invalid_destination: %v", response)
+	}
+	readTimetableResponse(t, router, route+"?date=2026-12-04&destination_stop_id=missing", http.StatusNotFound, &response)
 	readTimetableResponse(t, router, "/api/stops/missing/schedules?date=2026-12-06", http.StatusNotFound, &response)
 	if response["error"] != "not_found" {
 		t.Fatalf("expected not_found: %v", response)
@@ -97,7 +119,7 @@ func TestDemoTimetableFollowsServiceCalendar(t *testing.T) {
 		{"2026-12-07", "2026-12-07T06:30:00Z", 33},
 		{"2026-12-08", "2026-12-08T08:00:00Z", 14},
 	} {
-		schedule, err := network.Timetable(ctx, stops[0].ID, day.date, now)
+		schedule, err := network.Timetable(ctx, stops[0].ID, day.date, "", now)
 		if err != nil {
 			t.Fatal(err)
 		}

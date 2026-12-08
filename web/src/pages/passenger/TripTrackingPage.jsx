@@ -2,19 +2,24 @@ import CapacityBadge from "../../components/CapacityBadge";
 import { useTripTracking } from "../../hooks/useTripTracking";
 import { DISPLAY_TIMEZONE, formatLisbonTime } from "../../utils/time";
 
-const TRIP_STATUS_CLASS = {
-  ON_TIME: "status-pill--ok",
-  DELAYED: "status-pill--warn",
-  DIVERTED: "status-pill--diverted",
-  CANCELLED: "status-pill--bad",
+const STATUS_DISPLAY = {
+  ON_TIME: { label: "On time", className: "status-pill--ok" },
+  DELAYED: { label: "Delayed", className: "status-pill--warn" },
+  DIVERTED: { label: "Diverted", className: "status-pill--diverted" },
+  CANCELLED: { label: "Cancelled", className: "status-pill--bad" },
+  NOT_SERVED: { label: "Not served", className: "status-pill--muted" },
+  DIVERTED_FROM_LINE: { label: "Diversion stop", className: "status-pill--diverted" },
 };
 
-const STOP_STATUS_CLASS = {
-  ON_TIME: "status-pill--ok",
-  DELAYED: "status-pill--warn",
-  CANCELLED: "status-pill--bad",
-  NOT_SERVED: "status-pill--muted",
-  DIVERTED_FROM_LINE: "status-pill--diverted",
+const UNKNOWN_STATUS = {
+  label: "Status unavailable",
+  className: "status-pill--muted",
+};
+
+const DISRUPTION_LABELS = {
+  CANCELLATION: "Trip cancelled",
+  DELAY: "Delay",
+  DIVERSION: "Route diversion",
 };
 
 const KNOWN_LINE_CLASSES = new Set(["L1", "L2", "L3", "L4"]);
@@ -71,7 +76,7 @@ export default function TripTrackingPage({
         <div className="panel">
           <h1>Trip Tracking</h1>
           <p className="muted">
-            Enter or select a trip instance ID to inspect live status.
+            Choose a departure to see its live status.
           </p>
         </div>
       </section>
@@ -91,7 +96,7 @@ export default function TripTrackingPage({
         <div className="panel">
           <h1>Trip Tracking</h1>
           <p role="status" className="muted">
-            Loading trip {trimmedId}...
+            Loading trip…
           </p>
         </div>
       </section>
@@ -123,9 +128,7 @@ export default function TripTrackingPage({
     );
   }
 
-  const tripStatus = trip?.status ?? "ON_TIME";
-  const tripStatusClass =
-    TRIP_STATUS_CLASS[tripStatus] ?? TRIP_STATUS_CLASS.ON_TIME;
+  const tripStatus = STATUS_DISPLAY[trip.status] ?? UNKNOWN_STATUS;
   const stops = Array.isArray(trip?.stops) ? trip.stops : [];
 
   return (
@@ -146,7 +149,7 @@ export default function TripTrackingPage({
 
         <div className="tracking-summary">
           <div>
-            <h1 className="tracking-title">Trip {trip.tripInstanceId}</h1>
+            <h1 className="tracking-title">Live trip tracking</h1>
             <p className="tracking-meta num">
               Times shown in {DISPLAY_TIMEZONE}
               {lastUpdatedUtc
@@ -158,9 +161,9 @@ export default function TripTrackingPage({
           <div className="tracking-badges">
             <span
               data-testid="trip-status-badge"
-              className={`status-pill ${tripStatusClass}`}
+              className={`status-pill ${tripStatus.className}`}
             >
-              {tripStatus}
+              {tripStatus.label}
             </span>
             <CapacityBadge occupancy={occupancy} loading={occupancy === null} />
           </div>
@@ -175,7 +178,7 @@ export default function TripTrackingPage({
           className={disruptionBannerClass(trip.disruption.type)}
         >
           <div className="disruption-title">
-            Disruption: {trip.disruption.type}
+            {DISRUPTION_LABELS[trip.disruption.type] ?? "Service update"}
             {typeof trip.disruption.delayMinutes === "number"
               ? ` (+${trip.disruption.delayMinutes} min)`
               : ""}
@@ -204,8 +207,7 @@ export default function TripTrackingPage({
         ) : (
           <ol aria-label="Trip stops" className="stop-list">
             {stops.map((stop, index) => {
-              const stopStatusClass =
-                STOP_STATUS_CLASS[stop.stopStatus] ?? STOP_STATUS_CLASS.ON_TIME;
+              const stopStatus = STATUS_DISPLAY[stop.stopStatus] ?? UNKNOWN_STATUS;
               const scheduledFormatted = formatLisbonTime(
                 stop.scheduledArrivalUtc
               );
@@ -225,10 +227,7 @@ export default function TripTrackingPage({
                   }
                 >
                   <div>
-                    <div className="stop-name">
-                      {stop.name}{" "}
-                      <span className="stop-id">({stop.stopId})</span>
-                    </div>
+                    <div className="stop-name">{stop.name}</div>
 
                     <div className="stop-times">
                       <span>
@@ -256,11 +255,13 @@ export default function TripTrackingPage({
                     ) : null}
                   </div>
 
-                  <div>
-                    <span className={`status-pill ${stopStatusClass}`}>
-                      {stop.stopStatus}
-                    </span>
-                  </div>
+                  {stopStatus !== STATUS_DISPLAY.ON_TIME ? (
+                    <div>
+                      <span className={`status-pill ${stopStatus.className}`}>
+                        {stopStatus.label}
+                      </span>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}

@@ -53,7 +53,13 @@ func (h networkAPI) stopTimetable(c *gin.Context) {
 		writeError(c, http.StatusBadRequest, "invalid_date", "date must be a valid YYYY-MM-DD service date")
 		return
 	}
-	schedule, err := h.store.Timetable(c.Request.Context(), c.Param("stop_id"), date, time.Now())
+	originID := c.Param("stop_id")
+	destinationID, hasDestination := c.GetQuery("destination_stop_id")
+	if hasDestination && (strings.TrimSpace(destinationID) == "" || destinationID == originID) {
+		writeError(c, http.StatusBadRequest, "invalid_destination", "Choose a destination different from the origin")
+		return
+	}
+	schedule, err := h.store.Timetable(c.Request.Context(), originID, date, destinationID, time.Now())
 	respond(c, schedule, err)
 }
 

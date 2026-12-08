@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { TripTrackingPage } from "./pages/passenger";
+import TripFinder from "./pages/passenger/TripFinder.jsx";
 import NetworkPage from "./pages/passenger/NetworkPage.jsx";
 import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
@@ -7,6 +8,7 @@ import StaffInspection from "./pages/staff/StaffInspection.jsx";
 import StaffAccess from "./pages/staff/StaffAccess.jsx";
 import { getSession, refreshSession, subscribeSession } from "./auth.js";
 import AuthPanel from "./pages/auth/AuthPanel.jsx";
+import { lisbonServiceDate } from "./format.js";
 import "./App.css";
 
 const STAFF_ROUTE = "#/staff/inspection";
@@ -75,7 +77,7 @@ function BrandLogoMark() {
   );
 }
 
-function Home({ tripInput, onTripInputChange, onOpenTrip }) {
+function Home({ tripQuery, onTripQueryChange, onOpenTrip }) {
   const [message, setMessage] = useState("Loading...");
   const [health, setHealth] = useState("unknown");
 
@@ -92,8 +94,9 @@ function Home({ tripInput, onTripInputChange, onOpenTrip }) {
   }, []);
 
   return (
-    <div className="panel" style={{ display: "grid", gap: "1rem" }}>
-      <div>
+    <div className="home-content">
+      <TripFinder query={tripQuery} onQueryChange={onTripQueryChange} onOpenTrip={onOpenTrip} />
+      <div className="panel">
         <p style={{ margin: "0 0 0.35rem" }}>
           <strong>Backend says:</strong> {message}
         </p>
@@ -113,31 +116,6 @@ function Home({ tripInput, onTripInputChange, onOpenTrip }) {
           Built at: {new Date(__BUILD_TIME__).toLocaleString()}
         </p>
       </div>
-
-      <hr style={{ border: 0, borderTop: "1px solid var(--rule)", margin: 0 }} />
-
-      <div>
-        <h2>Live Trip Tracking</h2>
-        <form
-          className="track-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onOpenTrip(tripInput);
-          }}
-        >
-          <input
-            type="text"
-            aria-label="Trip Instance ID"
-            placeholder="e.g. 4ea49409-ffbb-5ba8-a1e5-8473809e35ee"
-            value={tripInput}
-            onChange={(e) => onTripInputChange(e.target.value)}
-            className="field-input"
-          />
-          <button type="submit" className="btn y">
-            Track Trip
-          </button>
-        </form>
-      </div>
     </div>
   );
 }
@@ -145,7 +123,7 @@ function Home({ tripInput, onTripInputChange, onOpenTrip }) {
 export default function App() {
   const [page, setPage] = useState("home");
   const [activeTripId, setActiveTripId] = useState(getTripIdFromLocation);
-  const [tripInput, setTripInput] = useState(activeTripId);
+  const [tripQuery, setTripQuery] = useState(() => ({ originId: "", destinationId: "", date: lisbonServiceDate() }));
   const staffRoute = useSyncExternalStore(subscribeToHash, getStaffRoute);
   const session = useSyncExternalStore(subscribeSession, getSession);
   const sessionKey = session?.userId ?? "guest";
@@ -162,7 +140,6 @@ export default function App() {
     const onPopState = () => {
       const nextId = getTripIdFromLocation();
       setActiveTripId(nextId);
-      setTripInput(nextId);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -238,8 +215,8 @@ export default function App() {
           <>
             {page === "home" && (
               <Home
-                tripInput={tripInput}
-                onTripInputChange={setTripInput}
+                tripQuery={tripQuery}
+                onTripQueryChange={setTripQuery}
                 onOpenTrip={openTrip}
               />
             )}
