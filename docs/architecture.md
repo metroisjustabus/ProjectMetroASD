@@ -89,6 +89,29 @@ Every service follows the same layout:
 
 If Notification is down, events wait in RabbitMQ and the rest of the system keeps working (NFR1).
 
+### Messaging (spec 011)
+
+```
+Core ──────┐                                    ┌─► notification.events ──► Notification
+           ├─► metro.events (topic exchange) ───┤        │ invalid / handler error
+Ticketing ─┘   routing key = event_type         │        ▼
+                                                │   metro.events.dlx ──► notification.events.dlq
+```
+
+- **Envelope:** `event_id`, `event_type`, `schema_version`, `occurred_at` (UTC), `producer`,
+  `payload` (`contracts/events/`). Messages are persistent JSON with `message_id = event_id`.
+- **Publishers** (`services/core/internal/events`, `services/ticketing/internal/events`): connect
+  lazily, wait for the broker's confirmation, give up after 2 s and return an error. They never
+  retry inline, so a broker outage never blocks a business request.
+- **Consumer** (`services/notification/internal/consumer`): manual ack, prefetch 10. Invalid
+  messages and handler errors are rejected without requeue and go to the DLQ. It reconnects with
+  exponential backoff (1 s doubling, max 30 s); `/health` reports `"broker": "connected"`,
+  `"disconnected"` or `"disabled"` and stays 200.
+- **Known limitation (decided 2026-12-06, no outbox):** an event whose publish fails while the
+  broker is unreachable is lost; the business change is still saved and the publisher's error is
+  logged by the caller. A message sent without the persistent flag is also lost if RabbitMQ
+  restarts; the project's publishers always set it.
+
 ### `web/`
 
 Owns no data. `src/pages/passenger/` and `src/pages/staff/` hold the UI; `src/api/` has one
@@ -102,6 +125,8 @@ network pages keep working.
 | `openapi/<service>.yaml` | REST contract of each service |
 | `events/envelope.json` | Fields common to every event (`event_id`, type, time, payload) |
 | `events/<Event>.json` | JSON Schema of each event payload |
+| `events/trip-disruption-base.json` | Fields shared by the four Core disruption events |
+| `events/examples/<Event>.json` | One valid example per event, used by the contract tests |
 
 ### `deploy/`
 
@@ -112,23 +137,26 @@ network pages keep working.
 | `docker-compose.prod.yml` | Production, with the chosen deployment strategy |
 | `.env.example` | Configuration names with dummy values; real secrets are never committed |
 
-## Current state (2026-11-25)
+## Current state (2026-12-06)
 
 | Item | State |
 |---|---|
 | `services/core/` | Contains the existing skeleton (`/health`, `/api/hello`) and its tests, moved from `backend/` |
 | `web/` | Contains the existing React app, moved from `frontend/` |
 | `services/ticketing/` | Purchase, validation and occupancy implemented (specs 003–005, PRs #50–#52). Checked by CI |
-| `services/notification/` | Only `GET /health` (and its test) is implemented; the other files are placeholders with a comment describing their purpose. Checked by CI since spec 010 |
-| `contracts/`, `deploy/docker-compose.prod.yml`, `deploy/.env.example` | Placeholders only |
-| Images | Still **one image**: the root `Dockerfile` builds Core and the web app together, and CI/CD use it. The per-service `Dockerfile`s are placeholders until the images are split |
-| `deploy/docker-compose.local.yml` | Not changed; it still points to the old `backend/` and `frontend/` folders |
+| `services/notification/` | `GET /health` (spec 010) and the event consumer, which only logs events for now (spec 011); subscriptions, matching and notifications are still placeholders. Checked by CI |
+| Events | Contracts, publishers in Core and Ticketing (not yet called by any business flow) and the Notification consumer (spec 011). Integration tests run in the CI job `integration-broker` |
+| `contracts/openapi/notification.yaml`, `deploy/docker-compose.prod.yml` | Placeholders only |
+| Images | CI/CD still build **one image**: the root `Dockerfile` (Core + web app). `services/ticketing/Dockerfile` and `services/notification/Dockerfile` exist (spec 011) and are used by the local compose; `services/core/Dockerfile` is still a placeholder |
+| `deploy/docker-compose.local.yml` | Rewritten in spec 011: Core (+ web), Ticketing, Notification and RabbitMQ 4.1 with the management UI |
 
 ## Next steps
 
 1. Split the images: one Dockerfile per service plus the web app, and a CI/CD matrix.
-2. Write the contracts (OpenAPI and event schemas) before implementing endpoints.
-3. Add RabbitMQ and one database volume per service to the compose files.
+2. Write the contracts (OpenAPI and event schemas) before implementing endpoints. Event schemas
+   done (spec 011).
+3. Add RabbitMQ and one database volume per service to the compose files. Done for the local
+   compose (spec 011); dev and prod still to do.
 
 ## Open questions (team decisions)
 
@@ -139,7 +167,8 @@ network pages keep working.
    subscriptions in Notification through the web app.
 3. **Reliable event publishing.** If Core saves a change and crashes before publishing, the
    event is lost. The usual fix is an outbox table written in the same transaction, which is
-   also not in the model.
+   also not in the model. **Decided 2026-12-06 (Sofia, spec 011):** no outbox for now; accepted
+   as a known limitation, see "Messaging" above. To be stated in the final report.
 4. **JWT verification** in Ticketing and Notification: shared secret or public key?
 5. **Location of system / end-to-end tests,** which span several components.
 6. **`trip_occupancy` ownership:** `Dados_Seed.md` says "Ticketing / Core", `AGENTS.md` says

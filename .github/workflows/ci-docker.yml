@@ -43,6 +43,10 @@ jobs:
       - name: Vet ${{ matrix.service }} service
         run: go vet ./...
 
+      # Spec 011: integration test files are behind the "integration" build tag.
+      - name: Vet ${{ matrix.service }} integration tests
+        run: go vet -tags=integration ./...
+
   quality-web:
     runs-on: ubuntu-latest
     steps:
@@ -92,8 +96,46 @@ jobs:
         working-directory: services/${{ matrix.service }}
         run: go test -race ./...
 
+  # EV-06 (spec 011): integration tests (build tag "integration") against a real RabbitMQ.
+  integration-broker:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [core, ticketing, notification]
+    services:
+      rabbitmq:
+        image: rabbitmq:4.1-management
+        env:
+          # CI-only throwaway account: "guest" only accepts connections from localhost inside
+          # the container, and the runner connects through the Docker port mapping.
+          RABBITMQ_DEFAULT_USER: ci
+          RABBITMQ_DEFAULT_PASS: ci
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RABBITMQ_URL: amqp://ci:ci@localhost:5672/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23.x"
+          cache-dependency-path: services/${{ matrix.service }}/go.sum
+
+      - name: Integration tests ${{ matrix.service }} service
+        working-directory: services/${{ matrix.service }}
+        run: go test -race -count=1 -tags=integration -run Integration -v ./...
+
   build-and-verify:
-    needs: [quality-go, quality-web, tests]
+    needs: [quality-go, quality-web, tests, integration-broker]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
