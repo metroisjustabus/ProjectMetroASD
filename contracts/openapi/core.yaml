@@ -219,6 +219,29 @@ paths:
                         items: { $ref: '#/components/schemas/Line' }
         "404": { $ref: '#/components/responses/NotFound' }
         "500": { $ref: '#/components/responses/InternalError' }
+  /api/stops/{stop_id}/schedules:
+    get:
+      operationId: getStopTimetable
+      summary: Read planned arrivals and departures for a stop and service date
+      parameters:
+        - name: stop_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: date
+          in: query
+          required: true
+          description: Service date in Europe/Lisbon, in YYYY-MM-DD format
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Timetable, with an empty schedules array when no data exists for the selected date
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StopTimetable' }
+        "400": { $ref: '#/components/responses/BadRequest' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "500": { $ref: '#/components/responses/InternalError' }
   /api/trips:
     get:
       operationId: listTripInstances
@@ -668,6 +691,31 @@ components:
       properties:
         id:
           type: string
+    StopTimetable:
+      type: object
+      required: [stop_id, service_date, available_dates, is_demo, schedules]
+      properties:
+        stop_id: { type: string }
+        service_date: { type: string, format: date }
+        available_dates:
+          type: array
+          description: Generated dates in the current Lisbon service window, in ascending order
+          items: { type: string, format: date }
+        is_demo: { type: boolean, description: Timetable comes from the isolated demonstration database }
+        schedules:
+          type: array
+          description: Planned passages ordered by departure and occurrence ID
+          items: { $ref: '#/components/schemas/PlannedStopPassage' }
+    PlannedStopPassage:
+      type: object
+      required: [id, line_id, line_code, direction, scheduled_arrival, scheduled_departure]
+      properties:
+        id: { type: string, description: Stop occurrence identifier }
+        line_id: { type: string }
+        line_code: { type: string }
+        direction: { type: string, enum: [OUTBOUND, INBOUND] }
+        scheduled_arrival: { type: string, format: date-time, description: Planned arrival in UTC }
+        scheduled_departure: { type: string, format: date-time, description: Planned departure in UTC }
     Error:
       type: object
       required: [error, message]
