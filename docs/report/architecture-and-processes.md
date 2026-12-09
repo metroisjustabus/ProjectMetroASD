@@ -54,27 +54,30 @@ Every requirement is mapped directly to its implementation file and test file ba
 | **NFR6** | Sync + Async Comm | `services/core/internal/events/publisher.go` (async), `services/notification/internal/consumer/consumer.go` (RabbitMQ consumer) | `services/core/internal/events/publisher_test.go`, `services/notification/internal/consumer/integration_test.go` |
 | **NFR7** | Observability | `services/core/internal/api/router.go` (`structuredLogger`), `services/notification/internal/api/router.go` (`requestLogger`, `health`), deep `/health` checks | `services/core/main_test.go` (`TestHealthEndpoint`), `services/notification/internal/api/api_test.go` |
 | **NFR8** | Code-Base Changes | `.github/workflows/ci-docker.yml` (runs `go test -race`, `gofmt`, `ESLint`) | CI Runs |
+
+
 ## 3. CI/CD Pipelines
 
-The project uses GitHub Actions for Continuous Integration and Continuous Deployment.
+The project uses GitHub Actions for Continuous Integration (CI) and Continuous Deployment (CD).
 
 ### 3.1 Continuous Integration (CI) Gates
-The CI pipeline (`.github/workflows/ci-docker.yml`) runs on every pull request to `develop` and `main`. It acts as a gate to prevent broken code from merging.
+The CI pipeline (`.github/workflows/ci-docker.yml`) runs on every push and pull request to `develop` and `main`. It acts as a gate to prevent broken code from merging.
 
 1. **Quality Gates:**
-   - `gofmt` and `go vet` for all Go services.
-   - `ESLint` for the React Web App.
+   - `quality-go` job: runs `gofmt -l .` and `go vet ./...` (plus `go vet -tags=integration ./...`) on a matrix of all three Go services (`core`, `ticketing`, `notification`).
+   - `quality-web` job: runs `npm run lint` (ESLint) on the React Web App.
 2. **Testing Gates:**
-   - `go test -race ./...` for Core, Ticketing, and Notification.
-   - `npm test` (Vitest) for the Web App.
+   - `tests` job: runs `go test -race ./...` on the matrix of all three Go services (NFR3, NFR8).
+   - `integration-broker` job: spins up a real RabbitMQ service in GitHub Actions and runs `go test -p 1 -race -tags=integration ./...` for the Go services.
+   - `quality-web` job: runs `npm test` (Vitest) for the Web App.
 3. **Build Gates:**
-   - The root Dockerfile and per-service Dockerfiles are built to ensure they compile.
+   - `build-and-verify` job: builds the Docker image, runs it, and waits for `curl http://localhost:5000/health` to succeed before passing.
 
-*If any gate fails, the PR cannot be merged.*
+*If any of these jobs fail, the PR cannot be merged.*
 
 ### 3.2 Continuous Deployment (CD) Flow
-The CD pipeline (`.github/workflows/cd.yml`) runs on pushes to `develop` or `main`.
+The CD pipeline (`.github/workflows/cd.yml`) is triggered by the `deploy-dev` job in the CI workflow, which runs only when code is pushed to the `develop` branch.
 
-1. **Build & Push:** The CI builds the production Docker images and pushes them to the GitHub Container Registry (GHCR), tagged with the commit SHA.
-2. **Deploy to Dev:** The `deploy-and-verify-dev` job runs on a self-hosted runner. It pulls the new image and runs `docker compose -f deploy/docker-compose.dev.yml up -d --wait`. The `--wait` flag ensures the deployment fails if the `/health` check does not pass within 60 seconds (NFR7).
-3. **Production (Manual):** Deployment to `main` (production) is gated behind manual approval in the GitHub Environments, ensuring only tested code goes live.
+1. **Build & Push:** The `build-and-verify` job builds the production Docker image and pushes it to the GitHub Container Registry (GHCR), tagged with the commit SHA (`$GITHUB_SHA`). If the branch is `main`, it also pushes the `latest` tag.
+2. **Deploy to Dev:** The `deploy-and-verify-dev` job in `cd.yml` runs on a self-hosted runner. It pulls the `IMAGE_TAG` (the commit SHA) and runs `docker compose -f deploy/docker-compose.dev.yml up -d --wait --wait-timeout 60 --remove-orphans`. The `--wait` flag ensures the deployment fails if the `/health` check does not pass within 60 seconds (NFR7).
+3. **Production (Manual):** The production deployment (`deploy-prod` job) is currently commented out in `cd.yml`. It is designed to use an SSH action with a rollback mechanism (rolling restart, `curl /health`, and revert to the previous tag if the health check fails).
