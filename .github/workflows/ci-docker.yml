@@ -200,3 +200,4 @@ jobs:
       contents: read
       packages: read
     uses: ./.github/workflows/cd.yml
+    secrets: inherit

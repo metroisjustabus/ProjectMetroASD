@@ -5,4 +5,34 @@ services:
       - "5000:5000"
     environment:
       - PORT=5000
+      - DB_PATH=/data/core.db
+      # Spec 017 (FR1, NFR6): sign-in only works through the HTTPS origin served by `https`.
+      # Values come from the CD environment (GitHub variables/secrets), never from the repository.
+      - AUTH_WEB_ORIGIN=https://${PUBLIC_HOST:-localhost}:8443
+      - JWT_SECRET=${JWT_SECRET:-}
+      - APP_ENV=development
+      - AUTH_STAFF_EMAIL=${AUTH_STAFF_EMAIL:-}
+      - AUTH_STAFF_PASSWORD=${AUTH_STAFF_PASSWORD:-}
+    volumes:
+      - core-data:/data
+    networks:
+      default:
+        # The Caddyfile proxies to `core:5000`, the Core's name in the local stack.
+        aliases: [core]
     restart: unless-stopped
+
+  https:
+    # Spec 017: TLS in front of the app; certificate from Caddy's internal CA (hostname or IP).
+    image: caddy:2-alpine
+    environment:
+      - PUBLIC_HOST=${PUBLIC_HOST:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    ports:
+      - "8443:8443"
+    restart: unless-stopped
+
+volumes:
+  core-data:
+  caddy-data:
