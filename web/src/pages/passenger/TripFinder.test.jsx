@@ -14,13 +14,13 @@ const departures = ["06:30", "07:00", "07:30", "08:00", "08:30", "09:00"].map((t
 const tripStops = (id, start) => ({
   trip_instance_id: id, status: id === "trip-3" ? "CANCELLED" : "NORMAL",
   stops: [
-    { stop_id: "cb", scheduled_arrival: start },
-    { stop_id: "le", scheduled_arrival: new Date(Date.parse(start) + 68 * 60000).toISOString() },
-    { stop_id: "se", scheduled_arrival: new Date(Date.parse(start) + 77 * 60000).toISOString() },
-  ],
+    { id: `occ-${id.at(-1)}`, stop_id: "cb", scheduled_arrival: start },
+    { id: `${id}-le`, stop_id: "le", scheduled_arrival: new Date(Date.parse(start) + 68 * 60000).toISOString() },
+    { id: `${id}-se`, stop_id: "se", scheduled_arrival: new Date(Date.parse(start) + 77 * 60000).toISOString() },
+  ].map((stop) => ({ ...stop, status: "SERVED", service_effect: id === "trip-3" ? "CANCELLED" : undefined })),
 });
 
-function stub() {
+function stub(changeTrip = (trip) => trip) {
   const fetch = vi.fn(async (url) => {
     if (url === "/api/stops") return Response.json(stops);
     const timetable = /^\/api\/stops\/(\w+)\/schedules\?(.*)$/.exec(url);
@@ -30,7 +30,7 @@ function stub() {
         schedules: date === "2026-12-09" ? departures : [] });
     }
     const trip = /^\/api\/trips\/(trip-\d)\/stop-schedules$/.exec(url);
-    if (trip) return Response.json(tripStops(trip[1], departures[Number(trip[1].at(-1))].scheduled_departure));
+    if (trip) return Response.json(changeTrip(tripStops(trip[1], departures[Number(trip[1].at(-1))].scheduled_departure)));
     return new Response(null, { status: 404 });
   });
   vi.stubGlobal("fetch", fetch);
@@ -66,11 +66,60 @@ describe("Trip planner (SH-15)", () => {
     expect(options[0]).toHaveTextContent("Blue Line · towards Serpins");
     expect(options[0]).toHaveTextContent("68 min");
     expect(await within(options[1]).findByText(/Cancelled/)).toBeVisible();
+    expect(options[1]).toHaveTextContent("Route unavailable");
+    expect(options[1]).not.toHaveTextContent("68 min");
 
     fireEvent.click(screen.getByRole("button", { name: "Show more (1 left)" }));
     expect(within(list).getAllByRole("button")).toHaveLength(4);
     fireEvent.click(options[2]);
     expect(onOpenTrip).toHaveBeenCalledWith("trip-4");
+  });
+
+  it.each([
+    { omitted: ["cb"], warning: "Origin stop not served" },
+    { omitted: ["le"], warning: "Destination stop not served" },
+    { omitted: ["cb", "le"], warning: "Origin stop not served · Destination stop not served" },
+  ])("marks a diversion omitting $omitted as unavailable while keeping tracking accessible (FR8, AM-11)", async ({ omitted, warning }) => {
+    stub((trip) => ({ ...trip, status: "DIVERTED", stops: trip.stops.map((stop) => ({
+      ...stop, service_effect: omitted.includes(stop.stop_id) ? "NOT_SERVED" : undefined,
+    })) }));
+    const onOpenTrip = vi.fn();
+    render(<Planner date="2026-12-09" time="07:30" onOpenTrip={onOpenTrip} />);
+
+    const option = within(await screen.findByRole("list", { name: "Direct departures" })).getAllByRole("button")[0];
+    expect(await within(option).findByText(`${warning} · Route unavailable`)).toBeVisible();
+    expect(option).toHaveTextContent("Diverted");
+    expect(option).not.toHaveTextContent("68 min");
+    fireEvent.click(option);
+    expect(onOpenTrip).toHaveBeenCalledWith("trip-2");
+  });
+
+  it.each([
+    { status: "DIVERTED", effect: "NOT_SERVED", label: "Diverted" },
+    { status: "CANCELLED", effect: "CANCELLED", label: "Cancelled" },
+    { status: "DELAYED", effect: undefined, label: "Delayed" },
+  ])("keeps a $label trip usable when the selected stops are still served (FR5, FR7, FR8)", async ({ status, effect, label }) => {
+    stub((trip) => ({ ...trip, status, stops: trip.stops.map((stop) => ({
+      ...stop, service_effect: stop.stop_id === "se" ? effect : undefined,
+    })) }));
+    render(<Planner date="2026-12-09" time="07:30" />);
+
+    const option = within(await screen.findByRole("list", { name: "Direct departures" })).getAllByRole("button")[0];
+    expect(await within(option).findByText(`· ${label}`)).toBeVisible();
+    expect(option).toHaveTextContent("68 min");
+    expect(option).not.toHaveTextContent("Route unavailable");
+  });
+
+  it("uses the exact departure occurrence and a served destination later on the trip (FR8)", async () => {
+    stub((trip) => ({ ...trip, status: "DIVERTED", stops: [
+      { ...trip.stops[1], id: "previous-destination", service_effect: "NOT_SERVED" },
+      ...trip.stops.map((stop) => ({ ...stop, service_effect: undefined })),
+    ] }));
+    render(<Planner date="2026-12-09" time="07:30" />);
+
+    const option = within(await screen.findByRole("list", { name: "Direct departures" })).getAllByRole("button")[0];
+    expect(await within(option).findByText("68 min")).toBeVisible();
+    expect(option).not.toHaveTextContent("Route unavailable");
   });
 
   it("lists departures from the chosen time (SH-16)", async () => {
@@ -106,6 +155,8 @@ describe("Trip planner (SH-15)", () => {
   });
 
   it("searches again when the route is swapped", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T07:10:00Z"));
     const fetch = stub();
     render(<Planner date="2026-12-09" />);
     await screen.findByRole("list", { name: "Direct departures" });

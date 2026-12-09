@@ -27,6 +27,14 @@ const STATUS_TEXT = { DELAYED: "Delayed", CANCELLED: "Cancelled", DIVERTED: "Div
 
 const minutesBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 60000);
 
+function stopNotServed(stop) {
+  return stop?.service_effect === "NOT_SERVED" || stop?.status === "NOT_SERVED" || stop?.status === "SKIPPED";
+}
+
+function isServed(stop) {
+  return stop?.status === "SERVED" && stop.service_effect !== "CANCELLED" && !stopNotServed(stop);
+}
+
 // One departure; its arrival, terminal and status come from the trip's stop occurrences.
 // If they cannot be read, the row still shows the departure (NFR1).
 function DepartureOption({ departure, destinationId, date, stopNames, originName, onOpenTrip }) {
@@ -41,7 +49,13 @@ function DepartureOption({ departure, destinationId, date, stopNames, originName
     return () => controller.abort();
   }, [departure.trip_instance_id]);
 
-  const arrival = trip?.stops.find((stop) => stop.stop_id === destinationId);
+  // FR7/FR8, AM-11: the timetable contains planned passages. The detail projects
+  // cancellations and omitted stops onto the individual stop occurrences.
+  const originIndex = trip?.stops.findIndex((stop) => stop.id === departure.id) ?? -1;
+  const origin = trip?.stops[originIndex];
+  const destinations = origin ? trip.stops.slice(originIndex + 1).filter((stop) => stop.stop_id === destinationId) : [];
+  const arrival = destinations.find(isServed) ?? destinations[0];
+  const routeUnavailable = trip && (!isServed(origin) || !isServed(arrival));
   const terminal = trip?.stops.length ? stopNames.get(trip.stops[trip.stops.length - 1].stop_id) : "";
   const status = STATUS_TEXT[trip?.status];
   const leaves = formatPassageTime(departure.scheduled_departure, date);
@@ -54,9 +68,16 @@ function DepartureOption({ departure, destinationId, date, stopNames, originName
           {lineTitle({ code: departure.line_code })} · {terminal ? `towards ${terminal}` : `leaves ${originName}`}
           {status && <span className={`opt-status opt-${trip.status.toLowerCase()}`}> · {status}</span>}
         </small>
+        {routeUnavailable && (
+          <small><span className="opt-status opt-cancelled">
+            {stopNotServed(origin) && "Origin stop not served · "}
+            {stopNotServed(arrival) && "Destination stop not served · "}
+            Route unavailable
+          </span></small>
+        )}
       </span>
       <b className="num">
-        {arrival ? `${minutesBetween(departure.scheduled_departure, arrival.scheduled_arrival)} min` : "Track ›"}
+        {arrival && !routeUnavailable ? `${minutesBetween(departure.scheduled_departure, arrival.scheduled_arrival)} min` : "Track ›"}
       </b>
     </button>
   );

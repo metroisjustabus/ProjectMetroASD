@@ -89,6 +89,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-058](#log-058) | 2026-12-08 | Rafael Gomes | Implementação e testes | Seleção de partidas no Live Tracking | ChatGPT Work / Codex | 80% | 30 min | [Issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), [registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) |
 | [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
+| [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 
 ---
 
@@ -909,3 +910,15 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Seguimento (2026-12-08):** o membro pediu que o cartão "Where are you going today?" mostrasse logo resultados. Passou a abrir em Coimbra-B → Lousã - Estação como no design, com as próximas partidas (partida → chegada, terminal, duração e estado). Se já não houver viagens hoje, mostra as do dia seguinte. Spec 017 SH-15. Erro apanhado pelos testes: o botão "See tomorrow" passava o evento do clique como argumento.
 - **Seguimento 2 (2026-12-08):** a pedido do membro, o planeador ganhou o filtro "Leave at" do design, ao lado da data (spec 017 SH-16), revertendo a decisão anterior de mostrar só o dia. O campo vem preenchido com a hora atual de Lisboa, para a pesquisa mostrar primeiro as partidas mais próximas.
 - **Seguimento 3 (2026-12-08):** o link "Staff inspection" no menu aparecia como um botão branco sem texto legível (estilo antigo `.app .staff-link` com prioridade sobre o menu); passou a usar o estilo dos outros itens do menu.
+
+### LOG-061
+
+- **Data** — 2026-12-09
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Implementação e testes
+- **Tarefa** — Correção do planeador para distinguir percursos indisponíveis num desvio ou cancelamento (FR7, FR8, AM-11), PR #79.
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Corrigir a pesquisa que apresentava a viagem das 17:00 da L2 entre República e Serpins mesmo quando a origem estava omitida pelo desvio. Manter acessível a consulta da ocorrência.
+- **Autonomia e tempo humano** — Por confirmar pelo membro.
+- **Resultado / Erros** — O planeador verifica as ocorrências da origem e do destino, sinaliza o percurso indisponível e permite abrir o acompanhamento. Uma viagem desviada ou parcialmente cancelada continua disponível quando ambas as paragens selecionadas são servidas. Foi estabilizado o teste de inversão de origem e destino, que dependia da hora real.
+- **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
