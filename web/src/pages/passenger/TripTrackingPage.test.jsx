@@ -53,14 +53,18 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("trip-status-badge")).toHaveTextContent(
-        "ON_TIME"
+        "On time"
       );
     });
+    expect(screen.getByRole("heading", { name: "Live trip tracking" })).toBeVisible();
+    expect(screen.queryByText(/trip-2026-07-15-L1-0805/)).not.toBeInTheDocument();
 
     // Summer UTC 08:05 converts to 09:05 in Europe/Lisbon (WEST, UTC+1).
     const stopRow = screen.getByTestId("stop-row-S01");
     expect(stopRow).toHaveTextContent("Estação Central");
     expect(stopRow).toHaveTextContent("09:05");
+    expect(stopRow).not.toHaveTextContent("S01");
+    expect(stopRow).not.toHaveTextContent("On time");
 
     await waitFor(() => {
       expect(screen.getByTestId("capacity-badge")).toHaveTextContent(
@@ -110,12 +114,12 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("trip-status-badge")).toHaveTextContent(
-        "DELAYED"
+        "Delayed"
       );
     });
 
     expect(screen.getByTestId("disruption-banner")).toHaveTextContent(
-      "Disruption: DELAY (+10 min)"
+      "Delay (+10 min)"
     );
     expect(screen.getByTestId("disruption-banner")).toHaveTextContent(
       "Traffic congestion on Avenida Central"
@@ -124,6 +128,7 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
     const stopRow = screen.getByTestId("stop-row-S01");
     expect(stopRow).toHaveTextContent("Scheduled: 08:05");
     expect(stopRow).toHaveTextContent("Estimated: 08:15");
+    expect(stopRow).toHaveTextContent("Delayed");
 
     await waitFor(() => {
       expect(screen.getByTestId("capacity-badge")).toHaveTextContent(
@@ -187,22 +192,22 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("trip-status-badge")).toHaveTextContent(
-        "DIVERTED"
+        "Diverted"
       );
     });
 
     expect(screen.getByTestId("disruption-banner")).toHaveTextContent(
       "Diverted to line L1"
     );
-    expect(screen.getByTestId("stop-row-S02")).toHaveTextContent("NOT_SERVED");
+    expect(screen.getByTestId("stop-row-S02")).toHaveTextContent("Not served");
     expect(screen.getByTestId("stop-row-S02")).toHaveTextContent("Estimated: —");
     expect(screen.getByTestId("stop-row-S09")).toHaveTextContent(
-      "DIVERTED_FROM_LINE"
+      "Diversion stop"
     );
     expect(screen.getByTestId("stop-row-S09")).toHaveTextContent(
       "Diverted from line L2"
     );
-    expect(screen.getByTestId("stop-row-S03")).toHaveTextContent("CANCELLED");
+    expect(screen.getByTestId("stop-row-S03")).toHaveTextContent("Cancelled");
   });
 
   it("degrades gracefully to Capacity: Unavailable when occupancy returns 503 or network error (AC-3, NFR1, NFR2)", async () => {
@@ -414,7 +419,7 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
     });
 
     expect(screen.getByTestId("trip-status-badge")).toHaveTextContent(
-      "ON_TIME"
+      "On time"
     );
     expect(screen.getByTestId("capacity-badge")).toHaveTextContent(
       "Capacity: Low Occupancy"
@@ -430,7 +435,7 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(screen.getByTestId("trip-status-badge")).toHaveTextContent(
-      "DELAYED"
+      "Delayed"
     );
     expect(screen.getByTestId("stop-row-S01")).toHaveTextContent(
       "Estimated: 08:10"

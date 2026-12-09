@@ -67,6 +67,29 @@ func TestValidationRequiresStaff(t *testing.T) {
 	}
 }
 
+func TestValidationHistoryRequiresStaff(t *testing.T) {
+	e, _, id := newValidationEnv(t)
+	expired := token(t, "staff-1", RoleStaff, testSecret, testNow.Add(-time.Minute), jwt.SigningMethodHS256)
+
+	for _, tt := range []struct {
+		name  string
+		token string
+		want  int
+	}{
+		{"staff", staff(t), 200},
+		{"passenger", passenger(t, "user-a"), 403},
+		{"missing", "", 401},
+		{"expired staff", expired, 401},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			w := e.do("GET", "/api/validations?ticket_id="+id, tt.token, "", "")
+			if w.Code != tt.want {
+				t.Fatalf("want %d, got %d: %s", tt.want, w.Code, w.Body)
+			}
+		})
+	}
+}
+
 func TestValidationHTTPFlow(t *testing.T) {
 	e, _, id := newValidationEnv(t)
 	tok := staff(t)

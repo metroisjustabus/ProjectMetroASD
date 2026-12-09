@@ -1,7 +1,7 @@
-// Client for the Ticketing service REST API (contracts/openapi/ticketing.yaml). Ticket pages must
-// show the feature as unavailable instead of breaking when this service is down (NFR1, NFR2).
+import { expireSession, getSession, protectedWrite } from "../auth.js";
+import { ApiError, requestCore, ServiceUnavailableError } from "./core.js";
 
-import { getToken } from "../auth.js";
+export { ApiError, ServiceUnavailableError } from "./core.js";
 
 // Base URL of the Ticketing service. In development Vite proxies /ticketing to it.
 export const TICKETING_URL = import.meta.env.VITE_TICKETING_URL ?? "/ticketing";
@@ -41,33 +41,8 @@ export async function fetchTripOccupancy(
     return createUnavailableOccupancy(id);
   }
 
-  const controller = new AbortController();
-  const onParentAbort = () => controller.abort();
-  if (signal) {
-    signal.addEventListener("abort", onParentAbort, { once: true });
-  }
-
-  const timerId = setTimeout(() => {
-    controller.abort();
-  }, timeoutMs);
-
   try {
-    const resolvedBase = (baseUrl ?? getDefaultBaseUrl()).replace(/\/$/, "");
-    const response = await fetch(
-      `${resolvedBase}/api/occupancy/${encodeURIComponent(id)}`,
-      {
-        signal: controller.signal,
-        headers: {
-          Accept: "application/json",
-        },
-      }
-    );
-
-    if (!response.ok) {
-      return createUnavailableOccupancy(id);
-    }
-
-    const payload = await response.json();
+    const payload = await readTripOccupancy(id, { signal, timeoutMs, baseUrl });
     if (
       !VALID_CAPACITY_STATUSES.has(payload?.status) ||
       !Number.isInteger(payload.current_occupancy) ||
@@ -87,46 +62,28 @@ export async function fetchTripOccupancy(
   } catch {
     // NFR1, NFR2: timeout, network error, or invalid JSON degrades gracefully to UNAVAILABLE.
     return createUnavailableOccupancy(id);
-  } finally {
-    clearTimeout(timerId);
-    if (signal) {
-      signal.removeEventListener("abort", onParentAbort);
-    }
   }
 }
 
-// The service did not answer: network error, timeout or 5xx (WS-05).
-export class ServiceUnavailableError extends Error {
-  constructor(message = "Ticketing service unavailable") {
-    super(message);
-    this.name = "ServiceUnavailableError";
-  }
+// FR15/FR16: Staff consumes the observation fields directly. Passenger tracking
+// maps this same public read to its existing capacity badge and failure state.
+export function readTripOccupancy(id, { timeoutMs = OCCUPANCY_TIMEOUT_MS, baseUrl = getDefaultBaseUrl(), signal } = {}) {
+  return request(`/api/occupancy/${encodeURIComponent(id)}`, { timeoutMs, baseUrl, signal });
 }
 
-// The service answered with a 4xx; code is the "error" field of the body.
-export class ApiError extends Error {
-  constructor(status, code, message) {
-    super(message || code || `HTTP ${status}`);
-    this.name = "ApiError";
-    this.status = status;
-    this.code = code;
-  }
-}
-
-async function request(path, { method = "GET", body, headers = {}, auth = false, timeoutMs = TIMEOUT_MS } = {}) {
+async function request(path, { method = "GET", body, headers = {}, timeoutMs = TIMEOUT_MS, signal, baseUrl = TICKETING_URL } = {}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  signal?.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(abort, timeoutMs);
   const allHeaders = { Accept: "application/json", ...headers };
   if (body !== undefined) allHeaders["Content-Type"] = "application/json";
-  if (auth) {
-    const token = getToken();
-    if (token) allHeaders.Authorization = `Bearer ${token}`;
-  }
   // The timeout covers the whole exchange, body included: a slow body cannot exceed timeoutMs
   // (PR #53 review).
   let response, text;
   try {
-    response = await fetch(`${TICKETING_URL}${path}`, {
+    response = await fetch(`${baseUrl.replace(/\/$/, "")}${path}`, {
       method,
       headers: allHeaders,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -137,6 +94,7 @@ async function request(path, { method = "GET", body, headers = {}, auth = false,
     throw new ServiceUnavailableError();
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
   }
   if (response.status >= 500) throw new ServiceUnavailableError();
   const data = parseJson(text);
@@ -157,22 +115,33 @@ function parseJson(text) {
   }
 }
 
-export function listTicketTypes(options) {
-  return request("/api/ticket-types", options);
+async function withSession(request) {
+  const session = getSession();
+  try {
+    return await request();
+  } catch (error) {
+    if (error.status === 401) expireSession(session);
+    throw error;
+  }
 }
 
-// purchaseTicket buys a ticket; the same idempotencyKey must be reused when retrying the same
-// attempt, so a retry never creates a second ticket (NFR3, WS-03).
+export function listTicketTypes(options) {
+  return requestCore("/api/ticketing/ticket-types", options);
+}
+
 export function purchaseTicket(ticketTypeId, idempotencyKey, options) {
-  return request("/api/tickets", {
+  return withSession(() => protectedWrite("/api/ticketing/tickets", { ticket_type_id: ticketTypeId }, {
     ...options,
-    method: "POST",
-    auth: true,
-    headers: { "Idempotency-Key": idempotencyKey },
-    body: { ticket_type_id: ticketTypeId },
-  });
+    headers: { ...options?.headers, "Idempotency-Key": idempotencyKey },
+  }));
 }
 
 export function listMyTickets(options) {
-  return request("/api/tickets/me", { ...options, auth: true });
+  return withSession(() => requestCore("/api/ticketing/tickets/me", options));
+}
+
+// FR14: use the Core session for the Staff-only validation history.
+export function listValidations(filter, id, options) {
+  const query = new URLSearchParams({ [filter]: id });
+  return withSession(() => requestCore("/api/ticketing/validations?" + query, options));
 }
