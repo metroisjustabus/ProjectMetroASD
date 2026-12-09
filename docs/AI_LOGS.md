@@ -90,6 +90,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
+| [LOG-072](#log-072) | 2026-12-09 | João Canais | DevOps / CD | Ambiente de dev na VM do DEI com a app completa, acesso por Tailscale (spec 023, NFR4, NFR5, NFR7) | Claude Code (Opus 5.5) | 75% | 30 min | `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`, `docs/deploy-dev-vm.md` |
 
 ---
 
@@ -922,3 +923,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia e tempo humano** — Por confirmar pelo membro.
 - **Resultado / Erros** — O planeador verifica as ocorrências da origem e do destino, sinaliza o percurso indisponível e permite abrir o acompanhamento. Uma viagem desviada ou parcialmente cancelada continua disponível quando ambas as paragens selecionadas são servidas. Foi estabilizado o teste de inversão de origem e destino, que dependia da hora real.
 - **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
+
+### LOG-072
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** DevOps / CD
+- **Tarefa / Módulo:** `.github/workflows/ci-docker.yml`, `.github/workflows/cd.yml`, `deploy/docker-compose.dev.yml`, `docs/deploy-dev-vm.md` (spec 023)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Preparar a VM do DEI para o deploy, seguindo a indicação do colega (runner com label, CD on push, Tailscale); decisões do membro: dev e app completa. Texto integral em `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`.
+- **Autonomia:** 75% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 30 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** VM pronta (Docker, Tailscale na tailnet da equipa); CI publica as 3 imagens; compose de dev com 5 serviços testado localmente (todos saudáveis, login HTTPS, Core → Ticketing). Achados: o deploy não tinha label e podia cair em qualquer runner; só o Core era publicado; o link de login do Tailscale expirou (404) e as credenciais iniciais da VM vieram em claro, por isso foi recomendado mudá-las no primeiro acesso.
+- **Evidência:** ramo `feature/M3-dev-vm-deploy`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (evidência em `tasks.md`); actionlint e `docker compose config`; `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`

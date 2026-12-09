@@ -6,7 +6,8 @@ on:
 jobs:
   deploy-and-verify-dev:
     name: Deploy to Dev & Verify Health
-    runs-on: self-hosted
+    # Spec 023 (DV-03): only the DEI dev VM's runner (label `dev`) receives this deploy.
+    runs-on: [self-hosted, dev]
     environment: development
     permissions:
       contents: read
@@ -31,11 +32,13 @@ jobs:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           AUTH_STAFF_EMAIL: ${{ secrets.AUTH_STAFF_EMAIL }}
           AUTH_STAFF_PASSWORD: ${{ secrets.AUTH_STAFF_PASSWORD }}
+          # Spec 023 (DV-07): broker password for the whole stack (RabbitMQ, Core, Ticketing, Notification).
+          RABBITMQ_PASSWORD: ${{ secrets.RABBITMQ_PASSWORD }}
         run: |
           docker compose -f deploy/docker-compose.dev.yml config --images
           docker compose -f deploy/docker-compose.dev.yml pull
-          # NFR7: wait for the Dockerfile /health check and fail on timeout.
-          docker compose -f deploy/docker-compose.dev.yml up -d --wait --wait-timeout 60 --remove-orphans
+          # NFR7 / DV-04: wait for every health check (RabbitMQ needs ~20-30 s) and fail on timeout.
+          docker compose -f deploy/docker-compose.dev.yml up -d --wait --wait-timeout 120 --remove-orphans
 
   # deploy-prod:
   #   name: Production Deployment 
