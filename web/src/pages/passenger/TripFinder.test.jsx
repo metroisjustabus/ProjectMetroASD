@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TripFinder from "./TripFinder.jsx";
+import { pickDate, pickTime } from "../../test/pickers.js";
 
 // Spec 017 (SH-15): the planner opens on the design's route and lists the next trips at once.
 const stops = [
@@ -23,6 +24,11 @@ const tripStops = (id, start) => ({
 function stub(changeTrip = (trip) => trip) {
   const fetch = vi.fn(async (url) => {
     if (url === "/api/stops") return Response.json(stops);
+    // Spec 026: lines for the stop picker (L4 under construction).
+    if (url === "/api/lines") {
+      return Response.json([{ id: "l1", code: "L1", name: "Linha Azul", is_active: true }, { id: "l4", code: "L4", name: "Linha do Hospital", is_active: false }]);
+    }
+    if (url === "/api/lines/l1/stops") return Response.json(stops.map((stop, i) => ({ ...stop, sequence_order: i + 1 })));
     const timetable = /^\/api\/stops\/(\w+)\/schedules\?(.*)$/.exec(url);
     if (timetable) {
       const date = new URLSearchParams(timetable[2]).get("date");
@@ -56,8 +62,8 @@ describe("Trip planner (SH-15)", () => {
     render(<Planner date="2026-12-09" onOpenTrip={onOpenTrip} />);
 
     const list = await screen.findByRole("list", { name: "Direct departures" });
-    expect(screen.getByLabelText("From")).toHaveDisplayValue("Coimbra-B");
-    expect(screen.getByLabelText("To")).toHaveDisplayValue("Lousã - Estação");
+    expect(await screen.findByLabelText("From stop")).toHaveTextContent("Coimbra-B");
+    expect(await screen.findByLabelText("To stop")).toHaveTextContent("Lousã - Estação");
     expect(screen.getByText("Next departures")).toBeVisible();
     // 06:30 and 07:00 have left; the next three are listed first.
     const options = within(list).getAllByRole("button");
@@ -129,18 +135,18 @@ describe("Trip planner (SH-15)", () => {
     render(<Planner date="2026-12-09" />);
     await screen.findByText("Next departures");
     // An earlier time today still lists those departures.
-    fireEvent.change(screen.getByLabelText("Leave at"), { target: { value: "06:45" } });
+    pickTime("Leave at", "06:45");
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(await screen.findByText("From 06:45, Wednesday 9 December")).toBeVisible();
     const options = within(screen.getByRole("list", { name: "Direct departures" })).getAllByRole("button");
     expect(await within(options[0]).findByText("07:00 → 08:08")).toBeVisible();
 
-    fireEvent.change(screen.getByLabelText("Leave at"), { target: { value: "09:30" } });
+    pickTime("Leave at", "09:30");
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(await screen.findByText("No direct departures after 09:30 on this date.")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "See tomorrow" }));
-    expect(screen.getByLabelText("Date")).toHaveValue("2026-12-10");
-    expect(screen.getByLabelText("Leave at")).toHaveValue("");
+    expect(screen.getByLabelText("Date")).toHaveAttribute("data-value", "2026-12-10");
+    expect(screen.getByLabelText("Leave at")).toHaveAttribute("data-value", "");
   });
 
   it("opens with the departures closest to the prefilled time on another date (SH-16)", async () => {
@@ -161,7 +167,7 @@ describe("Trip planner (SH-15)", () => {
     render(<Planner date="2026-12-09" />);
     await screen.findByRole("list", { name: "Direct departures" });
     fireEvent.click(screen.getByRole("button", { name: "Swap origin and destination" }));
-    expect(screen.getByLabelText("From")).toHaveDisplayValue("Lousã - Estação");
+    expect(await screen.findByLabelText("From stop")).toHaveTextContent("Lousã - Estação");
     await screen.findByRole("list", { name: "Direct departures" });
     expect(fetch).toHaveBeenCalledWith("/api/stops/le/schedules?date=2026-12-09&destination_stop_id=cb", expect.any(Object));
   });
@@ -180,7 +186,7 @@ describe("Trip planner (SH-15)", () => {
     stub();
     render(<Planner date="2026-12-08" />);
     expect(await screen.findByText("No more trips today; showing the next day.")).toBeVisible();
-    expect(screen.getByLabelText("Date")).toHaveValue("2026-12-09");
+    expect(screen.getByLabelText("Date")).toHaveAttribute("data-value", "2026-12-09");
     expect(screen.getByText("Departures on Wednesday 9 December")).toBeVisible();
     expect(within(screen.getByRole("list", { name: "Direct departures" })).getAllByRole("button")).toHaveLength(3);
   });
@@ -191,11 +197,11 @@ describe("Trip planner (SH-15)", () => {
     stub();
     render(<Planner date="2026-12-09" />);
     expect(await screen.findByText("No direct departures found for these stops on this date.")).toBeVisible();
-    expect(screen.getByLabelText("Date")).toHaveValue("2026-12-10");
+    expect(screen.getByLabelText("Date")).toHaveAttribute("data-value", "2026-12-10");
     // A search the passenger makes is not moved automatically.
-    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-12-09" } });
+    pickDate("Date", "2026-12-09");
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     fireEvent.click(await screen.findByRole("button", { name: "See tomorrow" }));
-    expect(screen.getByLabelText("Date")).toHaveValue("2026-12-10");
+    expect(screen.getByLabelText("Date")).toHaveAttribute("data-value", "2026-12-10");
   });
 });
