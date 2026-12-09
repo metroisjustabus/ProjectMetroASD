@@ -91,6 +91,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 | [LOG-063](#log-063) | 2026-12-09 | João Canais | Implementação / Backend | Atrasos registados pelo staff e publicação dos eventos de perturbação do Core (spec 019, FR6, FR9, NFR6) | Claude Code (Opus 5.5) | 85% | 20 min | [Issue #81](https://github.com/metroisjustabus/ProjectMetroASD/issues/81), `convo_log_files/2026-12-09/LOG-063-core-delay-events.md` |
+| [LOG-064](#log-064) | 2026-12-09 | João Canais | Implementação / Frontend | Interface do staff para gerir atrasos, cancelamentos e desvios (spec 020, FR6, FR7, FR8) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #82](https://github.com/metroisjustabus/ProjectMetroASD/issues/82), `convo_log_files/2026-12-09/LOG-064-webapp-staff-disruptions.md` |
 
 ---
 
@@ -936,3 +937,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 20 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** O staff regista atrasos e o Core publica os quatro eventos de perturbação depois do commit; repetir o mesmo atraso não cria registo nem evento. Achado do agente: o publisher do Core nunca era chamado, por isso nenhum cancelamento ou desvio chegava à Notification. Primeiro ensaio de integração falhou porque o RabbitMQ do teste ainda não estava pronto (problema do ensaio, não do código); repetido com o broker pronto, passou.
 - **Evidência:** spec `.ai/sdd/specs/019-core-delay-events/`; ramo `feature/M3-core-delay-events`; testes `delays_test.go` (store e API) e `delays_integration_test.go`; todos os testes Go do Core com `-race`; verificação manual descrita na spec (T5); `convo_log_files/2026-12-09/LOG-063-core-delay-events.md`
+
+### LOG-064
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** `web/src/pages/staff/StaffDisruptions.jsx`, `web/src/api/disruptions.js`, rota `#/staff/disruptions`, menu e rodapé do staff, estilos em `App.css` (spec 020)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas e as decisões do LOG-063; specs 019–022 aprovadas pelo membro. Texto integral em `convo_log_files/2026-12-09/LOG-064-webapp-staff-disruptions.md`. Contexto: API de perturbações (spec 012), rota de atrasos (spec 019), `design/`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 15 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** O staff escolhe linha, data e viagem e regista atraso, cancelamento ou desvio, resolve e retoma, vendo as paragens e o histórico. O lint apontou um setState síncrono num efeito (corrigido); um fixture de teste com hora inválida mostrou que a página partia nesse caso (passou a mostrar "—"). Desvio ao desenho: dois links no menu em vez de separadores.
+- **Evidência:** spec `.ai/sdd/specs/020-webapp-staff-disruptions/` (com capturas em `evidence/`); ramo `feature/M3-webapp-staff-disruptions`; `StaffDisruptions.test.jsx` (6 testes); lint, 115 testes e build da WebApp; verificação no Chrome descrita na spec; `convo_log_files/2026-12-09/LOG-064-webapp-staff-disruptions.md`

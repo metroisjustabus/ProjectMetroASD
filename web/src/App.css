@@ -801,6 +801,23 @@ h4 {
 .app .inspection-results dl { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
 .app .inspection-results dd { overflow-wrap: anywhere; }
 
+/* Spec 020: staff disruption management (design tokens only). */
+.app .disruption-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.75rem; }
+.app .disruption-actions [aria-pressed="true"] { background: var(--y); }
+.app .disruption-form { padding: 1rem; border: 1px solid var(--rule); border-radius: 16px; background: var(--bg); }
+.app .disruption-form .disruption-description { flex: 1 1 18rem; }
+.app .disruption-form [role="alert"] { flex-basis: 100%; margin: 0; color: var(--bad); }
+.app .disruption-omitted {
+  display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; flex-basis: 100%;
+  margin: 0; padding: 0.5rem 0.75rem; border: 1.5px solid var(--rule); border-radius: 12px;
+}
+.app .disruption-omitted label { display: flex; align-items: center; gap: 0.35rem; font-weight: 400; }
+.app .disruption-omitted input { width: auto; }
+.app .disruption-stops { width: 100%; border-collapse: collapse; margin-block: 1rem; font-variant-numeric: tabular-nums; }
+.app .disruption-stops caption { text-align: left; font-weight: 600; padding-bottom: 0.25rem; }
+.app .disruption-stops th, .app .disruption-stops td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--rule); }
+.app .disruption-stops th { color: var(--muted); font-weight: 500; }
+
 /* Spec 017 (SH-05): home hero from design/index.html. The dark card holds Live Trip Tracking. */
 .app-main--full {
   max-width: none;
