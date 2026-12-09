@@ -23,15 +23,22 @@ const (
 	ticketBackoff   = 100 * time.Millisecond
 )
 
+// ticketingClient forwards a request to another service with the service token. It serves
+// Ticketing and, since spec 021, Notification; unavailable answers that service's 503.
 type ticketingClient struct {
-	base   *url.URL
-	http   *http.Client
-	secret []byte
+	base        *url.URL
+	http        *http.Client
+	secret      []byte
+	unavailable func(*gin.Context)
 }
 
 func newTicketingClient(base *url.URL, secret []byte) ticketingClient {
+	return newServiceClient(base, secret, ticketingUnavailable)
+}
+
+func newServiceClient(base *url.URL, secret []byte, unavailable func(*gin.Context)) ticketingClient {
 	return ticketingClient{
-		base: base, secret: secret,
+		base: base, secret: secret, unavailable: unavailable,
 		http: &http.Client{
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
@@ -127,8 +134,12 @@ func (h *Auth) validationHistory(c *gin.Context) {
 }
 
 func (h *Auth) forwardSession(c *gin.Context, session *store.AuthSession, path string, query url.Values, body []byte, key string) {
-	if h.ticketing.base == nil {
-		ticketingUnavailable(c)
+	h.forwardSessionTo(c, h.ticketing, session, path, query, body, key)
+}
+
+func (h *Auth) forwardSessionTo(c *gin.Context, client ticketingClient, session *store.AuthSession, path string, query url.Values, body []byte, key string) {
+	if client.base == nil {
+		client.unavailable(c)
 		return
 	}
 	if !h.touch(c, session) {
@@ -141,13 +152,13 @@ func (h *Auth) forwardSession(c *gin.Context, session *store.AuthSession, path s
 	case err != nil:
 		authFailure(c)
 	default:
-		h.ticketing.forward(c, path, query, body, token, key)
+		client.forward(c, path, query, body, token, key)
 	}
 }
 
 func (t ticketingClient) forward(c *gin.Context, path string, query url.Values, body []byte, token, key string) {
 	if t.base == nil {
-		ticketingUnavailable(c)
+		t.unavailable(c)
 		return
 	}
 	target := *t.base
@@ -158,31 +169,37 @@ func (t ticketingClient) forward(c *gin.Context, path string, query url.Values, 
 	defer cancel()
 	request, err := http.NewRequestWithContext(ctx, c.Request.Method, target.String(), bytes.NewReader(body))
 	if err != nil {
-		ticketingUnavailable(c)
+		t.unavailable(c)
 		return
 	}
 	request.Header.Set("Accept", "application/json")
 	if len(body) > 0 {
 		request.Header.Set("Content-Type", "application/json")
-		request.Header.Set("Idempotency-Key", key)
+		if key != "" {
+			request.Header.Set("Idempotency-Key", key)
+		}
 	}
 	if token != "" {
 		request.Header.Set("Authorization", "Bearer "+token)
 	}
 	response, err := t.send(request)
 	if err != nil {
-		ticketingUnavailable(c)
+		t.unavailable(c)
 		return
 	}
 	defer response.Body.Close()
 	status := response.StatusCode
 	if status >= 500 || (status >= 300 && status < 400) {
-		ticketingUnavailable(c)
+		t.unavailable(c)
+		return
+	}
+	if status == http.StatusNoContent {
+		c.Status(status)
 		return
 	}
 	result, err := io.ReadAll(io.LimitReader(response.Body, maxTicketReply+1))
 	if err != nil || len(result) > maxTicketReply || !json.Valid(result) {
-		ticketingUnavailable(c)
+		t.unavailable(c)
 		return
 	}
 	c.Data(status, "application/json", result)

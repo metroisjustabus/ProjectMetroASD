@@ -1,1 +1,32 @@
-// Client for the Notification service REST API (contracts/openapi/notification.yaml).
+// Spec 021 (FR18, FR19): subscriptions and preferences of the signed-in passenger. The WebApp calls
+// the Core, which checks the session and forwards to Notification (contracts/openapi/core.yaml).
+import { protectedRequest, protectedWrite } from "../auth.js";
+import { requestCore, ServiceUnavailableError } from "./core.js";
+
+export const TARGET = { LINE: "LINE", STOP: "STOP", TRIP_INSTANCE: "TRIP_INSTANCE" };
+
+export async function listSubscriptions(signal) {
+  const list = await requestCore("/api/notification/subscriptions", { signal });
+  if (!Array.isArray(list)) throw new ServiceUnavailableError();
+  return list;
+}
+
+// Following the same target again returns the existing subscription (no duplicate, NFR3).
+export function follow(targetType, targetId) {
+  return protectedWrite("/api/notification/subscriptions", { target_type: targetType, target_id: targetId });
+}
+
+export function unfollow(subscriptionId) {
+  return protectedRequest("DELETE", `/api/notification/subscriptions/${encodeURIComponent(subscriptionId)}`);
+}
+
+export async function getPreferences(signal) {
+  const prefs = await requestCore("/api/notification/preferences", { signal });
+  if (typeof prefs?.notify_delays !== "boolean") throw new ServiceUnavailableError();
+  return prefs;
+}
+
+export function savePreferences(prefs) {
+  const { notify_delays, notify_cancellations, notify_diversions, channel } = prefs;
+  return protectedRequest("PUT", "/api/notification/preferences", { notify_delays, notify_cancellations, notify_diversions, channel });
+}

@@ -86,6 +86,7 @@ Every service follows the same layout:
 | Owns | `subscriptions`, `notification_preferences`, `notifications` |
 | Requirements | FR9, FR18–FR20 |
 | Consumes | All six events, deduplicated by `event_id` |
+| Called by | The Core only, for the WebApp's subscriptions and preferences (`/api/notification/*`, spec 021): the Core checks the passenger session and CSRF and forwards with a service token; Notification down → 503 for those routes only |
 
 If Notification is down, events wait in RabbitMQ and the rest of the system keeps working (NFR1).
 
