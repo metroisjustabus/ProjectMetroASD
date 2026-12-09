@@ -90,6 +90,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
+| [LOG-069](#log-069) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #33 (Ocupação dinâmica das viagens): critérios de aceitação ligados aos testes (FR15, FR17) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #33](https://github.com/metroisjustabus/ProjectMetroASD/issues/33), PR #52, `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md` |
 
 ---
 
@@ -922,3 +923,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia e tempo humano** — Por confirmar pelo membro.
 - **Resultado / Erros** — O planeador verifica as ocorrências da origem e do destino, sinaliza o percurso indisponível e permite abrir o acompanhamento. Uma viagem desviada ou parcialmente cancelada continua disponível quando ambas as paragens selecionadas são servidas. Foi estabilizado o teste de inversão de origem e destino, que dependia da hora real.
 - **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
+
+### LOG-069
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Verificação / Documentação
+- **Tarefa / Módulo:** `.ai/sdd/specs/005-ticketing-occupancy/tasks.md`
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #52. Texto integral em `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md`.
+- **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. DUPLICATE, REJECTED e replays não contam para a ocupação (AGENTS.md §4.3).
+- **Evidência:** spec `.ai/sdd/specs/005-ticketing-occupancy/tasks.md` (secção da issue #33); `go test ./...` da Ticketing na `develop` @ `cc4f9aa` (58 testes); `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md`
