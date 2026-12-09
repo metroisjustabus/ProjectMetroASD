@@ -91,6 +91,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 | [LOG-065](#log-065) | 2026-12-09 | João Canais | Implementação / Backend / Frontend | Subscrições e preferências de notificação na WebApp, através do Core (spec 021, FR18, FR19, NFR1) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #83](https://github.com/metroisjustabus/ProjectMetroASD/issues/83), `convo_log_files/2026-12-09/LOG-065-webapp-notification-preferences.md` |
+| [LOG-075](#log-075) | 2026-12-09 | João Canais | Implementação / Frontend | Notificações do passageiro na WebApp (spec 025, issue #62, FR20, NFR1) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #62](https://github.com/metroisjustabus/ProjectMetroASD/issues/62), `convo_log_files/2026-12-09/LOG-075-webapp-notifications.md` |
 
 ---
 
@@ -936,3 +937,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 15 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** O passageiro segue linhas, paragens e viagens e escolhe os tipos de aviso; tudo persiste após recarregar e, com a Notification em baixo, só esta página mostra o aviso. Achados do agente ao reutilizar o proxy da Ticketing: um 204 era tratado como serviço indisponível e era enviado um `Idempotency-Key` vazio; corrigidos com teste.
 - **Evidência:** spec `.ai/sdd/specs/021-webapp-notification-preferences/` (capturas em `evidence/`); ramo `feature/M3-webapp-notification-preferences`; `notification_test.go` (Core) e `AlertsPage.test.jsx` (5 testes); testes Go do Core, lint, 114 testes e build da WebApp; `convo_log_files/2026-12-09/LOG-065-webapp-notification-preferences.md`
+
+### LOG-075
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** `services/core/internal/api/notification.go`, `contracts/openapi/core.yaml`, `web/src/pages/passenger/AlertsPage.jsx`, `web/src/api/notification.js` (spec 025)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Fazer as tarefas da Sofia que faltavam, como as anteriores; specs 024 e 025 aprovadas pelo membro. Texto integral em `convo_log_files/2026-12-09/LOG-075-webapp-notifications.md`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** O passageiro vê os seus avisos na página Alerts; verificado no Chrome com um atraso real (stack local com #100). Achado: #100 e #102 entram em conflito; resolução documentada na spec.
+- **Evidência:** ramo `feature/M3-webapp-notifications`; spec `.ai/sdd/specs/025-webapp-notifications/`; testes Core e Vitest; capturas `convo_log_files/2026-12-09/LOG-075-notices.png` e `LOG-075-notices-down.png`

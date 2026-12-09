@@ -20,6 +20,13 @@ export function unfollow(subscriptionId) {
   return protectedRequest("DELETE", `/api/notification/subscriptions/${encodeURIComponent(subscriptionId)}`);
 }
 
+// Spec 025 (FR20): the signed-in passenger's own notifications, newest first.
+export async function listNotifications(signal) {
+  const list = await requestCore("/api/notification/notifications", { signal });
+  if (!Array.isArray(list)) throw new ServiceUnavailableError();
+  return list;
+}
+
 export async function getPreferences(signal) {
   const prefs = await requestCore("/api/notification/preferences", { signal });
   if (typeof prefs?.notify_delays !== "boolean") throw new ServiceUnavailableError();

@@ -12,9 +12,11 @@ const lines = [{ id: LINE, code: "L1", name: "Linha Azul", is_active: true }];
 const stops = [{ id: STOP, name: "Aeminium" }];
 
 // In-memory Notification behind the Core proxy: one active subscription per target (NFR3).
-function stubNotification({ down = false, role = "PASSENGER" } = {}) {
+function stubNotification({ down = false, role = "PASSENGER", notices = [] } = {}) {
   const state = {
     down,
+    notices,
+    noticesDown: false,
     subs: [{ id: "sub-trip", target_type: "TRIP_INSTANCE", target_id: TRIP, created_at: "2026-12-09T08:00:00Z" }],
     prefs: { notify_delays: true, notify_cancellations: true, notify_diversions: true, channel: "EMAIL", is_default: true },
     writes: [],
@@ -31,6 +33,10 @@ function stubNotification({ down = false, role = "PASSENGER" } = {}) {
     }
     if (url.startsWith("/api/notification/")) {
       if (state.down) return Response.json({ error: "notification_unavailable" }, { status: 503 });
+      if (url === "/api/notification/notifications") {
+        if (state.noticesDown) return Response.json({ error: "notification_unavailable" }, { status: 503 });
+        return Response.json(state.notices);
+      }
       if (method !== "GET") state.writes.push({ method, url, body, csrf: new Headers(options.headers).get("X-CSRF-Token") });
       if (url === "/api/notification/subscriptions" && method === "GET") return Response.json(state.subs);
       if (url === "/api/notification/subscriptions") {
@@ -102,9 +108,10 @@ describe("Alerts page (spec 021)", () => {
   it("shows a recoverable message when Notification is down (NP-06, NFR1)", async () => {
     const state = stubNotification({ down: true });
     const page = await openAlerts();
-    expect(await within(page).findByRole("alert")).toHaveTextContent("Alerts are temporarily unavailable");
+    const alerts = await within(page).findAllByRole("alert");
+    expect(alerts.map((a) => a.textContent).join(" ")).toContain("Alerts are temporarily unavailable");
     state.down = false;
-    fireEvent.click(within(page).getByRole("button", { name: "Try again" }));
+    for (const button of within(page).getAllByRole("button", { name: "Try again" })) fireEvent.click(button);
     expect(await within(page).findByText("You follow")).toBeVisible();
   });
 });
@@ -132,5 +139,45 @@ describe("Follow button (NP-05)", () => {
     await refreshSession();
     render(<FollowButton targetType="LINE" targetId={LINE} label="line" />);
     expect(await screen.findByText("Alerts unavailable")).toBeVisible();
+  });
+});
+
+// Spec 025 (PN-01…PN-05): the passenger's notices on the Alerts page.
+describe("Your notices (spec 025)", () => {
+  const delayed = {
+    id: "n-1", disruption_id: "d-1", title: "Trip delayed", channel: "IN_APP", status: "SENT",
+    message: "The 08:30 trip on 2026-12-09 is running 10 minutes late.", created_at: "2026-12-09T08:20:00Z",
+  };
+  const cancelled = { ...delayed, id: "n-2", title: "Trip cancelled", message: "The 09:00 trip is cancelled.", created_at: "2026-12-09T07:00:00Z" };
+
+  it("shows a notification generated for the passenger with its type, message and Lisbon time", async () => {
+    stubNotification({ notices: [delayed, cancelled] });
+    const page = await openAlerts();
+    const notices = within(await within(page).findByRole("region", { name: "Your notices" }));
+    const items = await notices.findAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent("Trip delayed");
+    expect(items[0]).toHaveTextContent("running 10 minutes late");
+    expect(items[0]).toHaveTextContent("09/12/2026, 08:20");
+    expect(items[1]).toHaveTextContent("Trip cancelled");
+  });
+
+  it("says when there are no notices yet", async () => {
+    stubNotification();
+    const page = await openAlerts();
+    const notices = within(await within(page).findByRole("region", { name: "Your notices" }));
+    expect(await notices.findByText(/No notices yet/)).toBeVisible();
+  });
+
+  it("keeps the rest of the page when the notices cannot be read, and retries", async () => {
+    const state = stubNotification({ notices: [delayed] });
+    state.noticesDown = true;
+    const page = await openAlerts();
+    const notices = within(await within(page).findByRole("region", { name: "Your notices" }));
+    expect(await notices.findByRole("alert")).toHaveTextContent("Your notices are temporarily unavailable");
+    expect(await within(page).findByText("You follow")).toBeVisible();
+    state.noticesDown = false;
+    fireEvent.click(notices.getByRole("button", { name: "Try again" }));
+    expect(await notices.findByText("Trip delayed")).toBeVisible();
   });
 });

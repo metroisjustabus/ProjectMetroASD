@@ -607,6 +607,24 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /api/notification/notifications:
+    get:
+      operationId: listNotificationsThroughCore
+      summary: Notifications of the signed-in passenger, newest first, at most 100 (spec 025, FR20)
+      description: Forwarded to Notification `GET /api/notifications` with a service token; the user id comes from the session.
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: The passenger's notifications.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PassengerNotification' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /api/notification/preferences:
     get:
       operationId: getPreferencesThroughCore
@@ -984,6 +1002,17 @@ components:
         target_type: { type: string, enum: [LINE, STOP, TRIP_TEMPLATE, TRIP_INSTANCE] }
         target_id: { type: string, format: uuid }
         created_at: { type: string, format: date-time }
+    PassengerNotification:
+      type: object
+      required: [id, disruption_id, title, message, channel, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        disruption_id: { type: string, format: uuid }
+        title: { type: string, example: Trip delayed }
+        message: { type: string }
+        channel: { type: string, enum: [IN_APP, EMAIL] }
+        status: { type: string, enum: [PENDING, SENT, READ] }
+        created_at: { type: string, format: date-time, description: UTC }
     NotificationPreferences:
       type: object
       required: [notify_delays, notify_cancellations, notify_diversions, channel, is_default]

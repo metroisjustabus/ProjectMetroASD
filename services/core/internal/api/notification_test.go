@@ -80,6 +80,7 @@ func TestNotificationProxyForPassengers(t *testing.T) {
 	}
 
 	f.request(t, "GET", "/api/notification/subscriptions", nil, nil, http.StatusOK)
+	f.request(t, "GET", "/api/notification/notifications", nil, nil, http.StatusOK)
 	f.request(t, "POST", "/api/notification/subscriptions", target, map[string]string{"Origin": testOrigin}, http.StatusForbidden)
 	// The user id never comes from the body: an extra field is refused before forwarding.
 	f.request(t, "POST", "/api/notification/subscriptions", map[string]string{"target_type": "LINE", "target_id": "x", "user_id": "someone"}, headers, http.StatusBadRequest)
@@ -95,6 +96,7 @@ func TestNotificationProxyForPassengers(t *testing.T) {
 	got := calls()
 	want := []forwarded{
 		{"GET", "/api/subscriptions", "", "", "PASSENGER"},
+		{"GET", "/api/notifications", "", "", "PASSENGER"},
 		{"POST", "/api/subscriptions", `{"target_type":"LINE","target_id":"4b0f0f3e-6f39-4e55-9d10-8f0d6a3d3f11"}`, "", "PASSENGER"},
 		{"DELETE", "/api/subscriptions/0b8ad4a5-12c4-4ba5-9d0c-6f6b5a2fd4f0", "", "", "PASSENGER"},
 		{"PUT", "/api/preferences", `{"notify_delays":true,"notify_cancellations":false,"notify_diversions":true,"channel":"EMAIL"}`, "", "PASSENGER"},
