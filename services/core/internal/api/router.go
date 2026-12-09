@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"time"
@@ -8,6 +9,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
+
+// pinger is implemented by readers whose backing database can be checked.
+type pinger interface {
+	Ping(ctx context.Context) error
+}
 
 // NewRouter constructs the Core service Gin router with health and public trip tracking routes (NFR7, FR5, IN-02).
 func NewRouter(tripStore store.TripReader, logger *slog.Logger) (*gin.Engine, error) {
@@ -29,8 +35,15 @@ func NewRouter(tripStore store.TripReader, logger *slog.Logger) (*gin.Engine, er
 
 	// NFR7 / AGENTS.md §3.5: every service exposes GET /health.
 	router.GET("/health", func(c *gin.Context) {
-		// Note: If you have a Ping method on tripStore, call it here and return 503 on error.
-		// For now, we return OK, but the logger will catch any panics from downstream.
+		if p, ok := tripStore.(pinger); ok {
+			ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
+			defer cancel()
+			if err := p.Ping(ctx); err != nil {
+				requestLogger(c, logger).Error("health check failed", "error", err)
+				c.JSON(http.StatusServiceUnavailable, gin.H{"status": "unavailable"})
+				return
+			}
+		}
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
 

@@ -3,6 +3,7 @@ package api
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"log/slog"
 )
 
 // RequestIDMiddleware ensures every request has an X-Request-ID header (NFR7).
@@ -16,4 +17,10 @@ func RequestIDMiddleware() gin.HandlerFunc {
 		c.Header("X-Request-ID", reqID)
 		c.Next()
 	}
+}
+
+// requestLogger returns logger enriched with the request's ID, so every log
+// line of a request carries the same request_id (OB-02).
+func requestLogger(c *gin.Context, logger *slog.Logger) *slog.Logger {
+	return logger.With("request_id", c.GetString("request_id"))
 }
