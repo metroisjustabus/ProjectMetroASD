@@ -70,7 +70,7 @@ export async function protectedWrite(path, body, options = {}) {
   try {
     return await requestCore(path, {
       ...options,
-      method: "POST",
+      method: options.method ?? "POST",
       body,
       headers: { ...options.headers, "X-CSRF-Token": token },
     });

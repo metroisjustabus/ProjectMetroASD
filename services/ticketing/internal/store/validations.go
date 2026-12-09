@@ -239,10 +239,55 @@ func (s *Store) ListValidations(ctx context.Context, ticketID, tripInstanceID st
 
 // MarkTripKnown records a trip instance confirmed by Core (cache used when Core is down, D11).
 func (s *Store) MarkTripKnown(ctx context.Context, tripInstanceID string, now time.Time) error {
-	_, err := s.db.ExecContext(ctx, `INSERT INTO known_trips (trip_instance_id, confirmed_at) VALUES (?, ?)
-		ON CONFLICT(trip_instance_id) DO UPDATE SET confirmed_at = excluded.confirmed_at`,
-		tripInstanceID, formatTime(now))
-	return err
+	return s.MarkTripKnownCapacity(ctx, tripInstanceID, 0, now)
+}
+
+// FR15/FR16: cache only positive capacities; a published trip's capacity is immutable.
+func (s *Store) MarkTripKnownCapacity(ctx context.Context, trip string, capacity int, now time.Time) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var value any
+	if capacity > 0 {
+		value = capacity
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO known_trips(trip_instance_id,confirmed_at,max_capacity) VALUES(?,?,?)
+	ON CONFLICT(trip_instance_id) DO UPDATE SET confirmed_at=excluded.confirmed_at,
+	max_capacity=COALESCE(known_trips.max_capacity,excluded.max_capacity)`, trip, formatTime(now), value)
+	if err != nil {
+		return err
+	}
+	// Correct an old default capacity without fabricating a new observation timestamp.
+	if capacity > 0 {
+		o, found, err := s.getOccupancy(ctx, tx, trip)
+		if err != nil {
+			return err
+		}
+		known, err := knownCapacity(ctx, tx, trip)
+		if err != nil {
+			return err
+		}
+		if found && known > 0 && o.MaxCapacity != known {
+			if _, err = s.recomputeOccupancy(ctx, tx, trip, nil, *o.UpdatedAt); err != nil {
+				return err
+			}
+		}
+	}
+	return tx.Commit()
+}
+
+func knownCapacity(ctx context.Context, q queryer, trip string) (int, error) {
+	var cap sql.NullInt64
+	err := q.QueryRowContext(ctx, "SELECT max_capacity FROM known_trips WHERE trip_instance_id=?", trip).Scan(&cap)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	return int(cap.Int64), err
+}
+func (s *Store) KnownCapacity(ctx context.Context, trip string) (int, error) {
+	return knownCapacity(ctx, s.db, trip)
 }
 
 // IsTripKnown reports whether Core confirmed this trip instance before.

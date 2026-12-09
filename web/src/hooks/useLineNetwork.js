@@ -34,7 +34,7 @@ export function linesByStop(lines) {
   for (const line of lines) {
     for (const stop of line.stops) {
       if (!byStop.has(stop.id)) byStop.set(stop.id, []);
-      byStop.get(stop.id).push(line.code);
+      if (!byStop.get(stop.id).includes(line.code)) byStop.get(stop.id).push(line.code);
     }
   }
   return byStop;

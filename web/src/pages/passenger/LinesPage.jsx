@@ -69,7 +69,7 @@ function LineDiagram({ line, interchanges }) {
   const width = pad * 2 + gap * (n - 1);
   const others = line.stops.map((s) => (interchanges.get(s.id) ?? []).filter((c) => c !== line.code));
   const height = y + 76 + Math.max(0, ...others.map((o) => o.length)) * 24;
-  const colour = lineColour(line.code);
+  const colour = lineColour(line.code, line.color);
 
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
@@ -87,7 +87,7 @@ function LineDiagram({ line, interchanges }) {
         const interchange = others[i].length > 0;
         const cx = x(i);
         return (
-          <g key={stop.id}>
+          <g key={stop.id + ":" + i}>
             {interchange ? (
               <rect x={cx - 14} y={y - 14} width="28" height="28" rx="14" fill="#FFFFFF" stroke="var(--k)" strokeWidth="4" />
             ) : (
@@ -116,10 +116,10 @@ function LineDiagram({ line, interchanges }) {
 function StopList({ line, interchanges }) {
   return (
     <ol className="visually-hidden" aria-label={`Stops of the ${lineTitle(line)}`}>
-      {line.stops.map((stop) => {
+      {line.stops.map((stop, i) => {
         const others = (interchanges.get(stop.id) ?? []).filter((c) => c !== line.code);
         return (
-          <li key={stop.id}>
+          <li key={stop.id + ":" + i}>
             {stop.name}, {zoneLabel(stop.zone)}
             {others.length > 0 && `, change to ${others.join(", ")}`}
           </li>
@@ -157,14 +157,14 @@ export default function LinesPage({ date = lisbonServiceDate(), initialLine = ""
             {lines.map((l) => (
               <button key={l.id} type="button" role="tab" className="tab" aria-selected={l.id === line.id}
                 aria-controls="line-panel" onClick={() => setSelected(l.code)}>
-                <LineSymbol code={l.code} small />
+                <LineSymbol code={l.code} color={l.color} small />
                 {lineTitle(l)}
               </button>
             ))}
           </div>
           <div className="diag" id="line-panel" role="tabpanel" aria-label={lineTitle(line)}>
             <div className="dh">
-              <LineSymbol code={line.code} />
+              <LineSymbol code={line.code} color={line.color} />
               <div>
                 <h3>{lineTitle(line)}</h3>
                 {line.stops.length > 0 && (
@@ -180,7 +180,7 @@ export default function LinesPage({ date = lisbonServiceDate(), initialLine = ""
             <div className="dfoot">
               <span className="key">
                 <svg width="22" height="22" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" fill="#FFFFFF" stroke={lineColour(line.code)} strokeWidth="4" />
+                  <circle cx="11" cy="11" r="7" fill="#FFFFFF" stroke={lineColour(line.code, line.color)} strokeWidth="4" />
                 </svg>
                 Stop
               </span>

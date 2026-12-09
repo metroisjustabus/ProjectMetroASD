@@ -52,9 +52,9 @@ func (s *Store) seedDemoPassages(ctx context.Context) error {
 
 	// Small demo from the L1 outbound examples in design/index.html. The regular seed keeps only the timetable inputs.
 	passages, err := queryList(ctx, tx, `SELECT i.id, i.date, t.departure_time, ls.stop_id, ls.sequence_order
-		FROM trip_instances i JOIN trip_templates t ON t.id = i.trip_template_id
+		FROM trip_instances i JOIN instance_templates t ON t.instance_id = i.id
 		JOIN lines l ON l.id = t.line_id JOIN line_stops ls ON ls.line_id = l.id
-		WHERE l.code = 'L1' AND t.direction = 'OUTBOUND' AND ls.sequence_order <= 5`,
+		WHERE l.code = 'L1' AND t.direction = 'OUTBOUND' AND ls.sequence_order <= 5 AND ls.valid_from<=i.date AND (ls.valid_until IS NULL OR ls.valid_until>i.date)`,
 		func(row *sql.Rows) (demoPassage, error) {
 			var passage demoPassage
 			err := row.Scan(&passage.tripID, &passage.date, &passage.departure, &passage.stopID, &passage.position)

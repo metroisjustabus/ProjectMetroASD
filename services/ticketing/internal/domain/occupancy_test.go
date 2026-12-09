@@ -40,3 +40,15 @@ func TestThresholdsCheck(t *testing.T) {
 		}
 	}
 }
+
+func TestStaffCapacityDoesNotOverflow(t *testing.T) {
+	max := int(^uint(0) >> 1)
+	n, status := Occupancy(1, max, max, DefaultThresholds)
+	if n != max || status != OccupancyFull {
+		t.Fatalf("max adjustment got %d %s", n, status)
+	}
+	n, status = Occupancy(1, 0, max, DefaultThresholds)
+	if n != 1 || status != OccupancyLow {
+		t.Fatalf("large capacity got %d %s", n, status)
+	}
+}

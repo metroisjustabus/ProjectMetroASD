@@ -90,6 +90,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
+| [LOG-064](#log-064) | 2026-12-09 | Rafael Gomes | Planeamento SDD | Gestão da rede e horários por Staff | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #86](https://github.com/metroisjustabus/ProjectMetroASD/issues/86), [plano](../.ai/sdd/specs/020-staff-network-management/plan.md) |
 
 ---
 
@@ -922,3 +923,23 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia e tempo humano** — Por confirmar pelo membro.
 - **Resultado / Erros** — O planeador verifica as ocorrências da origem e do destino, sinaliza o percurso indisponível e permite abrir o acompanhamento. Uma viagem desviada ou parcialmente cancelada continua disponível quando ambas as paragens selecionadas são servidas. Foi estabilizado o teste de inversão de origem e destino, que dependia da hora real.
 - **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
+
+### LOG-064
+
+- **Data** — 2026-12-09
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento SDD
+- **Tarefa** — Gestão da rede e horários por Staff ([Issue #86](https://github.com/metroisjustabus/ProjectMetroASD/issues/86)).
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a resolução das quatro issues atribuídas ao membro, sobre a develop com os PRs #77 e #79 integrados, respeitando o AGENTS.md.
+- **Autonomia e tempo humano** — Por confirmar pelo membro.
+- **Resultado / Erros** — Rafael escolheu implementar a gestão. O plano propõe conservar instâncias publicadas e aplicar alterações administrativas a datas ainda não materializadas; a migração e as regras de vigência requerem aprovação. A spec está em `plan:draft`, para revisão humana. Ainda não foi iniciada a implementação.
+- **Evidência** — [Issue #86](https://github.com/metroisjustabus/ProjectMetroASD/issues/86), [plano](../.ai/sdd/specs/020-staff-network-management/plan.md).
+- **Seguimento (2026-12-09)** — Rafael aprovou o plano. O estado passou por `plan:approved` e os requisitos foram preparados em `requirements:draft`, para revisão humana.
+- **Seguimento 2 (2026-12-09)** — Rafael aprovou os requisitos. O estado passou por `requirements:approved` e foi preparado o [design técnico](../.ai/sdd/specs/020-staff-network-management/design.md) em `design:draft` para revisão.
+- **Seguimento 3 (2026-12-09)** — Rafael aprovou os designs (incluindo modelo e capacidade na #86). O estado passou por `design:approved` e foi preparada a [checklist de tarefas](../.ai/sdd/specs/020-staff-network-management/tasks.md) em `tasks:draft` para aprovação antes da implementação.
+- **Seguimento 4 (2026-12-09)** — Rafael aprovou a checklist e autorizou a implementação. Estado `tasks:approved`.
+- **Questão de desenho** — Identificou-se que a ocupação usa DEFAULT_MAX_CAPACITY no Ticketing, e não a capacidade do template do Core. A decisão sobre edição de lotação e sincronização entre os serviços foi apresentada ao membro antes da aprovação do desenho.
+- **Decisão do membro (2026-12-09)** — Rafael aprovou integrar a lotação por viagem no Core e Ticketing. Acrescentado NM-08 e detalhada a integração REST, cache e fallback no desenho, que permanece em `design:draft`.
+- **Seguimento 5 (2026-12-09)** — Implementação local da migração 0005/0004, snapshots, CRUD Staff, service window, Core max_capacity e cache Ticketing concluída. Core/Ticketing go vet/test verdes; WebApp lint, 114 testes e build verdes; contrato validado. Testes reais em Chromium HTTPS confirmaram criação/ativação de linha, paragens, percurso de 7 min, partida 40 lugares, exceção, consulta pública 0/40, compra, replay concorrente 201/200 com um efeito, DUPLICATE, subida 1/40 e persistência após restart. Core parado: cache 1/40 e fallback 80. Detectado/corrigido um campo de contrato YAML inválido pelo validador e o risco de overflow na ocupação. Testes com deteção de corridas em execução. Autonomia na execução das alterações/testes: 100% pelo agente; decisões/aprovações do membro; minutos humanos não medidos (a confirmar).
+- **Seguimento 6 (2026-12-09)** — Core e Ticketing passaram `go test -race ./...` (store Core 459,5 s no local, nenhuma corrida). Ensaio de integração dos quatro ramos passou 142 testes Vitest e Chromium: sign in com retorno, compra QR, ambos menus de Staff, validação e ocupação. Estado `implementation:done`. Rafael autorizou explicitamente commit, push e PR separado para develop; nenhum merge automático. Autonomia de execução 100% pelo agente, tempo humano não medido.

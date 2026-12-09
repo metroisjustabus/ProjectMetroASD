@@ -1292,3 +1292,17 @@ h4 {
   min-height: 52px;
   padding-inline: 22px;
 }
+
+/* FR2–FR4: staff administration, retaining the existing design tokens. */
+.network-admin { max-width: 58rem; margin-block: 1rem; }
+.network-admin label { display: grid; gap: .35rem; margin-block: .6rem; }
+.network-admin input:not([type="checkbox"]), .network-admin select { width: 100%; padding: .65rem; border: 1px solid var(--rule,#ccd5dc); border-radius: 6px; color: var(--k,#152c43); background: white; }
+.network-admin input[type="color"] { min-height: 2.8rem; }
+.network-admin fieldset { border: 0; padding: 0; min-width: 0; }
+.network-admin legend { font-weight: 700; }
+.network-admin .network-admin-check { display: flex; align-items: center; gap: .5rem; }
+.network-admin-form { margin-block: 1rem; }
+.network-admin .route-occurrence { display: grid; gap: .3rem; grid-template-columns: repeat(3,minmax(0,1fr)); border-bottom: 1px solid var(--rule,#ccd5dc); padding: .4rem 0; }
+.network-admin .route-actions { display: flex; flex-wrap: wrap; gap: .4rem; grid-column: 1 / -1; }
+.network-admin button + button { margin-inline-start: .45rem; }
+@media(max-width: 650px) { .network-admin .route-occurrence {grid-template-columns: 1fr;} }

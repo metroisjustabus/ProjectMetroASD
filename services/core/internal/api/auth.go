@@ -88,6 +88,7 @@ func (h *Auth) Register(router *gin.RouterGroup) {
 	group.GET("/session", h.session)
 	group.POST("/logout", h.logout)
 	h.registerDisruptionWrites(router)
+	h.registerNetworkManagement(router)
 
 	ticketing := router.Group("/ticketing")
 	ticketing.GET("/ticket-types", h.catalog)

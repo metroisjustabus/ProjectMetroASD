@@ -61,11 +61,11 @@ function DepartureOption({ departure, destinationId, date, stopNames, originName
   const leaves = formatPassageTime(departure.scheduled_departure, date);
   return (
     <button type="button" className="opt" onClick={() => onOpenTrip(departure.trip_instance_id)}>
-      <LineSymbol code={departure.line_code} small />
+      <LineSymbol code={departure.line_code} color={departure.line_color} small />
       <span>
         <span className="t num">{leaves}{arrival && ` → ${formatPassageTime(arrival.scheduled_arrival, date)}`}</span>
         <small>
-          {lineTitle({ code: departure.line_code })} · {terminal ? `towards ${terminal}` : `leaves ${originName}`}
+          {lineTitle({ code: departure.line_code, name: departure.line_name })} · {terminal ? `towards ${terminal}` : `leaves ${originName}`}
           {status && <span className={`opt-status opt-${trip.status.toLowerCase()}`}> · {status}</span>}
         </small>
         {routeUnavailable && (

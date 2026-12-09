@@ -27,15 +27,18 @@ func segmentMinutes(stopCode string) int {
 }
 
 // outboundMinutes gives each line's stops in outbound order with the minutes from the terminal.
-func outboundMinutes(ctx context.Context, tx *sql.Tx) (map[string][]lineStopMinute, error) {
-	type row struct{ lineID, stopID, code string }
-	rows, err := queryList(ctx, tx, `SELECT ls.line_id, s.id, s.code FROM line_stops ls
-		JOIN stops s ON s.id = ls.stop_id ORDER BY ls.line_id, ls.sequence_order`,
+func outboundMinutes(ctx context.Context, tx *sql.Tx, date string) (map[string][]lineStopMinute, error) {
+	type row struct {
+		lineID, stopID string
+		minutes        int
+	}
+	rows, err := queryList(ctx, tx, `SELECT ls.line_id, ls.stop_id, ls.minutes_from_previous FROM line_stops ls
+		WHERE ls.valid_from<=? AND (ls.valid_until IS NULL OR ls.valid_until>?) ORDER BY ls.line_id, ls.sequence_order`,
 		func(r *sql.Rows) (row, error) {
 			var value row
-			err := r.Scan(&value.lineID, &value.stopID, &value.code)
+			err := r.Scan(&value.lineID, &value.stopID, &value.minutes)
 			return value, err
-		})
+		}, date, date)
 	if err != nil {
 		return nil, err
 	}
@@ -44,7 +47,7 @@ func outboundMinutes(ctx context.Context, tx *sql.Tx) (map[string][]lineStopMinu
 		stops := lines[value.lineID]
 		minute := 0
 		if len(stops) > 0 {
-			minute = stops[len(stops)-1].minute + segmentMinutes(value.code)
+			minute = stops[len(stops)-1].minute + value.minutes
 		}
 		lines[value.lineID] = append(stops, lineStopMinute{stopID: value.stopID, minute: minute})
 	}
@@ -81,12 +84,15 @@ func (s *Store) SeedStopSchedules(ctx context.Context) error {
 	}
 	defer tx.Rollback()
 
-	lines, err := outboundMinutes(ctx, tx)
-	if err != nil {
-		return fmt.Errorf("read line stops: %w", err)
+	if err := seedStopSchedulesTx(ctx, tx, location); err != nil {
+		return err
 	}
+	return tx.Commit()
+}
+
+func seedStopSchedulesTx(ctx context.Context, tx *sql.Tx, location *time.Location) error {
 	trips, err := queryList(ctx, tx, `SELECT i.id, i.date, t.departure_time, t.direction, t.line_id
-		FROM trip_instances i JOIN trip_templates t ON t.id = i.trip_template_id
+		FROM trip_instances i JOIN instance_templates t ON t.instance_id = i.id
 		WHERE NOT EXISTS (SELECT 1 FROM stop_schedules s WHERE s.trip_instance_id = i.id)`,
 		func(r *sql.Rows) (unscheduledTrip, error) {
 			var trip unscheduledTrip
@@ -104,7 +110,16 @@ func (s *Store) SeedStopSchedules(ctx context.Context) error {
 	}
 	defer insert.Close()
 
+	linesByDate := make(map[string]map[string][]lineStopMinute)
 	for _, trip := range trips {
+		lines, ok := linesByDate[trip.date]
+		if !ok {
+			lines, err = outboundMinutes(ctx, tx, trip.date)
+			if err != nil {
+				return err
+			}
+			linesByDate[trip.date] = lines
+		}
 		// DS-03: the template time is local Europe/Lisbon on the trip date; stored in UTC.
 		start, err := time.ParseInLocation(time.DateTime, trip.date+" "+trip.departure, location)
 		if err != nil {
@@ -112,11 +127,11 @@ func (s *Store) SeedStopSchedules(ctx context.Context) error {
 		}
 		for index, stop := range travelOrder(lines[trip.lineID], trip.direction) {
 			planned := start.Add(time.Duration(stop.minute) * time.Minute).UTC().Format(time.RFC3339)
-			if _, err := insert.ExecContext(ctx, seedID("stop-schedule", trip.id, stop.stopID),
+			if _, err := insert.ExecContext(ctx, seedID("stop-schedule", trip.id, stop.stopID, strconv.Itoa(index+1)),
 				trip.id, stop.stopID, index+1, planned, planned, planned); err != nil {
 				return err
 			}
 		}
 	}
-	return tx.Commit()
+	return nil
 }

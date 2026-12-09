@@ -2,6 +2,7 @@
 // Spec 017 (SH-09): a page with a role is only listed and opened for a session with that role.
 // The servers still check the role on every protected request (AGENTS.md section 6).
 export const STAFF_ROUTE = "#/staff/inspection";
+export const STAFF_NETWORK_ROUTE = "#/staff/network";
 
 export const PAGES = [
   { id: "home", label: "Home" },
