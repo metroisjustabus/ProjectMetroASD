@@ -25,3 +25,17 @@ Same services, names and variables as `docker-compose.local.yml`, but `image:` i
 SSH to the VM, install Docker and Tailscale, join the team tailnet, register the runner with
 `--labels dev` as a service, set `PUBLIC_HOST` and `RABBITMQ_PASSWORD` in the `development`
 environment, remove the label-less dependency on the teammate's runner.
+
+## Amendment (2026-12-09): public access through Tailscale Funnel (DV-08)
+
+Problem found after the first deploy: the `*.ts.net` link only worked on devices inside the tailnet,
+and the browser warned about Caddy's internal certificate.
+
+- `deploy/Caddyfile`: routes moved to a snippet; the existing `{$PUBLIC_HOST}:8443` site (TLS
+  internal) and a new plain-HTTP `:8080` site import it.
+- `docker-compose.dev.yml`: Caddy publishes `127.0.0.1:8080` (VM only);
+  `AUTH_WEB_ORIGIN=${PUBLIC_ORIGIN:-https://${PUBLIC_HOST}:8443}` (the Core accepts one origin).
+- `cd.yml`: passes the `development` variable `PUBLIC_ORIGIN`.
+- VM, once: `sudo tailscale funnel --bg 8080` (needs HTTPS certificates and Funnel enabled by the
+  tailnet admin). Funnel terminates TLS with a Let's Encrypt certificate on port 443.
+- The `:8443` address keeps serving pages inside the tailnet, but sign-in uses the Funnel address.

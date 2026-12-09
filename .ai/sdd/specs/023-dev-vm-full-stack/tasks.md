@@ -31,6 +31,13 @@ Branch: `feature/M3-dev-vm-deploy` (from `develop`)
   `test-runner.yml`) and a pre-existing shellcheck note (unused loop variable).
 - T5: pending — needs the merge, `PUBLIC_HOST` switched and the runner registered.
 
+- [ ] **T7 - Public access (amendment DV-08)** — Caddy `:8080` entry, `PUBLIC_ORIGIN`, Funnel on
+  the VM; sign-in tested through a local TLS proxy that imitates Funnel.
+  - Local check (2026-12-09): `caddy validate` ok; `docker compose config` gives
+    `https://<host>:8443` without `PUBLIC_ORIGIN` and the Funnel origin with it; with a TLS proxy on
+    `localhost:9443` → Caddy `:8080` and the Core origin set to `https://localhost:9443`: staff
+    sign-in (CSRF, Secure cookie) and `/api/ticketing/ticket-types` (4) work; `:8443` still 200.
+
 ## Completion Criteria
 
 CI green on the PR; T5 done after merge; PR to `develop` with the AI log.
@@ -38,3 +45,4 @@ CI green on the PR; T5 done after merge; PR to `develop` with the AI log.
 ## Approval
 
 Approved by João Canais on 2026-12-09 ("gera tu aprovo").
+Amendment DV-08 requested by João Canais on 2026-12-09 ("este link so da no meu pc!!! corrige … funnel do tailscale").

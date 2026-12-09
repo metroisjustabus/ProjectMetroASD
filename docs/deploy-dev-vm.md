@@ -4,12 +4,13 @@ The development environment runs on the DEI VM `metroisjustabus-dev.dei.uc.pt` (
 Every push to `develop` that passes CI is deployed there by `.github/workflows/cd.yml` with
 `deploy/docker-compose.dev.yml`: Core + WebApp, Ticketing, Notification, RabbitMQ and Caddy (HTTPS).
 
-The team opens the app through Tailscale (tailnet of the team, no UC VPN needed):
+Anyone opens the app by link, with a publicly trusted certificate (Tailscale Funnel, DV-08):
 
-**https://metroisjustabus-dev.tail19f1b3.ts.net:8443**
+**https://metroisjustabus-dev.tail19f1b3.ts.net**
 
-The certificate comes from Caddy's internal CA, so the browser shows a warning the first time
-(accept it). Sign-in only works on this HTTPS address (spec 017).
+Sign-in only works on this address (spec 017: one HTTPS origin). Inside the tailnet,
+`https://metroisjustabus-dev.tail19f1b3.ts.net:8443` (Caddy's internal certificate, browser
+warning) still serves the pages.
 
 ## How a deploy works
 
@@ -28,6 +29,7 @@ The certificate comes from Caddy's internal CA, so the browser shows a warning t
 | Name | Kind | Value |
 |---|---|---|
 | `PUBLIC_HOST` | variable | `metroisjustabus-dev.tail19f1b3.ts.net` |
+| `PUBLIC_ORIGIN` | variable | `https://metroisjustabus-dev.tail19f1b3.ts.net` (Funnel; sign-in origin) |
 | `JWT_SECRET` | secret | shared by Core, Ticketing and Notification |
 | `AUTH_STAFF_EMAIL`, `AUTH_STAFF_PASSWORD` | secrets | staff account created at Core start (MI-05) |
 | `RABBITMQ_PASSWORD` | secret | broker password, random |
@@ -42,7 +44,13 @@ curl -fsSL https://get.docker.com | sudo sh
 sudo usermod -aG docker admin                    # log out and in again
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up --hostname metroisjustabus-dev # log in to the team tailnet
+sudo tailscale funnel --bg 8080                  # public https://<name>.ts.net -> Caddy :8080
+tailscale funnel status
 ```
+
+Funnel needs, once, the tailnet admin to enable **HTTPS certificates** (admin console → DNS) and
+**Funnel** for the device (the `funnel` node attribute in the access policy; `tailscale funnel`
+prints the link to enable it when missing). `--bg` keeps the setting across reboots.
 
 Runner: GitHub → Settings → Actions → Runners → **New self-hosted runner** (Linux x64). Run the
 commands shown there as `admin` in `~/actions-runner`, with `--labels dev` added to `./config.sh`,
@@ -63,4 +71,4 @@ docker compose -f deploy/docker-compose.dev.yml logs -f app
 sudo systemctl status 'actions.runner.*' tailscaled        # runner and Tailscale services
 ```
 
-Out of scope here: the production deploy (`main`), rollback, public DNS and real certificates.
+Out of scope here: the production deploy (`main`) and rollback.
