@@ -1,4 +1,29 @@
+# Dev environment on the DEI VM (spec 023), deployed by `.github/workflows/cd.yml` on the runner
+# labelled `dev`. Same services as docker-compose.local.yml, but from the images CI published for
+# IMAGE_TAG (the commit SHA). Values come from the GitHub `development` environment, never from the
+# repository: PUBLIC_HOST (variable), JWT_SECRET, AUTH_STAFF_EMAIL, AUTH_STAFF_PASSWORD and
+# RABBITMQ_PASSWORD (secrets). See docs/deploy-dev-vm.md.
+#
+# DV-06: only HTTPS (8443) and the Core HTTP port (5000: /health and public reads) are published;
+# RabbitMQ, Ticketing and Notification are reachable only on the internal network.
+# DV-05 / NFR1: no service waits for the broker or for another service to boot.
+
 services:
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-metro}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in the development environment}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
   app:
     image: "ghcr.io/metroisjustabus/projectmetroasd:${IMAGE_TAG:?Set IMAGE_TAG to the SHA published by CI}"
     ports:
@@ -7,18 +32,44 @@ services:
       - PORT=5000
       - DB_PATH=/data/core.db
       # Spec 017 (FR1, NFR6): sign-in only works through the HTTPS origin served by `https`.
-      # Values come from the CD environment (GitHub variables/secrets), never from the repository.
       - AUTH_WEB_ORIGIN=https://${PUBLIC_HOST:-localhost}:8443
       - JWT_SECRET=${JWT_SECRET:-}
       - APP_ENV=development
       - AUTH_STAFF_EMAIL=${AUTH_STAFF_EMAIL:-}
       - AUTH_STAFF_PASSWORD=${AUTH_STAFF_PASSWORD:-}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      - TICKETING_URL=http://ticketing:5001
+      - NOTIFICATION_URL=http://notification:8082
     volumes:
       - core-data:/data
     networks:
       default:
-        # The Caddyfile proxies to `core:5000`, the Core's name in the local stack.
+        # The Caddyfile and the other services call the Core as `core:5000`.
         aliases: [core]
+    restart: unless-stopped
+
+  ticketing:
+    image: "ghcr.io/metroisjustabus/projectmetroasd-ticketing:${IMAGE_TAG:?Set IMAGE_TAG to the SHA published by CI}"
+    environment:
+      - PORT=5001
+      - DB_PATH=/data/ticketing.db
+      - JWT_SECRET=${JWT_SECRET:-}
+      - CORE_URL=http://core:5000
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    volumes:
+      - ticketing-data:/data
+    restart: unless-stopped
+
+  notification:
+    image: "ghcr.io/metroisjustabus/projectmetroasd-notification:${IMAGE_TAG:?Set IMAGE_TAG to the SHA published by CI}"
+    environment:
+      - PORT=8082
+      - DB_PATH=/data/notification.db
+      - JWT_SECRET=${JWT_SECRET:-}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      - EMAIL_FAILURE_RATE=0
+    volumes:
+      - notification-data:/data
     restart: unless-stopped
 
   https:
@@ -36,3 +87,6 @@ services:
 volumes:
   core-data:
   caddy-data:
+  rabbitmq-data:
+  ticketing-data:
+  notification-data:
