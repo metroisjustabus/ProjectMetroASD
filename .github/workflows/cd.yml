@@ -29,6 +29,8 @@ jobs:
           # Spec 017 (FR1): HTTPS origin and auth settings for the dev VM. Set PUBLIC_HOST as a
           # variable and JWT_SECRET / AUTH_STAFF_* as secrets of the `development` environment.
           PUBLIC_HOST: ${{ vars.PUBLIC_HOST }}
+          # Spec 023 (DV-08): public HTTPS origin served by Tailscale Funnel (sign-in origin).
+          PUBLIC_ORIGIN: ${{ vars.PUBLIC_ORIGIN }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           AUTH_STAFF_EMAIL: ${{ secrets.AUTH_STAFF_EMAIL }}
           AUTH_STAFF_PASSWORD: ${{ secrets.AUTH_STAFF_PASSWORD }}
