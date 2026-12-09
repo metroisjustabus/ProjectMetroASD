@@ -1004,10 +1004,11 @@ components:
         created_at: { type: string, format: date-time }
     PassengerNotification:
       type: object
-      required: [id, disruption_id, title, message, channel, status, created_at]
+      required: [id, disruption_id, type, title, message, channel, status, created_at]
       properties:
         id: { type: string, format: uuid }
         disruption_id: { type: string, format: uuid }
+        type: { type: string, enum: [DELAY, CANCELLATION, DIVERSION, RESOLVED], description: From the deduplication key (spec 015) }
         title: { type: string, example: Trip delayed }
         message: { type: string }
         channel: { type: string, enum: [IN_APP, EMAIL] }

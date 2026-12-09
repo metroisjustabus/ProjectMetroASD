@@ -91,7 +91,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 | [LOG-065](#log-065) | 2026-12-09 | João Canais | Implementação / Backend / Frontend | Subscrições e preferências de notificação na WebApp, através do Core (spec 021, FR18, FR19, NFR1) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #83](https://github.com/metroisjustabus/ProjectMetroASD/issues/83), `convo_log_files/2026-12-09/LOG-065-webapp-notification-preferences.md` |
-| [LOG-075](#log-075) | 2026-12-09 | João Canais | Implementação / Frontend | Notificações do passageiro na WebApp (spec 025, issue #62, FR20, NFR1) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #62](https://github.com/metroisjustabus/ProjectMetroASD/issues/62), `convo_log_files/2026-12-09/LOG-075-webapp-notifications.md` |
+| [LOG-075](#log-075) | 2026-12-09 | João Canais | Implementação / Frontend | Completa a área de notificações da Sofia (#62): via Core e na navegação atual (spec 025, issue #62, FR20, NFR1) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #62](https://github.com/metroisjustabus/ProjectMetroASD/issues/62), `convo_log_files/2026-12-09/LOG-075-webapp-notifications.md` |
+| [LOG-076](#log-076) | 2026-12-08 | Sofia Saraiva | Implementação / Frontend | Issue #62: área de notificações do passageiro na web app (spec 015) | Claude Code (Opus 5.5) | 65% | 60 min | commit `7b6116a` |
 
 ---
 
@@ -948,5 +949,19 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Prompt / Contexto:** Fazer as tarefas da Sofia que faltavam, como as anteriores; specs 024 e 025 aprovadas pelo membro. Texto integral em `convo_log_files/2026-12-09/LOG-075-webapp-notifications.md`.
 - **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
-- **Resultado / Erros:** O passageiro vê os seus avisos na página Alerts; verificado no Chrome com um atraso real (stack local com #100). Achado: #100 e #102 entram em conflito; resolução documentada na spec.
-- **Evidência:** ramo `feature/M3-webapp-notifications`; spec `.ai/sdd/specs/025-webapp-notifications/`; testes Core e Vitest; capturas `convo_log_files/2026-12-09/LOG-075-notices.png` e `LOG-075-notices-down.png`
+- **Resultado / Erros:** Integrado o trabalho da Sofia (LOG-076, spec 015): a página Notifications dela passa a pedir via Core com a sessão (o JWT já não existe no browser), entra na navegação atual e sai o proxy direto do Vite; a secção duplicada em Alerts foi retirada. O caminho Core → Notification foi verificado no Chrome com um atraso real (stack local com #100). Achados: a entrada da Sofia colidia com LOG-038 (renumerada para LOG-076); #100 e #102 entram em conflito (resolução na spec 025).
+- **Evidência:** ramo `feature/M3-webapp-notifications-complete`; specs `.ai/sdd/specs/015-webapp-passenger-notifications/` e `025-webapp-notifications/`; testes Core e Vitest; capturas `convo_log_files/2026-12-09/LOG-075-notices.png` e `LOG-075-notices-down.png`
+
+### LOG-076
+
+- **Data:** 2026-12-08
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** Issue #62 (FR20; FR9 adiado por IN-01): área de notificações do passageiro na web app (spec `015-webapp-passenger-notifications`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #62, `design/` (PR #64, regra 9.6 do AGENTS.md), contrato `notification.yaml` (spec 013), padrão da web do PR #53 (cliente, testes Vitest). Resumo: o agente propôs o plano; a humana decidiu acrescentar `type` à API, ramo empilhado sobre #32, design só na página nova; pediu para ver como os colegas tratam a língua; o agente encontrou a MI-09 («Single language (English)») em conflito com a web e o design em português; a humana levou a questão à equipa, que decidiu inglês, e o agente passou a página para inglês.
+- **Autonomia:** 65%
+- **Tempo humano:** 60 min
+- **Resultado / Erros:** Notification: campo `type` em `GET /api/notifications` (tirado da `deduplication_key`, sem migração) e no contrato. Web: cliente `api/notification.js` (timeout, indisponível em erro de rede/5xx/não JSON, 401/403), página «Notifications» em inglês (MI-09) com estados de carregamento, vazio, indisponível e sessão, etiqueta por tipo, data em Europe/Lisbon, botão «Refresh», estilos só com os tokens de `design/`, proxy Vite `/notification` e fonte Parkinsans. Testes: Go do Notification verdes (`-race`, gofmt, vet); web 39 testes (15 novos), lint e build verdes em Node 20; 6 mutações apanhadas pelos testes. Revisão automática: data inválida já não deita a app abaixo e, depois de um 401/403, a página recarrega com um novo token e mostra «Try again». Verificação manual com compose + Vite: subscrição, `TripDelayed` publicado no RabbitMQ e notificação lida pelo proxy com `type: DELAY`; sem token → 401. Erro do agente: recomendou textos em português sem ver a MI-09; corrigido antes do commit (alteração descartada depois de a equipa decidir inglês).
+- **Evidência:** commit `7b6116a` no ramo `feature/M3-webapp-notifications`; integrado no PR do ramo `feature/M3-webapp-notifications-complete` (ver LOG-075). Registado originalmente como LOG-038; renumerado para LOG-076 porque LOG-038 já existia em develop.
+

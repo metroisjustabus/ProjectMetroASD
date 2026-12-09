@@ -1,10 +1,10 @@
 // Spec 021 (FR18, FR19): the passenger's followed lines, stops and trips and the kinds of notice
 // they want. Data is always read back from the API, so changes survive a reload (NP-07).
 import { useEffect, useState } from "react";
-import { follow, getPreferences, listNotifications, listSubscriptions, savePreferences, unfollow } from "../../api/notification.js";
+import { follow, getPreferences, listSubscriptions, savePreferences, unfollow } from "../../api/notification.js";
 import { requestCore } from "../../api/core.js";
 import { listLines, listStops } from "../../api/network.js";
-import { formatLisbon, formatServiceDay, lisbonClock, lisbonServiceDate } from "../../format.js";
+import { formatServiceDay, lisbonClock, lisbonServiceDate } from "../../format.js";
 import { lineTitle } from "../../lines.js";
 
 const KINDS = [
@@ -133,50 +133,6 @@ function AddFollow({ lines, stops, onAdded }) {
   );
 }
 
-// Spec 025 (PN-01…PN-04): the passenger's notices, newest first, with their own loading, empty
-// and error states, so a failure here never hides the rest of the page (NFR1).
-function Notices() {
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState({ attempt: -1 });
-  useEffect(() => {
-    const controller = new AbortController();
-    listNotifications(controller.signal)
-      .then((items) => setResult({ attempt, items }))
-      .catch(() => {
-        if (!controller.signal.aborted) setResult({ attempt, failed: true });
-      });
-    return () => controller.abort();
-  }, [attempt]);
-
-  const loading = result.attempt !== attempt;
-  return (
-    <section className="card alerts-notices" aria-labelledby="alerts-notices-heading">
-      <h3 id="alerts-notices-heading">Your notices</h3>
-      {loading && <p role="status">Loading your notices…</p>}
-      {!loading && result.failed && (
-        <div role="alert">
-          <p>Your notices are temporarily unavailable.</p>
-          <button type="button" className="btn o" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
-        </div>
-      )}
-      {!loading && result.items?.length === 0 && (
-        <p>No notices yet. When something you follow is delayed, cancelled or diverted, it shows up here.</p>
-      )}
-      {!loading && result.items?.length > 0 && (
-        <ul className="alerts-notice-list">
-          {result.items.map((n) => (
-            <li key={n.id}>
-              <b>{n.title}</b>
-              <span>{n.message}</span>
-              <time dateTime={n.created_at}>{formatLisbon(n.created_at)}</time>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 export default function AlertsPage() {
   const [reload, setReload] = useState(0);
   const [removing, setRemoving] = useState("");
@@ -201,7 +157,6 @@ export default function AlertsPage() {
     <section className="alerts-page" aria-labelledby="alerts-heading">
       <h2 id="alerts-heading">Alerts</h2>
       <p>Follow lines, stops or trips and we notify you when they are delayed, cancelled or diverted.</p>
-      <Notices />
       {state.status === "loading" && <p role="status">Loading your alerts…</p>}
       {state.status === "unavailable" && (
         <div role="alert" className="card alerts-unavailable">

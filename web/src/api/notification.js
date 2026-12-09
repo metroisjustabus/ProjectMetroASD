@@ -3,6 +3,8 @@
 import { protectedRequest, protectedWrite } from "../auth.js";
 import { requestCore, ServiceUnavailableError } from "./core.js";
 
+export { ApiError, ServiceUnavailableError } from "./core.js";
+
 export const TARGET = { LINE: "LINE", STOP: "STOP", TRIP_INSTANCE: "TRIP_INSTANCE" };
 
 export async function listSubscriptions(signal) {
@@ -20,8 +22,9 @@ export function unfollow(subscriptionId) {
   return protectedRequest("DELETE", `/api/notification/subscriptions/${encodeURIComponent(subscriptionId)}`);
 }
 
-// Spec 025 (FR20): the signed-in passenger's own notifications, newest first.
-export async function listNotifications(signal) {
+// Spec 015 + 025 (FR20, issue #62): the signed-in passenger's own notifications, newest first.
+// The Core takes the user from the session and forwards to Notification (no user id is sent).
+export async function listMyNotifications(signal) {
   const list = await requestCore("/api/notification/notifications", { signal });
   if (!Array.isArray(list)) throw new ServiceUnavailableError();
   return list;

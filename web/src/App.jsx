@@ -6,6 +6,7 @@ import TicketWallet from "./pages/passenger/TicketWallet.jsx";
 import StaffInspection from "./pages/staff/StaffInspection.jsx";
 import StaffAccess from "./pages/staff/StaffAccess.jsx";
 import AlertsPage from "./pages/passenger/AlertsPage.jsx";
+import Notifications from "./pages/passenger/Notifications.jsx";
 import { getSession, refreshSession, subscribeSession } from "./auth.js";
 import AuthPanel from "./pages/auth/AuthPanel.jsx";
 import { lisbonClock, lisbonServiceDate } from "./format.js";
@@ -130,6 +131,7 @@ export default function App() {
             {currentPage === "tickets" && <TicketStore key={sessionKey} onBought={() => setPage("wallet")} />}
             {currentPage === "wallet" && <TicketWallet key={sessionKey} />}
             {currentPage === "alerts" && <AlertsPage key={sessionKey} />}
+            {currentPage === "notifications" && <Notifications key={sessionKey} />}
             {currentPage === "account" && <AuthPanel session={session} />}
           </>
         )}
