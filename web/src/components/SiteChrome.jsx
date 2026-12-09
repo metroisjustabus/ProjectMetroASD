@@ -1,7 +1,7 @@
 import { useState } from "react";
 import heroScene from "../assets/hero-bus.svg?raw";
 import TripFinder from "../pages/passenger/TripFinder.jsx";
-import { pagesFor, STAFF_ROUTE } from "../routes.js";
+import { pagesFor, STAFF_ROUTE, STAFF_VALIDATION_ROUTE } from "../routes.js";
 
 // Spec 017 (SH-04..06): navbar, home hero and footer from design/index.html (AGENTS.md 9.6).
 // SH-09: only the pages the visitor can use are listed (passenger pages need a PASSENGER session,
@@ -66,14 +66,19 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
               </button>
             ))}
             {session?.role === "STAFF" && (
+              <>
               <a
                 className="nav-staff"
                 href={STAFF_ROUTE}
-                aria-current={staffRoute ? "page" : undefined}
+                aria-current={staffRoute === STAFF_ROUTE ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 Staff inspection
               </a>
+              <a className="nav-staff" href={STAFF_VALIDATION_ROUTE}
+                aria-current={staffRoute === STAFF_VALIDATION_ROUTE ? "page" : undefined}
+                onClick={() => setOpen(false)}>Validate tickets</a>
+              </>
             )}
           </div>
           <div className="acct">
@@ -172,6 +177,7 @@ export function SiteFooter({ session, onSelectPage }) {
           <div>
             <b>Staff</b>
             <a href={STAFF_ROUTE}>Validations</a>
+            <a href={STAFF_VALIDATION_ROUTE}>Validate tickets</a>
           </div>
         )}
       </div>
