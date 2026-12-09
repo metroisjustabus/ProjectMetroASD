@@ -69,6 +69,7 @@ Every service follows the same layout:
 | Owns | `users`, `stops`, `lines`, `line_stops`, `day_types`, `day_type_exceptions`, `trip_templates`, `trip_instances`, `stop_schedules`, `disruptions` |
 | Requirements | FR1–FR8; staff maintenance of network, schedules and disruptions |
 | Publishes | `TripDelayed`, `TripCancelled`, `TripDiverted`, `DisruptionResolved` |
+| Event flow (spec 019) | Staff delay (`POST /api/trips/{id}/delays`) → `TripDelayed` (0 ends it → `DisruptionResolved`); cancellation → `TripCancelled`; diversion → `TripDiverted`; resolution → `DisruptionResolved`. Sent in the background after the commit, best effort; without `RABBITMQ_URL` nothing is published |
 
 ### `services/ticketing/`
 

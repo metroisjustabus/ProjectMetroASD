@@ -32,6 +32,7 @@ type authFixture struct {
 	db     *store.Store
 	clock  time.Time
 	cookie *http.Cookie
+	auth   *Auth
 }
 
 func setupAuth(t *testing.T, upstream string) *authFixture {
@@ -57,6 +58,7 @@ func setupAuth(t *testing.T, upstream string) *authFixture {
 		t.Fatal(err)
 	}
 	auth.Register(f.router.Group("/api"))
+	f.auth = auth
 	return f
 }
 

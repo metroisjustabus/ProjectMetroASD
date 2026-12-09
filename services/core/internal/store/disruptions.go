@@ -89,7 +89,7 @@ func scanDisruption(row interface{ Scan(...any) error }, prefix ...any) (Disrupt
 func (s *Store) Disruptions(ctx context.Context, tripID string) (DisruptionHistory, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT t.id, COALESCE(t.current_disruption_id, ''), `+disruptionColumns+`
         FROM trip_instances t
-        LEFT JOIN disruptions d ON d.trip_instance_id = t.id AND d.scope = 'TRIP' AND d.type IN ('CANCELLATION', 'DIVERSION')
+        LEFT JOIN disruptions d ON d.trip_instance_id = t.id AND d.scope = 'TRIP'
         WHERE t.id = ? ORDER BY julianday(d.start_time), d.id`, tripID)
 	if err != nil {
 		return DisruptionHistory{}, err

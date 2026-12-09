@@ -90,6 +90,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
+| [LOG-063](#log-063) | 2026-12-09 | João Canais | Implementação / Backend | Atrasos registados pelo staff e publicação dos eventos de perturbação do Core (spec 019, FR6, FR9, NFR6) | Claude Code (Opus 5.5) | 85% | 20 min | [Issue #81](https://github.com/metroisjustabus/ProjectMetroASD/issues/81), `convo_log_files/2026-12-09/LOG-063-core-delay-events.md` |
 
 ---
 
@@ -922,3 +923,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia e tempo humano** — Por confirmar pelo membro.
 - **Resultado / Erros** — O planeador verifica as ocorrências da origem e do destino, sinaliza o percurso indisponível e permite abrir o acompanhamento. Uma viagem desviada ou parcialmente cancelada continua disponível quando ambas as paragens selecionadas são servidas. Foi estabilizado o teste de inversão de origem e destino, que dependia da hora real.
 - **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
+
+### LOG-063
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Backend
+- **Tarefa / Módulo:** `services/core/internal/store/delays.go`, `internal/api/events.go`, rota `POST /api/trips/{id}/delays`, ligação do publisher em `main.go`, `contracts/openapi/core.yaml`, `deploy/seed-demo.py` (spec 019)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Pedido de 9 tarefas com um ramo e um PR cada; 4 decisões do membro (os 4 eventos, melhor esforço sem outbox, Notification via Core, estimativas marcadas) e aprovação das specs 019–022, em texto integral em `convo_log_files/2026-12-09/LOG-063-core-delay-events.md`. Contexto: specs 011 (recálculo e eventos) e 012 (perturbações), `contracts/events/`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 20 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** O staff regista atrasos e o Core publica os quatro eventos de perturbação depois do commit; repetir o mesmo atraso não cria registo nem evento. Achado do agente: o publisher do Core nunca era chamado, por isso nenhum cancelamento ou desvio chegava à Notification. Primeiro ensaio de integração falhou porque o RabbitMQ do teste ainda não estava pronto (problema do ensaio, não do código); repetido com o broker pronto, passou.
+- **Evidência:** spec `.ai/sdd/specs/019-core-delay-events/`; ramo `feature/M3-core-delay-events`; testes `delays_test.go` (store e API) e `delays_integration_test.go`; todos os testes Go do Core com `-race`; verificação manual descrita na spec (T5); `convo_log_files/2026-12-09/LOG-063-core-delay-events.md`
