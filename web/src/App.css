@@ -1259,6 +1259,14 @@ h4 {
   font-weight: 600;
 }
 
+/* Spec 022: occupancy of each planner row (FR16). */
+.capacity-badge--compact {
+  margin-top: 6px;
+  padding: 0.1rem 0.55rem;
+  gap: 0.35rem;
+  font-size: 12px;
+}
+
 .trip-finder .opt-delayed { color: #FFB547; }
 .trip-finder .opt-cancelled { color: #FF8A80; }
 .trip-finder .opt-diverted { color: #FFB547; }

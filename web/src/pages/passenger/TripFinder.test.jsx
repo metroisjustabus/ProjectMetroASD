@@ -20,9 +20,16 @@ const tripStops = (id, start) => ({
   ].map((stop) => ({ ...stop, status: "SERVED", service_effect: id === "trip-3" ? "CANCELLED" : undefined })),
 });
 
-function stub(changeTrip = (trip) => trip) {
+function stub(changeTrip = (trip) => trip, occupancy = {}) {
   const fetch = vi.fn(async (url) => {
     if (url === "/api/stops") return Response.json(stops);
+    const reading = /^\/ticketing\/api\/occupancy\/(trip-\d)$/.exec(url);
+    if (reading) {
+      const value = occupancy[reading[1]];
+      if (value === "down") return new Response("unavailable", { status: 503 });
+      if (!value) return new Response(null, { status: 404 });
+      return Response.json({ trip_instance_id: reading[1], current_occupancy: value[0], max_capacity: 80, status: value[1] });
+    }
     const timetable = /^\/api\/stops\/(\w+)\/schedules\?(.*)$/.exec(url);
     if (timetable) {
       const date = new URLSearchParams(timetable[2]).get("date");
@@ -197,5 +204,26 @@ describe("Trip planner (SH-15)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     fireEvent.click(await screen.findByRole("button", { name: "See tomorrow" }));
     expect(screen.getByLabelText("Date")).toHaveValue("2026-12-10");
+  });
+
+  // Spec 022 (PO-01…PO-04): each row shows its own trip's capacity, with text.
+  it("shows each departure's occupancy and Unavailable when Ticketing fails", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T07:10:00Z"));
+    const fetch = stub(undefined, { "trip-2": [25, "LOW"], "trip-3": [50, "MEDIUM"], "trip-4": "down" });
+    render(<Planner date="2026-12-09" />);
+    const list = await screen.findByRole("list", { name: "Direct departures" });
+    const rows = within(list).getAllByRole("button");
+    expect(await within(rows[0]).findByLabelText("Capacity: Low Occupancy")).toBeVisible();
+    expect(await within(rows[1]).findByLabelText("Capacity: Medium Occupancy")).toBeVisible();
+    expect(await within(rows[2]).findByLabelText("Capacity: Unavailable")).toBeVisible();
+    expect(rows[0]).not.toHaveTextContent("25/80");
+    expect(rows[2]).toHaveTextContent("68 min");
+    // PO-04: only the rows on screen are read.
+    const reads = () => fetch.mock.calls.map(([url]) => url).filter((url) => url.startsWith("/ticketing/"));
+    expect(reads()).toEqual(["/ticketing/api/occupancy/trip-2", "/ticketing/api/occupancy/trip-3", "/ticketing/api/occupancy/trip-4"]);
+    fireEvent.click(screen.getByRole("button", { name: /Show more/ }));
+    await within(list).findAllByLabelText(/Capacity:/);
+    expect(reads()).toContain("/ticketing/api/occupancy/trip-5");
   });
 });
