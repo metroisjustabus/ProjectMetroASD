@@ -1292,3 +1292,12 @@ h4 {
   min-height: 52px;
   padding-inline: 22px;
 }
+.app .ticket-selected {
+  outline: 3px solid var(--metro-yellow);
+  outline-offset: 3px;
+}
+
+.ticket-selected-label {
+  color: var(--metro-navy);
+  font-weight: 600;
+}

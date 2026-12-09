@@ -148,10 +148,10 @@ function Fares({ session, onSelectPage }) {
                     <dd>{formatJourneys(t.max_journeys)}</dd>
                   </dl>
                   {passenger && (
-                    <button type="button" className="btn k" onClick={() => onSelectPage("tickets")}>Buy</button>
+                    <button type="button" className="btn k" onClick={() => onSelectPage("tickets", { ticketTypeId: t.id })}>Buy</button>
                   )}
                   {!session && (
-                    <button type="button" className="btn o" onClick={() => onSelectPage("account")}>Sign in to buy</button>
+                    <button type="button" className="btn o" onClick={() => onSelectPage("tickets", { ticketTypeId: t.id })}>Sign in to buy</button>
                   )}
                 </div>
               </li>

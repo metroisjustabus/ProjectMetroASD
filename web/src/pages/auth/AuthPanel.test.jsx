@@ -3,7 +3,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import App from "../../App.jsx";
 import { expireSession } from "../../auth.js";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
+});
 
 it("registers, signs in, restores the account after reopening and signs out", async () => {
   const account = { user_id: "passenger-1", role: "PASSENGER" };
@@ -70,7 +73,7 @@ it("explains that sign-in needs HTTPS when the page is served over HTTP (spec 01
   render(<App />);
   fireEvent.click(within(screen.getByRole("navigation", { name: "Main" })).getByRole("button", { name: "Sign in" }));
   const link = await screen.findByRole("link", { name: /^https:\/\/localhost:8443/ });
-  expect(link).toHaveAttribute("href", "https://localhost:8443/");
+  expect(link).toHaveAttribute("href", "https://localhost:8443/sign-in");
   const login = screen.getByRole("region", { name: "Sign in" });
   fireEvent.change(within(login).getByLabelText("Email address"), { target: { value: "a@example.test" } });
   fireEvent.change(within(login).getByLabelText(/^Password$/), { target: { value: "local password for tests" } });
