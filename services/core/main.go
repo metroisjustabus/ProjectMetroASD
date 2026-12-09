@@ -1,52 +1,143 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jlduni/projectmetroasd/services/core/internal/api"
 	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
-func newRouter() *gin.Engine {
-	return newRouterWithLogger(slog.Default())
-}
-
-func newRouterWithLogger(logger *slog.Logger) *gin.Engine {
-	tripStore := store.NewSeededTripStore()
-	router, err := api.NewRouter(tripStore, logger)
+func newRouter(network *store.Store) (*gin.Engine, error) {
+	router, err := api.NewRouter(store.NewSQLiteTripReader(network), slog.Default())
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
 
 	router.GET("/api/hello", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "Hello from MetroIsJustABus backend"})
 	})
 
-	// TST-05: preserve the production frontend and fallback routes covered by smoke tests.
+	api.RegisterNetwork(router.Group("/api"), network)
+
+	// TST-05: preserve the frontend fallback and return JSON for unknown API routes.
 	router.Static("/assets", "./static/assets")
 	router.NoRoute(func(c *gin.Context) {
+		path := c.Request.URL.Path
+		if path == "/api" || strings.HasPrefix(path, "/api/") {
+			api.NotFound(c)
+			return
+		}
 		c.File("./static/index.html")
 	})
 
-	return router
+	return router, nil
 }
 
-func main() {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	slog.SetDefault(logger)
+func openNetwork(ctx context.Context, demo bool) (*store.Store, func(), error) {
+	now := time.Now()
+	if demo {
+		network, cleanup, err := store.OpenDemoTimetable(ctx, now)
+		if err != nil {
+			return nil, nil, fmt.Errorf("open demo timetable: %w", err)
+		}
+		slog.Info("Using a temporary timetable demonstration database")
+		return network, cleanup, nil
+	}
 
-	router := newRouterWithLogger(logger)
+	dbPath := os.Getenv("DB_PATH")
+	if dbPath == "" {
+		dbPath = "core.db"
+	}
+	network, err := store.Open(ctx, dbPath)
+	if err != nil {
+		return nil, nil, fmt.Errorf("open Core database: %w", err)
+	}
+	cleanup := func() { _ = network.Close() }
+	if err := network.SeedNetwork(ctx, now); err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	// Spec 018: complete stop timetable from docs/seed/01 for the seeded trips (FR4, FR5).
+	if err := network.SeedStopSchedules(ctx); err != nil {
+		cleanup()
+		return nil, nil, fmt.Errorf("seed stop schedules: %w", err)
+	}
+	return network, cleanup, nil
+}
+
+func run() error {
+	ctx := context.Background()
+	demo := os.Getenv("NETWORK_TIMETABLE_DEMO") == "1"
+	network, closeNetwork, err := openNetwork(ctx, demo)
+	if err != nil {
+		return err
+	}
+	defer closeNetwork()
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "5000"
 	}
-	logger.Info("starting core service", "port", port)
-	if err := router.Run(":" + port); err != nil {
-		logger.Error("core service stopped with error", "error", err)
+	router, err := newRouter(network)
+	if err != nil {
+		return err
+	}
+	var trusted []string
+	if raw := strings.TrimSpace(os.Getenv("AUTH_TRUSTED_PROXIES")); raw != "" {
+		trusted = strings.FieldsFunc(raw, func(r rune) bool { return r == ',' || r == ' ' })
+	}
+	if err := router.SetTrustedProxies(trusted); err != nil {
+		slog.Warn("Invalid trusted proxy configuration")
+		_ = router.SetTrustedProxies(nil)
+	}
+	auth, err := api.NewAuth(network, api.AuthSettings{
+		WebOrigin: os.Getenv("AUTH_WEB_ORIGIN"), TicketingURL: os.Getenv("TICKETING_URL"),
+		JWTSecret: os.Getenv("JWT_SECRET"),
+	}, time.Now)
+	if err != nil {
+		slog.Warn("Authentication configuration unavailable", "error", err)
+		auth, err = api.NewAuth(network, api.AuthSettings{}, time.Now)
+		if err != nil {
+			return err
+		}
+	}
+	if profile := os.Getenv("APP_ENV"); profile == "development" || profile == "test" {
+		email, password := os.Getenv("AUTH_STAFF_EMAIL"), os.Getenv("AUTH_STAFF_PASSWORD")
+		if email != "" || password != "" {
+			if err := auth.ProvisionTestStaff(ctx, email, password); err != nil {
+				return fmt.Errorf("provision development staff: %w", err)
+			}
+		}
+	}
+	auth.Register(router.Group("/api"))
+	cleanup, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go auth.CleanupSessions(cleanup)
+
+	address := ":" + port
+	if demo {
+		address = "127.0.0.1" + address
+	}
+	server := http.Server{
+		Addr: address, Handler: router,
+		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
+		WriteTimeout: 12 * time.Second, IdleTimeout: time.Minute,
+	}
+	slog.Info("starting core service", "port", port)
+	return server.ListenAndServe()
+}
+
+func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	if err := run(); err != nil {
+		slog.Error("Core stopped", "error", err)
 		os.Exit(1)
 	}
 }

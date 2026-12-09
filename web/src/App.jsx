@@ -1,15 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { TripTrackingPage } from "./pages/passenger";
+import NetworkPage from "./pages/passenger/NetworkPage.jsx";
 import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
+import StaffInspection from "./pages/staff/StaffInspection.jsx";
+import StaffAccess from "./pages/staff/StaffAccess.jsx";
+import { getSession, refreshSession, subscribeSession } from "./auth.js";
+import AuthPanel from "./pages/auth/AuthPanel.jsx";
+import { lisbonClock, lisbonServiceDate } from "./format.js";
+import HomeSections from "./components/HomeSections.jsx";
+import { HomeHero, SiteFooter, SiteHeader } from "./components/SiteChrome.jsx";
+import { canOpenPage, STAFF_ROUTE } from "./routes.js";
+import LinesPage from "./pages/passenger/LinesPage.jsx";
+import NetworkMapPage from "./pages/passenger/NetworkMapPage.jsx";
 import "./App.css";
 
-// Simple page switch without a router dependency (spec 006 design).
-const PAGES = [
-  { id: "inicio", label: "Início" },
-  { id: "bilhetes", label: "Bilhetes" },
-  { id: "carteira", label: "Carteira" },
-];
+function subscribeToHash(update) {
+  window.addEventListener("hashchange", update);
+  return () => window.removeEventListener("hashchange", update);
+}
+
+function getStaffRoute() {
+  return window.location.hash === STAFF_ROUTE;
+}
 
 function getTripIdFromLocation() {
   if (typeof window === "undefined") {
@@ -27,114 +40,28 @@ function getTripIdFromLocation() {
   return params.get("trip") ?? "";
 }
 
-function BrandLogoMark() {
-  return (
-    <svg
-      width="40"
-      height="40"
-      viewBox="0 0 46 46"
-      aria-hidden="true"
-    >
-      <rect width="46" height="46" rx="12" fill="#FAC85A" />
-      <path
-        d="M11 33V14.5c0-1 1.2-1.5 1.9-.8L23 23.8l10.1-10.1c.7-.7 1.9-.2 1.9.8V33"
-        fill="none"
-        stroke="#191428"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="11" cy="33" r="3.4" fill="#191428" />
-      <circle cx="35" cy="33" r="3.4" fill="#191428" />
-      <circle
-        cx="23"
-        cy="23.8"
-        r="3.4"
-        fill="#FAC85A"
-        stroke="#191428"
-        strokeWidth="2.4"
-      />
-    </svg>
-  );
-}
-
-function Home({ tripInput, onTripInputChange, onOpenTrip }) {
-  const [message, setMessage] = useState("Loading...");
-  const [health, setHealth] = useState("unknown");
+export default function App() {
+  const [page, setPage] = useState("home");
+  const [linesTab, setLinesTab] = useState("");
+  const [activeTripId, setActiveTripId] = useState(getTripIdFromLocation);
+  const [tripQuery, setTripQuery] = useState(() => ({ originId: "", destinationId: "", date: lisbonServiceDate(), time: lisbonClock(), submitted: null }));
+  const staffRoute = useSyncExternalStore(subscribeToHash, getStaffRoute);
+  const session = useSyncExternalStore(subscribeSession, getSession);
+  const sessionKey = session?.userId ?? "guest";
+  // SH-09: a passenger page is never shown without a passenger session (e.g. after signing out).
+  const currentPage = canOpenPage(page, session) ? page : "home";
 
   useEffect(() => {
-    fetch("/api/hello")
-      .then((r) => r.json())
-      .then((d) => setMessage(d.message))
-      .catch(() => setMessage("Backend unreachable"));
-
-    fetch("/health")
-      .then((r) => r.json())
-      .then((d) => setHealth(d.status))
-      .catch(() => setHealth("unreachable"));
+    const refresh = () => { refreshSession().catch(() => {}); };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
   }, []);
-
-  return (
-    <div className="panel" style={{ display: "grid", gap: "1rem" }}>
-      <div>
-        <p style={{ margin: "0 0 0.35rem" }}>
-          <strong>Backend says:</strong> {message}
-        </p>
-        <p style={{ margin: "0 0 0.35rem" }}>
-          <strong>Health:</strong>{" "}
-          <span
-            className={
-              health === "ok"
-                ? "status-pill status-pill--ok"
-                : "status-pill status-pill--bad"
-            }
-          >
-            {health}
-          </span>
-        </p>
-        <p className="muted num" style={{ margin: 0 }}>
-          Built at: {new Date(__BUILD_TIME__).toLocaleString()}
-        </p>
-      </div>
-
-      <hr style={{ border: 0, borderTop: "1px solid var(--rule)", margin: 0 }} />
-
-      <div>
-        <h2>Live Trip Tracking</h2>
-        <form
-          className="track-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onOpenTrip(tripInput);
-          }}
-        >
-          <input
-            type="text"
-            aria-label="Trip Instance ID"
-            placeholder="e.g. 4ea49409-ffbb-5ba8-a1e5-8473809e35ee"
-            value={tripInput}
-            onChange={(e) => onTripInputChange(e.target.value)}
-            className="field-input"
-          />
-          <button type="submit" className="btn y">
-            Track Trip
-          </button>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-export default function App() {
-  const [page, setPage] = useState("inicio");
-  const [activeTripId, setActiveTripId] = useState(getTripIdFromLocation);
-  const [tripInput, setTripInput] = useState(activeTripId);
 
   useEffect(() => {
     const onPopState = () => {
       const nextId = getTripIdFromLocation();
       setActiveTripId(nextId);
-      setTripInput(nextId);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -152,58 +79,60 @@ export default function App() {
   const handleBack = () => {
     window.history.pushState({}, "", "/");
     setActiveTripId("");
-    setPage("inicio");
+    setPage("home");
   };
 
-  const handleSelectPage = (nextPage) => {
-    if (activeTripId) {
+  const showHome = !staffRoute && !activeTripId && currentPage === "home";
+
+  const handleSelectPage = (nextPage, options = {}) => {
+    if (nextPage === "lines") setLinesTab(options.line ?? "");
+    if (activeTripId || staffRoute) {
       window.history.pushState({}, "", "/");
       setActiveTripId("");
+      // pushState does not notify the FR14 hash route subscriber.
+      if (staffRoute) window.dispatchEvent(new Event("hashchange"));
     }
     setPage(nextPage);
   };
 
   return (
     <div className="app">
-      <header className="site-header">
-        <div className="nav-wrap">
-          <div className="brand-lockup">
-            <BrandLogoMark />
-            <h1>MetroIsJustABus</h1>
-          </div>
-          <nav aria-label="Principal">
-            {PAGES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                aria-current={!activeTripId && page === p.id ? "page" : undefined}
-                onClick={() => handleSelectPage(p.id)}
-              >
-                {p.label}
-              </button>
-            ))}
-          </nav>
-        </div>
-      </header>
-      <main className="app-main">
-        {activeTripId ? (
+      <SiteHeader
+        currentPage={staffRoute || activeTripId ? null : currentPage}
+        staffRoute={staffRoute}
+        session={session}
+        onSelectPage={handleSelectPage}
+      />
+      <main className={showHome ? "app-main app-main--full" : "app-main"}>
+        {staffRoute ? (
+          session === undefined ? <p role="status">Checking your session…</p> : (
+            <StaffAccess key={sessionKey} session={session}>
+              {(onAccessError) => <StaffInspection onAccessError={onAccessError} />}
+            </StaffAccess>
+          )
+        ) : activeTripId ? (
           <TripTrackingPage tripInstanceId={activeTripId} onBack={handleBack} />
         ) : (
           <>
-            {page === "inicio" && (
-              <Home
-                tripInput={tripInput}
-                onTripInputChange={setTripInput}
+            {currentPage === "home" && (
+              <HomeHero
+                tripQuery={tripQuery}
+                onTripQueryChange={setTripQuery}
                 onOpenTrip={openTrip}
+                onSelectPage={handleSelectPage}
               />
             )}
-            {page === "bilhetes" && (
-              <TicketStore onBought={() => setPage("carteira")} />
-            )}
-            {page === "carteira" && <TicketWallet />}
+            {currentPage === "home" && <HomeSections session={session} onSelectPage={handleSelectPage} />}
+            {currentPage === "lines" && <LinesPage key={linesTab} initialLine={linesTab} />}
+            {currentPage === "map" && <NetworkMapPage />}
+            {currentPage === "network" && <NetworkPage />}
+            {currentPage === "tickets" && <TicketStore key={sessionKey} onBought={() => setPage("wallet")} />}
+            {currentPage === "wallet" && <TicketWallet key={sessionKey} />}
+            {currentPage === "account" && <AuthPanel session={session} />}
           </>
         )}
       </main>
+      <SiteFooter session={session} onSelectPage={handleSelectPage} />
     </div>
   );
 }

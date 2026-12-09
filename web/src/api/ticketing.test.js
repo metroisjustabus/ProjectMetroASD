@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, listTicketTypes, purchaseTicket, ServiceUnavailableError } from "./ticketing.js";
-import { loginAs } from "../test/helpers.js";
 
 function jsonResponse(status, body) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -12,7 +11,7 @@ describe("ticketing client", () => {
   it("returns the ticket types", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(200, [{ id: "t1" }])));
     await expect(listTicketTypes()).resolves.toEqual([{ id: "t1" }]);
-    expect(fetch).toHaveBeenCalledWith("/ticketing/api/ticket-types", expect.anything());
+    expect(fetch).toHaveBeenCalledWith("/api/ticketing/ticket-types", expect.anything());
   });
 
   it("times out and reports the service as unavailable (WS-01, WS-05)", async () => {
@@ -30,27 +29,32 @@ describe("ticketing client", () => {
     await expect(listTicketTypes()).rejects.toBeInstanceOf(ServiceUnavailableError);
   });
 
-  it("sends the token and the Idempotency-Key on purchase", async () => {
-    loginAs("PASSENGER");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(201, { id: "x" })));
+  it("sends CSRF and the Idempotency-Key to the Core with the session cookie", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(jsonResponse(200, { csrf_token: "session-csrf" }))
+      .mockResolvedValueOnce(jsonResponse(201, { id: "x" })));
     await purchaseTicket("type-1", "key-1");
-    const [url, init] = fetch.mock.calls[0];
-    expect(url).toBe("/ticketing/api/tickets");
+    const [url, init] = fetch.mock.calls[1];
+    expect(url).toBe("/api/ticketing/tickets");
     expect(init.method).toBe("POST");
-    expect(init.headers["Idempotency-Key"]).toBe("key-1");
-    expect(init.headers.Authorization).toMatch(/^Bearer /);
+    expect(init.credentials).toBe("same-origin");
+    expect(init.headers.get("Idempotency-Key")).toBe("key-1");
+    expect(init.headers.get("X-CSRF-Token")).toBe("session-csrf");
+    expect(init.headers.has("Authorization")).toBe(false);
     expect(JSON.parse(init.body)).toEqual({ ticket_type_id: "type-1" });
   });
 
   it("turns 4xx into ApiError with the error code", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(409, { error: "idempotency_conflict", message: "used" })));
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(jsonResponse(200, { csrf_token: "session-csrf" }))
+      .mockResolvedValueOnce(jsonResponse(409, { error: "idempotency_conflict", message: "used" })));
     const err = await purchaseTicket("type-1", "k").catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(409);
     expect(err.code).toBe("idempotency_conflict");
   });
 
-  // PR #53 review: the current deploy answers 200 with HTML for /ticketing/api/ticket-types.
+  // PR #53 review: a fallback HTML page must not be interpreted as a successful service response.
   it("treats a success that is not JSON as unavailable", async () => {
     vi.stubGlobal(
       "fetch",

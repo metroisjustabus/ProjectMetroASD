@@ -26,50 +26,50 @@ describe("TicketStore", () => {
   it("lists prices in euros and unlimited journeys (WS-02)", async () => {
     listTicketTypes.mockResolvedValue(TYPES);
     render(<TicketStore />);
-    expect(await screen.findByText("Bilhete Simples")).toBeInTheDocument();
-    expect(screen.getByText((t) => t.replace(/\s/g, " ") === "1,50 €")).toBeInTheDocument();
-    expect(screen.getByText("Ilimitado")).toBeInTheDocument();
-    expect(screen.getByText("30 dias")).toBeInTheDocument();
+    expect(await screen.findByText("Single Ticket")).toBeInTheDocument();
+    expect(screen.getByText((t) => t.replace(/\s/g, " ") === "€1.50")).toBeInTheDocument();
+    expect(screen.getByText("Unlimited")).toBeInTheDocument();
+    expect(screen.getByText("30 days")).toBeInTheDocument();
   });
 
   it("asks to log in and disables buying without a passenger session", async () => {
     listTicketTypes.mockResolvedValue(TYPES);
     render(<TicketStore />);
-    await screen.findByText("Bilhete Simples");
-    expect(screen.getByText(/Inicie sessão como passageiro/)).toBeInTheDocument();
-    screen.getAllByRole("button", { name: "Comprar" }).forEach((b) => expect(b).toBeDisabled());
+    await screen.findByText("Single Ticket");
+    expect(screen.getByText(/Sign in as a passenger/)).toBeInTheDocument();
+    screen.getAllByRole("button", { name: "Buy ticket" }).forEach((b) => expect(b).toBeDisabled());
   });
 
   it("buys once on a double click (WS-03)", async () => {
-    loginAs("PASSENGER");
+    await loginAs("PASSENGER");
     listTicketTypes.mockResolvedValue(TYPES);
     let resolve;
     purchaseTicket.mockReturnValue(new Promise((r) => (resolve = r)));
     render(<TicketStore />);
-    const [buy] = await screen.findAllByRole("button", { name: "Comprar" });
+    const [buy] = await screen.findAllByRole("button", { name: "Buy ticket" });
     userEventLike(buy);
     userEventLike(buy);
     expect(purchaseTicket).toHaveBeenCalledTimes(1);
     resolve({ id: "x", ticket_type_name: "Bilhete Simples" });
-    expect(await screen.findByRole("status")).toHaveTextContent("Bilhete comprado");
+    expect(await screen.findByRole("status")).toHaveTextContent("Ticket purchased: Single Ticket");
   });
 
   it("shows the unavailable message when Ticketing is down (WS-05)", async () => {
     listTicketTypes.mockRejectedValue(new ServiceUnavailableError());
     render(<TicketStore />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Bilhetes temporariamente indisponíveis");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tickets are temporarily unavailable");
     listTicketTypes.mockResolvedValue(TYPES);
-    userEventLike(screen.getByRole("button", { name: "Tentar de novo" }));
-    await waitFor(() => expect(screen.getByText("Passe Mensal")).toBeInTheDocument());
+    userEventLike(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.getByText("Monthly Pass")).toBeInTheDocument());
   });
 
-  // PR #53 review: a non-JSON answer must not leave the store stuck on "A carregar bilhetes…".
+  // PR #53 review: a non-JSON answer must not leave the store stuck on "Loading tickets…".
   it("shows the unavailable message when the answer is not JSON", async () => {
     const real = await vi.importActual("../../api/ticketing.js");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<!doctype html>", { status: 200 })));
     listTicketTypes.mockImplementation(real.listTicketTypes);
     render(<TicketStore />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Bilhetes temporariamente indisponíveis");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Tickets are temporarily unavailable");
     vi.unstubAllGlobals();
   });
 });

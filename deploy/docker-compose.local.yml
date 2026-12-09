@@ -2,7 +2,10 @@
 #   cp deploy/.env.example deploy/.env      # optional: defaults below work for local use
 #   docker compose -f deploy/docker-compose.local.yml up --build
 #
-# Ports: Web 8080, Core 5000, Ticketing 5001, Notification 8082, RabbitMQ 5672 (AMQP) and
+
+# Ports: web over HTTPS 8443 (needed for sign-in, spec 017), web + Core over HTTP 5000
+# (public consultation and /health), Ticketing 5001, Notification 8082, RabbitMQ 5672 (AMQP) and
+
 # 15672 (management UI, user/password from RABBITMQ_USER / RABBITMQ_PASSWORD).
 #
 # NFR1: no service waits for the broker (no depends_on on rabbitmq): each one starts on its own
@@ -33,7 +36,17 @@ services:
       context: ../services/core
     environment:
       PORT: "5000"
+      DB_PATH: /data/core.db
       RABBITMQ_URL: amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD:-metro}@rabbitmq:5672/
+      # Spec 017 / docs/authentication.md: login only works through the HTTPS origin below.
+      AUTH_WEB_ORIGIN: https://${PUBLIC_HOST:-localhost}:8443
+      JWT_SECRET: ${JWT_SECRET:-}
+      TICKETING_URL: http://ticketing:5001
+      APP_ENV: ${APP_ENV:-development}
+      AUTH_STAFF_EMAIL: ${AUTH_STAFF_EMAIL:-}
+      AUTH_STAFF_PASSWORD: ${AUTH_STAFF_PASSWORD:-}
+    volumes:
+      - core-data:/data
     ports:
       - "5000:5000"
     healthcheck:
@@ -54,6 +67,17 @@ services:
     depends_on:
       core:
         condition: service_healthy
+
+  https:
+    # Spec 017: TLS in front of the Core (FR1, NFR6). Certificate from Caddy's internal CA.
+    image: caddy:2-alpine
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    ports:
+      - "8443:8443"
 
   ticketing:
     build: ../services/ticketing
@@ -92,6 +116,8 @@ services:
       retries: 3
 
 volumes:
+  core-data:
+  caddy-data:
   rabbitmq-data:
   ticketing-data:
   notification-data:

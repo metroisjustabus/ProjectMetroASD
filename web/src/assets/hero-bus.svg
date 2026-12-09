@@ -1,0 +1,31 @@
+<!-- Spec 017: hero illustration copied from design/index.html (original artwork). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 300" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="hero-gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f36"/><stop offset=".55" stop-color="#14171b"/><stop offset="1" stop-color="#120F1E"/></linearGradient>
+<linearGradient id="hero-yb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD57A"/><stop offset=".7" stop-color="#FAC85A"/><stop offset="1" stop-color="#E8B54C"/></linearGradient>
+<g id="hero-bm"><rect width="22" height="22" rx="6" fill="#FAC85A"/><path d="M5.3 15.8V7c0-.5.6-.7.9-.4L11 11.4l4.8-4.8c.3-.3.9-.1.9.4v8.8" fill="none" stroke="#191428" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g><g id="hero-wh"><circle r="27" fill="#141414"/><circle r="17" fill="#3a3a3a"/><circle r="11" fill="#bdbdbd"/><circle r="4" fill="#3a3a3a"/></g>
+<g id="hero-win"><rect width="58" height="56" rx="6" fill="url(#hero-gl)"/><path d="M6 6h18l-14 44H6z" fill="#fff" opacity=".07"/></g>
+<g id="hero-door"><rect width="58" height="96" rx="5" fill="url(#hero-gl)"/><rect x="28" y="0" width="2" height="96" fill="#FAC85A"/><rect x="0" y="0" width="58" height="96" rx="5" fill="none" stroke="#191428" stroke-width="3"/></g>
+</defs>
+<g fill="var(--sky1)"><path d="M0 170 C140 130 230 150 330 118 S520 120 600 96 L640 96 L640 60 L652 60 L652 44 L660 34 L668 44 L668 60 L680 60 L680 96 L760 100 C860 110 980 82 1100 104 S1300 120 1400 98 V230 H0Z"/></g>
+<g fill="var(--sky2)"><rect x="560" y="108" width="70" height="40"/><rect x="690" y="104" width="90" height="44"/><path d="M0 200 C200 170 420 196 700 176 S1150 188 1400 170 V240 H0Z"/></g>
+<rect x="0" y="236" width="1400" height="64" fill="#191428"/><rect x="0" y="236" width="1400" height="8" fill="#2D2840"/>
+<g fill="#FAC85A"><rect x="0" y="268" width="1400" height="4" opacity=".9"/></g>
+<g class="hero-bus" transform="translate(0 0)">
+<ellipse cx="560" cy="268" rx="520" ry="9" fill="#000" opacity=".45"/>
+<rect x="120" y="96" width="60" height="10" rx="4" fill="#d9d9d9"/><rect x="260" y="92" width="150" height="14" rx="5" fill="#d9d9d9"/><rect x="640" y="92" width="170" height="14" rx="5" fill="#d9d9d9"/>
+<path d="M70 106 H528 V256 H70 Q46 256 46 232 V130 Q46 106 70 106Z" fill="url(#hero-yb)"/>
+<path d="M548 106 H1012 Q1050 106 1060 140 L1074 214 V256 H548Z" fill="url(#hero-yb)"/>
+<rect x="526" y="112" width="24" height="140" rx="6" fill="#1a1a1a"/><g stroke="#3A3450" stroke-width="2"><line x1="532" y1="118" x2="532" y2="246"/><line x1="538" y1="118" x2="538" y2="246"/><line x1="544" y1="118" x2="544" y2="246"/></g>
+<rect x="46" y="122" width="482" height="66" fill="#191428"/><rect x="548" y="122" width="490" height="66" fill="#191428"/>
+<use href="#hero-win" x="68" y="127"/><use href="#hero-door" x="140" y="127"/><use href="#hero-win" x="210" y="127"/><use href="#hero-win" x="272" y="127"/><use href="#hero-door" x="334" y="127"/><use href="#hero-win" x="404" y="127"/><use href="#hero-win" x="462" y="127"/>
+<use href="#hero-win" x="560" y="127"/><use href="#hero-win" x="622" y="127"/><use href="#hero-door" x="684" y="127"/><use href="#hero-win" x="754" y="127"/><use href="#hero-win" x="816" y="127"/><use href="#hero-door" x="878" y="127"/>
+<path d="M948 127 H1010 Q1036 127 1044 150 L1056 186 H948Z" fill="url(#hero-gl)"/>
+<rect x="958" y="110" width="76" height="10" rx="2" fill="#0a0a0a"/><text x="996" y="118.5" text-anchor="middle" font-family="Parkinsans" font-weight="700" font-size="8.5" fill="#FAC85A">L1 SERPINS</text>
+<rect x="46" y="226" width="1028" height="30" fill="#191428"/><rect x="46" y="226" width="1028" height="3" fill="#1F5FAD"/><g transform="translate(200 234)"><use href="#hero-bm"/><text x="30" y="16.5" font-family="Parkinsans" font-weight="600" font-size="16.5" fill="#FFFFFF" letter-spacing=".4">metro is just a bus</text></g><g transform="translate(656 234)"><use href="#hero-bm"/><text x="30" y="16.5" font-family="Parkinsans" font-weight="600" font-size="16.5" fill="#FFFFFF" letter-spacing=".4">metro is just a bus</text></g>
+
+<circle cx="1062" cy="236" r="6" fill="#FFF3B0"/><rect x="40" y="200" width="8" height="22" rx="2" fill="#B3261E"/>
+<use href="#hero-wh" x="150" y="256"/><use href="#hero-wh" x="460" y="256"/><use href="#hero-wh" x="960" y="256"/>
+</g>
+<g><rect x="1210" y="96" width="8" height="160" fill="#191428"/><rect x="1176" y="70" width="76" height="40" rx="8" fill="#191428"/><text x="1214" y="96" text-anchor="middle" font-family="Parkinsans" font-weight="700" font-size="16" fill="#FAC85A">BUS</text><rect x="1186" y="116" width="56" height="18" rx="9" fill="#1F5FAD"/><rect x="1186" y="138" width="56" height="18" rx="9" fill="#D7262E"/></g>
+</svg>

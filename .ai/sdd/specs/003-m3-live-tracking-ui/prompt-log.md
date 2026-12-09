@@ -86,3 +86,17 @@ Run the affected Go tests and the WebApp tests, lint and build. Verify that a kn
 ~~~~
 
 **Outcome:** Resolved both AI log conflict hunks, retaining develop's published IDs and moving the four colliding tracking entries from LOG-033–036 to LOG-038–041. The merge target `388cea1` has no SQLite trip-detail route. Confirmed one route in normal Core startup, a 200 with nine L3 stops for `4ea49409-ffbb-5ba8-a1e5-8473809e35ee`, and 404 for an unknown UUID. Go race tests for all three services, 40 WebApp tests, lint and build passed. LOG-042 records the resolution. Merge commit and push left to the requester.
+
+### [2026-12-08 21:29 UTC] — Consulta de partida (FR5, FR16)
+
+- **Pedido** — Retomar o Live Tracking e permitir que um passageiro encontre uma viagem pela linha, data e partida.
+- **Resultado** — O seletor usa as listas do Core, distingue sentidos e mantém os filtros ao voltar. O detalhe preserva o URL partilhável e mostra os estados sem os códigos internos.
+- **Verificação** — Lint, build e 78 testes da WebApp. Chromium com Core e Ticketing locais validou seleção sem sessão, cancelamento e retoma, desvio, indisponibilidade da ocupação e leitura a 390 px.
+- **Ficheiros** — `web/src/App.jsx`, `web/src/App.css`, `web/src/App.test.jsx`, `web/src/api/network.js`, `web/src/pages/passenger/TripFinder.jsx`, `web/src/pages/passenger/TripTrackingPage.jsx`, `web/src/pages/passenger/TripTrackingPage.test.jsx` e registos.
+
+### [2026-12-08] — Pesquisa por origem e destino (FR5)
+
+- **Pedido** — Escolher uma paragem de origem, um destino e a data sem precisar de conhecer a linha.
+- **Resultado** — O horário da paragem aceita o destino e devolve partidas da mesma viagem que o serve depois da origem. A pesquisa mantém a data pedida e mostra a hora planeada na origem. O detalhe corresponde à viagem devolvida pelo Core.
+- **Verificação** — A API foi testada para destinos anteriores, datas de serviço distintas e paragens inexistentes. O ensaio Chromium mostrou Casa do Sal → Açude às 08:02 e confirmou um resultado vazio no sentido inverso na demonstração.
+- **Ficheiros** — Cliente e interface de consulta, contrato OpenAPI, consulta de horários no Core e testes de integração.

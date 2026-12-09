@@ -1,17 +1,22 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
 func TestHealthEndpoint(t *testing.T) {
-	gin.SetMode(gin.TestMode)
-	router := newRouter()
+	router := testCoreRouter(t, false)
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/health", nil)
 
@@ -33,8 +38,7 @@ func TestHealthEndpoint(t *testing.T) {
 }
 
 func TestHelloEndpoint(t *testing.T) {
-	gin.SetMode(gin.TestMode)
-	router := newRouter()
+	router := testCoreRouter(t, false)
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodGet, "/api/hello", nil)
 
@@ -57,9 +61,63 @@ func TestHelloEndpoint(t *testing.T) {
 	}
 }
 
-func TestStartupServesSeededTripTimeline(t *testing.T) {
+func testCoreRouter(t *testing.T, seed bool) *gin.Engine {
+	t.Helper()
 	gin.SetMode(gin.TestMode)
-	router := newRouter()
+	network, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "core.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { network.Close() })
+	if seed {
+		demoDate := time.Date(2026, 12, 8, 12, 0, 0, 0, time.UTC)
+		if err := network.SeedNetwork(context.Background(), demoDate); err != nil {
+			t.Fatal(err)
+		}
+	}
+	router, err := newRouter(network)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return router
+}
+
+func TestFrontendFallbackAndAPINotFound(t *testing.T) {
+	router := testCoreRouter(t, false)
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "static"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "static", "index.html"), []byte("<html>frontend</html>"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	base, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Chdir(base); err != nil {
+			t.Error(err)
+		}
+	})
+
+	web := httptest.NewRecorder()
+	router.ServeHTTP(web, httptest.NewRequest(http.MethodGet, "/network", nil))
+	if !strings.Contains(web.Body.String(), "<html>frontend</html>") {
+		t.Fatalf("frontend fallback response: %s", web.Body)
+	}
+	api := httptest.NewRecorder()
+	router.ServeHTTP(api, httptest.NewRequest(http.MethodGet, "/api/missing", nil))
+	if api.Code != http.StatusNotFound || !strings.HasPrefix(api.Header().Get("Content-Type"), "application/json") {
+		t.Fatalf("unknown API response: %d %s", api.Code, api.Body)
+	}
+}
+
+func TestStartupServesSeededTripTimeline(t *testing.T) {
+	router := testCoreRouter(t, true)
 	const id = "4ea49409-ffbb-5ba8-a1e5-8473809e35ee"
 	response := httptest.NewRecorder()
 	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/trips/"+id, nil))
