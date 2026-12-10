@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getDirectDepartures, getTripStopSchedules, listStops } from "../../api/network.js";
 import LineSymbol from "../../components/LineSymbol.jsx";
+import CapacityBadge from "../../components/CapacityBadge.jsx";
+import { fetchTripOccupancy } from "../../api/ticketing.js";
 import { formatPassageTime, formatServiceDay, lisbonServiceDate, serviceMinutes } from "../../format.js";
 import { lineTitle } from "../../lines.js";
 
@@ -39,6 +41,7 @@ function isServed(stop) {
 // If they cannot be read, the row still shows the departure (NFR1).
 function DepartureOption({ departure, destinationId, date, stopNames, originName, onOpenTrip }) {
   const [trip, setTrip] = useState(null);
+  const [occupancy, setOccupancy] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     getTripStopSchedules(departure.trip_instance_id, controller.signal)
@@ -46,6 +49,10 @@ function DepartureOption({ departure, destinationId, date, stopNames, originName
         if (!controller.signal.aborted) setTrip(value);
       })
       .catch(() => {});
+    // Spec 030 (FR16, NFR1): the row's own trip capacity; any failure shows "Unavailable".
+    fetchTripOccupancy(departure.trip_instance_id, { signal: controller.signal }).then((value) => {
+      if (!controller.signal.aborted) setOccupancy(value);
+    });
     return () => controller.abort();
   }, [departure.trip_instance_id]);
 
@@ -75,6 +82,7 @@ function DepartureOption({ departure, destinationId, date, stopNames, originName
             Route unavailable
           </span></small>
         )}
+        <CapacityBadge occupancy={occupancy} loading={occupancy === null} compact />
       </span>
       <b className="num">
         {arrival && !routeUnavailable ? `${minutesBetween(departure.scheduled_departure, arrival.scheduled_arrival)} min` : "Track ›"}
