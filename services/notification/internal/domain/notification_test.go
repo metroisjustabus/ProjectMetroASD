@@ -151,3 +151,16 @@ func TestTextAndKey(t *testing.T) {
 		t.Errorf("key %q", k)
 	}
 }
+
+// Spec 015 WN-01: the type is the last part of the deduplication key.
+func TestNotificationType(t *testing.T) {
+	for _, typ := range []string{NotificationDelay, NotificationCancellation, NotificationDiversion, NotificationResolved} {
+		n := Notification{DeduplicationKey: DeduplicationKey("u1", "d1", typ)}
+		if n.Type() != typ {
+			t.Errorf("Type() = %q, want %q", n.Type(), typ)
+		}
+	}
+	if (Notification{}).Type() != "" {
+		t.Error("empty key must give an empty type")
+	}
+}

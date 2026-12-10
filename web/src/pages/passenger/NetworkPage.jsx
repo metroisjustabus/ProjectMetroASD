@@ -3,6 +3,7 @@ import { ServiceUnavailableError } from "../../api/core.js";
 import { getStop, getStopTimetable, listLines, listLineStops, listStops } from "../../api/network.js";
 import { formatPassageTime, formatServiceDay, lisbonServiceDate } from "../../format.js";
 import "./NetworkPage.css";
+import Select from "../../components/pickers/Select.jsx";
 
 function useNetworkRequest(load) {
   const [attempt, setAttempt] = useState(0);
@@ -250,12 +251,10 @@ function StopOverview({ stop, date, setDate, selection }) {
           </ul>
         </div>
         {selectedDate && (
-          <label className="network-date-label">
-            Service date
-            <select value={selectedDate} onChange={(event) => setDate(event.target.value)}>
-              {availableDates.map((day) => <option key={day} value={day}>{formatServiceDay(day)}</option>)}
-            </select>
-          </label>
+          <div className="network-date-label">
+            <Select id="network-service-date" label="Service date" value={selectedDate} onChange={setDate}
+              options={availableDates.map((day) => ({ value: day, label: formatServiceDay(day) }))} />
+          </div>
         )}
       </div>
       <div className="network-details">

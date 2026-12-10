@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { listValidations } from "../../api/ticketing.js";
 import { formatLisbon } from "../../format.js";
 import StaffOccupancy from "./StaffOccupancy.jsx";
+import Select from "../../components/pickers/Select.jsx";
 
 function ValidationList({ records, emptyMessage }) {
   if (!records.length) return <p role="status">{emptyMessage}</p>;
@@ -72,17 +73,13 @@ export default function StaffInspection({ onAccessError }) {
     <>
       <h2>Staff inspection</h2>
       <form className="inspection-form" onSubmit={search}>
-        <label>
-          Search by
-          <select value={filter} onChange={(event) => {
+        <Select id="inspection-filter" label="Search by" value={filter}
+          options={[{ value: "ticket_id", label: "Ticket" }, { value: "trip_instance_id", label: "Trip" }]}
+          onChange={(value) => {
             clearResult();
-            setFilter(event.target.value);
+            setFilter(value);
             setIdentifier("");
-          }}>
-            <option value="ticket_id">Ticket</option>
-            <option value="trip_instance_id">Trip</option>
-          </select>
-        </label>
+          }} />
         <label>
           {byTrip ? "Trip instance ID" : "Ticket ID"}
           <input required value={identifier} onChange={(event) => {
@@ -98,15 +95,9 @@ export default function StaffInspection({ onAccessError }) {
       </form>
       {!byTrip && result?.status === "ready" && result.records.length > 0 && (
         <div className="inspection-form">
-          <label>
-            Trip for occupancy
-            <select value={selectedTrip} onChange={(event) => setSelectedTrip(event.target.value)}>
-              <option value="">Select a dated trip</option>
-              {Array.from(new Set(result.records.map((record) => record.trip_instance_id)), (trip) => (
-                <option key={trip} value={trip}>{trip}</option>
-              ))}
-            </select>
-          </label>
+          <Select id="inspection-trip" label="Trip for occupancy" value={selectedTrip} onChange={setSelectedTrip}
+            placeholder="Select a dated trip"
+            options={Array.from(new Set(result.records.map((record) => record.trip_instance_id)), (trip) => ({ value: trip, label: trip }))} />
         </div>
       )}
       {selectedTrip && <StaffOccupancy key={selectedTrip} tripId={selectedTrip} />}
