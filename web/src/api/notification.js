@@ -1,4 +1,4 @@
-// Spec 021 (FR18, FR19): subscriptions and preferences of the signed-in passenger. The WebApp calls
+// Spec 029 (FR18, FR19): subscriptions and preferences of the signed-in passenger. The WebApp calls
 // the Core, which checks the session and forwards to Notification (contracts/openapi/core.yaml).
 import { protectedRequest, protectedWrite } from "../auth.js";
 import { requestCore, ServiceUnavailableError } from "./core.js";

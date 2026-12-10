@@ -1,4 +1,4 @@
-// Spec 021 (FR18, FR19): the passenger's followed lines, stops and trips and the kinds of notice
+// Spec 029 (FR18, FR19): the passenger's followed lines, stops and trips and the kinds of notice
 // they want. Data is always read back from the API, so changes survive a reload (NP-07).
 import { useEffect, useState } from "react";
 import { follow, getPreferences, listSubscriptions, savePreferences, unfollow } from "../../api/notification.js";

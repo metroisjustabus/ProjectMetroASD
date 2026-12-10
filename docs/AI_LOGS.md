@@ -92,7 +92,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 | [LOG-072](#log-072) | 2026-12-09 | João Canais | DevOps / CD | Ambiente de dev na VM do DEI com a app completa, acesso por Tailscale (spec 023, NFR4, NFR5, NFR7) | Claude Code (Opus 5.5) | 75% | 30 min | `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`, `docs/deploy-dev-vm.md` |
 | [LOG-073](#log-073) | 2026-12-09 | João Canais | DevOps / CD | Acesso público à app de dev por Tailscale Funnel, com certificado válido (spec 023, DV-08, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 10 min | `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`, `docs/deploy-dev-vm.md` |
-| [LOG-065](#log-065) | 2026-12-09 | João Canais | Implementação / Backend / Frontend | Subscrições e preferências de notificação na WebApp, através do Core (spec 021, FR18, FR19, NFR1) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #83](https://github.com/metroisjustabus/ProjectMetroASD/issues/83), `convo_log_files/2026-12-09/LOG-065-webapp-notification-preferences.md` |
+| [LOG-080](#log-080) | 2026-12-09 | João Canais | Implementação / Backend / Frontend | Subscrições e preferências de notificação na WebApp, através do Core (spec 029, FR18, FR19, NFR1) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #83](https://github.com/metroisjustabus/ProjectMetroASD/issues/83), `convo_log_files/2026-12-09/LOG-080-webapp-notification-preferences.md` |
 
 ---
 
@@ -952,15 +952,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Entrada `:8080` do Caddy para o Funnel e origem de login configurável; login testado através de um proxy TLS local que imita o Funnel. Erro do primeiro teste: o cliente de teste falou em HTTP simples e foi recusado pelo CSRF, como devia; refeito com o proxy TLS.
 - **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
 
-### LOG-065
+### LOG-080
 
 - **Data:** 2026-12-09
 - **Membro:** João Canais
 - **Fase SDLC:** Implementação / Backend / Frontend
-- **Tarefa / Módulo:** `services/core/internal/api/notification.go` e cliente de serviço em `ticketing.go`; `web/src/pages/passenger/AlertsPage.jsx`, `components/FollowButton.jsx`, `api/notification.js`, `auth.js` (spec 021)
+- **Tarefa / Módulo:** `services/core/internal/api/notification.go` e cliente de serviço em `ticketing.go`; `web/src/pages/passenger/AlertsPage.jsx`, `components/FollowButton.jsx`, `api/notification.js`, `auth.js` (spec 029)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; decisão do membro "Via Core" para chegar à Notification; specs 019–022 aprovadas. Texto integral em `convo_log_files/2026-12-09/LOG-065-webapp-notification-preferences.md`. Contexto: `contracts/openapi/notification.yaml`, proxy da Ticketing no Core (spec 017).
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; decisão do membro "Via Core" para chegar à Notification; specs 027–030 aprovadas. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-080-webapp-notification-preferences.md`. Contexto: `contracts/openapi/notification.yaml`, proxy da Ticketing no Core (spec 017).
 - **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 15 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** O passageiro segue linhas, paragens e viagens e escolhe os tipos de aviso; tudo persiste após recarregar e, com a Notification em baixo, só esta página mostra o aviso. Achados do agente ao reutilizar o proxy da Ticketing: um 204 era tratado como serviço indisponível e era enviado um `Idempotency-Key` vazio; corrigidos com teste.
-- **Evidência:** spec `.ai/sdd/specs/021-webapp-notification-preferences/` (capturas em `evidence/`); ramo `feature/M3-webapp-notification-preferences`; `notification_test.go` (Core) e `AlertsPage.test.jsx` (5 testes); testes Go do Core, lint, 114 testes e build da WebApp; `convo_log_files/2026-12-09/LOG-065-webapp-notification-preferences.md`
+- **Evidência:** spec `.ai/sdd/specs/029-webapp-notification-preferences/` (capturas em `evidence/`); ramo `feature/M3-webapp-notification-preferences`; `notification_test.go` (Core) e `AlertsPage.test.jsx` (5 testes); testes Go do Core, lint, 114 testes e build da WebApp; `convo_log_files/2026-12-09/LOG-080-webapp-notification-preferences.md`
+- **Revisão do PR #102 (2026-12-10):** a página Alerts mostra a linha da viagem seguida (o detalhe devolve o código da linha, não o UUID) e repetir a remoção de uma subscrição já removida conta como sucesso (NP-09, NFR3).
+- **Numeração (2026-12-10):** LOG-065 → LOG-080 e spec 021 → 029, porque os números anteriores já estavam usados nos PRs #96 a #99.

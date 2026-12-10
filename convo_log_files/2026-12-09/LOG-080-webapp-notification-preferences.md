@@ -1,12 +1,12 @@
-# LOG-065 — Subscrições e preferências de notificação na WebApp (spec 021, #83)
+# LOG-080 — Subscrições e preferências de notificação na WebApp (spec 029, #83)
 
 - **Data:** 2026-12-09
 - **Membro:** João Canais
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompt (texto integral)
+## Prompt (redação revista)
 
-> quero que faças estas tasks a semelhança que fizeste com as outras a abrir um pr e um branch para cada a partir do develop e adocumentar tudinho
+> Realiza as tarefas seguintes, à semelhança das anteriores: um ramo e um PR para cada uma, a partir da develop, com tudo documentado.
 >
 > [Task 17][FR10][FR11] Criar loja e carteira de bilhetes #27
 > [Task 22][FR10][FR12] Implementar compra e expiração de bilhetes #23
@@ -18,7 +18,7 @@
 > [WebApp][FR18][FR19] Criar UI de subscrições e preferências de notificações #83
 > [WebApp][FR16] Mostrar o nível de ocupação no planeador de viagens #84
 >
-> ve todos os detalhes no projeto do git hub! alguma coisa pergunta
+> Consulta todos os detalhes no projeto do GitHub e, se tiveres alguma dúvida, pergunta.
 
 ## Decisões do membro (respostas às perguntas do agente)
 
@@ -26,7 +26,7 @@
 - Broker em baixo: "Melhor esforço (Recommended)" — publicar depois do commit, sem outbox.
 - WebApp → Notification: "Via Core (Recommended)" — o Core encaminha com token de serviço.
 - AI_LOGS: "Estimativa marcada" — autonomia e tempo humano estimados pelo agente, a confirmar pelo membro.
-- Specs 019–022: "Aprovo as 4 (Recommended)".
+- Specs 027–030: "Aprovo as 4 (Recommended)".
 
 ## Resultado
 
@@ -34,3 +34,16 @@
 - WebApp: página Alerts (seguir linha/paragem, deixar de seguir, preferências), botões Follow em Lines e no acompanhamento da viagem.
 - Verificado no Chrome: seguir a L1, guardar preferências, recarregar, parar a Notification.
 - Achados: o cliente de serviço do Core respondia "indisponível" a um 204 (corpo vazio não é JSON) e enviava `Idempotency-Key` vazio sem chave; corrigidos. O `protectedWrite` só fazia POST; acrescentado `protectedRequest`.
+
+## Revisão do PR #102 (2026-12-10)
+
+Prompt (redação revista):
+
+> Consulta os comentários dos PRs e corrige os pontos assinalados.
+
+Comentário de Rafasta236. O que foi feito:
+
+- O mapa de linhas usava o UUID; passou a usar o código, como no `core.yaml`. Os dados do teste tinham um UUID nesse campo e escondiam o erro; foram corrigidos.
+- `unfollow` aceita o `404 not_found` de uma repetição, tanto na página Alerts como no botão Follow. Dois testes novos.
+- Lint, 116 testes e build da WebApp sem falhas.
+- Specs e registos renumerados (LOG-065 → LOG-080, spec 021 → 029), como pedido na revisão do PR #108.

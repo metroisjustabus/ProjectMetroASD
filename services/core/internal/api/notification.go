@@ -8,7 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Spec 021 (FR18, FR19): the WebApp reaches Notification through the Core, as it does for
+// Spec 029 (FR18, FR19): the WebApp reaches Notification through the Core, as it does for
 // Ticketing. The Core checks the passenger session (and CSRF on writes), signs a short-lived
 // service token and forwards a re-encoded body, so the user id always comes from the session
 // (AGENTS.md section 6) and a Notification failure answers 503 without affecting the rest (NFR1).
