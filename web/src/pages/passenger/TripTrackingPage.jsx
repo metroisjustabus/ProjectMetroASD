@@ -1,4 +1,5 @@
 import CapacityBadge from "../../components/CapacityBadge";
+import FollowButton from "../../components/FollowButton.jsx";
 import { useTripTracking } from "../../hooks/useTripTracking";
 import { DISPLAY_TIMEZONE, formatLisbonTime } from "../../utils/time";
 
@@ -166,6 +167,7 @@ export default function TripTrackingPage({
               {tripStatus.label}
             </span>
             <CapacityBadge occupancy={occupancy} loading={occupancy === null} />
+            <FollowButton targetType="TRIP_INSTANCE" targetId={tripInstanceId} label="trip" />
           </div>
         </div>
       </header>

@@ -205,12 +205,13 @@ func TestExpireTicketsIsIdempotent(t *testing.T) {
 	monthly, _, _ := s.PurchaseTicket(ctx, "user-a", TicketTypeID("T4"), "k2", now)
 
 	later := now.Add(2 * time.Hour) // == valid_until of the single ticket
-	n, err := s.ExpireTickets(ctx, later)
-	if err != nil || n != 1 {
-		t.Fatalf("first run: n=%d err=%v", n, err)
+	expired, err := s.ExpireTickets(ctx, later)
+	if err != nil || len(expired) != 1 || expired[0] != (ExpiredTicket{ID: single.ID, UserID: "user-a"}) {
+		t.Fatalf("first run: expired=%v err=%v", expired, err)
 	}
-	if n, _ := s.ExpireTickets(ctx, later); n != 0 {
-		t.Fatalf("second run changed %d rows", n)
+	// Spec 024 (TE-02): a ticket is returned by one run only, so TicketExpired is published once.
+	if again, err := s.ExpireTickets(ctx, later); err != nil || len(again) != 0 {
+		t.Fatalf("second run returned %v (err %v)", again, err)
 	}
 	got, _ := getTicket(ctx, s.db, single.ID)
 	if got.Status != domain.StatusExpired {

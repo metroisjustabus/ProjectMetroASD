@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { getDirectDepartures, getTripStopSchedules, listStops } from "../../api/network.js";
+import DatePicker from "../../components/pickers/DatePicker.jsx";
+import StopPicker from "../../components/pickers/StopPicker.jsx";
+import useNetworkLines from "../../components/pickers/useNetworkLines.js";
+import TimePicker from "../../components/pickers/TimePicker.jsx";
 import LineSymbol from "../../components/LineSymbol.jsx";
+import CapacityBadge from "../../components/CapacityBadge.jsx";
+import { fetchTripOccupancy } from "../../api/ticketing.js";
 import { formatPassageTime, formatServiceDay, lisbonServiceDate, serviceMinutes } from "../../format.js";
 import { lineTitle } from "../../lines.js";
 
@@ -39,6 +45,7 @@ function isServed(stop) {
 // If they cannot be read, the row still shows the departure (NFR1).
 function DepartureOption({ departure, destinationId, date, stopNames, originName, onOpenTrip }) {
   const [trip, setTrip] = useState(null);
+  const [occupancy, setOccupancy] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     getTripStopSchedules(departure.trip_instance_id, controller.signal)
@@ -46,6 +53,10 @@ function DepartureOption({ departure, destinationId, date, stopNames, originName
         if (!controller.signal.aborted) setTrip(value);
       })
       .catch(() => {});
+    // Spec 030 (FR16, NFR1): the row's own trip capacity; any failure shows "Unavailable".
+    fetchTripOccupancy(departure.trip_instance_id, { signal: controller.signal }).then((value) => {
+      if (!controller.signal.aborted) setOccupancy(value);
+    });
     return () => controller.abort();
   }, [departure.trip_instance_id]);
 
@@ -75,6 +86,7 @@ function DepartureOption({ departure, destinationId, date, stopNames, originName
             Route unavailable
           </span></small>
         )}
+        <CapacityBadge occupancy={occupancy} loading={occupancy === null} compact />
       </span>
       <b className="num">
         {arrival && !routeUnavailable ? `${minutesBetween(departure.scheduled_departure, arrival.scheduled_arrival)} min` : "Track ›"}
@@ -159,20 +171,6 @@ function TripDepartures({ originId, originName, destinationId, date, time, stopN
   );
 }
 
-function StopField({ id, label, value, otherStopId, stops, onChange }) {
-  return (
-    <div className="trip-finder-field">
-      <label htmlFor={id}>{label}</label>
-      <select id={id} className="field-input" value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Choose a stop</option>
-        {stops.map((stop) => (
-          <option key={stop.id} value={stop.id} disabled={stop.id === otherStopId}>{stop.name}</option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 const DEFAULT_ROUTE = ["Coimbra-B", "Lousã - Estação"];
 
 function nextDay(date) {
@@ -187,6 +185,7 @@ export default function TripFinder({ query, onQueryChange, onOpenTrip }) {
   const [attempt, setAttempt] = useState(0);
   const { originId, destinationId, date, submitted } = query;
   const time = query.time ?? "";
+  const network = useNetworkLines();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -232,7 +231,7 @@ export default function TripFinder({ query, onQueryChange, onOpenTrip }) {
           if (canSearch) update({ submitted: { originId, destinationId, date, time } });
         }}>
           <div className="r">
-            <StopField id="trip-origin" label="From" value={originId} otherStopId={destinationId} stops={stops}
+            <StopPicker id="trip-origin" label="From" network={network} value={originId} otherStopId={destinationId}
               onChange={(stopId) => update({ originId: stopId })} />
             <button type="button" className="swap" aria-label="Swap origin and destination"
               onClick={() => update({
@@ -241,19 +240,15 @@ export default function TripFinder({ query, onQueryChange, onOpenTrip }) {
                 submitted: submitted && destinationId && originId
                   ? { originId: destinationId, destinationId: originId, date, time } : submitted,
               })}>⇅</button>
-            <StopField id="trip-destination" label="To" value={destinationId} otherStopId={originId} stops={stops}
+            <StopPicker id="trip-destination" label="To" network={network} value={destinationId} otherStopId={originId}
               onChange={(stopId) => update({ destinationId: stopId })} />
           </div>
           <div className="r2">
             <div className="trip-finder-field">
-              <label htmlFor="trip-date">Date</label>
-              <input id="trip-date" className="field-input" type="date" value={date} required
-                onChange={(event) => update({ date: event.target.value })} />
+              <DatePicker id="trip-date" label="Date" value={date} onChange={(value) => update({ date: value })} />
             </div>
             <div className="trip-finder-field">
-              <label htmlFor="trip-time">Leave at</label>
-              <input id="trip-time" className="field-input" type="time" value={time}
-                onChange={(event) => update({ time: event.target.value })} />
+              <TimePicker id="trip-time" label="Leave at" value={time} onChange={(value) => update({ time: value })} />
             </div>
             <button type="submit" className="btn y" disabled={!canSearch}>Search</button>
           </div>
