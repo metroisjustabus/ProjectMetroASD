@@ -801,6 +801,23 @@ h4 {
 .app .inspection-results dl { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
 .app .inspection-results dd { overflow-wrap: anywhere; }
 
+/* Spec 028: staff disruption management (design tokens only). */
+.app .disruption-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.75rem; }
+.app .disruption-actions [aria-pressed="true"] { background: var(--y); }
+.app .disruption-form { padding: 1rem; border: 1px solid var(--rule); border-radius: 16px; background: var(--bg); }
+.app .disruption-form .disruption-description { flex: 1 1 18rem; }
+.app .disruption-form [role="alert"] { flex-basis: 100%; margin: 0; color: var(--bad); }
+.app .disruption-omitted {
+  display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; flex-basis: 100%;
+  margin: 0; padding: 0.5rem 0.75rem; border: 1.5px solid var(--rule); border-radius: 12px;
+}
+.app .disruption-omitted label { display: flex; align-items: center; gap: 0.35rem; font-weight: 400; }
+.app .disruption-omitted input { width: auto; }
+.app .disruption-stops { width: 100%; border-collapse: collapse; margin-block: 1rem; font-variant-numeric: tabular-nums; }
+.app .disruption-stops caption { text-align: left; font-weight: 600; padding-bottom: 0.25rem; }
+.app .disruption-stops th, .app .disruption-stops td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--rule); }
+.app .disruption-stops th { color: var(--muted); font-weight: 500; }
+
 /* Spec 017 (SH-05): home hero from design/index.html. The dark card holds Live Trip Tracking. */
 .app-main--full {
   max-width: none;
@@ -1125,6 +1142,16 @@ h4 {
   }
 }
 
+.app .ticket-selected {
+  outline: 3px solid var(--metro-yellow);
+  outline-offset: 3px;
+}
+
+.ticket-selected-label {
+  color: var(--metro-navy);
+  font-weight: 600;
+}
+
 /* Spec 017 (SH-13): trip search laid out as the design planner (From ⇅ To, then Date + Search). */
 .trip-finder-form {
   display: grid;
@@ -1259,6 +1286,14 @@ h4 {
   font-weight: 600;
 }
 
+/* Spec 030: occupancy of each planner row (FR16). */
+.capacity-badge--compact {
+  margin-top: 6px;
+  padding: 0.1rem 0.55rem;
+  gap: 0.35rem;
+  font-size: 12px;
+}
+
 .trip-finder .opt-delayed { color: #FFB547; }
 .trip-finder .opt-cancelled { color: #FF8A80; }
 .trip-finder .opt-diverted { color: #FFB547; }
@@ -1292,12 +1327,21 @@ h4 {
   min-height: 52px;
   padding-inline: 22px;
 }
-.app .ticket-selected {
-  outline: 3px solid var(--metro-yellow);
-  outline-offset: 3px;
-}
 
-.ticket-selected-label {
-  color: var(--metro-navy);
-  font-weight: 600;
+/* Spec 029: Alerts page and Follow buttons (design tokens only). */
+.app .alerts-page { display: grid; gap: 1rem; }
+.app .alerts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.app .alerts-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.75rem 1rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper);
 }
+.app .alerts-list b { margin-right: 0.5rem; color: var(--muted); font-weight: 500; }
+.app .alerts-prefs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.app .alerts-prefs h3 { flex-basis: 100%; margin: 0; }
+.app .alerts-prefs label { display: flex; align-items: center; gap: 0.4rem; }
+.app .alerts-prefs p { flex-basis: 100%; margin: 0; }
+.app .alerts-prefs [role="alert"], .app .alerts-add [role="alert"] { color: var(--bad); }
+.app .follow { display: inline-flex; align-items: center; gap: 0.5rem; }
+.app .follow-note { font-size: 0.875rem; color: var(--muted); }
+.app .follow-note[role="alert"] { color: var(--bad); }
+

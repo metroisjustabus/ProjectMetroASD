@@ -1,0 +1,82 @@
+/* Spec 026: WebApp pickers. Only design/ tokens (App.css variables): navy --k, yellow --y, surface
+   --paper, borders --rule, secondary text --muted; Parkinsans; 12 px field corners, 16 px popovers.
+   Line colours appear only in line symbols (AGENTS.md §9.6). */
+.pk { position: relative; display: grid; gap: 0.35rem; min-width: 0; }
+.pk-label { font-weight: 500; }
+.pk-hide-label > .pk-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.app .pk .pk-button {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.9rem; text-align: left;
+  font: 500 16px "Parkinsans", sans-serif; text-transform: none; letter-spacing: 0;
+  color: var(--k); cursor: pointer; background: var(--paper); border: 1.5px solid var(--rule); border-radius: 12px;
+}
+.app .pk .pk-button:disabled { cursor: not-allowed; color: var(--muted); background: var(--bg); }
+.pk-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-placeholder { color: var(--muted); }
+.pk-caret { color: var(--muted); font-size: 0.8rem; }
+.app .pk .pk-button[aria-expanded="true"] { border-color: var(--k); }
+
+.pk-pop {
+  text-transform: none; letter-spacing: 0; font-size: 16px; text-align: left;
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; min-width: 100%;
+  background: var(--paper); color: var(--k); border: 1.5px solid var(--rule); border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(25 20 40 / 14%); padding: 0.4rem;
+}
+.pk-list { list-style: none; margin: 0; max-height: 18rem; overflow-y: auto; outline: none; }
+.pk-opt {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.75rem; border-radius: 10px;
+  cursor: pointer; font-weight: 500;
+}
+.pk-opt.is-active { background: var(--bg); outline: 2px solid var(--k); outline-offset: -2px; }
+.pk-opt[aria-selected="true"] { background: var(--y); }
+.pk-opt[aria-disabled="true"] { cursor: not-allowed; color: var(--muted); font-weight: 400; }
+.pk-note { margin-left: auto; font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.pk-check { margin-left: auto; }
+.pk-note + .pk-check { margin-left: 0.25rem; }
+.pk-line { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+.pk-calendar { width: 19rem; padding: 0.75rem; }
+.pk-cal-head { display: flex; align-items: center; justify-content: space-between; font-weight: 600; margin-bottom: 0.5rem; }
+.app .pk .pk-nav, .app .pk .pk-link {
+  font: inherit; font-weight: 500; color: var(--k); background: var(--paper); border: 1.5px solid var(--rule);
+  border-radius: 999px; padding: 0.25rem 0.8rem; cursor: pointer;
+}
+.app .pk .pk-nav { width: 2.25rem; height: 2.25rem; padding: 0; font-size: 1.2rem; }
+.pk-grid { width: 100%; border-collapse: collapse; }
+.pk-grid th { font-size: 0.8rem; font-weight: 500; color: var(--muted); padding: 0.2rem 0; }
+.pk-grid td { padding: 1px; text-align: center; }
+.app .pk .pk-day {
+  width: 2.4rem; height: 2.4rem; padding: 0; border-radius: 999px; border: 0; background: none; font: 500 15px "Parkinsans", sans-serif; color: var(--k); cursor: pointer;
+}
+.app .pk .pk-day.is-other { color: var(--muted); }
+.app .pk .pk-day.is-today { font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--k); }
+.app .pk .pk-day.is-selected { background: var(--y); font-weight: 600; }
+.app .pk .pk-day:hover:not(:disabled) { background: var(--bg); }
+.app .pk .pk-day.is-selected:hover { background: var(--y2); }
+.app .pk .pk-day:disabled { color: var(--rule); cursor: not-allowed; }
+.app .pk .pk-day:focus-visible, .app .pk .pk-nav:focus-visible, .app .pk .pk-link:focus-visible, .pk-col:focus-visible { outline: 3px solid var(--k); outline-offset: 2px; }
+.pk-cal-foot { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.5rem; }
+
+.pk-time { width: 12rem; padding: 0.6rem; }
+.pk-time-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.pk-col { list-style: none; margin: 0; padding: 0; max-height: 14rem; overflow-y: auto; text-align: center; border-radius: 10px; }
+.pk-col .pk-opt { justify-content: center; font-variant-numeric: tabular-nums; }
+
+.pk-stop { display: grid; gap: 0.35rem; min-width: 0; }
+.pk-stop-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.pk-status { margin: 0; color: var(--muted); }
+.pk-status[role="alert"] { color: var(--bad); display: grid; gap: 0.4rem; justify-items: start; }
+
+@media (max-width: 480px) {
+  .pk-pop { position: fixed; left: 0.75rem; right: 0.75rem; top: auto; bottom: 0.75rem; min-width: 0; width: auto; max-height: 70vh; overflow-y: auto; }
+  .pk-calendar, .pk-time { width: auto; }
+}
+
+/* Inside the dark planner card (design/index.html .plan): dark fields, same as the other inputs. */
+.app .plan .pk .pk-button { min-height: 52px; border: 2px solid #3A3450; background: #241F36; color: #FFFFFF; }
+.app .plan .pk .pk-button:disabled { color: #B7B2C7; background: #1E1A2E; }
+.app .plan .pk .pk-button[aria-expanded="true"] { border-color: var(--y); }
+.app .plan .pk-placeholder, .app .plan .pk-caret { color: #B7B2C7; }
+.plan .pk-stop > .pk-label { color: #B7B2C7; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }

@@ -2,13 +2,23 @@
 // Spec 017 (SH-09): a page with a role is only listed and opened for a session with that role.
 // The servers still check the role on every protected request (AGENTS.md section 6).
 export const STAFF_ROUTE = "#/staff/inspection";
+// Spec 028: staff disruption management (FR6-FR8).
+export const STAFF_DISRUPTIONS_ROUTE = "#/staff/disruptions";
+
+// Which staff page the hash opens: "inspection", "disruptions" or "" (not a staff page).
+export function staffPageOf(hash) {
+  if (hash === STAFF_ROUTE) return "inspection";
+  if (hash === STAFF_DISRUPTIONS_ROUTE) return "disruptions";
+  return "";
+}
 
 const paths = {
   home: "/", lines: "/lines", map: "/map", network: "/network",
-  tickets: "/tickets", wallet: "/wallet", account: "/account", "sign-in": "/sign-in",
+  tickets: "/tickets", wallet: "/wallet", alerts: "/alerts", notifications: "/notifications", account: "/account", "sign-in": "/sign-in",
 };
 
-export const isPassengerPage = (page) => page === "tickets" || page === "wallet";
+const isTicketDestination = (page) => page === "tickets" || page === "wallet";
+export const isPassengerPage = (page) => isTicketDestination(page) || page === "alerts" || page === "notifications";
 
 // SR-01–SR-04: only known internal destinations can be restored after sign-in.
 export function pagePath(page, { ticketTypeId = "", line = "", passengerOnly = false } = {}) {
@@ -21,7 +31,7 @@ export function pagePath(page, { ticketTypeId = "", line = "", passengerOnly = f
 
 export function signInPath(returnTo, ticketTypeId = "") {
   const query = new URLSearchParams();
-  if (isPassengerPage(returnTo)) query.set("return", returnTo);
+  if (isTicketDestination(returnTo)) query.set("return", returnTo);
   if (returnTo === "tickets" && ticketTypeId) query.set("ticket_type_id", ticketTypeId);
   return "/sign-in" + (query.size ? "?" + query : "");
 }
@@ -30,7 +40,7 @@ export function readRoute(location) {
   const url = new URL(location, "https://metro.local");
   const page = Object.keys(paths).find((name) => paths[name] === url.pathname) ?? "home";
   const requested = url.searchParams.get("return");
-  const returnTo = page === "sign-in" && isPassengerPage(requested) ? requested : "";
+  const returnTo = page === "sign-in" && isTicketDestination(requested) ? requested : "";
   const ticketTypeId = page === "tickets" || returnTo === "tickets"
     ? url.searchParams.get("ticket_type_id") ?? "" : "";
   let tripId = url.searchParams.get("trip") ?? "";
@@ -42,7 +52,7 @@ export function readRoute(location) {
     page, returnTo, ticketTypeId,
     line: url.searchParams.get("line") ?? "",
     passengerOnly: page === "account" && url.searchParams.get("passenger_only") === "1",
-    tripId, staffRoute: url.hash === STAFF_ROUTE,
+    tripId, staffRoute: staffPageOf(url.hash),
   };
 }
 
@@ -53,6 +63,10 @@ export const PAGES = [
   { id: "network", label: "Network" },
   { id: "tickets", label: "Tickets", role: "PASSENGER" },
   { id: "wallet", label: "Wallet", role: "PASSENGER" },
+  // Spec 029 (FR18, FR19): followed lines, stops and trips and notification preferences.
+  { id: "alerts", label: "Alerts", role: "PASSENGER" },
+  // Spec 015 + 025 (FR20, issue #62): the passenger's own notifications.
+  { id: "notifications", label: "Notifications", role: "PASSENGER" },
 ];
 
 export function canOpenPage(pageId, session) {

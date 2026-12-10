@@ -4,6 +4,7 @@ import { formatServiceDay, lisbonServiceDate } from "../../format.js";
 import { linesByStop, useLineNetwork } from "../../hooks/useLineNetwork.js";
 import { lineColour, lineTitle, zoneLabel } from "../../lines.js";
 import LineSymbol from "../../components/LineSymbol.jsx";
+import FollowButton from "../../components/FollowButton.jsx";
 import { departureSummary } from "../../lineSchedule.js";
 import "./LinesPage.css";
 
@@ -172,6 +173,7 @@ export default function LinesPage({ date = lisbonServiceDate(), initialLine = ""
                 )}
               </div>
               <LineMeta line={line} date={date} />
+              {line.is_active && <FollowButton targetType="LINE" targetId={line.id} label="line" />}
             </div>
             <div className="strip" tabIndex={0} aria-label="Diagram, scrolls horizontally">
               <LineDiagram line={line} interchanges={interchanges} />

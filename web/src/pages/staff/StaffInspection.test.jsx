@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "../../App.jsx";
+import { pick } from "../../test/pickers.js";
 
 const accepted = {
   id: "validation-1",
@@ -71,9 +72,7 @@ it("requests the dated trip and keeps every outcome in history", async () => {
   const duplicate = { ...accepted, id: "validation-3", status: "DUPLICATE" };
   const fetch = vi.fn(async () => historyResponse([duplicate, rejected, accepted]));
   await openInspection(fetch);
-  fireEvent.change(screen.getByRole("combobox", { name: "Search by" }), {
-    target: { value: "trip_instance_id" },
-  });
+  pick("Search by", "trip_instance_id");
   search("Trip instance ID", accepted.trip_instance_id);
 
   const history = await screen.findByRole("region", { name: "Validation history" });
@@ -111,9 +110,7 @@ it("discards a pending response after changing the filter", async () => {
   search("Ticket ID", accepted.ticket_id);
   expect(screen.getByText("Loading validation history…")).toBeVisible();
 
-  fireEvent.change(screen.getByRole("combobox", { name: "Search by" }), {
-    target: { value: "trip_instance_id" },
-  });
+  pick("Search by", "trip_instance_id");
   expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
   await act(async () => complete(historyResponse([accepted])));
   expect(screen.getByRole("textbox", { name: "Trip instance ID" })).toHaveValue("");

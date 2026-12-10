@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App.jsx";
+import { pickDate, pickStop, pickTime } from "./test/pickers.js";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -12,6 +13,16 @@ const stops = [
   { id: "origin-stop", name: "Casa do Sal" },
   { id: "destination-stop", name: "Açude" },
 ];
+// Spec 026: the stop picker lists lines first; L4 is under construction.
+const lines = [
+  { id: "l1", code: "L1", name: "Linha Azul", is_active: true },
+  { id: "l4", code: "L4", name: "Linha do Hospital", is_active: false },
+];
+function networkResponse(url) {
+  if (url === "/api/lines") return jsonResponse(lines);
+  if (url === "/api/lines/l1/stops") return jsonResponse(stops.map((stop, i) => ({ ...stop, sequence_order: i + 1 })));
+  return null;
+}
 const tripId = "trip-2026-12-02-L1-0805";
 
 function jsonResponse(data, status = 200) {
@@ -44,6 +55,7 @@ describe("App (WS-05, NFR1)", () => {
     const timetablePath = "/api/stops/origin-stop/schedules?date=2026-12-02&destination_stop_id=destination-stop";
     const fetchMock = vi.fn((url) => {
       if (url === "/api/stops") return jsonResponse(stops);
+      if (networkResponse(url)) return networkResponse(url);
       if (url === timetablePath) {
         return jsonResponse({
           stop_id: "origin-stop", service_date: "2026-12-02", available_dates: ["2026-12-02"], is_demo: false,
@@ -63,16 +75,17 @@ describe("App (WS-05, NFR1)", () => {
 
     render(<App />);
     // SH-13: From ⇅ To, then Date + Search; results open the trip tracking.
-    fireEvent.change(await screen.findByLabelText("Date"), { target: { value: "2026-12-02" } });
+    pickDate(await screen.findByLabelText("Date"), "2026-12-02");
     // SH-16: "Leave at" starts at the current Lisbon time; cleared, the whole day is listed.
-    expect(screen.getByLabelText("Leave at").value).toMatch(/^\d{2}:\d{2}$/);
-    fireEvent.change(screen.getByLabelText("Leave at"), { target: { value: "" } });
-    fireEvent.change(screen.getByLabelText("From"), { target: { value: "destination-stop" } });
-    fireEvent.change(screen.getByLabelText("To"), { target: { value: "origin-stop" } });
+    expect(screen.getByLabelText("Leave at").dataset.value).toMatch(/^\d{2}:\d{2}$/);
+    pickTime("Leave at", "");
+    await screen.findByLabelText("From line");
+    pickStop("From", "destination-stop");
+    pickStop("To", "origin-stop");
     expect(screen.queryByLabelText("Line")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Swap origin and destination" }));
-    expect(screen.getByLabelText("From")).toHaveValue("origin-stop");
-    expect(screen.getByLabelText("To")).toHaveValue("destination-stop");
+    expect(screen.getByLabelText("From stop")).toHaveAttribute("data-value", "origin-stop");
+    expect(screen.getByLabelText("To stop")).toHaveAttribute("data-value", "destination-stop");
     expect(fetchMock).not.toHaveBeenCalledWith(timetablePath, expect.any(Object));
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     const departures = await screen.findByRole("list", { name: "Direct departures" });
@@ -84,9 +97,9 @@ describe("App (WS-05, NFR1)", () => {
     expect(window.location.pathname).toBe(`/trips/${tripId}`);
 
     fireEvent.click(screen.getByRole("button", { name: "← Back" }));
-    expect(await screen.findByLabelText("From")).toHaveValue("origin-stop");
-    expect(screen.getByLabelText("To")).toHaveValue("destination-stop");
-    expect(screen.getByLabelText("Date")).toHaveValue("2026-12-02");
+    expect(await screen.findByLabelText("From stop")).toHaveAttribute("data-value", "origin-stop");
+    expect(screen.getByLabelText("To stop")).toHaveAttribute("data-value", "destination-stop");
+    expect(screen.getByLabelText("Date")).toHaveAttribute("data-value", "2026-12-02");
     expect(await screen.findByRole("list", { name: "Direct departures" })).toBeInTheDocument();
   });
 
@@ -95,6 +108,7 @@ describe("App (WS-05, NFR1)", () => {
     let attempts = 0;
     vi.stubGlobal("fetch", vi.fn((url) => {
       if (url === "/api/stops") return jsonResponse(stops);
+      if (networkResponse(url)) return networkResponse(url);
       if (typeof url === "string" && url.includes("/schedules?")) {
         return ++attempts === 1 ? jsonResponse({}, 503) : jsonResponse({
           stop_id: "origin-stop", service_date: "2026-12-02", available_dates: ["2026-12-03"], is_demo: false, schedules: [],
@@ -104,10 +118,11 @@ describe("App (WS-05, NFR1)", () => {
     }));
 
     render(<App />);
-    fireEvent.change(await screen.findByLabelText("Date"), { target: { value: "2026-12-02" } });
-    fireEvent.change(screen.getByLabelText("Leave at"), { target: { value: "" } });
-    fireEvent.change(screen.getByLabelText("From"), { target: { value: "origin-stop" } });
-    fireEvent.change(screen.getByLabelText("To"), { target: { value: "destination-stop" } });
+    pickDate(await screen.findByLabelText("Date"), "2026-12-02");
+    pickTime("Leave at", "");
+    await screen.findByLabelText("From line");
+    pickStop("From", "origin-stop");
+    pickStop("To", "destination-stop");
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(await screen.findByText("Could not load departures.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));

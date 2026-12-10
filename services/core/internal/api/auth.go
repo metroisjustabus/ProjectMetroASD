@@ -16,6 +16,7 @@ import (
 	"net/mail"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -39,20 +40,26 @@ const (
 type AuthSettings struct {
 	WebOrigin    string
 	TicketingURL string
-	JWTSecret    string
+	// NotificationURL is the Notification service origin (spec 029); empty answers 503.
+	NotificationURL string
+	JWTSecret       string
 }
 
 type Auth struct {
-	store     *store.Store
-	clock     func() time.Time
-	origin    string
-	dummyHash []byte
-	limits    authLimiter
-	ticketing ticketingClient
+	store        *store.Store
+	clock        func() time.Time
+	origin       string
+	dummyHash    []byte
+	limits       authLimiter
+	ticketing    ticketingClient
+	notification ticketingClient
+	publisher    EventPublisher
+	pending      sync.WaitGroup
 }
 
 func NewAuth(db *store.Store, settings AuthSettings, clock func() time.Time) (*Auth, error) {
 	auth := &Auth{store: db, clock: clock}
+	auth.ticketing = newTicketingClient(nil, []byte(settings.JWTSecret))
 	if settings.TicketingURL != "" {
 		u, err := url.Parse(settings.TicketingURL)
 		if err != nil || u.Hostname() == "" || (u.Scheme != "https" && u.Scheme != "http") ||
@@ -60,6 +67,15 @@ func NewAuth(db *store.Store, settings AuthSettings, clock func() time.Time) (*A
 			return nil, errors.New("TICKETING_URL must be an HTTP service origin")
 		}
 		auth.ticketing = newTicketingClient(u, []byte(settings.JWTSecret))
+	}
+	auth.notification = newServiceClient(nil, []byte(settings.JWTSecret), notificationUnavailable)
+	if settings.NotificationURL != "" {
+		u, err := url.Parse(settings.NotificationURL)
+		if err != nil || u.Hostname() == "" || (u.Scheme != "https" && u.Scheme != "http") ||
+			u.User != nil || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
+			return nil, errors.New("NOTIFICATION_URL must be an HTTP service origin")
+		}
+		auth.notification = newServiceClient(u, []byte(settings.JWTSecret), notificationUnavailable)
 	}
 	if settings.WebOrigin == "" && settings.JWTSecret == "" {
 		return auth, nil
@@ -94,6 +110,7 @@ func (h *Auth) Register(router *gin.RouterGroup) {
 	ticketing.GET("/validations", noStore, h.authAvailable, h.validationHistory)
 	ticketing.GET("/tickets/me", noStore, h.authAvailable, h.wallet)
 	ticketing.POST("/tickets", noStore, h.authAvailable, h.purchase)
+	h.registerNotification(router)
 }
 
 func (h *Auth) CleanupSessions(ctx context.Context) {

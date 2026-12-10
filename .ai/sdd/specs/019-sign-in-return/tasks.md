@@ -25,3 +25,5 @@ Todas as tarefas verificadas e testes verdes, estados/error/roles corretos, test
 ## Evidências — 2026-12-09
 - `npm run lint`, `npm test` (116 testes, incluindo regressões da navegação e do papel), `npm run build`: passaram.
 - Build Docker Core/WebApp; Chromium real em HTTPS com Core e Ticketing: selecionou tarifa como visitante; preservou o tipo após refresh e criação de conta/login; carteira vazia antes da ação explícita; compra real, retorno à carteira; acesso direto Wallet sem sessão encaminhou ao sign in e regressou à carteira após login.
+
+- **Integração 2026-12-10 com develop e93093d**: Rotas URL do sign in preservadas com Staff Disruptions, Alerts e Notifications, sem alargar a allowlist de retorno de compra. Testes de compatibilidade de rotas acrescentados. Lint, 158 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop.

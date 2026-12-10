@@ -56,10 +56,13 @@ type Disruption struct {
 	ResumedAt              string   `json:"resumed_at,omitempty"`
 }
 
+// DisruptionChange is the answer of a disruption write. ClosedDelay is the DELAY record that a resume
+// without delay resolved, if any.
 type DisruptionChange struct {
-	Disruption   Disruption `json:"disruption"`
-	TripStatus   string     `json:"trip_status"`
-	DelayMinutes int        `json:"delay_minutes"`
+	Disruption   Disruption  `json:"disruption"`
+	ClosedDelay  *Disruption `json:"closed_delay,omitempty"`
+	TripStatus   string      `json:"trip_status"`
+	DelayMinutes int         `json:"delay_minutes"`
 }
 
 type DisruptionHistory struct {
@@ -89,7 +92,7 @@ func scanDisruption(row interface{ Scan(...any) error }, prefix ...any) (Disrupt
 func (s *Store) Disruptions(ctx context.Context, tripID string) (DisruptionHistory, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT t.id, COALESCE(t.current_disruption_id, ''), `+disruptionColumns+`
         FROM trip_instances t
-        LEFT JOIN disruptions d ON d.trip_instance_id = t.id AND d.scope = 'TRIP' AND d.type IN ('CANCELLATION', 'DIVERSION')
+        LEFT JOIN disruptions d ON d.trip_instance_id = t.id AND d.scope = 'TRIP'
         WHERE t.id = ? ORDER BY julianday(d.start_time), d.id`, tripID)
 	if err != nil {
 		return DisruptionHistory{}, err
@@ -320,6 +323,13 @@ func (s *Store) ResumeDisruption(ctx context.Context, id, firstStopScheduleID st
 			return DisruptionChange{}, err
 		}
 		d.ResumedAt = now.UTC().Format(time.RFC3339Nano)
+		if delayMinutes == 0 {
+			// DE-10: the trip runs on time again, so a delay recorded before the cancellation or
+			// diversion must not stay ACTIVE in the history.
+			if change.ClosedDelay, err = closeActiveDelay(ctx, tx, d.TripInstanceID, d.ResumedAt); err != nil {
+				return DisruptionChange{}, err
+			}
+		}
 		if _, err := tx.ExecContext(ctx, "UPDATE disruptions SET resumed_at = ? WHERE id = ?", d.ResumedAt, id); err != nil {
 			return DisruptionChange{}, err
 		}

@@ -4,11 +4,11 @@
 - **Membro:** João Canais
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompts (texto integral)
+## Prompts (redação revista)
 
 > 1. O login só funciona em HTTPS. O AUTH_WEB_ORIGIN tem de começar por https:// e as cookies são Secure. Na VM de dev e na demo, com http://…:5000, não dá para fazer login sem pôr HTTPS à frente (um certificado local ou um proxy). Isto tem de ficar resolvido antes do vídeo.
 >
-> cria agora um branch novo onde resolvas isto e todo o frontend que consta no design e falta implementar, nao faças nada que devam ser tasks nao atribuidas a fazer. depois mete a correr para ver como esta!
+> Cria um ramo novo onde resolvas este ponto e implementes o frontend previsto no design que ainda falta. Não avances com nada que pertença a tarefas de outros membros. No fim, coloca a aplicação a correr para vermos o resultado.
 
 > (aprovação da spec 017) Aprovar e implementar
 
@@ -34,7 +34,7 @@
 
 ## Seguimento
 
-> The form's security token has expired. Please try again. diz isto, corrige
+> The form's security token has expired. Please try again. A aplicação mostra esta mensagem; corrige o problema, por favor.
 
 - Causa: a app estava aberta em `http://localhost:5050`; o Core recusa a origem `http://` com
   `invalid_csrf`. Reproduzido no Chrome. A página de login passa a avisar que é preciso HTTPS, com
@@ -42,13 +42,13 @@
 
 ## Seguimento 2
 
-> o que falta o rafa fazer?
+> O que falta ao Rafa fazer?
 >
-> mas mete os pr's abertos do rafa mesmo em draft no develop e atualiza o develop depois fechando od
+> Integra na develop os PRs abertos do Rafa, mesmo os que estão em draft, e depois atualiza a develop e fecha-os.
 >
-> depois de este merge mostra como esta no https://localhost:8443/
+> Depois deste merge, mostra-me o resultado em https://localhost:8443/.
 >
-> quero que metas [imagem do diagrama das linhas] e [imagem do mapa da rede] com codigo bem feito a ser fiel as outras paginas, o ux tem de ser melhor em vez de mostrar paginas que so dao acesso a passenger nao mostrar essas paginas e so aparecerem quando estivermos logados! e staf igual, quero que tambem des merge ao pr 76
+> Acrescenta [imagem do diagrama das linhas] e [imagem do mapa da rede], com código cuidado e coerente com as restantes páginas. Melhora também a experiência de utilização: as páginas exclusivas de passageiros só devem aparecer depois de iniciada a sessão, e o mesmo se aplica às do staff. Faz ainda o merge do PR #76.
 
 > (aprovação) Aprovar, sem minutos
 
@@ -60,7 +60,7 @@
 
 ## Seguimento 3
 
-> mas o home esta muito pobre, acrescenta coisas ao home! e mete assim o primeiro componente com o botao de trocar e o procorar ao lado da data , nao metas o sair às, mete so dia.
+> A página inicial ainda tem pouco conteúdo; acrescenta-lhe mais secções. No primeiro componente, inclui o botão de trocar origem e destino e coloca a pesquisa ao lado da data. Não incluas a hora de partida, apenas o dia.
 
 > (escolha) Estado das linhas, Linhas num relance, Como funciona, Tarifas
 

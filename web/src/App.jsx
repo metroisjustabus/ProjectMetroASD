@@ -5,6 +5,9 @@ import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
 import StaffInspection from "./pages/staff/StaffInspection.jsx";
 import StaffAccess from "./pages/staff/StaffAccess.jsx";
+import StaffDisruptions from "./pages/staff/StaffDisruptions.jsx";
+import AlertsPage from "./pages/passenger/AlertsPage.jsx";
+import Notifications from "./pages/passenger/Notifications.jsx";
 import { getSession, refreshSession, subscribeSession } from "./auth.js";
 import AuthPanel from "./pages/auth/AuthPanel.jsx";
 import { lisbonClock, lisbonServiceDate } from "./format.js";
@@ -105,7 +108,9 @@ export default function App() {
         {staffRoute ? (
           session === undefined ? <p role="status">Checking your session…</p> : (
             <StaffAccess key={sessionKey} session={session}>
-              {(onAccessError) => <StaffInspection onAccessError={onAccessError} />}
+              {(onAccessError) => staffRoute === "disruptions"
+                ? <StaffDisruptions onAccessError={onAccessError} />
+                : <StaffInspection onAccessError={onAccessError} />}
             </StaffAccess>
           )
         ) : activeTripId ? (
@@ -126,6 +131,8 @@ export default function App() {
             {currentPage === "network" && <NetworkPage />}
             {currentPage === "tickets" && <TicketStore key={sessionKey} selectedTypeId={ticketTypeId} onBought={() => handleSelectPage("wallet")} />}
             {currentPage === "wallet" && <TicketWallet key={sessionKey} />}
+            {currentPage === "alerts" && <AlertsPage key={sessionKey} />}
+            {currentPage === "notifications" && <Notifications key={sessionKey} />}
             {(currentPage === "account" || currentPage === "sign-in") && (
               <AuthPanel session={session} onSignedIn={handleSignedIn} returnTo={returnTo} passengerOnly={passengerOnly} />
             )}

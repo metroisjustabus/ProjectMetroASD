@@ -15,6 +15,33 @@ Não editar à mão: corrigir o registo e voltar a correr o script.
 | LOG-017 | João Canais | Ferramenta; Autonomia; Tempo humano |
 | LOG-018 | Sofia Saraiva | Autonomia; Tempo humano; Evidência |
 | LOG-019 | Sofia Saraiva | Autonomia; Tempo humano; Evidência |
+| LOG-020 | João Canais | Autonomia; Tempo humano |
+| LOG-021 | João Canais | Autonomia; Tempo humano |
+| LOG-022 | João Canais | Autonomia; Tempo humano |
+| LOG-023 | João Canais | Autonomia; Tempo humano |
+| LOG-024 | João Canais | Autonomia; Tempo humano |
+| LOG-025 | João Canais | Autonomia; Tempo humano |
+| LOG-026 | João Canais | Autonomia; Tempo humano |
+| LOG-027 | João Canais | Autonomia; Tempo humano |
+| LOG-028 | JLDuni | Tempo humano; Evidência |
+| LOG-029 | JLDuni | Tempo humano; Evidência |
+| LOG-030 | JLDuni | Tempo humano; Evidência |
+| LOG-031 | JLDuni | Tempo humano; Evidência |
+| LOG-032 | JLDuni | Tempo humano; Evidência |
+| LOG-038 | JLDuni | Tempo humano; Evidência |
+| LOG-039 | JLDuni | Tempo humano; Evidência |
+| LOG-040 | JLDuni | Tempo humano; Evidência |
+| LOG-041 | JLDuni | Autonomia; Tempo humano |
+| LOG-042 | JLDuni | Autonomia; Tempo humano |
+| LOG-043 | João Canais | Autonomia; Tempo humano |
+| LOG-045 | JLDuni | Autonomia; Tempo humano |
+| LOG-046 | JLDuni | Autonomia; Tempo humano |
+| LOG-047 | JLDuni | Autonomia; Tempo humano |
+| LOG-048 | JLDuni | Autonomia; Tempo humano |
+| LOG-049 | JLDuni | Autonomia; Tempo humano |
+| LOG-050 | JLDuni | Autonomia; Tempo humano |
+| LOG-051 | JLDuni | Autonomia; Tempo humano |
+| LOG-052 | JLDuni | Autonomia; Tempo humano |
 
 ## Evidência referida
 
@@ -48,5 +75,35 @@ Não editar à mão: corrigir o registo e voltar a correr o script.
 | LOG-016 | PR #9 | MERGED |
 | LOG-017 | commit b738c52 | existe |
 | LOG-017 | PR #15 | MERGED |
+| LOG-020 | PR #43 | MERGED |
+| LOG-021 | PR #46 | CLOSED |
+| LOG-022 | commit 9554681 | existe |
+| LOG-022 | commit e81d08a | existe |
+| LOG-023 | commit 5ec14af | existe |
+| LOG-023 | PR #49 | CLOSED |
+| LOG-024 | commit 161bc13 | existe |
+| LOG-024 | commit 118d16b | existe |
+| LOG-024 | PR #50 | MERGED |
+| LOG-025 | commit 3aa4f78 | existe |
+| LOG-025 | commit 5c36b3f | existe |
+| LOG-025 | PR #51 | MERGED |
+| LOG-026 | commit fa4ff9c | existe |
+| LOG-026 | commit d2bd0da | existe |
+| LOG-026 | PR #52 | MERGED |
+| LOG-027 | commit ff5d905 | existe |
+| LOG-027 | commit 3e505a1 | existe |
+| LOG-027 | PR #53 | MERGED |
+| LOG-033 | commit ceb7298 | existe |
+| LOG-034 | commit 1ee3426 | existe |
+| LOG-034 | PR #58 | MERGED |
+| LOG-035 | commit 9e312da | existe |
+| LOG-036 | commit cb428c9 | existe |
+| LOG-036 | PR #60 | MERGED |
+| LOG-037 | commit ab13016 | existe |
+| LOG-043 | commit 0890d82 | existe |
+| LOG-043 | PR #54 | MERGED |
+| LOG-053 | commit 1364ce8 | existe |
+| LOG-053 | PR #56 | MERGED |
+| LOG-061 | PR #79 | MERGED |
 
 Commits que não existem no repositório indicam registos a confirmar com o autor (MX-01, D18).

@@ -29,13 +29,15 @@ The browser shows a warning for that CA the first time; accept it for local and 
    `http://localhost:5000` still serves the public pages and `/health`, but login is refused.
 
 Dev VM (`deploy/docker-compose.dev.yml`, run by `cd.yml`): set the `development` environment
-variable `PUBLIC_HOST` to the VM address and the secrets `JWT_SECRET`, `AUTH_STAFF_EMAIL` and
-`AUTH_STAFF_PASSWORD` in GitHub. The app is then served on `https://<PUBLIC_HOST>:8443`.
+variable `PUBLIC_HOST` to the VM's Tailscale name and the secrets `JWT_SECRET`, `AUTH_STAFF_EMAIL`,
+`AUTH_STAFF_PASSWORD` and `RABBITMQ_PASSWORD` in GitHub. The app is then served on
+`https://<PUBLIC_HOST>:8443` (see `docs/deploy-dev-vm.md`, spec 023).
 
 ### Demo data (spec 018)
 
 The Core seed already creates the stop timetable of every trip from `docs/seed/01`. To add the
-day-D scenarios of `docs/seed/02` and `docs/seed/04` and a passenger with one ticket of each type,
+day-D scenarios of `docs/seed/02` (L1 08:30 delayed 10 min through the staff delay route of spec
+019, L2 09:00 cancelled, L2 17:00 diverted) and `docs/seed/04` and a passenger with one ticket of each type,
 run against the started stack (staff credentials and `JWT_SECRET` come from the env file):
 
 ```sh
