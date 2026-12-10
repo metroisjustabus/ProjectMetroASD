@@ -25,6 +25,11 @@ Branch: `feature/M3-webapp-staff-disruptions` (from `feature/M3-core-delay-event
   "Disruptions") instead of tabs inside the staff page; same routes.
 - T6: LOG-064.
 
+## Review of PR #101 (2026-12-10)
+
+- [x] **T7 - One change at a time** (SD-09) — only the submit button was disabled while saving. Now the
+  other actions and the selectors are too, and they come back after success or error (new test).
+
 ## Completion Criteria
 
 All tasks checked; `npm run lint`, `npm test`, `npm run build` green; PR to `develop` with `Closes #82`.

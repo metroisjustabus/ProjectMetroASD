@@ -101,6 +101,32 @@ describe("Staff disruptions (spec 020)", () => {
     expect(new Headers(post.headers).get("X-CSRF-Token")).toBe("csrf-1");
   });
 
+  it("blocks the other actions and the trip choice while a change is saved (SD-09)", async () => {
+    const state = { trip: trip(), history: history() };
+    let answer;
+    state.write = () => new Promise((resolve) => { answer = resolve; });
+    const calls = stubCore(state);
+    const region = await openTrip();
+    fireEvent.click(within(region).getByRole("button", { name: "Delay" }));
+    fireEvent.change(within(region).getByLabelText("Message to passengers"), { target: { value: "Traffic" } });
+    fireEvent.change(within(region).getByLabelText("Total delay (minutes)"), { target: { value: "5" } });
+    fireEvent.click(within(region).getByRole("button", { name: "Save delay" }));
+
+    const controls = () => [
+      ...["Delay", "Cancel", "Divert"].map((name) => within(region).getByRole("button", { name })),
+      screen.getByRole("combobox", { name: "Line" }), screen.getByRole("combobox", { name: "Trip" }), screen.getByLabelText("Date"),
+    ];
+    await waitFor(() => expect(answer).toBeDefined());
+    for (const control of controls()) expect(control).toBeDisabled();
+    fireEvent.click(within(region).getByRole("button", { name: "Cancel" }));
+    expect(within(region).queryByRole("form", { name: "Cancel trip" })).toBeNull();
+
+    answer(Response.json({ error: "disruption_conflict", message: "conflict" }, { status: 409 }));
+    expect(await within(region).findByRole("alert")).toHaveTextContent("conflict");
+    for (const control of controls()) expect(control).toBeEnabled();
+    expect(posts(calls)).toHaveLength(1);
+  });
+
   it("diverts to another line with the chosen stops not served (SD-05)", async () => {
     const state = { trip: trip(), history: history() };
     state.write = () => Response.json({}, { status: 201 });

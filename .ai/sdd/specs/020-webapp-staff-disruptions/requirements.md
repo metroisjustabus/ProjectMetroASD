@@ -10,3 +10,4 @@
 | SD-06 | After each action the view reloads the trip and shows a text confirmation; errors show the Core message (400/409) or "Core unavailable"; buttons are disabled while sending. | NFR2, design |
 | SD-07 | Follows `design/` (tokens, buttons, cards); states always carry text. | AGENTS.md §9.6 |
 | SD-08 | Tests: guard, trip selection, each action sends the right request, errors, reload after success. | NFR8 |
+| SD-09 | While a change is being saved, and until the new state is read, the other actions are disabled; the line, date and trip selectors are disabled while it is being saved. | Review of PR #101, NFR3 |

@@ -51,7 +51,7 @@ function OccurrenceSelect({ label, stops, names, value, onChange }) {
   );
 }
 
-function ActionForm({ action, trip, line, history, names, lines, onDone, onAccessError }) {
+function ActionForm({ action, trip, line, history, names, lines, onDone, onAccessError, onBusy }) {
   const served = trip.stops.filter((stop) => stop.status === "SERVED" && !stop.service_effect);
   const current = history.disruptions.find((d) => d.id === history.current_disruption_id);
   const resumable = current
@@ -71,6 +71,7 @@ function ActionForm({ action, trip, line, history, names, lines, onDone, onAcces
   async function submit(event) {
     event.preventDefault();
     setState({ status: "sending" });
+    onBusy(true);
     try {
       if (action === "delay") {
         await recordDelay(trip.trip_instance_id, { first_stop_schedule_id: first, delay_minutes: Number(minutes), description });
@@ -90,6 +91,8 @@ function ActionForm({ action, trip, line, history, names, lines, onDone, onAcces
       onDone(`${ACTION_LABEL[action]} saved.`);
     } catch (error) {
       if (!onAccessError(error)) setState({ status: "error", message: errorText(error) });
+    } finally {
+      onBusy(false);
     }
   }
 
@@ -155,7 +158,7 @@ function ActionForm({ action, trip, line, history, names, lines, onDone, onAcces
   );
 }
 
-function TripDetail({ tripId, line, names, lines, onAccessError, onChanged }) {
+function TripDetail({ tripId, line, names, lines, busy, onBusy, onAccessError, onChanged }) {
   const [data, setData] = useState({ status: "loading" });
   const [action, setAction] = useState("");
   const [notice, setNotice] = useState("");
@@ -164,7 +167,7 @@ function TripDetail({ tripId, line, names, lines, onAccessError, onChanged }) {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([getTripStopSchedules(tripId, controller.signal), getTripDisruptions(tripId, controller.signal)])
-      .then(([trip, history]) => setData({ status: "ready", trip, history }))
+      .then(([trip, history]) => setData({ status: "ready", trip, history, reload }))
       .catch(() => { if (!controller.signal.aborted) setData({ status: "error" }); });
     return () => controller.abort();
   }, [tripId, reload]);
@@ -173,6 +176,8 @@ function TripDetail({ tripId, line, names, lines, onAccessError, onChanged }) {
   if (data.status === "error") return <p role="alert">Could not load this trip. The Core may be unavailable.</p>;
   const { trip, history } = data;
   const actions = availableActions(trip, history);
+  // SD-09: one change at a time, until the saved state is shown.
+  const locked = busy || data.reload !== reload;
   const done = (message) => {
     setNotice(message);
     setAction("");
@@ -190,7 +195,7 @@ function TripDetail({ tripId, line, names, lines, onAccessError, onChanged }) {
       <div className="disruption-actions" role="group" aria-label="Actions">
         {actions.length === 0 && <p>No action available: the outcome of this trip is final.</p>}
         {actions.map((item) => (
-          <button key={item} type="button" className="btn o" aria-pressed={action === item}
+          <button key={item} type="button" className="btn o" aria-pressed={action === item} disabled={locked}
             onClick={() => { setNotice(""); setAction(action === item ? "" : item); }}>
             {ACTION_LABEL[item]}
           </button>
@@ -198,7 +203,7 @@ function TripDetail({ tripId, line, names, lines, onAccessError, onChanged }) {
       </div>
       {action && (
         <ActionForm key={action} action={action} trip={trip} line={line} history={history} names={names} lines={lines}
-          onDone={done} onAccessError={onAccessError} />
+          onDone={done} onAccessError={onAccessError} onBusy={onBusy} />
       )}
       <table className="disruption-stops">
         <caption>Stops</caption>
@@ -243,6 +248,7 @@ export default function StaffDisruptions({ onAccessError }) {
   const [loadedTrips, setTrips] = useState({ key: "" });
   const [tripId, setTripId] = useState("");
   const [refresh, setRefresh] = useState(0);
+  const [busy, setBusy] = useState(false); // a change is being saved (SD-09)
 
   useEffect(() => {
     const controller = new AbortController();
@@ -278,17 +284,17 @@ export default function StaffDisruptions({ onAccessError }) {
       <form className="inspection-form" onSubmit={(event) => event.preventDefault()}>
         <label>
           Line
-          <select value={lineId} onChange={(event) => { setTripId(""); setLineId(event.target.value); }}>
+          <select value={lineId} disabled={busy} onChange={(event) => { setTripId(""); setLineId(event.target.value); }}>
             {network.lines.map((line) => <option key={line.id} value={line.id}>{line.code} · {line.name}</option>)}
           </select>
         </label>
         <label>
           Date
-          <input type="date" required value={date} onChange={(event) => { setTripId(""); setDate(event.target.value); }} />
+          <input type="date" required value={date} disabled={busy} onChange={(event) => { setTripId(""); setDate(event.target.value); }} />
         </label>
         <label>
           Trip
-          <select value={tripId} onChange={(event) => setTripId(event.target.value)} disabled={trips.status !== "ready"}>
+          <select value={tripId} onChange={(event) => setTripId(event.target.value)} disabled={busy || trips.status !== "ready"}>
             <option value="">
               {trips.status === "loading" ? "Loading trips…" : trips.status === "error" ? "Trips unavailable" : `Choose a trip (${trips.list?.length ?? 0})`}
             </option>
@@ -303,7 +309,7 @@ export default function StaffDisruptions({ onAccessError }) {
       {trips.status === "error" && <p role="alert">Could not load the trips of this line.</p>}
       {tripId && (
         <TripDetail key={tripId} tripId={tripId} line={network.lines.find((line) => line.id === lineId)}
-          names={network.names} lines={network.lines} onAccessError={onAccessError} onChanged={() => setRefresh((n) => n + 1)} />
+          names={network.names} lines={network.lines} busy={busy} onBusy={setBusy} onAccessError={onAccessError} onChanged={() => setRefresh((n) => n + 1)} />
       )}
     </>
   );
