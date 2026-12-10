@@ -44,5 +44,5 @@ CI green on the PR; T5 done after merge; PR to `develop` with the AI log.
 
 ## Approval
 
-Approved by João Canais on 2026-12-09 ("gera tu aprovo").
+Approved by João Canais on 2026-12-09.
 Amendment DV-08 requested by João Canais on 2026-12-09 ("este link so da no meu pc!!! corrige … funnel do tailscale").

@@ -4,11 +4,11 @@
 - **Membro:** João Canais
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompts (texto integral)
+## Prompts (redação revista)
 
-1. (captura do aviso "Your connection to this site is not secure") "e isto"
-2. "okok"
-3. "este link so da no meu pc!!! corrige, Possivelmente a tua ligacao nao ser segura é por causa da tua vm nao estar a usar um funnel do tailscale"
+1. (captura do aviso "Your connection to this site is not secure") "O que significa este aviso?"
+2. "Entendido."
+3. "Este link só funciona no meu computador; corrige, por favor. Sugestão do meu colega: a ligação pode não ser segura porque a VM não está a usar um funnel do Tailscale."
 
 ## Resultado
 
