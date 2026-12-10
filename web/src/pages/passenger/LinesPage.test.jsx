@@ -96,3 +96,17 @@ describe("Network map (SH-11)", () => {
     expect(container.querySelector(".map-legend").parentElement.parentElement).toHaveTextContent("L4 Hospital Line (future)");
   });
 });
+
+it("preserves an edited line name and lists new stops without fabricating schematic positions", async () => {
+  const newStop = { id: "new", code: "NEW_A", name: "New interchange", sequence_order: 2, zone: "Z1" };
+  vi.stubGlobal("fetch", vi.fn(async url => {
+    if (url === "/api/lines") return Response.json([{id:"new-line",code:"L5",name:"New route",color:"#123456",is_active:true}]);
+    if (url === "/api/lines/new-line/stops") return Response.json([{id:"hub",code:"STOP_05",name:"Aeminium",sequence_order:1,zone:"Z1"},newStop]);
+    return Response.json([]);
+  }));
+  const {container}=render(<NetworkMapPage/>);
+  const other=await screen.findByRole("region",{name:"Stops not shown on the schematic"});
+  expect(other).toHaveTextContent("New route");
+  expect(other).toHaveTextContent("New interchange");
+  expect(container.querySelector('[data-stop="NEW_A"]')).toBeNull();
+});

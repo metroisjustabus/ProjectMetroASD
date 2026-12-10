@@ -11,6 +11,8 @@ type PlannedPassage struct {
 	TripInstanceID     string `json:"trip_instance_id"`
 	LineID             string `json:"line_id"`
 	LineCode           string `json:"line_code"`
+	LineName           string `json:"line_name"`
+	LineColor          string `json:"line_color"`
 	Direction          string `json:"direction"`
 	ScheduledArrival   string `json:"scheduled_arrival"`
 	ScheduledDeparture string `json:"scheduled_departure"`
@@ -49,10 +51,10 @@ func (s *Store) Timetable(ctx context.Context, stopID, serviceDate, destinationI
 	if err != nil {
 		return StopTimetable{}, err
 	}
-	passages, err := queryList(ctx, s.db, `SELECT s.id, i.id, l.id, l.code, t.direction, s.scheduled_arrival, s.scheduled_departure
+	passages, err := queryList(ctx, s.db, `SELECT s.id, i.id, l.id, l.code, l.name, l.color, t.direction, s.scheduled_arrival, s.scheduled_departure
 		FROM stop_schedules s
 		JOIN trip_instances i ON i.id = s.trip_instance_id
-		JOIN trip_templates t ON t.id = i.trip_template_id
+		JOIN instance_templates t ON t.instance_id = i.id
 		JOIN lines l ON l.id = t.line_id
 		WHERE s.stop_id = ? AND i.date = ?
 			AND (? = '' OR (s.status = 'SERVED' AND EXISTS (
@@ -64,7 +66,7 @@ func (s *Store) Timetable(ctx context.Context, stopID, serviceDate, destinationI
 			)))
 		ORDER BY s.scheduled_departure, s.id`, func(row *sql.Rows) (PlannedPassage, error) {
 		var passage PlannedPassage
-		err := row.Scan(&passage.ID, &passage.TripInstanceID, &passage.LineID, &passage.LineCode, &passage.Direction,
+		err := row.Scan(&passage.ID, &passage.TripInstanceID, &passage.LineID, &passage.LineCode, &passage.LineName, &passage.LineColor, &passage.Direction,
 			&passage.ScheduledArrival, &passage.ScheduledDeparture)
 		return passage, err
 	}, stopID, serviceDate, destinationID, destinationID)

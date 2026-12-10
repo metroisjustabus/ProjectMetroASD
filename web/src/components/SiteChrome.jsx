@@ -1,3 +1,4 @@
+import { STAFF_NETWORK_ROUTE } from "../routes.js";
 import { useState } from "react";
 import heroScene from "../assets/hero-bus.svg?raw";
 import { STAFF_VALIDATION_ROUTE } from "../routes.js";
@@ -66,6 +67,11 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
                 {p.label}
               </button>
             ))}
+            {session?.role === "STAFF" && (
+              <a className="nav-staff" href={STAFF_NETWORK_ROUTE}
+                aria-current={staffRoute === "network" ? "page" : undefined}
+                onClick={() => setOpen(false)}>Manage network</a>
+            )}
             {session?.role === "STAFF" && (
               <a
                 className="nav-staff"
@@ -191,6 +197,7 @@ export function SiteFooter({ session, onSelectPage }) {
         {session?.role === "STAFF" && (
           <div>
             <b>Staff</b>
+            <a href={STAFF_NETWORK_ROUTE}>Manage network</a>
             <a href={STAFF_ROUTE}>Validations</a>
             <a href={STAFF_DISRUPTIONS_ROUTE}>Disruptions</a>
             <a href={STAFF_VALIDATION_ROUTE}>Validate tickets</a>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { TripTrackingPage } from "./pages/passenger";
+import StaffNetwork from "./pages/staff/StaffNetwork.jsx";
 import NetworkPage from "./pages/passenger/NetworkPage.jsx";
 import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
@@ -109,7 +110,9 @@ export default function App() {
         {staffRoute ? (
           session === undefined ? <p role="status">Checking your session…</p> : (
             <StaffAccess key={sessionKey} session={session}>
-              {(onAccessError) => staffRoute === "disruptions"
+              {(onAccessError) => staffRoute === "network"
+                ? <StaffNetwork onAccessError={onAccessError} />
+                : staffRoute === "disruptions"
                 ? <StaffDisruptions onAccessError={onAccessError} />
                 : staffRoute === "validation"
                   ? <StaffValidation onAccessError={onAccessError} />

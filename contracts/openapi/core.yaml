@@ -762,6 +762,475 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /api/staff/network/lines:
+    get:
+      operationId: listAdminLine
+      summary: Staff list of lines
+      security:
+        - BrowserSession: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Line' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: createAdminLine
+      summary: Staff creates Line
+      security:
+        - BrowserSession: []
+          CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LineInput' }
+      responses:
+        '201':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Line' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/staff/network/lines/{id}:
+    put:
+      operationId: updateAdminLine
+      summary: Staff updates Line
+      security:
+        - BrowserSession: []
+          CSRF: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LineInput' }
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Line' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/staff/network/stops:
+    get:
+      operationId: listAdminStop
+      summary: Staff list of stops
+      security:
+        - BrowserSession: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AdminStop' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: createAdminStop
+      summary: Staff creates Stop
+      security:
+        - BrowserSession: []
+          CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StopInput' }
+      responses:
+        '201':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminStop' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/staff/network/stops/{id}:
+    put:
+      operationId: updateAdminStop
+      summary: Staff updates Stop
+      security:
+        - BrowserSession: []
+          CSRF: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StopInput' }
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminStop' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/staff/network/schedules:
+    get:
+      operationId: listAdminSchedule
+      summary: Staff list of schedules
+      security:
+        - BrowserSession: []
+      parameters:
+        - name: line_id
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AdminSchedule' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: createAdminSchedule
+      summary: Staff creates Schedule
+      security:
+        - BrowserSession: []
+          CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScheduleInput' }
+      responses:
+        '201':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSchedule' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/staff/network/schedules/{id}:
+    put:
+      operationId: updateAdminSchedule
+      summary: Staff updates Schedule
+      security:
+        - BrowserSession: []
+          CSRF: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScheduleInput' }
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminSchedule' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/staff/network/lines/{id}/route:
+    get:
+      operationId: getAdminRoute
+      summary: Staff route versions and first eligible service date
+      security:
+        - BrowserSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RouteDetails' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    put:
+      operationId: updateAdminRoute
+      summary: Staff schedules a new route version
+      security:
+        - BrowserSession: []
+          CSRF: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RouteInput' }
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RouteDetails' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/staff/network/calendar:
+    get:
+      operationId: getAdminCalendar
+      summary: Staff reads the service calendar
+      security:
+        - BrowserSession: []
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalendarDetails' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/staff/network/exceptions:
+    post:
+      operationId: createAdminException
+      summary: Staff creates a calendar exception
+      security:
+        - BrowserSession: []
+          CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExceptionInput' }
+      responses:
+        '201':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalendarException' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/staff/network/exceptions/{id}:
+    put:
+      operationId: updateAdminException
+      summary: Staff updates a calendar exception
+      security:
+        - BrowserSession: []
+          CSRF: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExceptionInput' }
+      responses:
+        '200':
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalendarException' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '409':
+          description: Published data or an overlapping definition prevents this change
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
 components:
   parameters:
     DisruptionID:
@@ -938,6 +1407,8 @@ components:
         trip_instance_id: { type: string, description: Dated trip identifier for live tracking }
         line_id: { type: string }
         line_code: { type: string }
+        line_name: { type: string }
+        line_color: { type: string }
         direction: { type: string, enum: [OUTBOUND, INBOUND] }
         scheduled_arrival: { type: string, format: date-time, description: Planned arrival in UTC }
         scheduled_departure: { type: string, format: date-time, description: Planned departure in UTC }
@@ -981,11 +1452,143 @@ components:
         date: { type: string, format: date }
         direction: { type: string, enum: [OUTBOUND, INBOUND] }
         status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
+    LineInput:
+      type: object
+      required: [name, color, is_active]
+      properties:
+        code: { type: string, pattern: "^[a-zA-Z0-9_-]{1,64}$", description: Required on creation; immutable thereafter }
+        name: { type: string, minLength: 1 }
+        color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+        is_active: { type: boolean }
+    StopInput:
+      type: object
+      required: [name, zone, is_active]
+      properties:
+        code: { type: string, pattern: "^[a-zA-Z0-9_-]{1,64}$", description: Required on creation; immutable thereafter }
+        name: { type: string, minLength: 1 }
+        zone: { type: string, minLength: 1 }
+        latitude: { type: number, minimum: -90, maximum: 90, nullable: true }
+        longitude: { type: number, minimum: -180, maximum: 180, nullable: true }
+        is_active: { type: boolean }
+    AdminStop:
+      allOf:
+        - $ref: '#/components/schemas/Stop'
+        - type: object
+          required: [is_active]
+          properties:
+            is_active: { type: boolean }
+    RouteStopInput:
+      type: object
+      required: [stop_id, minutes_from_previous]
+      properties:
+        stop_id: { type: string }
+        minutes_from_previous: { type: integer, minimum: 0, maximum: 1440 }
+        distance_km: { type: number, minimum: 0, nullable: true }
+    RouteInput:
+      type: object
+      required: [valid_from, stops]
+      properties:
+        valid_from: { type: string, format: date }
+        stops:
+          type: array
+          minItems: 2
+          maxItems: 100
+          items: { $ref: '#/components/schemas/RouteStopInput' }
+    RouteEntry:
+      allOf:
+        - $ref: '#/components/schemas/RouteStopInput'
+        - type: object
+          required: [id, route_version, valid_from, valid_until, sequence_order]
+          properties:
+            id: { type: string, format: uuid }
+            route_version: { type: string, format: uuid }
+            valid_from: { type: string, format: date }
+            valid_until: { type: string, format: date, nullable: true }
+            sequence_order: { type: integer, minimum: 1 }
+    RouteDetails:
+      type: object
+      required: [first_eligible_date, entries]
+      properties:
+        first_eligible_date: { type: string, format: date }
+        entries:
+          type: array
+          items: { $ref: '#/components/schemas/RouteEntry' }
+    ScheduleInput:
+      type: object
+      required: [line_id, day_type_id, departure_time, direction, max_capacity, valid_from, is_active]
+      properties:
+        line_id: { type: string }
+        day_type_id: { type: string }
+        departure_time: { type: string, pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$' }
+        direction: { type: string, enum: [OUTBOUND, INBOUND] }
+        max_capacity: { type: integer, minimum: 1 }
+        valid_from: { type: string, format: date }
+        is_active: { type: boolean }
+    ScheduleVersion:
+      allOf:
+        - $ref: '#/components/schemas/ScheduleInput'
+        - type: object
+          required: [id, valid_until]
+          properties:
+            id: { type: string, format: uuid }
+            valid_until: { type: string, format: date, nullable: true }
+    AdminSchedule:
+      type: object
+      required: [id, line_id, day_type_id, departure_time, direction, max_capacity, is_active, first_eligible_date, versions]
+      properties:
+        id: { type: string, format: uuid }
+        line_id: { type: string }
+        day_type_id: { type: string }
+        departure_time: { type: string }
+        direction: { type: string, enum: [OUTBOUND, INBOUND] }
+        max_capacity: { type: integer, minimum: 1 }
+        is_active: { type: boolean }
+        valid_from: { type: string, description: 'Latest definition effective date, if available' }
+        first_eligible_date: { type: string, format: date }
+        versions:
+          type: array
+          items: { $ref: '#/components/schemas/ScheduleVersion' }
+    ExceptionInput:
+      type: object
+      required: [date, day_type_id, reason, is_active]
+      properties:
+        date: { type: string, format: date }
+        day_type_id: { type: string }
+        reason: { type: string, minLength: 1 }
+        is_active: { type: boolean }
+    CalendarException:
+      allOf:
+        - $ref: '#/components/schemas/ExceptionInput'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+    CalendarDetails:
+      type: object
+      required: [day_types, exceptions, materialized_dates, first_eligible_date]
+      properties:
+        day_types:
+          type: array
+          items:
+            type: object
+            required: [id, code, description]
+            properties:
+              id: { type: string }
+              code: { type: string }
+              description: { type: string }
+        exceptions:
+          type: array
+          items: { $ref: '#/components/schemas/CalendarException' }
+        materialized_dates:
+          type: array
+          items: { type: string, format: date }
+        first_eligible_date: { type: string, format: date }
     ProjectedTrip:
       type: object
       required: [id, line_id, status, disruption, stops]
       properties:
         id: { type: string, format: uuid, description: Dated trip instance identifier }
+        max_capacity: { type: integer, minimum: 1, description: Immutable published capacity for this instance }
         line_id: { type: string, description: Line code, example: L3 }
         status: { type: string, enum: [ON_TIME, DELAYED, DIVERTED, CANCELLED] }
         disruption:
@@ -1014,6 +1617,7 @@ components:
       required: [trip_instance_id, status, delay_minutes, stops]
       properties:
         trip_instance_id: { type: string }
+        max_capacity: { type: integer, minimum: 1 }
         status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
         delay_minutes: { type: integer, minimum: 0 }
         disruption:

@@ -71,6 +71,7 @@ type ScheduledStop struct {
 
 // TripInstance represents a dated scheduled trip and its ordered stops (AM-02).
 type TripInstance struct {
+	MaxCapacity           int
 	TripInstanceID        string
 	LineID                string
 	DelayMinutes          int
@@ -116,6 +117,7 @@ type ProjectedStop struct {
 
 // ProjectedTrip is the full projected view of a dated trip instance and its stops (FR5, design.md §2.A).
 type ProjectedTrip struct {
+	MaxCapacity    int                  `json:"max_capacity,omitempty"`
 	TripInstanceID string               `json:"id"`
 	LineID         string               `json:"line_id"`
 	Status         TripStatus           `json:"status"`
@@ -185,6 +187,7 @@ func projectScheduledTrip(trip TripInstance) ProjectedTrip {
 	}
 
 	projected := ProjectedTrip{
+		MaxCapacity:    trip.MaxCapacity,
 		TripInstanceID: trip.TripInstanceID,
 		LineID:         trip.LineID,
 		Status:         TripStatusOnTime,
@@ -257,6 +260,7 @@ func projectDelayedTrip(trip TripInstance, d Disruption) ProjectedTrip {
 	}
 
 	return ProjectedTrip{
+		MaxCapacity:    trip.MaxCapacity,
 		TripInstanceID: trip.TripInstanceID,
 		LineID:         trip.LineID,
 		Status:         TripStatusDelayed,
@@ -298,6 +302,7 @@ func projectCancelledTrip(trip TripInstance, d Disruption) ProjectedTrip {
 	}
 
 	return ProjectedTrip{
+		MaxCapacity:    trip.MaxCapacity,
 		TripInstanceID: trip.TripInstanceID,
 		LineID:         trip.LineID,
 		Status:         TripStatusCancelled,
@@ -387,6 +392,7 @@ func projectDivertedTrip(trip TripInstance, d Disruption) ProjectedTrip {
 	}
 
 	return ProjectedTrip{
+		MaxCapacity:    trip.MaxCapacity,
 		TripInstanceID: trip.TripInstanceID,
 		LineID:         trip.LineID,
 		Status:         TripStatusDiverted,

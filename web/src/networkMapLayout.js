@@ -22,27 +22,28 @@ const CITY = {
   STOP_41: { x: 720, y: 520, label: "above", axis: "h" },
   STOP_42: { x: 820, y: 520, label: "right", axis: "h" },
 };
-const CORRIDOR_START = "STOP_05"; // busway from Aeminium: 12 stops east, then south to the terminus
+// FR2: permanent schematic positions are tied to the published seed stop codes, not
+// the mutable order of the route. Unknown stops are listed without invented geometry.
+const CORRIDOR = Array.from({ length: 28 }, (_, i) => i + 6)
+  .filter(number => number !== 16)
+  .map(number => `STOP_${String(number).padStart(2, "0")}`);
 
 export function schematicPositions(lines) {
   const positions = new Map();
+  const step = (900 - 480) / 11;
   for (const line of lines) {
     for (const stop of line.stops) {
-      if (CITY[stop.code]) positions.set(stop.id, { ...CITY[stop.code], stop });
+      if (CITY[stop.code]) {
+        positions.set(stop.id, { ...CITY[stop.code], stop });
+        continue;
+      }
+      const i = CORRIDOR.indexOf(stop.code);
+      if (i < 0) continue;
+      positions.set(stop.id, i < 12
+        ? { x: 480 + i * step, y: 200, label: "slanted", axis: "h", stop }
+        : { x: 950, y: 250 + (i - 12) * 20, label: "right", axis: "v", stop });
     }
   }
-  // The busway is the longest run of stops after Aeminium on any line through it.
-  const corridor = lines
-    .map((l) => l.stops.slice(l.stops.findIndex((s) => s.code === CORRIDOR_START) + 1))
-    .filter((_, i) => lines[i].stops.some((s) => s.code === CORRIDOR_START))
-    .map((after) => after.filter((s) => !positions.has(s.id)))
-    .sort((a, b) => b.length - a.length)[0] ?? [];
-  const step = (900 - 480) / 11;
-  corridor.forEach((stop, i) => {
-    positions.set(stop.id, i < 12
-      ? { x: 480 + i * step, y: 200, label: "slanted", axis: "h", stop }
-      : { x: 950, y: 250 + (i - 12) * 20, label: "right", axis: "v", stop });
-  });
   return positions;
 }
 
@@ -83,7 +84,7 @@ export function lineRuns(lines, positions) {
       const next = line.stops[i + 1];
       if (!next) return;
       const k = key(stop.id, next.id);
-      sharing.set(k, [...(sharing.get(k) ?? []), line.code]);
+      sharing.set(k, [...new Set([...(sharing.get(k) ?? []), line.code])]);
     });
   }
   const runs = [];
