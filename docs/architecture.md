@@ -78,7 +78,7 @@ Every service follows the same layout:
 | Owns | `ticket_types`, `passenger_tickets`, `ticket_validations`, `trip_occupancy` |
 | Requirements | FR10–FR17 |
 | Calls | Core (trip existence and capacity), with timeout, retries and cached fallback (NFR2) |
-| Publishes | `TicketPurchased`, `TicketExpired` |
+| Publishes | `TicketPurchased` (after a new purchase commits) and `TicketExpired` (from the expiry job), best effort without outbox (spec 024) |
 
 ### `services/notification/`
 
