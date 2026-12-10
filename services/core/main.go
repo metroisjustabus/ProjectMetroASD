@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/jlduni/projectmetroasd/services/core/internal/api"
+	"github.com/jlduni/projectmetroasd/services/core/internal/events"
 	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
@@ -115,6 +116,15 @@ func run() error {
 				return fmt.Errorf("provision development staff: %w", err)
 			}
 		}
+	}
+	// Spec 027 (FR9, NFR6): disruption events go to RabbitMQ after each staff change. Without a
+	// broker URL the Core still serves everything and publishes nothing (NFR1).
+	if brokerURL := os.Getenv("RABBITMQ_URL"); brokerURL != "" {
+		publisher := events.NewPublisher(brokerURL, slog.Default())
+		defer publisher.Close()
+		auth.SetPublisher(publisher)
+	} else {
+		slog.Warn("RABBITMQ_URL is not set: Core events are not published")
 	}
 	auth.Register(router.Group("/api"))
 	cleanup, cancel := context.WithCancel(ctx)

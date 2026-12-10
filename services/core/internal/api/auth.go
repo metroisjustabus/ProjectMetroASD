@@ -16,6 +16,7 @@ import (
 	"net/mail"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -49,6 +50,8 @@ type Auth struct {
 	dummyHash []byte
 	limits    authLimiter
 	ticketing ticketingClient
+	publisher EventPublisher
+	pending   sync.WaitGroup
 }
 
 func NewAuth(db *store.Store, settings AuthSettings, clock func() time.Time) (*Auth, error) {

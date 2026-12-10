@@ -143,6 +143,54 @@ paths:
         "409": { $ref: '#/components/responses/DisruptionConflict' }
         "500": { $ref: '#/components/responses/InternalError' }
         "503": { $ref: '#/components/responses/Unavailable' }
+  /api/trips/{trip_instance_id}/delays:
+    post:
+      operationId: recordTripDelay
+      summary: Register the total delay of a trip (staff, spec 027)
+      description: >-
+        FR6, AM-10. delay_minutes is the total delay from the planned times; arrivals from
+        first_stop_schedule_id on are recalculated in the same transaction. Each value > 0 is kept as
+        an ACTIVE DELAY record and closes the previous one; 0 ends the delay (trip NORMAL). The same
+        update again answers 200 with no new effect (NFR3). After the commit the Core publishes
+        TripDelayed, or DisruptionResolved when the delay ends (best effort, NFR1).
+      parameters:
+        - name: trip_instance_id
+          in: path
+          required: true
+          schema: { type: string }
+      security:
+        - BrowserSession: []
+          CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [first_stop_schedule_id, delay_minutes]
+              properties:
+                first_stop_schedule_id: { type: string }
+                delay_minutes: { type: integer, minimum: 0 }
+                description: { type: string, description: Required when delay_minutes > 0 }
+      responses:
+        "200":
+          description: The same delay was already recorded; nothing changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DelayChange' }
+        "201":
+          description: Delay recorded (or ended) and arrivals recalculated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DelayChange' }
+        "400": { $ref: '#/components/responses/InvalidDisruption' }
+        "401": { $ref: '#/components/responses/Unauthenticated' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "409": { $ref: '#/components/responses/DisruptionConflict' }
+        "500": { $ref: '#/components/responses/InternalError' }
+        "503": { $ref: '#/components/responses/Unavailable' }
   /api/lines:
     get:
       operationId: listLines
@@ -835,7 +883,7 @@ components:
       required: [id, type, status]
       properties:
         id: { type: string }
-        type: { type: string, enum: [CANCELLATION, DIVERSION] }
+        type: { type: string, enum: [DELAY, CANCELLATION, DIVERSION], description: DELAY only appears in the history and in delay answers; the trip effect is a cancellation or a diversion }
         status: { type: string, enum: [ACTIVE, RESOLVED] }
         destination_line_id: { type: string }
     Disruption:
@@ -870,5 +918,22 @@ components:
       properties:
         disruption:
           $ref: '#/components/schemas/Disruption'
+        closed_delay:
+          description: DELAY record resolved by a resume without delay (only then)
+          allOf:
+            - $ref: '#/components/schemas/Disruption'
         trip_status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
+        delay_minutes: { type: integer, minimum: 0 }
+    DelayChange:
+      type: object
+      required: [disruption, trip_status, delay_minutes]
+      properties:
+        disruption:
+          description: The active DELAY record; null when the delay was ended (0)
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Disruption'
+        closed:
+          $ref: '#/components/schemas/Disruption'
+        trip_status: { type: string, enum: [NORMAL, DELAYED] }
         delay_minutes: { type: integer, minimum: 0 }
