@@ -186,3 +186,32 @@ func TestDiversionEventListsSkippedStops(t *testing.T) {
 		t.Fatalf("TripDiverted payload: %+v", sent[0].Payload)
 	}
 }
+
+// DE-10: resuming a late trip without delay ends the delay for passengers too.
+func TestResumeWithoutDelayPublishesTheDelayResolution(t *testing.T) {
+	f := setupAuth(t, "")
+	RegisterNetwork(f.router.Group("/api"), f.db)
+	publisher := &fakePublisher{}
+	f.auth.SetPublisher(publisher)
+	base := "/api/trips/" + seedDisruptionTrip(t, f)
+	f.login(t, testStaff)
+	headers := csrfHeaders(f.token(t))
+
+	delay := decode[store.DelayChange](t, f.request(t, "POST", base+"/delays",
+		map[string]any{"first_stop_schedule_id": "occurrence-2", "delay_minutes": 6, "description": "Traffic"}, headers, http.StatusCreated))
+	cancel := decode[store.DisruptionChange](t, f.request(t, "POST", base+"/disruptions",
+		store.DisruptionInput{Type: "CANCELLATION", FirstStopScheduleID: "occurrence-2", Description: "Road closed"}, headers, http.StatusCreated))
+	f.request(t, "POST", "/api/disruptions/"+cancel.Disruption.ID+"/resolve", map[string]string{"outcome": "AWAITING_RESUME"}, headers, http.StatusOK)
+	publisher.take(t, f)
+
+	resumed := decode[store.DisruptionChange](t, f.request(t, "POST", "/api/disruptions/"+cancel.Disruption.ID+"/resume",
+		map[string]any{"first_stop_schedule_id": "occurrence-2", "delay_minutes": 0}, headers, http.StatusOK))
+	if resumed.TripStatus != "NORMAL" || resumed.ClosedDelay == nil || resumed.ClosedDelay.ID != delay.Disruption.ID {
+		t.Fatalf("resumed: %+v", resumed)
+	}
+	sent := publisher.take(t, f)
+	if len(sent) != 1 || sent[0].Type != events.DisruptionResolved || sent[0].Payload["disruption_id"] != delay.Disruption.ID ||
+		sent[0].Payload["disruption_type"] != "DELAY" {
+		t.Fatalf("events after resume: %+v", sent)
+	}
+}

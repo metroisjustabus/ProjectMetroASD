@@ -84,13 +84,8 @@ func (s *Store) RecordTripDelay(ctx context.Context, tripID string, input DelayI
 		return DelayChange{}, err
 	}
 	stamp := now.UTC().Format(time.RFC3339Nano)
-	if active != nil {
-		active.Status, active.EndTime = resolved, stamp
-		if _, err := tx.ExecContext(ctx, "UPDATE disruptions SET status = ?, end_time = ? WHERE id = ?",
-			active.Status, active.EndTime, active.ID); err != nil {
-			return DelayChange{}, err
-		}
-		change.Closed = active
+	if change.Closed, err = closeActiveDelay(ctx, tx, tripID, stamp); err != nil {
+		return DelayChange{}, err
 	}
 	if minutes > 0 {
 		id, err := uuid.NewRandom()
@@ -129,6 +124,21 @@ func activeDelay(ctx context.Context, tx *sql.Tx, tripID string) (*Disruption, e
 	return &d, nil
 }
 
+// closeActiveDelay resolves the active DELAY record of the trip at the given time and returns it, or
+// nil when there is none. The row stays in the history (MI-07).
+func closeActiveDelay(ctx context.Context, tx *sql.Tx, tripID, stamp string) (*Disruption, error) {
+	active, err := activeDelay(ctx, tx, tripID)
+	if err != nil || active == nil {
+		return nil, err
+	}
+	active.Status, active.EndTime = resolved, stamp
+	if _, err := tx.ExecContext(ctx, "UPDATE disruptions SET status = ?, end_time = ? WHERE id = ?",
+		active.Status, active.EndTime, active.ID); err != nil {
+		return nil, err
+	}
+	return active, nil
+}
+
 // TripEventFacts holds the trip fields the Core disruption events carry
 // (contracts/events/trip-disruption-base.json).
 type TripEventFacts struct {
@@ -154,11 +164,31 @@ func (f TripEventFacts) StopIDsOf(occurrences []string) []string {
 	return ids
 }
 
+// instanceSchedule returns the join that reads the line and departure of a trip instance (DE-11).
+// The instance_templates view (staff network management, PR #99) holds the schedule version each
+// instance was created from, so editing a schedule does not change the events of older trips (MI-07).
+// Without that view a schedule has a single version: the template itself.
+func (s *Store) instanceSchedule(ctx context.Context) (string, error) {
+	var versioned bool
+	if err := s.db.QueryRowContext(ctx, `SELECT EXISTS (
+        SELECT 1 FROM sqlite_master WHERE type = 'view' AND name = 'instance_templates')`).Scan(&versioned); err != nil {
+		return "", err
+	}
+	if versioned {
+		return "instance_templates t ON t.instance_id = i.id", nil
+	}
+	return "trip_templates t ON t.id = i.trip_template_id", nil
+}
+
 // EventFacts reads the trip data published with each disruption event (spec 019, DE-06).
 func (s *Store) EventFacts(ctx context.Context, tripID string) (TripEventFacts, error) {
 	facts := TripEventFacts{TripInstanceID: tripID, StopIDs: make([]string, 0), stopOf: make(map[string]string)}
-	err := s.db.QueryRowContext(ctx, `SELECT i.trip_template_id, t.line_id, i.date, t.departure_time
-        FROM trip_instances i JOIN trip_templates t ON t.id = i.trip_template_id WHERE i.id = ?`, tripID).
+	schedule, err := s.instanceSchedule(ctx)
+	if err != nil {
+		return TripEventFacts{}, err
+	}
+	err = s.db.QueryRowContext(ctx, `SELECT i.trip_template_id, t.line_id, i.date, t.departure_time
+        FROM trip_instances i JOIN `+schedule+` WHERE i.id = ?`, tripID).
 		Scan(&facts.TripTemplateID, &facts.LineID, &facts.ServiceDate, &facts.DepartureTime)
 	if errors.Is(err, sql.ErrNoRows) {
 		return TripEventFacts{}, ErrNotFound

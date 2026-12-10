@@ -918,6 +918,10 @@ components:
       properties:
         disruption:
           $ref: '#/components/schemas/Disruption'
+        closed_delay:
+          description: DELAY record resolved by a resume without delay (only then)
+          allOf:
+            - $ref: '#/components/schemas/Disruption'
         trip_status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
         delay_minutes: { type: integer, minimum: 0 }
     DelayChange:
