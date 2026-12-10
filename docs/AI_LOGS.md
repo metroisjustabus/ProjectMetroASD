@@ -100,6 +100,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-081](#log-081) | 2026-12-09 | João Canais | Implementação / Frontend | Nível de ocupação em cada partida do planeador de viagens (spec 030, FR16, FR17, NFR1) | Claude Code (Opus 5.5) | 90% | 10 min | [Issue #84](https://github.com/metroisjustabus/ProjectMetroASD/issues/84), `convo_log_files/2026-12-09/LOG-081-webapp-planner-occupancy.md` |
 | [LOG-067](#log-067) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #23 (Compra e expiração de bilhetes): critérios de aceitação ligados aos testes (FR10, FR12, NFR3) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #23](https://github.com/metroisjustabus/ProjectMetroASD/issues/23), PR #50, `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md` |
 | [LOG-068](#log-068) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #29 (API de validação idempotente): critérios de aceitação ligados aos testes (FR13, NFR3) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #29](https://github.com/metroisjustabus/ProjectMetroASD/issues/29), PR #51, `convo_log_files/2026-12-09/LOG-068-ticketing-validation-closure.md` |
+| [LOG-069](#log-069) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #33 (Ocupação dinâmica das viagens): critérios de aceitação ligados aos testes (FR15, FR17) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #33](https://github.com/metroisjustabus/ProjectMetroASD/issues/33), PR #52, `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md` |
 
 ---
 
@@ -1069,3 +1070,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. A unicidade é garantida na base de dados (`UNIQUE` na chave, inserida na mesma transação que o decremento), como pede o AGENTS.md §4.
 - **Evidência:** spec `.ai/sdd/specs/004-ticketing-validation/tasks.md` (secção da issue #29); `go test ./...` da Ticketing na `develop` @ `cc4f9aa` (58 testes); `convo_log_files/2026-12-09/LOG-068-ticketing-validation-closure.md`
+
+### LOG-069
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Verificação / Documentação
+- **Tarefa / Módulo:** `.ai/sdd/specs/005-ticketing-occupancy/tasks.md`
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #52. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md`.
+- **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. DUPLICATE, REJECTED e replays não contam para a ocupação (AGENTS.md §4.3).
+- **Evidência:** spec `.ai/sdd/specs/005-ticketing-occupancy/tasks.md` (secção da issue #33); `go test ./...` da Ticketing na `develop` @ `cc4f9aa` (58 testes); `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md`
