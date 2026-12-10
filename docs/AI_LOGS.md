@@ -90,6 +90,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
+| [LOG-072](#log-072) | 2026-12-09 | João Canais | DevOps / CD | Ambiente de dev na VM do DEI com a app completa, acesso por Tailscale (spec 023, NFR4, NFR5, NFR7) | Claude Code (Opus 5.5) | 75% | 30 min | `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`, `docs/deploy-dev-vm.md` |
+| [LOG-073](#log-073) | 2026-12-09 | João Canais | DevOps / CD | Acesso público à app de dev por Tailscale Funnel, com certificado válido (spec 023, DV-08, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 10 min | `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`, `docs/deploy-dev-vm.md` |
 | [LOG-065](#log-065) | 2026-12-09 | João Canais | Implementação / Backend / Frontend | Subscrições e preferências de notificação na WebApp, através do Core (spec 021, FR18, FR19, NFR1) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #83](https://github.com/metroisjustabus/ProjectMetroASD/issues/83), `convo_log_files/2026-12-09/LOG-065-webapp-notification-preferences.md` |
 | [LOG-075](#log-075) | 2026-12-09 | João Canais | Implementação / Frontend | Completa a área de notificações da Sofia (#62): via Core e na navegação atual (spec 025, issue #62, FR20, NFR1) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #62](https://github.com/metroisjustabus/ProjectMetroASD/issues/62), `convo_log_files/2026-12-09/LOG-075-webapp-notifications.md` |
 | [LOG-076](#log-076) | 2026-12-08 | Sofia Saraiva | Implementação / Frontend | Issue #62: área de notificações do passageiro na web app (spec 015) | Claude Code (Opus 5.5) | 65% | 60 min | commit `7b6116a` |
@@ -926,6 +928,32 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros** — O planeador verifica as ocorrências da origem e do destino, sinaliza o percurso indisponível e permite abrir o acompanhamento. Uma viagem desviada ou parcialmente cancelada continua disponível quando ambas as paragens selecionadas são servidas. Foi estabilizado o teste de inversão de origem e destino, que dependia da hora real.
 - **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
 
+### LOG-072
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** DevOps / CD
+- **Tarefa / Módulo:** `.github/workflows/ci-docker.yml`, `.github/workflows/cd.yml`, `deploy/docker-compose.dev.yml`, `docs/deploy-dev-vm.md` (spec 023)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Preparar a VM do DEI para o deploy, seguindo a indicação do colega (runner com label, CD on push, Tailscale); decisões do membro: dev e app completa. Texto integral em `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`.
+- **Autonomia:** 75% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 30 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** VM pronta (Docker, Tailscale na tailnet da equipa); CI publica as 3 imagens; compose de dev com 5 serviços testado localmente (todos saudáveis, login HTTPS, Core → Ticketing). Achados: o deploy não tinha label e podia cair em qualquer runner; só o Core era publicado; o link de login do Tailscale expirou (404) e as credenciais iniciais da VM vieram em claro, por isso foi recomendado mudá-las no primeiro acesso.
+- **Evidência:** ramo `feature/M3-dev-vm-deploy`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (evidência em `tasks.md`); actionlint e `docker compose config`; `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`
+
+### LOG-073
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** DevOps / CD
+- **Tarefa / Módulo:** `deploy/Caddyfile`, `deploy/docker-compose.dev.yml`, `.github/workflows/cd.yml`, `docs/deploy-dev-vm.md` (spec 023)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O link só funcionava no PC do membro e o browser avisava do certificado; o colega sugeriu o Tailscale Funnel. Texto integral em `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`.
+- **Autonomia:** 80% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 10 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Entrada `:8080` do Caddy para o Funnel e origem de login configurável; login testado através de um proxy TLS local que imita o Funnel. Erro do primeiro teste: o cliente de teste falou em HTTP simples e foi recusado pelo CSRF, como devia; refeito com o proxy TLS.
+- **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
+
 ### LOG-065
 
 - **Data:** 2026-12-09
@@ -964,4 +992,3 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 60 min
 - **Resultado / Erros:** Notification: campo `type` em `GET /api/notifications` (tirado da `deduplication_key`, sem migração) e no contrato. Web: cliente `api/notification.js` (timeout, indisponível em erro de rede/5xx/não JSON, 401/403), página «Notifications» em inglês (MI-09) com estados de carregamento, vazio, indisponível e sessão, etiqueta por tipo, data em Europe/Lisbon, botão «Refresh», estilos só com os tokens de `design/`, proxy Vite `/notification` e fonte Parkinsans. Testes: Go do Notification verdes (`-race`, gofmt, vet); web 39 testes (15 novos), lint e build verdes em Node 20; 6 mutações apanhadas pelos testes. Revisão automática: data inválida já não deita a app abaixo e, depois de um 401/403, a página recarrega com um novo token e mostra «Try again». Verificação manual com compose + Vite: subscrição, `TripDelayed` publicado no RabbitMQ e notificação lida pelo proxy com `type: DELAY`; sem token → 401. Erro do agente: recomendou textos em português sem ver a MI-09; corrigido antes do commit (alteração descartada depois de a equipa decidir inglês).
 - **Evidência:** commit `7b6116a` no ramo `feature/M3-webapp-notifications`; integrado no PR do ramo `feature/M3-webapp-notifications-complete` (ver LOG-075). Registado originalmente como LOG-038; renumerado para LOG-076 porque LOG-038 já existia em develop.
-
