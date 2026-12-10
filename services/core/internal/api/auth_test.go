@@ -32,9 +32,15 @@ type authFixture struct {
 	db     *store.Store
 	clock  time.Time
 	cookie *http.Cookie
+	auth   *Auth
 }
 
 func setupAuth(t *testing.T, upstream string) *authFixture {
+	t.Helper()
+	return setupAuthWith(t, AuthSettings{TicketingURL: upstream})
+}
+
+func setupAuthWith(t *testing.T, settings AuthSettings) *authFixture {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	dbPath := filepath.Join(t.TempDir(), "auth.db")
@@ -44,9 +50,8 @@ func setupAuth(t *testing.T, upstream string) *authFixture {
 	}
 	t.Cleanup(func() { db.Close() })
 	f := &authFixture{dbPath: dbPath, db: db, clock: time.Now().Truncate(time.Second), router: gin.New()}
-	auth, err := NewAuth(db, AuthSettings{
-		WebOrigin: testOrigin, TicketingURL: upstream, JWTSecret: testSecret,
-	}, func() time.Time { return f.clock })
+	settings.WebOrigin, settings.JWTSecret = testOrigin, testSecret
+	auth, err := NewAuth(db, settings, func() time.Time { return f.clock })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,6 +62,7 @@ func setupAuth(t *testing.T, upstream string) *authFixture {
 		t.Fatal(err)
 	}
 	auth.Register(f.router.Group("/api"))
+	f.auth = auth
 	return f
 }
 
@@ -317,5 +323,54 @@ func TestTicketingRetriesTransientFailureWithOriginalPurchase(t *testing.T) {
 	f.request(t, "POST", "/api/ticketing/tickets", map[string]string{"ticket_type_id": "fixture"}, headers, 503)
 	if calls.Load() != 2 {
 		t.Fatalf("got %d upstream calls, want 2", calls.Load())
+	}
+}
+
+func TestStaffValidationProxy(t *testing.T) {
+	const ticket = "a527e1a5-1672-4c1e-9222-c3f510d9024e"
+	var calls, replyStatus atomic.Int64
+	replyStatus.Store(201)
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		claims := jwt.MapClaims{}
+		raw := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		token, err := jwt.ParseWithClaims(raw, claims, func(*jwt.Token) (any, error) { return []byte(testSecret), nil })
+		var body map[string]string
+		if err != nil || !token.Valid || claims["role"] != "STAFF" || r.Header.Get("Cookie") != "" ||
+			r.Header.Get("X-CSRF-Token") != "" || r.Header.Get("Idempotency-Key") != "validation-fixture" ||
+			r.Method != "POST" || r.URL.Path != "/api/validations" ||
+			json.NewDecoder(r.Body).Decode(&body) != nil || body["ticket_id"] != ticket || body["trip_instance_id"] != "trip-fixture" {
+			t.Error("invalid validation forwarding")
+		}
+		w.WriteHeader(int(replyStatus.Load()))
+		_, _ = w.Write([]byte(`{"id":"validation-fixture"}`))
+	}))
+	defer upstream.Close()
+	f := setupAuth(t, upstream.URL)
+	path := "/api/ticketing/validations"
+	body := map[string]string{"ticket_id": ticket, "trip_instance_id": "trip-fixture"}
+	f.request(t, "POST", path, body, nil, 401)
+	f.request(t, "POST", "/api/auth/signup", authFields(testBuyer, testPassword), csrfHeaders(f.token(t)), 200)
+	f.login(t, testBuyer)
+	f.request(t, "POST", path, body, csrfHeaders(f.token(t)), 403)
+	f.request(t, "POST", "/api/auth/logout", nil, csrfHeaders(f.token(t)), 204)
+	f.login(t, testStaff)
+	f.request(t, "POST", path, body, nil, 403)
+	headers := csrfHeaders(f.token(t))
+	f.request(t, "POST", path, body, headers, 400)
+	headers["Idempotency-Key"] = strings.Repeat("x", 129)
+	f.request(t, "POST", path, body, headers, 400)
+	headers["Idempotency-Key"] = "validation-fixture"
+	f.request(t, "POST", path, map[string]string{"ticket_id": "invalid", "trip_instance_id": "trip-fixture"}, headers, 400)
+	f.request(t, "POST", path, map[string]string{"ticket_id": ticket}, headers, 400)
+	if calls.Load() != 0 {
+		t.Fatal("invalid requests forwarded")
+	}
+	for _, status := range []int64{201, 200, 400, 404, 409, 422, 503} {
+		replyStatus.Store(status)
+		f.request(t, "POST", path, body, headers, int(status))
+	}
+	if calls.Load() != 8 {
+		t.Fatalf("expected one retry on 503; got %d calls", calls.Load())
 	}
 }

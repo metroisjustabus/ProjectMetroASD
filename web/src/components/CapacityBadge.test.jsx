@@ -97,4 +97,13 @@ describe("CapacityBadge", () => {
       "Capacity: Checking..."
     );
   });
+
+  it("hides the metrics in compact form but keeps the text (spec 030)", () => {
+    render(<CapacityBadge compact occupancy={{ capacityStatus: "FULL", currentOccupancy: 75, maxCapacity: 80, occupancyPercentage: 93 }} />);
+    const badge = screen.getByTestId("capacity-badge");
+    expect(badge).toHaveTextContent("Capacity: Full");
+    expect(badge).not.toHaveTextContent("75/80");
+    expect(badge).toHaveClass("capacity-badge--compact");
+  });
 });
+

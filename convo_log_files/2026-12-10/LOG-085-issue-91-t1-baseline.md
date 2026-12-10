@@ -1,4 +1,4 @@
-# LOG-075 — Issue #91, T1 baseline
+# LOG-085 — Issue #91, T1 baseline
 
 ## 2026-12-10T21:22:39Z — T1 resumed
 
@@ -10,7 +10,7 @@
 
 **Outcome:** Entered `implementation:in-progress`. The isolated stack, Chromium network and timetable, Staff/passenger authentication, Ticketing and Notification API reads, and RabbitMQ checks passed. Notification has no passenger WebApp route or implemented client on this revision, so the complete healthy baseline for the affected UI could not be verified and T1 remains unchecked. Stopped the isolated stack with volumes retained. T2 did not start.
 
-**Evidence:** `convo_log_files/2026-12-10/LOG-075-issue-91-t1-baseline.md`
+**Evidence:** `convo_log_files/2026-12-10/LOG-085-issue-91-t1-baseline.md`
 
 ## Setup and commands
 

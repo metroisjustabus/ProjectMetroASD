@@ -12,9 +12,9 @@ human_minutes: POR COMPLETAR
 
 # Specs SDD das tarefas do João Canais
 
-## Prompts (texto integral do membro)
+## Prompts (redação revista)
 
-1. > quero que faças entao as tasks do joao canais, o que acontece tens de cumprir com o que ficou decido a nivel de AI documentation e de git hub, cumprir com tudo o que esta do cumentado, onde tens de registar todos os prompts, tudo
+1. > Realiza as tarefas atribuídas ao João Canais. Cumpre o que ficou decidido sobre a documentação do uso de IA e sobre o GitHub, segue tudo o que está documentado e regista todos os prompts.
 
 ## Contexto dado ao agente
 
@@ -80,16 +80,16 @@ Resposta do membro: `Aprovo todos` (incluindo tabelas/colunas extra e dependênc
 
 ## Alteração pedida pelo membro (2026-12-03)
 
-> ignora essa data, estas tarefas nao dependem de outras???
+> Podes ignorar essa data. Estas tarefas não dependem de outras?
 
 → Retirada a restrição "depois de 9 de dezembro" da spec 007 (`plan.md`, já aprovado, alterado por instrução explícita do membro; `tasks.md`).
 
 
-## Outros prompts do membro nesta sessão (texto integral)
+## Outros prompts do membro nesta sessão (redação revista)
 
-> nao metas nada na main, contnua a dar pr para os branchs certos
+> Não coloques nada na main; continua a abrir os PRs para os ramos corretos.
 
-> porque dia 9 de dezembro??? da apenas pr, nao da merge de nada
+> Porquê o dia 9 de dezembro? Abre apenas os PRs, sem fazer merge.
 
 → Todos os PRs vão para a `develop`; o agente não faz merge de nada nem toca na `main`.
 A data de 9 de dezembro vinha do `Plano_Tarefas.md` (tarefa 33: 2026-12-07 a 2026-12-09).
@@ -99,16 +99,16 @@ A data de 9 de dezembro vinha do `Plano_Tarefas.md` (tarefa 33: 2026-12-07 a 202
 Pergunta do agente: "Aprovas os tasks.md das 5, para eu os passar a tasks:approved e registar a tua aprovação?"
 Resposta do membro: `Aprovo as 5` → as specs 003–007 passam a `tasks:approved`.
 
-Prompt que levou à pergunta (texto integral):
+Prompt que levou à pergunta (redação revista):
 
-> agora faz as 5 tasks documentando fazendo tudo em 5 branchs tudo bem
+> Avança agora com as 5 tarefas, devidamente documentadas e cada uma no seu próprio ramo.
 
 Outras respostas: branches "Todos da develop"; testes Go "Docker (Recomendado)".
 A implementação de cada spec fica registada na sua própria entrada (LOG-024 a LOG-028).
 
 ## Reorganização dos ramos (2026-12-03)
 
-> feature/M3-ticketing-specs este branch é suposto anexares as informações de cada branch em cada branch e eliminares este branch feature/M3-ticketing-specs
+> Passa a informação do ramo feature/M3-ticketing-specs para o ramo de cada tarefa e, no fim, elimina o ramo feature/M3-ticketing-specs.
 
 → Cada spec passou para o ramo da sua tarefa: 003 → `feature/M3-ticketing-purchase`,
 004 → `feature/M3-ticketing-validation`, 005 → `feature/M3-ticketing-occupancy`,

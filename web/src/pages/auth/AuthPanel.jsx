@@ -16,7 +16,7 @@ function insecurePage() {
 }
 
 function httpsAddress() {
-  return `https://${window.location.hostname}:8443${window.location.pathname}`;
+  return `https://${window.location.hostname}:8443${window.location.pathname}${window.location.search}`;
 }
 
 const HTTPS_REQUIRED = "Sign-in needs the secure (HTTPS) address of this site.";
@@ -35,7 +35,7 @@ function HttpsNotice() {
   );
 }
 
-export default function AuthPanel({ session }) {
+export default function AuthPanel({ session, onSignedIn, returnTo, passengerOnly }) {
   const [mode, setMode] = useState("login");
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState("");
@@ -56,7 +56,8 @@ export default function AuthPanel({ session }) {
         setMode("login");
         setNotice("If the email address was available, your account has been created. You can now sign in.");
       } else {
-        await signIn(credentials);
+        const profile = await signIn(credentials);
+        onSignedIn?.(profile);
       }
     } catch (error) {
       setError(messageFor(error));
@@ -87,6 +88,7 @@ export default function AuthPanel({ session }) {
         </div>
         <div className="account-panel">
           <p>Signed in as {session.role === "STAFF" ? "a staff member" : "a passenger"}.</p>
+          {passengerOnly && <p role="alert">Sign in with a passenger account to access tickets.</p>}
           <button type="button" disabled={submitting} onClick={logout}>{submitting ? "Signing out…" : "Sign out"}</button>
           {error && <p role="alert">{error}</p>}
         </div>
@@ -99,7 +101,10 @@ export default function AuthPanel({ session }) {
     <section className="account-page" aria-labelledby="account-title">
       <div className="account-intro">
         <h1 id="account-title">{signup ? "Create a passenger account" : "Sign in"}</h1>
-        <p>{signup ? "Buy tickets and keep them in your wallet." : "Passengers and staff can sign in here."}</p>
+        <p>{signup ? "Buy tickets and keep them in your wallet."
+          : returnTo === "tickets" ? "Sign in to continue to tickets."
+            : returnTo === "wallet" ? "Sign in to view your tickets."
+              : "Passengers and staff can sign in here."}</p>
       </div>
       <div className="account-panel">
         <HttpsNotice />

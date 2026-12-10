@@ -69,11 +69,11 @@ describe("Home sections (SH-14)", () => {
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(
       expect.arrayContaining(["Buy on your phone", "Validate when you board", "Follow your bus"]));
     fireEvent.click(await screen.findByRole("button", { name: "Sign in to buy" }));
-    expect(onSelectPage).toHaveBeenCalledWith("account");
+    expect(onSelectPage).toHaveBeenCalledWith("tickets", { ticketTypeId: "t1" });
 
     rerender(<HomeSections session={{ userId: "p", role: "PASSENGER" }} onSelectPage={onSelectPage} date="2026-12-09" />);
     fireEvent.click(await screen.findByRole("button", { name: "Buy" }));
-    expect(onSelectPage).toHaveBeenCalledWith("tickets");
+    expect(onSelectPage).toHaveBeenCalledWith("tickets", { ticketTypeId: "t1" });
 
     rerender(<HomeSections session={{ userId: "s", role: "STAFF" }} onSelectPage={onSelectPage} date="2026-12-09" />);
     expect(screen.queryByRole("button", { name: /Buy/ })).toBeNull();

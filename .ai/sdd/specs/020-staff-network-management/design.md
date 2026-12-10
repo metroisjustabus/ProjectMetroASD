@@ -1,0 +1,78 @@
+# Design — Gestão da rede e horários por Staff
+
+Requisitos aprovados por Rafael em 2026-12-09. NM-01–NM-08 (integração da capacidade aprovada posteriormente pelo membro). Proposta de design da #86 (P7, FR2–FR4, FR15–FR17, AM-01/02/06, MI-07).
+
+## Modelo de vigência e histórico
+
+As datas de vigência são datas de serviço em Europe/Lisbon, representadas por YYYY-MM-DD. `valid_from` é inclusivo e `valid_until` exclusivo, NULL quando não termina. Uma alteração de uma definição existente torna-se efetiva a partir do primeiro dia ainda não materializado do recurso (máximo entre hoje e dia seguinte à última instância afetada). Novas definições podem iniciar hoje. Para evitar sobreposição, as operações validam intervalos dentro de uma transação IMMEDIATE.
+
+### Migração proposta (0005, ou próximo número livre no momento da integração)
+
+| Tabela | Alteração |
+|---|---|
+| stops | Acrescentar `is_active INTEGER NOT NULL DEFAULT 1 CHECK (... IN (0,1))`. Preservar todos os IDs/códigos existentes. |
+| lines | Usar `is_active` e metadados existentes. Código imutável após criar. |
+| line_stops | Acrescentar `route_version TEXT` (UUID comum a todas as ocorrências da versão da composição), `valid_from TEXT`, `valid_until TEXT NULL`, `minutes_from_previous INTEGER NOT NULL` (>=0); substituir a unicidade anterior por `UNIQUE(line_id, route_version, sequence_order)`. Cada versão conserva a composição inteira. Índices para procurar a versão válida por linha/data e paragem. |
+| trip_templates | Manter o ID lógico da partida (inclusive subscrições recorrentes), campos existentes com os metadados administrativos mais recentes e acrescentar `is_active`. Remover a restrição de unicidade da combinação de horários nesta tabela; as colisões temporais são controladas nas versões. |
+| **trip_template_versions (nova tabela Core — aprovação necessária)** | `id TEXT PK`, `trip_template_id TEXT NOT NULL FK`, `line_id TEXT NOT NULL FK`, `day_type_id TEXT NOT NULL FK`, `departure_time TEXT NOT NULL`, `direction TEXT CHECK OUTBOUND/INBOUND`, `max_capacity INTEGER CHECK >0`, `valid_from TEXT NOT NULL`, `valid_until TEXT NULL`. Guardar snapshots imutáveis dos atributos de cada versão e o intervalo de vigência. Indexar template/data e combinação de partida/data. |
+| trip_instances | Acrescentar `trip_template_version_id TEXT REFERENCES trip_template_versions(id)`. Preencher em instâncias existentes e atribuir sempre nas novas. O `trip_template_id` mantém o ID lógico original. |
+| day_type_exceptions | Acrescentar `is_active INTEGER NOT NULL DEFAULT 1 CHECK (... IN (0,1))`. Preservar data única e ID; pode ser editada/retirada apenas antes da materialização da data. |
+
+A tabela adicional separa a identidade de uma partida recorrente (referenciada por subscrições e pela API) da sua definição em determinada data. Assim editar hora/capacidade não altera as instâncias históricas, nem obriga a alterar um ID lógico partilhado com outros serviços.
+
+Backfill: copiar todas as composições existentes para uma versão inicial por linha (`valid_from='0001-01-01'`), com os IDs originais, ordem e minutos equivalentes à regra de seed 018 (primeira ocorrência 0, regra 2/3 minutos existente). Copiar os templates existentes para as suas versões iniciais, utilizando o ID do template como ID inicial da versão; preencher o novo FK em todas as suas instâncias. Nenhum registo de negócio é eliminado.
+
+A alteração da restrição da tabela trip_templates requer reconstrução física da tabela SQLite. Proponho uma migração controlada numa conexão dedicada no arranque, sem requests concorrentes: desativar foreign_keys apenas nessa conexão antes da transação de migração, reconstruir/copy mantendo todos os IDs, executar `PRAGMA foreign_key_check` e abortar se houver qualquer violação antes de commit. Reativar e verificar `PRAGMA foreign_keys=ON` antes de libertar a conexão, incluindo caminhos de erro. Todas as outras conexões/mutações continuam com FKs ativos. Um spike em memória confirmou que defer_foreign_keys sozinho falha no commit ao reconstruir uma tabela referenciada, mesmo com foreign_key_check vazio, e que a reconstrução controlada preserva referências. Testar o cenário real com modernc SQLite, migrações, entidades existentes e rollback. Não editar migrações aplicadas. Documentar alterações em Dados_Seed.
+
+## Regras de edição
+
+- Linhas e paragens são criadas com ID UUID gerado pelo Core e código único. Editar nome, cor, zona e coords preserva IDs. A cor é `#RRGGBB`, latitude e longitude respeitam os intervalos geográficos e são opcionais. Paragens não podem ser inativadas enquanto pertençam a uma versão atual/futura de percurso; primeiro programar a retirada e aguardar vigência. Ativar linha exige composição válida. Uma linha inativa não gera novas viagens; as já publicadas permanecem acessíveis.
+- A composição da linha tem >=2 ocorrências ordenadas, primeira com 0 minutos e seguintes >0. Recebe os dados por posição, sem confiar numa sequência arbitrária do cliente. É possível repetir a mesma paragem em posições diferentes. Para editar, fechar versão vigente na data escolhida e inserir nova com novo UUID de versão e novos IDs de associações. A versão futura que ainda não gerou viagens pode ser substituída: tornar o seu intervalo vazio (valid_until=valid_from) e conservar as linhas antigas; criar nova versão na mesma data. Não permitir intervalos sobrepostos.
+- Um template recebe line_id, day_type_id, departure_time HH:MM:SS local (normalizar HH:MM), direction, max_capacity e effective date. Na edição, fechar versão vigente na data futura e inserir snapshot novo; no estado inativo, fechar a vigência sem gerar novas partidas. A substituição de uma versão futura ainda sem instâncias conserva a proposta anterior como intervalo vazio. Reativação abre nova versão. Um conflito de mesma linha/tipo de dia/hora/sentido com vigência sobreposta responde 409. Validar referências e que a linha tem composição válida na data. A identidade da partida e os seus tickets/validações/subscrições lógicas mantêm-se; não consultar bases de outros serviços.
+- Exceções: data imutável, motivo obrigatório, day_type_id real. Se existir uma instância de qualquer linha nessa data, responder 409 para alteração/retirada. Uma exceção desativada continua no registo e pode ser reativada antes da materialização.
+
+## Operações HTTP
+
+Todas as rotas abaixo são propostas novas no Core (`/api/staff/network`), documentadas em OpenAPI. GET protegido por sessão e Staff; POST/PUT também por CSRF e papel. Reutilizar Auth, staffMutation e erros JSON existentes, com noStore. Body de atualização explícito, validado; nenhuma operação DELETE.
+
+| Método/caminho | Dados |
+|---|---|
+| GET/POST /lines; PUT /lines/{line_id} | Listagem completa (incl. inactive), criação {code,name,color,is_active}, atualização {name,color,is_active}. |
+| GET/POST /stops; PUT /stops/{stop_id} | {code,name,zone,latitude?,longitude?,is_active}, código estável em atualização. |
+| GET/PUT /lines/{line_id}/route | Composições atual e futura com valid_from, primeira data elegível; atualização {valid_from,stops:[{stop_id,minutes_from_previous,distance_km?}]}. |
+| GET/POST /schedules; PUT /schedules/{template_id} | Listar templates e versões (filtrar por line_id opcional), criar/editar {line_id,day_type_id,departure_time,direction,max_capacity,valid_from,is_active}; retornar primeira data elegível e versão. |
+| GET /calendar | Tipos de dia existentes e exceções, datas já materializadas/limites. |
+| POST /exceptions; PUT /exceptions/{exception_id} | {date,day_type_id,reason,is_active}, data estável em atualização. |
+
+Respostas 200/201, 400 entrada inválida, 401/403, 404 referência inexistente, 409 código/horário/intervalo/data já materializada ou retirada incompatível, 500 erro de persistência. Cada mutação e a criação de instâncias elegíveis é atómica. GET devolve os limites para orientar a seleção; o servidor volta a validar na escrita.
+
+## Geração e consultas
+
+- Separar a preparação de dados seed iniciais da materialização do calendário. Inserir seed inicial somente quando o respetivo ID original ainda não existe; composições iniciais só quando ainda não existe versão para a linha. Usar `ON CONFLICT(id) DO NOTHING` ou chaves de código existentes adequadas, nunca reinserir uma definição retirada. A migração inicial não altera os IDs já existentes.
+- Reutilizar a janela D-1 a D+7 em Lisboa; para cada data, selecionar dia normal/exceção ativa, linhas válidas e versões dos templates e composições na data. Para a criação de novo horário ou composição, materializar os novos pares elegíveis e respetivas stop_schedules na mesma transação. Não escrever em instâncias ou ocorrências já existentes. Nos horários recorrentes a ID do trip continua determinística a partir do ID lógico do template/data (os intervalos não permitem duas versões no mesmo dia). Para novas ocorrências, a ID inclui a posição, evitando colisão quando uma paragem repete; não alterar IDs existentes.
+- Reutilizar geração no arranque e programar uma atualização da janela em background na mudança de data de Lisboa (verificação periódica de cerca de 1 h), usando contexto do serviço. Erros são registados e retentados no ciclo seguinte; nunca bloquear consultas públicas por falha de outros serviços.
+- As consultas públicas de linhas/paragens usam as versões de composição válidas hoje, ordenadas; conservar consulta por ID e horários históricos. Não esconder paragens publicadas dos horários só porque uma definição futura foi retirada. `Trips`, `Timetable`, `StopSchedules`, leitura de detalhe/diversion e qualquer leitura de metadados de instância usam o snapshot ligado à versão para line_id, horário, sentido, capacidade, preservando `trip_template_id`. Ajustar o seed demo separado e testes/fixtures que assumiam a schema anterior. Coordenar o produtor de eventos #81 para usar o snapshot e o ID lógico existente.
+- No frontend, os nomes editados aparecem nas consultas da rede/linhas (traduzir apenas nomes seed exatos); linha nova usa o seu nome/código e cor validada nas marcas de linha. O mapa esquemático existente continua com posições conhecidas e lista as linhas/paragens que não têm posição; não criar geometria fictícia.
+
+## WebApp Staff
+
+Nova rota `#/staff/network` e link visível ao Staff, reutilizando StaffAccess. Secções com formulários e tabelas de seleção Lines, Stops, Route, Schedules e Calendar exceptions; guardar, inativar/reativar com confirmação explícita, mostrar a primeira data elegível e versões atuais/futuras. Mostrar loading, mensagens de conflito/erros e resultado do save. Listagens reais, campos opcionais claros, sem dependências. Reutilizar requestCore/protectedWrite, extendendo este último para permitir PUT com CSRF mantendo POST como valor por omissão. Separar os componentes de edição e as rotas de Staff já existentes.
+
+## Capacidade por instância — integração Core/Ticketing (NM-08)
+
+Rafael confirmou que o Staff deve poder definir a lotação dos horários e que a ocupação deve usar essa capacidade. A instância tem capacidade máxima imutável, obtida no Core a partir do snapshot da sua versão.
+
+- Acrescentar a propriedade `max_capacity` positiva em `GET /api/trips/{trip_instance_id}` do Core e ao contrato de leitura (resposta aditiva; manter ID/estados e restantes campos). Ler o snapshot da versão concreta, incluindo para viagens anteriores à edição. O domínio/DTO do Core propaga este valor; fixtures antigas podem omitir o campo, sem alterar a existência de uma viagem.
+- **Ticketing continua proprietário da ocupação.** Estender o cliente REST existente de confirmação de viagem para obter opcionalmente a capacidade positiva do JSON de uma resposta 200. Manter comportamento do cliente quanto a 404, timeout, retry, backoff e resposta de Core antigo sem o campo. Não tratar uma capacidade ausente/inválida como capacidade real.
+- Migração aditiva no Ticketing: acrescentar `known_trips.max_capacity INTEGER NULL CHECK (max_capacity > 0 OR max_capacity IS NULL)` ao cache de viagens confirmadas. Guardar uma capacidade positiva quando obtida do Core e não sobrepor um valor confirmado com null. Sem novo FK entre serviços e sem mudança às tabelas de bilhetes/validações. O cache preserva o ID lógico e é seguro porque a capacidade da instância publicada é imutável.
+- Nas novas validações, após confirmação Core (ou cache conhecido quando Core está em baixo), o Ticketing usa a capacidade confirmada em cache/resultado ao recomputar `trip_occupancy` dentro da transação já existente. A mesma lógica mantém o ajuste manual e usa COUNT das ACCEPTED, thresholds configuráveis, clamp e a capacidade efetiva para lugares livres. Atualizar max_capacity na upsert quando uma capacidade confirmada existe; a repetição da mesma chave e payload passa primeiro pelo caminho de replay existente, sem repetir efeitos nem novo lookup necessário. O valor de capacidade não participa na comparação do payload idempotente.
+- Nas leituras de ocupação ainda sem capacidade confirmada e nos ajustes manuais, tentar resolver a capacidade da instância via Core. Reutilizar o cache para evitar chamadas repetidas. Sem observação de ocupação, devolver a linha sintética zero/LOW com a capacidade confirmada (updated_at continua null); se uma observação antiga usou o default e a capacidade agora é conhecida, recalcular/persistir os valores a partir das validações aceites e ajuste sem falsificar o instante da última observação. A leitura batch preserva ordem e tem orçamento de tempo total curto (cerca de 1,5 s, inferior ao timeout da WebApp de 2 s), com concorrência limitada, resolvendo só IDs sem capacidade em cache. Em falha/404, preservar os dados persistidos; se não existem, usar o DEFAULT_MAX_CAPACITY configurado (comportamento de fallback aprovado na spec 005). As rotas continuam a arrancar sem Core disponível.
+- Validar uma partida nova com capacidade, por exemplo, 40, e comparar Core e Ticketing antes e depois de uma validação aceite e duplicação. Testes de read individual/batch, dados antigos sem coluna cache, fallback e autorização; verificar que editar um template futuro mantém a lotação anteriormente confirmada. Coordenar a #84, que consome a mesma API pública de ocupação.
+
+## Validação e ficheiros
+
+Migração e migração sobre dados com referências, FK check, integridade/rollback, CRUD/versões e geração (incluindo repetição, datas de Lisboa/DST, feriados, repetição de paragem, inatividade, restart, história de perturbação). Testes de autorização/CSRF e colisão concorrente. Ensaiar criação de linha, duas paragens e partida que apareçam nos horários, versionar e avançar relógio de teste para a primeira data elegível. Testar a capacidade efetiva, migração do cache e idempotência do Ticketing. Vitest, lint, build e teste em Chromium Staff e passageiro. Ficheiros: `services/core/migrations`, `internal/store/{store,network,seed,stop_schedule_seed,...}.go`, novo módulo store/API de gestão, domínio/DTO de viagem, `main.go`, `contracts/openapi/core.yaml`, `docs/planning/Dados_Seed.md`, `services/ticketing/migrations` e cliente Core/cache/cálculo de ocupação/testes, UI/API/testes WebApp, log. Notification mantém a sua fronteira atual.
+
+## Decisão explícita requerida
+
+Aprovação da tabela de snapshots `trip_template_versions`, das colunas/índices acima, da migração controlada com revalidação de FKs, do cache de capacidade no Ticketing e do princípio de vigência que preserva instâncias já publicadas. A edição de lotação e a integração via REST foram confirmadas explicitamente pelo membro em 2026-12-09. Nenhuma migração ou código de produção é escrito até ao estado tasks:approved.

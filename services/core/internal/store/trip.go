@@ -37,7 +37,7 @@ func (s *SQLiteTripReader) GetTripInstance(ctx context.Context, id string) (doma
 	if err != nil {
 		return domain.TripInstance{}, err
 	}
-	trip := domain.TripInstance{TripInstanceID: schedules.TripInstanceID, LineID: schedules.lineCode}
+	trip := domain.TripInstance{TripInstanceID: schedules.TripInstanceID, LineID: schedules.lineCode, MaxCapacity: schedules.MaxCapacity}
 	if schedules.Status == "DELAYED" {
 		trip.DelayMinutes = schedules.DelayMinutes
 	}

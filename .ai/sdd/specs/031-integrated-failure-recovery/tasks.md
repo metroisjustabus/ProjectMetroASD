@@ -21,7 +21,7 @@ For every task:
 ## Tasks
 
 - [ ] **T1 — Establish the baseline.** Inventory existing coverage and fixtures. Verify the healthy local stack, network and timetable reads, affected features, broker queue and required roles. Record setup commands and the evidence location.
-  - Baseline evidence: `convo_log_files/2026-12-10/LOG-075-issue-91-t1-baseline.md`. Services, network/timetable reads, roles and queue passed. Notification has no passenger WebApp entry point on this revision, so the full baseline remains unverified.
+  - Baseline evidence: `convo_log_files/2026-12-10/LOG-085-issue-91-t1-baseline.md`. Services, network/timetable reads, roles and queue passed. Notification has no passenger WebApp entry point on this revision, so the full baseline remains unverified.
 - [ ] **T2 — Verify Notification outage and recovery (R1, R2).** Execute the outage, capture the unavailable UI and unaffected reads, queue an event, restore Notification and verify delivery to the intended passenger.
 - [ ] **T3 — Verify Ticketing outage and recovery (R3).** Execute the separate outage, capture unaffected reads and the unavailable UI, then restore Ticketing and verify a fresh successful request.
 - [ ] **T4 — Verify purchase and validation retries (R4).** Execute both three-request sequences. Record responses and persistent effects, including after each HTTP 409.

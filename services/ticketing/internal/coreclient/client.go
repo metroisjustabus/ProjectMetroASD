@@ -2,6 +2,7 @@ package coreclient
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -56,8 +57,14 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 // TripExists returns nil when Core confirms the trip, ErrTripNotFound on 404 and ErrUnavailable
 // when Core cannot be reached (the caller then falls back to the known_trips cache).
 func (c *Client) TripExists(ctx context.Context, tripInstanceID string) error {
+	_, err := c.TripCapacity(ctx, tripInstanceID)
+	return err
+}
+
+// FR15: zero means the old Core did not expose a positive capacity.
+func (c *Client) TripCapacity(ctx context.Context, tripInstanceID string) (int, error) {
 	if c.BaseURL == "" {
-		return fmt.Errorf("%w: CORE_URL is not set", ErrUnavailable)
+		return 0, fmt.Errorf("%w: CORE_URL is not set", ErrUnavailable)
 	}
 	sleep := c.sleep
 	if sleep == nil {
@@ -69,38 +76,45 @@ func (c *Client) TripExists(ctx context.Context, tripInstanceID string) error {
 	for attempt := 1; attempt <= c.Attempts; attempt++ {
 		if attempt > 1 {
 			if err := sleep(ctx, wait); err != nil {
-				return fmt.Errorf("%w: %v", ErrUnavailable, err)
+				return 0, fmt.Errorf("%w: %v", ErrUnavailable, err)
 			}
 			wait *= 2
 		}
-		status, err := c.get(ctx, target)
+		status, capacity, err := c.get(ctx, target)
 		switch {
 		case err != nil:
 			lastErr = err
 		case status == http.StatusOK:
-			return nil
+			return capacity, nil
 		case status == http.StatusNotFound:
-			return ErrTripNotFound
+			return 0, ErrTripNotFound
 		case status >= 500:
 			lastErr = fmt.Errorf("core answered %d", status)
 		default:
 			// Other 4xx will not change on retry.
-			return fmt.Errorf("%w: core answered %d", ErrUnavailable, status)
+			return 0, fmt.Errorf("%w: core answered %d", ErrUnavailable, status)
 		}
 	}
-	return fmt.Errorf("%w: %v", ErrUnavailable, lastErr)
+	return 0, fmt.Errorf("%w: %v", ErrUnavailable, lastErr)
 }
 
-func (c *Client) get(ctx context.Context, target string) (int, error) {
+func (c *Client) get(ctx context.Context, target string) (int, int, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	defer resp.Body.Close()
-	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
-	return resp.StatusCode, nil
+	var payload struct {
+		MaxCapacity int `json:"max_capacity"`
+	}
+	if resp.StatusCode == http.StatusOK {
+		if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&payload); err != nil || payload.MaxCapacity <= 0 {
+			payload.MaxCapacity = 0 // old Core or invalid optional capacity; existence is still confirmed.
+		}
+	}
+	return resp.StatusCode, payload.MaxCapacity, nil
 }

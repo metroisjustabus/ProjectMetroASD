@@ -2,6 +2,12 @@ package api
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"sync/atomic"
+	"time"
+
+	"github.com/jlduni/projectmetroasd/services/ticketing/internal/coreclient"
 	"reflect"
 	"strings"
 	"testing"
@@ -121,4 +127,32 @@ func assertOccupancyShape(t *testing.T, raw map[string]any) occupancyJSON {
 		t.Fatal(err)
 	}
 	return result
+}
+
+func TestOccupancyResolvesCapacityFromCoreAndUsesCache(t *testing.T) {
+	e := newEnv(t)
+	var calls atomic.Int32
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		if strings.HasSuffix(r.URL.Path, "unknown") {
+			w.WriteHeader(404)
+			return
+		}
+		_, _ = w.Write([]byte(`{"max_capacity":40}`))
+	}))
+	e.router = NewRouter(e.store, Config{JWTSecret: testSecret, Now: func() time.Time { return e.now }, Trips: coreclient.New(upstream.URL)})
+	w := e.do("GET", "/api/occupancy?trip_instance_id=trip-40,unknown,trip-40", "", "", "")
+	var list []occupancyJSON
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &list) != nil || len(list) != 3 || list[0].MaxCapacity != 40 || list[1].MaxCapacity != 80 || list[2].MaxCapacity != 40 || list[0].UpdatedAt != nil {
+		t.Fatalf("unexpected result %s", w.Body)
+	}
+	if calls.Load() != 2 {
+		t.Fatalf("duplicate lookups: %d", calls.Load())
+	}
+	upstream.Close()
+	w = e.do("GET", "/api/occupancy/trip-40", "", "", "")
+	var o occupancyJSON
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &o) != nil || o.MaxCapacity != 40 || o.Remaining != 40 {
+		t.Fatalf("cache fallback %s", w.Body)
+	}
 }

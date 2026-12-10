@@ -801,6 +801,44 @@ h4 {
 .app .inspection-results dl { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
 .app .inspection-results dd { overflow-wrap: anywhere; }
 
+/* FR2–FR4: staff administration, retaining the existing design tokens. */
+.network-admin { max-width: 58rem; margin-block: 1rem; }
+.network-admin label { display: grid; gap: .35rem; margin-block: .6rem; }
+.network-admin input:not([type="checkbox"]), .network-admin select { width: 100%; padding: .65rem; border: 1px solid var(--rule,#ccd5dc); border-radius: 6px; color: var(--k,#152c43); background: white; }
+.network-admin input[type="color"] { min-height: 2.8rem; }
+.network-admin fieldset { border: 0; padding: 0; min-width: 0; }
+.network-admin legend { font-weight: 700; }
+.network-admin .network-admin-check { display: flex; align-items: center; gap: .5rem; }
+.network-admin-form { margin-block: 1rem; }
+.network-admin .route-occurrence { display: grid; gap: .3rem; grid-template-columns: repeat(3,minmax(0,1fr)); border-bottom: 1px solid var(--rule,#ccd5dc); padding: .4rem 0; }
+.network-admin .route-actions { display: flex; flex-wrap: wrap; gap: .4rem; grid-column: 1 / -1; }
+.network-admin button + button { margin-inline-start: .45rem; }
+@media(max-width: 650px) { .network-admin .route-occurrence {grid-template-columns: 1fr;} }
+
+/* Spec 028: staff disruption management (design tokens only). */
+.app .disruption-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.75rem; }
+.app .disruption-actions [aria-pressed="true"] { background: var(--y); }
+.app .disruption-form { padding: 1rem; border: 1px solid var(--rule); border-radius: 16px; background: var(--bg); }
+.app .disruption-form .disruption-description { flex: 1 1 18rem; }
+.app .disruption-form [role="alert"] { flex-basis: 100%; margin: 0; color: var(--bad); }
+.app .disruption-omitted {
+  display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; flex-basis: 100%;
+  margin: 0; padding: 0.5rem 0.75rem; border: 1.5px solid var(--rule); border-radius: 12px;
+}
+.app .disruption-omitted label { display: flex; align-items: center; gap: 0.35rem; font-weight: 400; }
+.app .disruption-omitted input { width: auto; }
+.app .disruption-stops { width: 100%; border-collapse: collapse; margin-block: 1rem; font-variant-numeric: tabular-nums; }
+.app .disruption-stops caption { text-align: left; font-weight: 600; padding-bottom: 0.25rem; }
+.app .disruption-stops th, .app .disruption-stops td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--rule); }
+.app .disruption-stops th { color: var(--muted); font-weight: 500; }
+
+/* FR13: staff ticket validation uses the same controls and panels as inspection. */
+.staff-validation-form { display: grid; gap: .8rem; max-width: 48rem; margin-block: 1rem; }
+.staff-validation-form label { display: grid; gap: .35rem; }
+.staff-validation-form select, .staff-validation-form input { width: 100%; padding: .65rem; border: 1px solid var(--line, #ccd5dc); border-radius: 6px; background: white; color: #152c43; }
+.staff-validation-form button { justify-self: start; }
+.staff-scanner video { display: block; width: 100%; max-width: 25rem; aspect-ratio: 4 / 3; background: #14283c; }
+
 /* Spec 017 (SH-05): home hero from design/index.html. The dark card holds Live Trip Tracking. */
 .app-main--full {
   max-width: none;
@@ -1018,6 +1056,30 @@ h4 {
   padding: 0 max(4vw, 16px);
 }
 
+.ticket-qr {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--metro-border);
+}
+
+.ticket-qr svg {
+  display: block;
+  width: 160px;
+  max-width: 100%;
+  height: auto;
+  background: var(--metro-surface);
+}
+
+.ticket-id {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-size: 0.875rem;
+}
+
 /* Spec 017 (SH-07): ticket card from design/index.html (yellow top with a notched edge). */
 .app .card.tk {
   position: relative;
@@ -1123,6 +1185,16 @@ h4 {
   .acct .buy-link {
     display: none;
   }
+}
+
+.app .ticket-selected {
+  outline: 3px solid var(--metro-yellow);
+  outline-offset: 3px;
+}
+
+.ticket-selected-label {
+  color: var(--metro-navy);
+  font-weight: 600;
 }
 
 /* Spec 017 (SH-13): trip search laid out as the design planner (From ⇅ To, then Date + Search). */
@@ -1259,6 +1331,14 @@ h4 {
   font-weight: 600;
 }
 
+/* Spec 030: occupancy of each planner row (FR16). */
+.capacity-badge--compact {
+  margin-top: 6px;
+  padding: 0.1rem 0.55rem;
+  gap: 0.35rem;
+  font-size: 12px;
+}
+
 .trip-finder .opt-delayed { color: #FFB547; }
 .trip-finder .opt-cancelled { color: #FF8A80; }
 .trip-finder .opt-diverted { color: #FFB547; }
@@ -1292,3 +1372,21 @@ h4 {
   min-height: 52px;
   padding-inline: 22px;
 }
+
+/* Spec 029: Alerts page and Follow buttons (design tokens only). */
+.app .alerts-page { display: grid; gap: 1rem; }
+.app .alerts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.app .alerts-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.75rem 1rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper);
+}
+.app .alerts-list b { margin-right: 0.5rem; color: var(--muted); font-weight: 500; }
+.app .alerts-prefs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.app .alerts-prefs h3 { flex-basis: 100%; margin: 0; }
+.app .alerts-prefs label { display: flex; align-items: center; gap: 0.4rem; }
+.app .alerts-prefs p { flex-basis: 100%; margin: 0; }
+.app .alerts-prefs [role="alert"], .app .alerts-add [role="alert"] { color: var(--bad); }
+.app .follow { display: inline-flex; align-items: center; gap: 0.5rem; }
+.app .follow-note { font-size: 0.875rem; color: var(--muted); }
+.app .follow-note[role="alert"] { color: var(--bad); }
+

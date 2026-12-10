@@ -62,7 +62,13 @@ const occupancySelect = `SELECT trip_instance_id, current_occupancy, max_capacit
 func (s *Store) getOccupancy(ctx context.Context, q queryer, trip string) (Occupancy, bool, error) {
 	o, err := scanOccupancy(q.QueryRowContext(ctx, occupancySelect+" WHERE trip_instance_id = ?", trip).Scan)
 	if errors.Is(err, sql.ErrNoRows) {
-		return s.emptyOccupancy(trip), false, nil
+		empty := s.emptyOccupancy(trip)
+		capacity, err := knownCapacity(ctx, q, trip)
+		if capacity > 0 {
+			empty.MaxCapacity = capacity
+			empty.Remaining = capacity
+		}
+		return empty, false, err
 	}
 	return o, err == nil, err
 }
@@ -93,6 +99,13 @@ func (s *Store) recomputeOccupancy(ctx context.Context, tx *sql.Tx, trip string,
 	if err != nil {
 		return o, err
 	}
+	capacity, err := knownCapacity(ctx, tx, trip)
+	if err != nil {
+		return o, err
+	}
+	if capacity > 0 {
+		o.MaxCapacity = capacity
+	}
 	if manual != nil {
 		o.ManualAdjustment = *manual
 	}
@@ -109,7 +122,7 @@ func (s *Store) recomputeOccupancy(ctx context.Context, tx *sql.Tx, trip string,
 		(id, trip_instance_id, current_occupancy, max_capacity, status, manual_adjustment, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(trip_instance_id) DO UPDATE SET current_occupancy = excluded.current_occupancy,
-		  status = excluded.status, manual_adjustment = excluded.manual_adjustment,
+		  max_capacity = excluded.max_capacity, status = excluded.status, manual_adjustment = excluded.manual_adjustment,
 		  updated_at = excluded.updated_at`,
 		uuid.NewString(), trip, o.CurrentOccupancy, o.MaxCapacity, o.Status, o.ManualAdjustment, formatTime(ts))
 	return o, err

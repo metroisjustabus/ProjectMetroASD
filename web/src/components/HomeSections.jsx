@@ -40,7 +40,7 @@ function LineStatusRibbon({ lines, trips }) {
           const status = lineStatus(line, trips ? trips.get(line.code) : undefined);
           return (
             <div className="rs" key={line.id}>
-              <LineSymbol code={line.code} />
+              <LineSymbol code={line.code} color={line.color} />
               <div>
                 <b className={`rs-${status.tone}`}>{status.label}</b>
                 <small>{lineTitle(line)}{status.detail && ` · ${status.detail}`}</small>
@@ -68,7 +68,7 @@ function LinesAtAGlance({ lines, trips, date, onOpenLine }) {
             return (
               <li key={line.id}>
                 <button type="button" className="glance-card" onClick={() => onOpenLine(line.code)}>
-                  <LineSymbol code={line.code} />
+                  <LineSymbol code={line.code} color={line.color} />
                   <span className="glance-name">{lineTitle(line)}</span>
                   <span className="glance-ends">{ends}</span>
                   <span className="glance-meta num">
@@ -148,10 +148,10 @@ function Fares({ session, onSelectPage }) {
                     <dd>{formatJourneys(t.max_journeys)}</dd>
                   </dl>
                   {passenger && (
-                    <button type="button" className="btn k" onClick={() => onSelectPage("tickets")}>Buy</button>
+                    <button type="button" className="btn k" onClick={() => onSelectPage("tickets", { ticketTypeId: t.id })}>Buy</button>
                   )}
                   {!session && (
-                    <button type="button" className="btn o" onClick={() => onSelectPage("account")}>Sign in to buy</button>
+                    <button type="button" className="btn o" onClick={() => onSelectPage("tickets", { ticketTypeId: t.id })}>Sign in to buy</button>
                   )}
                 </div>
               </li>

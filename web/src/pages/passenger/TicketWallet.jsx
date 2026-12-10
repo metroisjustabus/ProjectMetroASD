@@ -1,8 +1,28 @@
 import { useEffect, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { listMyTickets } from "../../api/ticketing.js";
 import { isPassenger } from "../../auth.js";
 import TicketingUnavailable from "../../components/TicketingUnavailable.jsx";
 import { formatJourneys, formatLisbon, formatRemaining, formatTicketName } from "../../format.js";
+
+const TICKET_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function TicketIdentifier({ id }) {
+  if (typeof id !== "string" || !TICKET_ID.test(id)) {
+    return <p className="muted">Ticket ID unavailable.</p>;
+  }
+  // FR11/FR13, AM-04: the QR encodes only the ticket identifier, never credentials or validity.
+  return (
+    <div className="ticket-qr">
+      <QRCodeSVG value={id} size={160} marginSize={4} fgColor="#191428"
+        title={`QR code for ticket ${id}`} />
+      <div>
+        <strong>Ticket ID</strong>
+        <p className="ticket-id num">{id}</p>
+      </div>
+    </div>
+  );
+}
 
 function TicketList({ title, tickets }) {
   return (
@@ -27,6 +47,7 @@ function TicketList({ title, tickets }) {
                 <dt>Journeys left</dt>
                 <dd>{formatJourneys(t.remaining_journeys)}</dd>
               </dl>
+              <TicketIdentifier id={t.id} />
             </li>
           ))}
         </ul>

@@ -36,7 +36,8 @@ variable `PUBLIC_HOST` to the VM's Tailscale name and the secrets `JWT_SECRET`, 
 ### Demo data (spec 018)
 
 The Core seed already creates the stop timetable of every trip from `docs/seed/01`. To add the
-day-D scenarios of `docs/seed/02` and `docs/seed/04` and a passenger with one ticket of each type,
+day-D scenarios of `docs/seed/02` (L1 08:30 delayed 10 min through the staff delay route of spec
+019, L2 09:00 cancelled, L2 17:00 diverted) and `docs/seed/04` and a passenger with one ticket of each type,
 run against the started stack (staff credentials and `JWT_SECRET` come from the env file):
 
 ```sh

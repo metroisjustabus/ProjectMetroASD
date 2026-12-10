@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"time"
 )
 
 type Line struct {
@@ -79,7 +80,7 @@ func (s *Store) Lines(ctx context.Context) ([]Line, error) {
 }
 
 func (s *Store) Stops(ctx context.Context) ([]Stop, error) {
-	return queryList(ctx, s.db, "SELECT "+stopColumns+" FROM stops s ORDER BY s.code", func(row *sql.Rows) (Stop, error) {
+	return queryList(ctx, s.db, "SELECT "+stopColumns+" FROM stops s WHERE s.is_active=1 ORDER BY s.code", func(row *sql.Rows) (Stop, error) {
 		var stop Stop
 		err := row.Scan(&stop.ID, &stop.Code, &stop.Name, &stop.Zone, &stop.Latitude, &stop.Longitude)
 		return stop, err
@@ -97,11 +98,11 @@ func (s *Store) LineStops(ctx context.Context, lineID string) ([]LineStop, error
 	}
 	return queryList(ctx, s.db, "SELECT "+stopColumns+`, ls.sequence_order
         FROM line_stops ls JOIN stops s ON s.id = ls.stop_id
-        WHERE ls.line_id = ? ORDER BY ls.sequence_order`, func(row *sql.Rows) (LineStop, error) {
+        WHERE ls.line_id = ? AND ls.valid_from<=? AND (ls.valid_until IS NULL OR ls.valid_until>?) ORDER BY ls.sequence_order`, func(row *sql.Rows) (LineStop, error) {
 		var stop LineStop
 		err := row.Scan(&stop.ID, &stop.Code, &stop.Name, &stop.Zone, &stop.Latitude, &stop.Longitude, &stop.SequenceOrder)
 		return stop, err
-	}, lineID)
+	}, lineID, serviceDate(time.Now()), serviceDate(time.Now()))
 }
 
 func (s *Store) Stop(ctx context.Context, stopID string) (StopDetails, error) {
@@ -116,13 +117,13 @@ func (s *Store) Stop(ctx context.Context, stopID string) (StopDetails, error) {
 	}
 	stop.Lines, err = queryList(ctx, s.db, "SELECT DISTINCT "+lineColumns+`
         FROM lines l JOIN line_stops ls ON ls.line_id = l.id
-        WHERE ls.stop_id = ? ORDER BY l.code`, scanLine, stopID)
+        WHERE ls.stop_id = ? AND ls.valid_from<=? AND (ls.valid_until IS NULL OR ls.valid_until>?) ORDER BY l.code`, scanLine, stopID, serviceDate(time.Now()), serviceDate(time.Now()))
 	return stop, err
 }
 
 func (s *Store) Trips(ctx context.Context, date, lineID string) ([]TripInstance, error) {
 	query := `SELECT i.id, t.line_id, i.trip_template_id, t.departure_time, i.date, t.direction, i.status
-        FROM trip_instances i JOIN trip_templates t ON t.id = i.trip_template_id
+        FROM trip_instances i JOIN instance_templates t ON t.instance_id = i.id
         WHERE i.date = ?`
 	args := []any{date}
 	if lineID != "" {

@@ -1,8 +1,10 @@
+import { lineTitle } from "../../lines.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ServiceUnavailableError } from "../../api/core.js";
 import { getStop, getStopTimetable, listLines, listLineStops, listStops } from "../../api/network.js";
 import { formatPassageTime, formatServiceDay, lisbonServiceDate } from "../../format.js";
 import "./NetworkPage.css";
+import Select from "../../components/pickers/Select.jsx";
 
 function useNetworkRequest(load) {
   const [attempt, setAttempt] = useState(0);
@@ -53,18 +55,12 @@ function RequestContent({ request, loading, failure, missing, children }) {
   return children(current.data);
 }
 
-function LineBadge({ code, label }) {
+function LineBadge({ code, color, label }) {
   return (
-    <span className="network-line-badge" data-line={code} role={label ? "img" : undefined} aria-label={label} title={label}>
+    <span className="network-line-badge" data-line={code} style={/^#[0-9a-f]{6}$/i.test(color ?? "") ? { backgroundColor: color } : undefined} role={label ? "img" : undefined} aria-label={label} title={label}>
       {code}
     </span>
   );
-}
-
-const lineTitles = { L1: "Blue Line", L2: "Red Line", L3: "Green Line", L4: "Hospital Line" };
-
-function lineTitle(line) {
-  return lineTitles[line.code] ?? line.name;
 }
 
 function searchKey(value) {
@@ -145,7 +141,7 @@ function StopRoutes({ request, stopName }) {
               const onwardDirections = directions.filter(({ stops }) => stops.length > 0);
               return (
                 <li key={line.id}>
-                  <p className="network-line-name"><LineBadge code={line.code} /> {lineTitle(line)}</p>
+                  <p className="network-line-name"><LineBadge code={line.code} color={line.color} /> {lineTitle(line)}</p>
                   {onwardDirections.length ? onwardDirections.map((direction) => (
                     <details key={direction.code}>
                       <summary><span>Towards <strong>{direction.terminal}</strong></span></summary>
@@ -188,7 +184,7 @@ function TimetableBoard({ timetable, routes }) {
               <tr key={passage.id}>
                 <th scope="row">
                   <span className="network-passage-line">
-                    <LineBadge code={passage.line_code} />
+                    <LineBadge code={passage.line_code} color={passage.line_color} />
                     <span>{direction ? `Towards ${direction.terminal}` : "Direction unavailable"}</span>
                   </span>
                 </th>
@@ -246,16 +242,14 @@ function StopOverview({ stop, date, setDate, selection }) {
         <div>
           <h2 id="network-stop-title" ref={title} tabIndex={-1}>{stop.name}</h2>
           <ul className="network-lines-at-stop" aria-label="Lines serving this stop">
-            {stop.lines.map((line) => <li key={line.id}><LineBadge code={line.code} /> {lineTitle(line)}</li>)}
+            {stop.lines.map((line) => <li key={line.id}><LineBadge code={line.code} color={line.color} /> {lineTitle(line)}</li>)}
           </ul>
         </div>
         {selectedDate && (
-          <label className="network-date-label">
-            Service date
-            <select value={selectedDate} onChange={(event) => setDate(event.target.value)}>
-              {availableDates.map((day) => <option key={day} value={day}>{formatServiceDay(day)}</option>)}
-            </select>
-          </label>
+          <div className="network-date-label">
+            <Select id="network-service-date" label="Service date" value={selectedDate} onChange={setDate}
+              options={availableDates.map((day) => ({ value: day, label: formatServiceDay(day) }))} />
+          </div>
         )}
       </div>
       <div className="network-details">
@@ -309,7 +303,7 @@ function LineStops({ line, lines, onStop }) {
   return (
     <section className="network-card network-line-detail" aria-labelledby="line-stops-title">
       <div className="network-line-heading">
-        <LineBadge code={line.code} />
+        <LineBadge code={line.code} color={line.color} />
         <div>
           <h2 id="line-stops-title">{lineTitle(line)} stops</h2>
           {stops.length > 1 && <p className="network-caption">{stops[0].name} ↔ {stops[stops.length - 1].name}</p>}
@@ -330,7 +324,7 @@ function LineStops({ line, lines, onStop }) {
                     {transfers.length > 0 && (
                       <span className="network-transfer-badges">
                         {transfers.map(({ line: otherLine }) => (
-                          <LineBadge key={otherLine.id} code={otherLine.code} label={`Change to ${lineTitle(otherLine)} (${otherLine.code})`} />
+                          <LineBadge key={otherLine.id} code={otherLine.code} color={otherLine.color} label={`Change to ${lineTitle(otherLine)} (${otherLine.code})`} />
                         ))}
                       </span>
                     )}
@@ -358,7 +352,7 @@ function LineBrowser({ lineID, onLine, onStop }) {
               {items.map((item) => (
                 <li key={item.id}>
                   <button type="button" aria-pressed={line.id === item.id} onClick={() => onLine(item.id)}>
-                    <LineBadge code={item.code} /> {lineTitle(item)}
+                    <LineBadge code={item.code} color={item.color} /> {lineTitle(item)}
                   </button>
                 </li>
               ))}

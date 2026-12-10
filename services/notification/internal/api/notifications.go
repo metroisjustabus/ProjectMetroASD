@@ -12,6 +12,7 @@ const notificationsLimit = 100
 type notificationJSON struct {
 	ID           string `json:"id"`
 	DisruptionID string `json:"disruption_id"`
+	Type         string `json:"type"` // spec 015, WN-01
 	Title        string `json:"title"`
 	Message      string `json:"message"`
 	Channel      string `json:"channel"`
@@ -28,7 +29,7 @@ func (s *Server) listNotifications(c *gin.Context) {
 	}
 	out := make([]notificationJSON, 0, len(list))
 	for _, n := range list {
-		out = append(out, notificationJSON{ID: n.ID, DisruptionID: n.DisruptionID, Title: n.Title,
+		out = append(out, notificationJSON{ID: n.ID, DisruptionID: n.DisruptionID, Type: n.Type(), Title: n.Title,
 			Message: n.Message, Channel: n.Channel, Status: n.Status, CreatedAt: n.CreatedAt})
 	}
 	c.JSON(http.StatusOK, out)
