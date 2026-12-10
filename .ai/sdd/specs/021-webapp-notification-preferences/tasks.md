@@ -28,6 +28,14 @@ Branch: `feature/M3-webapp-notification-preferences` (from `develop`) · Issue #
   `evidence/`.
 - T7: `docs/architecture.md`, LOG-065.
 
+## Review of PR #102 (2026-12-10)
+
+- [x] **T8 - Line of a followed trip** (NP-03) — the trip detail answers the line **code** in `line_id`,
+  and the page looked it up by UUID, so it showed "Trip". The page now uses the code; the test
+  fixture used a UUID and hid the bug, so it was aligned with `core.yaml`.
+- [x] **T9 - Repeated unfollow** (NP-09) — `unfollow` treats `404 not_found` as done. Tests: lost answer
+  and second click on the Alerts page; already removed subscription on the Follow button.
+
 ## Completion Criteria
 
 All tasks checked; Go and web checks green; PR to `develop` with `Closes #83`.

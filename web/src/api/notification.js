@@ -16,8 +16,15 @@ export function follow(targetType, targetId) {
   return protectedWrite("/api/notification/subscriptions", { target_type: targetType, target_id: targetId });
 }
 
-export function unfollow(subscriptionId) {
-  return protectedRequest("DELETE", `/api/notification/subscriptions/${encodeURIComponent(subscriptionId)}`);
+// NP-09: when the first answer is lost, the retry (the Core's or the passenger's) finds the
+// subscription already removed. The passenger asked not to follow it, so that 404 is a success (NFR3).
+export async function unfollow(subscriptionId) {
+  try {
+    return await protectedRequest("DELETE", `/api/notification/subscriptions/${encodeURIComponent(subscriptionId)}`);
+  } catch (error) {
+    if (error.status === 404 && error.code === "not_found") return null;
+    throw error;
+  }
 }
 
 export async function getPreferences(signal) {

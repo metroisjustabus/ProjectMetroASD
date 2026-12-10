@@ -27,7 +27,7 @@ function stubNotification({ down = false, role = "PASSENGER" } = {}) {
     if (url === "/api/lines") return Response.json(lines);
     if (url === "/api/stops") return Response.json(stops);
     if (url === `/api/trips/${TRIP}`) {
-      return Response.json({ id: TRIP, line_id: LINE, stops: [{ name: "Coimbra-B", scheduled_arrival_utc: "2026-12-09T08:30:00Z" }] });
+      return Response.json({ id: TRIP, line_id: "L1", stops: [{ name: "Coimbra-B", scheduled_arrival_utc: "2026-12-09T08:30:00Z" }] });
     }
     if (url.startsWith("/api/notification/")) {
       if (state.down) return Response.json({ error: "notification_unavailable" }, { status: 503 });
@@ -41,7 +41,13 @@ function stubNotification({ down = false, role = "PASSENGER" } = {}) {
         return Response.json(created, { status: 201 });
       }
       if (url.startsWith("/api/notification/subscriptions/")) {
+        const known = state.subs.some((s) => url.endsWith(s.id));
         state.subs = state.subs.filter((s) => !url.endsWith(s.id));
+        if (state.loseDelete) {
+          state.loseDelete = false;
+          throw new TypeError("connection lost after the removal");
+        }
+        if (!known) return Response.json({ error: "not_found", message: "subscription not found" }, { status: 404 });
         return new Response(null, { status: 204 });
       }
       if (url === "/api/notification/preferences" && method === "GET") return Response.json(state.prefs);
@@ -85,6 +91,19 @@ describe("Alerts page (spec 021)", () => {
     expect(state.writes[0].body).toEqual({ target_type: "STOP", target_id: STOP });
   });
 
+  it("accepts the retry of an unfollow whose first answer was lost (NP-09, NFR3)", async () => {
+    const state = stubNotification();
+    state.loseDelete = true;
+    const page = await openAlerts();
+    const button = await within(page).findByRole("button", { name: /Unfollow L1 · Coimbra-B/ });
+    fireEvent.click(button);
+    expect(await within(page).findByText("Could not unfollow. Try again.")).toBeVisible();
+    fireEvent.click(button);
+    expect(await within(page).findByText("You are not following anything yet.")).toBeVisible();
+    expect(within(page).queryByRole("alert")).toBeNull();
+    expect(state.writes.map((w) => w.method)).toEqual(["DELETE", "DELETE"]);
+  });
+
   it("saves the three kinds of notice together (NP-04)", async () => {
     const state = stubNotification();
     const page = await openAlerts();
@@ -120,6 +139,18 @@ describe("Follow button (NP-05)", () => {
     fireEvent.click(following);
     await screen.findByRole("button", { name: "Follow line" });
     expect(state.writes.map((w) => w.method)).toEqual(["POST", "DELETE"]);
+  });
+
+  it("shows the line as not followed when it was already removed (NP-09)", async () => {
+    const state = stubNotification();
+    state.subs.push({ id: "sub-line", target_type: "LINE", target_id: LINE, created_at: "2026-12-09T08:00:00Z" });
+    await refreshSession();
+    render(<FollowButton targetType="LINE" targetId={LINE} label="line" />);
+    const following = await screen.findByRole("button", { name: "Following line ✓" });
+    state.subs = [];
+    fireEvent.click(following);
+    expect(await screen.findByRole("button", { name: "Follow line" })).toBeEnabled();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("is hidden for staff and says when alerts are unavailable", async () => {
