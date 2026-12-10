@@ -11,6 +11,8 @@
 | DE-07 | Publishing never blocks nor fails the request: it runs after the response is decided, bounded by the publisher timeout; failures are logged with the event id and type. With no `RABBITMQ_URL` the Core logs once and publishes nothing. | NFR1, NFR2, NFR7 |
 | DE-08 | `GET /api/trips/{id}/disruptions` also lists `DELAY` records. | FR6, MI-04 |
 | DE-09 | Tests: authorization, invalid input, recalculation, replay, conflict, events published with contract-valid payloads (fake publisher), broker down does not fail the request. | NFR8, AGENTS.md §4.6 |
+| DE-10 | Resuming a cancelled or diverted trip with `delay_minutes = 0` also closes a delay recorded before it (`RESOLVED`, `end_time` = resume time), returns it as `closed_delay` and publishes its `DisruptionResolved`. Resuming with a delay keeps the record `ACTIVE`. | Review of PR #100, MI-04, MI-07 |
+| DE-11 | Event data (line, departure) comes from the schedule version the trip instance was created from when the Core has versioned schedules (PR #99, `instance_templates`), so editing a schedule does not change the events of older trips. | Review of PR #100, MI-07 |
 
 Out of scope: outbox / guaranteed delivery, delays by line/stop/period scope, `TicketPurchased` /
 `TicketExpired` (Ticketing).

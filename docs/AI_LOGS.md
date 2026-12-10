@@ -965,6 +965,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 20 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** O staff regista atrasos e o Core publica os quatro eventos de perturbação depois do commit; repetir o mesmo atraso não cria registo nem evento. Achado do agente: o publisher do Core nunca era chamado, por isso nenhum cancelamento ou desvio chegava à Notification. Primeiro ensaio de integração falhou porque o RabbitMQ do teste ainda não estava pronto (problema do ensaio, não do código); repetido com o broker pronto, passou.
 - **Evidência:** spec `.ai/sdd/specs/027-core-delay-events/`; ramo `feature/M3-core-delay-events`; testes `delays_test.go` (store e API) e `delays_integration_test.go`; todos os testes Go do Core com `-race`; verificação manual descrita na spec (T5); `convo_log_files/2026-12-09/LOG-078-core-delay-events.md`
+- **Revisão do PR #100 (2026-12-10):** retomar uma viagem sem atraso fecha o registo `DELAY` anterior e publica `DisruptionResolved` (DE-10); os eventos usam a versão do horário associada à instância (DE-11). Integração com o PR #99 verificada num ramo temporário: depois de editar um horário, os eventos da viagem antiga mantêm a partida original.
+- **Numeração (2026-12-10):** LOG-063 → LOG-078 e spec 019 → 027, porque os números anteriores já estavam usados nos PRs #96 a #99.
 
 ### LOG-079
 

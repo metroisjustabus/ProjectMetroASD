@@ -95,6 +95,9 @@ func (h *Auth) resumeDisruption(c *gin.Context) {
 	change, err := h.store.ResumeDisruption(c.Request.Context(), c.Param("disruption_id"),
 		input.FirstStopScheduleID, *input.DelayMinutes, h.now())
 	respondDisruption(c, change, http.StatusOK, err)
+	if err == nil && change.ClosedDelay != nil {
+		h.publishAfterCommit(c.Request.Context(), resolvedEvent(*change.ClosedDelay))
+	}
 }
 
 func respondDisruption(c *gin.Context, change store.DisruptionChange, status int, err error) {

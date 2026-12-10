@@ -40,3 +40,16 @@
 - `main.go` liga o publisher quando há `RABBITMQ_URL`.
 - OpenAPI, `seed-demo.py` (atraso L1 08:30 do docs/seed/02), `architecture.md`.
 - Verificação na stack local: evento consumido pela Notification; com o RabbitMQ parado o atraso foi aceite em 3 ms e o Core registou o aviso; depois de o reiniciar voltou a publicar.
+
+## Revisão do PR #100 (2026-12-10)
+
+Prompt (redação revista):
+
+> Consulta os comentários dos PRs e corrige os pontos assinalados.
+
+Comentário de Rafasta236. O que foi feito:
+
+- Confirmado: atraso, cancelamento e retoma sem atraso deixavam o registo `DELAY` como `ACTIVE`. `ResumeDisruption` passa a fechá-lo na mesma transação; se a viagem for retomada com atraso, o registo continua ativo.
+- `EventFacts` lê a vista `instance_templates` do PR #99 quando existe e o horário base quando não existe, por isso os dois PRs podem ser integrados por qualquer ordem.
+- Três testes novos; testes do Core com `-race` sem falhas. Com a leitura da versão desligada, o teste correspondente falha.
+- Specs e registos renumerados (LOG-063 → LOG-078, spec 019 → 027), como pedido na revisão do PR #108.

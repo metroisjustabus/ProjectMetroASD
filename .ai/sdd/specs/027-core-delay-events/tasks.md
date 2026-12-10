@@ -33,6 +33,17 @@ Branch: `feature/M3-core-delay-events` (from `develop`) · Issue #81
 - T6: `docs/architecture.md` (event flow row), `docs/authentication.md` and `deploy/seed-demo.py`
   (L1 08:30 delay of docs/seed/02), LOG-078.
 
+## Review of PR #100 (2026-12-10)
+
+Rafasta236 asked for two checks; both are now covered by tests.
+
+- [x] **T7 - Delay left ACTIVE after a resume without delay** (DE-10) — confirmed and fixed in
+  `ResumeDisruption`. `TestResumeWithoutDelayClosesThePreviousDelay` (store, with and without delay)
+  and `TestResumeWithoutDelayPublishesTheDelayResolution` (API event).
+- [x] **T8 - Schedule version in `EventFacts`** (DE-11) — reads `instance_templates` when PR #99 is
+  integrated and the template otherwise, so the two PRs can be merged in any order.
+  `TestEventFactsUseTheScheduleVersionOfTheInstance`.
+
 ## Completion Criteria
 
 All tasks checked; `gofmt`, `go vet`, `go test` (and integration in CI) green; PR to `develop` with `Closes #81`.

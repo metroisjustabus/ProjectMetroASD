@@ -137,3 +137,78 @@ func TestEventFactsListsDistinctStops(t *testing.T) {
 		t.Fatalf("unknown trip: %v", err)
 	}
 }
+
+// DE-10: delay, cancellation, resolution and resume. Only a resume without delay ends the delay.
+func TestResumeWithoutDelayClosesThePreviousDelay(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		delay      int
+		wantStatus string
+		wantDelay  string
+	}{
+		{"on time", 0, "NORMAL", "RESOLVED"},
+		{"still late", 4, "DELAYED", "ACTIVE"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s, _, tripID, _ := scheduleFixture(t)
+			ctx := context.Background()
+			now := time.Date(2026, 12, 4, 8, 5, 0, 0, time.UTC)
+			delay, err := s.RecordTripDelay(ctx, tripID, DelayInput{FirstStopScheduleID: "second", DelayMinutes: minutes(6), Description: "Traffic"}, now)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cancelled, err := s.CreateDisruption(ctx, tripID, DisruptionInput{Type: cancellation, FirstStopScheduleID: "second", Description: "Closed"}, now.Add(time.Minute))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := s.ResolveDisruption(ctx, cancelled.Disruption.ID, awaitingResume, now.Add(2*time.Minute)); err != nil {
+				t.Fatal(err)
+			}
+			resumedAt := now.Add(3 * time.Minute)
+			change, err := s.ResumeDisruption(ctx, cancelled.Disruption.ID, "second", tc.delay, resumedAt)
+			if err != nil || change.TripStatus != tc.wantStatus {
+				t.Fatalf("resume: %+v, %v", change, err)
+			}
+			closed := tc.wantDelay == "RESOLVED"
+			if closed != (change.ClosedDelay != nil) || (closed && change.ClosedDelay.ID != delay.Disruption.ID) {
+				t.Fatalf("closed delay: %+v", change.ClosedDelay)
+			}
+			history, err := s.Disruptions(ctx, tripID)
+			if err != nil || len(history.Disruptions) != 2 {
+				t.Fatalf("history: %+v, %v", history, err)
+			}
+			for _, d := range history.Disruptions {
+				if d.ID != delay.Disruption.ID {
+					continue
+				}
+				if d.Status != tc.wantDelay || (closed && d.EndTime != resumedAt.Format(time.RFC3339Nano)) || (!closed && d.EndTime != "") {
+					t.Fatalf("delay record: %+v", d)
+				}
+			}
+		})
+	}
+}
+
+// DE-11: with versioned schedules (instance_templates, PR #99) the events carry the line and the
+// departure the trip was created with, not the latest values of the template.
+func TestEventFactsUseTheScheduleVersionOfTheInstance(t *testing.T) {
+	s, _, tripID, _ := scheduleFixture(t)
+	ctx := context.Background()
+	before, err := s.EventFacts(ctx, tripID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`DROP VIEW IF EXISTS instance_templates;
+        CREATE TABLE published_schedule AS SELECT i.id AS instance_id, t.line_id, t.departure_time
+            FROM trip_instances i JOIN trip_templates t ON t.id = i.trip_template_id;
+        CREATE VIEW instance_templates AS SELECT * FROM published_schedule;
+        UPDATE trip_templates SET departure_time = '23:59:00',
+            line_id = (SELECT id FROM lines WHERE id <> trip_templates.line_id LIMIT 1)
+            WHERE id = (SELECT trip_template_id FROM trip_instances WHERE id = '` + tripID + `')`); err != nil {
+		t.Fatal(err)
+	}
+	after, err := s.EventFacts(ctx, tripID)
+	if err != nil || !reflect.DeepEqual(after, before) {
+		t.Fatalf("facts changed with the template:\n%+v\n%+v (%v)", before, after, err)
+	}
+}
