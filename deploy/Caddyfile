@@ -7,8 +7,10 @@
 	auto_https disable_redirects
 }
 
-# Routes shared by both entry points below.
-(app) {
+# API routes shared by both entry points below. The UI is added only on :8443 (see below):
+# the Tailscale Funnel entry (spec 023) stays API-only because the Core's AUTH_WEB_ORIGIN is
+# pinned to the :8443 origin (spec 017), so a UI served on the Funnel host could not sign in.
+(api) {
 	# Spec 018: the WebApp reads public occupancy at /ticketing/api/occupancy (as the Vite dev
 	# proxy does). Only that public read is routed; when Ticketing is absent the WebApp shows
 	# "Unavailable" and the rest keeps working (NFR1).
@@ -23,17 +25,30 @@
 		respond 404
 	}
 
-	reverse_proxy core:5000
+	# Everything the Core exposes is under /api/... (see services/core/main.go), plus /health.
+	@core {
+		path /api/* /health
+	}
+	handle @core {
+		reverse_proxy core:5000
+	}
 }
 
 {$PUBLIC_HOST:localhost}:8443 {
 	tls internal
-	import app
+	import api
+
+	# Spec 009 (Task 5): the WebApp UI and its assets are served by `web:8080` (nginx).
+	# The UI handler is a catch-all *after* the API handlers, so it never shadows /api/*, /health or
+	# /ticketing/*. If UI_UPSTREAM is not set (e.g., on the dev VM), it falls back to core:5000.
+	handle {
+		reverse_proxy {$UI_UPSTREAM:core:5000}
+	}
 }
 
 # Spec 023 (DV-08): plain HTTP entry for Tailscale Funnel on the dev VM. Funnel terminates TLS
 # with a publicly trusted certificate and forwards to this port, which the dev compose publishes
 # on 127.0.0.1 only. The local compose does not publish it.
 :8080 {
-	import app
+	import api
 }
