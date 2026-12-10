@@ -19,7 +19,7 @@ Branch: `feature/M3-webapp-planner-occupancy` (from `develop`) · Issue #84
   Ticketing API → 40/80; the planner row changed from "Low Occupancy" to "Medium Occupancy" and Live
   Tracking showed "Medium Occupancy (40/80 · 50%)" (PO-02). Ticketing stopped → every row
   "Capacity: Unavailable", times and durations still shown (PO-03). Screenshots in `evidence/`.
-- T4: LOG-066.
+- T4: LOG-081.
 
 ## Completion Criteria
 

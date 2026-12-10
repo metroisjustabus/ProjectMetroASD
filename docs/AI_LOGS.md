@@ -92,7 +92,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 | [LOG-072](#log-072) | 2026-12-09 | João Canais | DevOps / CD | Ambiente de dev na VM do DEI com a app completa, acesso por Tailscale (spec 023, NFR4, NFR5, NFR7) | Claude Code (Opus 5.5) | 75% | 30 min | `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`, `docs/deploy-dev-vm.md` |
 | [LOG-073](#log-073) | 2026-12-09 | João Canais | DevOps / CD | Acesso público à app de dev por Tailscale Funnel, com certificado válido (spec 023, DV-08, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 10 min | `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`, `docs/deploy-dev-vm.md` |
-| [LOG-066](#log-066) | 2026-12-09 | João Canais | Implementação / Frontend | Nível de ocupação em cada partida do planeador de viagens (spec 022, FR16, FR17, NFR1) | Claude Code (Opus 5.5) | 90% | 10 min | [Issue #84](https://github.com/metroisjustabus/ProjectMetroASD/issues/84), `convo_log_files/2026-12-09/LOG-066-webapp-planner-occupancy.md` |
+| [LOG-081](#log-081) | 2026-12-09 | João Canais | Implementação / Frontend | Nível de ocupação em cada partida do planeador de viagens (spec 030, FR16, FR17, NFR1) | Claude Code (Opus 5.5) | 90% | 10 min | [Issue #84](https://github.com/metroisjustabus/ProjectMetroASD/issues/84), `convo_log_files/2026-12-09/LOG-081-webapp-planner-occupancy.md` |
 
 ---
 
@@ -952,15 +952,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Entrada `:8080` do Caddy para o Funnel e origem de login configurável; login testado através de um proxy TLS local que imita o Funnel. Erro do primeiro teste: o cliente de teste falou em HTTP simples e foi recusado pelo CSRF, como devia; refeito com o proxy TLS.
 - **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
 
-### LOG-066
+### LOG-081
 
 - **Data:** 2026-12-09
 - **Membro:** João Canais
 - **Fase SDLC:** Implementação / Frontend
-- **Tarefa / Módulo:** `web/src/pages/passenger/TripFinder.jsx`, `web/src/components/CapacityBadge.jsx` (forma compacta), `App.css` (spec 022)
+- **Tarefa / Módulo:** `web/src/pages/passenger/TripFinder.jsx`, `web/src/components/CapacityBadge.jsx` (forma compacta), `App.css` (spec 030)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; specs 019–022 aprovadas pelo membro. Texto integral em `convo_log_files/2026-12-09/LOG-066-webapp-planner-occupancy.md`. Contexto: spec 005 (ocupação), PR #63 (capacidade no Live Tracking), spec 017 (planeador).
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; specs 027–030 aprovadas pelo membro. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-081-webapp-planner-occupancy.md`. Contexto: spec 005 (ocupação), PR #63 (capacidade no Live Tracking), spec 017 (planeador).
 - **Autonomia:** 90% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 10 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Cada linha do planeador mostra Low/Medium/Full/Unavailable da sua viagem; planeador e Live Tracking coincidem. Durante a verificação a Ticketing ficou parada por uma execução cortada e o limite de logins por IP do Core foi atingido (ambiente local, não o código).
-- **Evidência:** spec `.ai/sdd/specs/022-webapp-planner-occupancy/` (capturas em `evidence/`); ramo `feature/M3-webapp-planner-occupancy`; testes em `TripFinder.test.jsx` e `CapacityBadge.test.jsx`; lint, 111 testes e build da WebApp; `convo_log_files/2026-12-09/LOG-066-webapp-planner-occupancy.md`
+- **Evidência:** spec `.ai/sdd/specs/030-webapp-planner-occupancy/` (capturas em `evidence/`); ramo `feature/M3-webapp-planner-occupancy`; testes em `TripFinder.test.jsx` e `CapacityBadge.test.jsx`; lint, 111 testes e build da WebApp; `convo_log_files/2026-12-09/LOG-081-webapp-planner-occupancy.md`
+- **Numeração (2026-12-10):** LOG-066 → LOG-081 e spec 022 → 030, porque os números anteriores já estavam usados nos PRs #96 a #99.

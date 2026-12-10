@@ -98,7 +98,7 @@ describe("CapacityBadge", () => {
     );
   });
 
-  it("hides the metrics in compact form but keeps the text (spec 022)", () => {
+  it("hides the metrics in compact form but keeps the text (spec 030)", () => {
     render(<CapacityBadge compact occupancy={{ capacityStatus: "FULL", currentOccupancy: 75, maxCapacity: 80, occupancyPercentage: 93 }} />);
     const badge = screen.getByTestId("capacity-badge");
     expect(badge).toHaveTextContent("Capacity: Full");

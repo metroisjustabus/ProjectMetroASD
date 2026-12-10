@@ -1259,7 +1259,7 @@ h4 {
   font-weight: 600;
 }
 
-/* Spec 022: occupancy of each planner row (FR16). */
+/* Spec 030: occupancy of each planner row (FR16). */
 .capacity-badge--compact {
   margin-top: 6px;
   padding: 0.1rem 0.55rem;

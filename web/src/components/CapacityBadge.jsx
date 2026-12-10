@@ -27,7 +27,7 @@ const SEGMENT_COUNT = 5;
  * Displays live trip occupancy status (FR16) using approved design tokens (AGENTS.md §9.6)
  * and degrades cleanly to "Capacity: Unavailable" when Ticketing fails or times out (NFR1, NFR2).
  */
-// compact (spec 022): label and segments only, for the rows of the trip planner.
+// compact (spec 030): label and segments only, for the rows of the trip planner.
 export default function CapacityBadge({ occupancy, loading = false, compact = false }) {
   if (loading && !occupancy) {
     return (

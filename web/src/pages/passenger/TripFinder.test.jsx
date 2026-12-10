@@ -206,7 +206,7 @@ describe("Trip planner (SH-15)", () => {
     expect(screen.getByLabelText("Date")).toHaveValue("2026-12-10");
   });
 
-  // Spec 022 (PO-01…PO-04): each row shows its own trip's capacity, with text.
+  // Spec 030 (PO-01…PO-04): each row shows its own trip's capacity, with text.
   it("shows each departure's occupancy and Unavailable when Ticketing fails", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-09T07:10:00Z"));

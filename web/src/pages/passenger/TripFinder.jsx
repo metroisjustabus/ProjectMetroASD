@@ -49,7 +49,7 @@ function DepartureOption({ departure, destinationId, date, stopNames, originName
         if (!controller.signal.aborted) setTrip(value);
       })
       .catch(() => {});
-    // Spec 022 (FR16, NFR1): the row's own trip capacity; any failure shows "Unavailable".
+    // Spec 030 (FR16, NFR1): the row's own trip capacity; any failure shows "Unavailable".
     fetchTripOccupancy(departure.trip_instance_id, { signal: controller.signal }).then((value) => {
       if (!controller.signal.aborted) setOccupancy(value);
     });
