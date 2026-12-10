@@ -34,3 +34,16 @@
 - WebApp: página Alerts (seguir linha/paragem, deixar de seguir, preferências), botões Follow em Lines e no acompanhamento da viagem.
 - Verificado no Chrome: seguir a L1, guardar preferências, recarregar, parar a Notification.
 - Achados: o cliente de serviço do Core respondia "indisponível" a um 204 (corpo vazio não é JSON) e enviava `Idempotency-Key` vazio sem chave; corrigidos. O `protectedWrite` só fazia POST; acrescentado `protectedRequest`.
+
+## Revisão do PR #102 (2026-12-10)
+
+Prompt (redação revista):
+
+> Consulta os comentários dos PRs e corrige os pontos assinalados.
+
+Comentário de Rafasta236. O que foi feito:
+
+- O mapa de linhas usava o UUID; passou a usar o código, como no `core.yaml`. Os dados do teste tinham um UUID nesse campo e escondiam o erro; foram corrigidos.
+- `unfollow` aceita o `404 not_found` de uma repetição, tanto na página Alerts como no botão Follow. Dois testes novos.
+- Lint, 116 testes e build da WebApp sem falhas.
+- Specs e registos renumerados (LOG-065 → LOG-080, spec 021 → 029), como pedido na revisão do PR #108.

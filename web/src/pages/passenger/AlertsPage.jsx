@@ -13,13 +13,14 @@ const KINDS = [
   ["notify_diversions", "Diversions"],
 ];
 
+// GET /api/trips/{id} answers the line code in line_id (contracts/openapi/core.yaml), not its UUID.
 async function tripLabel(id, lineCodes, signal) {
   try {
     const trip = await requestCore(`/api/trips/${encodeURIComponent(id)}`, { signal });
     const first = trip.stops?.[0];
     const leaves = first ? new Date(first.scheduled_arrival_utc) : null;
     const when = leaves ? `${lisbonClock(leaves)}, ${formatServiceDay(lisbonServiceDate(leaves))}` : "";
-    return `${lineCodes.get(trip.line_id) ?? "Trip"} · ${first?.name ?? ""} ${when}`.trim();
+    return `${lineCodes.has(trip.line_id) ? trip.line_id : "Trip"} · ${first?.name ?? ""} ${when}`.trim();
   } catch {
     return "Trip";
   }
@@ -35,7 +36,7 @@ function useAlerts(reload) {
         const [subscriptions, preferences, lines, stops] = await Promise.all([
           listSubscriptions(signal), getPreferences(signal), listLines(signal), listStops(signal),
         ]);
-        const lineCodes = new Map(lines.map((line) => [line.id, line.code]));
+        const lineCodes = new Set(lines.map((line) => line.code));
         const names = new Map([
           ...lines.map((line) => [`LINE|${line.id}`, lineTitle(line)]),
           ...stops.map((stop) => [`STOP|${stop.id}`, stop.name]),
