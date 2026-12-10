@@ -4,11 +4,11 @@
 - **Membro:** João Canais
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompts (texto integral)
+## Prompts (redação revista)
 
-1. "quero tambem que faças um componente de dropdown e tambem o de horas e caendario, nao gosto do nativo, assim na escolhe de paragens escolhe primeiro a linha e depois abre as paragens da linha, a linha em construção nao metas disponivel, abre um novo pr com isto depois de acabares estas"
+1. "Cria também componentes próprios de lista de seleção, hora e calendário, em vez dos nativos. Na escolha da paragem, o utilizador seleciona primeiro a linha e só depois vê as paragens dessa linha; a linha em construção não deve estar disponível. Abre um novo PR com este trabalho quando terminares as tarefas em curso."
 2. Âmbito escolhido: "Todos no develop (Recommended)"
-3. "aprovo avança, cria issue"
+3. "Aprovado; podes avançar. Cria também a issue."
 
 ## Resultado
 

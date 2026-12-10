@@ -8,9 +8,8 @@ stop choice in the trip finder is one long list of every stop, and it is hard to
 
 ## Request (João Canais, 2026-12-09)
 
-"quero tambem que faças um componente de dropdown e tambem o de horas e caendario, nao gosto do
-nativo, assim na escolhe de paragens escolhe primeiro a linha e depois abre as paragens da linha, a
-linha em construção nao metas disponivel, abre um novo pr com isto"
+Own dropdown, time and calendar components instead of the native ones. To choose a stop, the user
+picks the line first and then one of its stops; the line under construction is not available.
 
 Scope chosen by the member: every native picker in `develop` ("Todos no develop").
 

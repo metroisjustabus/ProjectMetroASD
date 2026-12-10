@@ -32,4 +32,4 @@ All PK requirements met, checks green, PR open to develop with "Issue/requiremen
 
 ## Approval
 
-Approved by João Canais on 2026-12-09 ("aprovo avança, cria issue"). Issue #113.
+Approved by João Canais on 2026-12-09. Issue #113.

@@ -959,7 +959,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Frontend
 - **Tarefa / Módulo:** `web/src/components/pickers/`, `web/src/pages/passenger/TripFinder.jsx`, `NetworkPage.jsx`, `web/src/pages/staff/StaffInspection.jsx` (spec 026)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** Componentes próprios em vez dos nativos; paragens escolhidas por linha; linha em construção indisponível; aplicar em todo o develop. Texto integral em `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md`.
+- **Prompt / Contexto:** Componentes próprios em vez dos nativos; paragens escolhidas por linha; linha em construção indisponível; aplicar em todo o develop. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md`.
 - **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Componentes acessíveis por teclado, com os tokens do design; L4 listada como «Under construction» e não escolhível. Verificação no Chrome encontrou sobreposição de CSS genérico de botões e falta de espaço no cartão escuro; corrigidos.
