@@ -77,10 +77,14 @@ components:
               description: true while the passenger has never saved preferences (all on, IN_APP).
     Notification:
       type: object
-      required: [id, disruption_id, title, message, channel, status, created_at]
+      required: [id, disruption_id, type, title, message, channel, status, created_at]
       properties:
         id: { type: string, format: uuid }
         disruption_id: { type: string, format: uuid }
+        type:
+          type: string
+          enum: [DELAY, CANCELLATION, DIVERSION, RESOLVED]
+          description: Type of occurrence, the last part of deduplication_key (spec 015).
         title: { type: string, example: Trip delayed }
         message: { type: string, example: The 08:30 trip on 2026-12-11 is running 10 minutes late. }
         channel: { type: string, enum: [IN_APP, EMAIL] }

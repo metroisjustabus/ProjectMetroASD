@@ -4,9 +4,9 @@
 - **Membro:** João Canais
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompt (texto integral)
+## Prompt (redação revista)
 
-> mete o design todo em ingles, da logo merge para a develop
+> Traduz todo o design para inglês e faz de seguida o merge para a develop, por favor.
 
 ## Resposta / o que foi feito
 
