@@ -12,16 +12,16 @@ human_minutes: POR COMPLETAR
 
 # Implementação da spec 003 (compra, carteira e expiração)
 
-## Prompts (texto integral do membro)
+## Prompts (redação revista)
 
-1. > agora faz as 5 tasks documentando fazendo tudo em 5 branchs tudo bem
+1. > Avança agora com as 5 tarefas, devidamente documentadas e cada uma no seu próprio ramo.
 2. Respostas às perguntas do agente:
    - aprovação dos `tasks.md`: `Aprovo as 5`
    - branches: `Todos da develop`
    - testes Go: `Docker (Recomendado)`
 
-3. Pedido a meio da implementação (texto integral):
-   > feature/M3-ticketing-specs este branch é suposto anexares as informações de cada branch em cada branch e eliminares este branch feature/M3-ticketing-specs
+3. Pedido a meio da implementação (redação revista):
+   > Passa a informação do ramo feature/M3-ticketing-specs para o ramo de cada tarefa e, no fim, elimina o ramo feature/M3-ticketing-specs.
 
    → Este ramo fica só com a spec 003 e com os registos LOG-020 a LOG-022 (que estavam no ramo
    das specs). O agente tentou refazer o histórico do ramo com `git push --force`, mas a

@@ -20,6 +20,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | **Resultado / Erros** | Resultado obtido e erros detetados |
 | **Evidência** | Commit SHA, PR, CI run ou ficheiro de log |
 
+> **Redação dos prompts** — nos registos do João Canais, os prompts em `convo_log_files/` têm a
+> redação revista (ortografia, clareza e tom). O pedido e as decisões são os mesmos, mas o texto não
+> é uma transcrição literal (ver LOG-083).
+
 ## Resumo
 
 > **POR COMPLETAR** — registo criado retroativamente para commits que já existem mas não
@@ -92,6 +96,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 | [LOG-072](#log-072) | 2026-12-09 | João Canais | DevOps / CD | Ambiente de dev na VM do DEI com a app completa, acesso por Tailscale (spec 023, NFR4, NFR5, NFR7) | Claude Code (Opus 5.5) | 75% | 30 min | `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`, `docs/deploy-dev-vm.md` |
 | [LOG-073](#log-073) | 2026-12-09 | João Canais | DevOps / CD | Acesso público à app de dev por Tailscale Funnel, com certificado válido (spec 023, DV-08, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 10 min | `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`, `docs/deploy-dev-vm.md` |
+| [LOG-083](#log-083) | 2026-12-10 | João Canais | Documentação / Governance | Revisão da redação dos prompts nos registos do João Canais | Claude Code (Opus 5.5) | 90% | 5 min | `convo_log_files/2026-12-10/LOG-083-prompt-wording.md` |
 
 ---
 
@@ -104,7 +109,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Requisitos
 - **Tarefa / Módulo:** Extração de ambiguidades do PDF
 - **Ferramenta IA:** Gemini 3.5 Pro
-- **Prompt / Contexto:** Prompt: 'Analisa o enunciado e lista ambiguidades AM-XX'
+- **Prompt / Contexto:** Prompt: 'Analisa o enunciado do projeto e lista as ambiguidades encontradas, identificadas como AM-XX.'
 - **Autonomia:** 70%
 - **Tempo humano:** 30 min
 - **Resultado / Erros:** Identificou 26 itens. 2 foram rejeitados por decisão da equipa.
@@ -156,7 +161,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Ticketing
 - **Tarefa / Módulo:** Lógica de Validação com Idempotência
 - **Ferramenta IA:** GitHub Copilot
-- **Prompt / Contexto:** Implementar chave de idempotência no endpoint /tickets/validate
+- **Prompt / Contexto:** Implementar uma chave de idempotência no endpoint `/tickets/validate`.
 - **Autonomia:** 60%
 - **Tempo humano:** 50 min
 - **Resultado / Erros:** IA gerou validação simples. Esforço humano para garantir NFR3 (cache/redis).
@@ -169,7 +174,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Governance / IA
 - **Tarefa / Módulo:** AGENTS.md com diretivas para agentes (Tarefa 9)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** Contexto: requirements.md, Dados_Seed, Diretivas GitHub. Prompt: 'Cria AGENTS.md com regras de arquitetura, idempotência (NFR3) e schemas BD'
+- **Prompt / Contexto:** Contexto: requirements.md, Dados_Seed, Diretivas GitHub. Prompt: 'Cria o ficheiro AGENTS.md com as regras de arquitetura, de idempotência (NFR3) e dos schemas da base de dados.'
 - **Autonomia:** 80%
 - **Tempo humano:** 30 min
 - **Resultado / Erros:** AGENTS.md antigo descrevia outro projeto (TaskFlow Pro); reescrito. Regra de IDs ajustada após revisão humana.
@@ -182,7 +187,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Backend / Seed
 - **Tarefa / Módulo:** Seed Data: rede, horários, tarifário e ocupação (Tarefas 11-14)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** Contexto: Dados_Seed, mapa Rede Metrobus, requirements.md (AM-01..07). Prompt: 'Define os dados seed só com tabelas'
+- **Prompt / Contexto:** Contexto: Dados_Seed, mapa Rede Metrobus, requirements.md (AM-01..07). Prompt: 'Define os dados seed, usando apenas tabelas.'
 - **Autonomia:** 60%
 - **Tempo humano:** 60 min
 - **Resultado / Erros:** 1.ª versão tinha paragens inventadas e UUIDs desnecessários; refeita com o mapa Metrobus. Coordenadas GPS não obtidas (OSM indisponível). Utilizadores seed removidos. Detetou 4 inconsistências no Dados_Seed.
@@ -195,7 +200,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Processo / Git
 - **Tarefa / Módulo:** Normas GitHub, GitFlow e template de PR
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** Contexto: Diretivas_GIT_HUB_FLOW, Guia_Reg_IA. Prompt: 'Cria GITHUB_GUIDELINES.md com as normas do Excel'
+- **Prompt / Contexto:** Contexto: Diretivas_GIT_HUB_FLOW, Guia_Reg_IA. Prompt: 'Cria o ficheiro GITHUB_GUIDELINES.md com as normas definidas no Excel.'
 - **Autonomia:** 85%
 - **Tempo humano:** 15 min
 - **Resultado / Erros:** Criados GITHUB_GUIDELINES.md e pull_request_template.md. 1.º commit ficou com mensagem mal formatada; corrigido antes do push.
@@ -364,7 +369,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Processo / Git / CI-CD
 - **Tarefa / Módulo:** Integrar na `main` todos os ramos de tarefas, sincronizar a `develop` com a `main` e ajustar os workflows ao GitFlow (push primeiro para `develop`)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 5 prompts, em texto integral em `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`. Contexto: repositório, `AGENTS.md`, `docs/GITHUB_GUIDELINES.md`, histórico de PRs e CI.
+- **Prompt / Contexto:** 5 prompts, com a redação revista, em `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`. Contexto: repositório, `AGENTS.md`, `docs/GITHUB_GUIDELINES.md`, histórico de PRs e CI.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Só o commit `219e0be` (reorganização por componentes) faltava na `main` → PR #43, sem conflitos, CI verde. `develop` sincronizada pelo PR #44 (7 conflitos resolvidos com a versão da `main`, após confirmar que nada se perdia) e workflows ajustados pelo PR #45 (CD para dev a partir da `develop`, CI em PRs para `main`, `test-runner` manual). O agente tentou fazer merge do próprio PR #44 e foi bloqueado pelo classificador de permissões (sem revisão humana); o merge foi feito pelo membro. Ficou por corrigir `deploy/docker-compose.local.yml` (caminhos antigos).
@@ -377,7 +382,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Planeamento
 - **Tarefa / Módulo:** Divisão das tarefas 7–34 e da entrega final pelos 5 membros
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 3 prompts, em texto integral em `convo_log_files/2026-11-30/LOG-021-task-division.md`. Contexto: issues abertas, `docs/planning/Plano_Tarefas.md`.
+- **Prompt / Contexto:** 3 prompts, com a redação revista, em `convo_log_files/2026-11-30/LOG-021-task-division.md`. Contexto: issues abertas, `docs/planning/Plano_Tarefas.md`.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Issues #16–#39 atribuídas por componente e coluna "Responsável" do plano preenchida; reequilíbrio pedido pelo membro (#25 → João Dias, #35 → Rodrigo). Sem acesso aos campos do GitHub Project (falta o scope `project` no token). Assumido `JLDuni` = João Dias (por confirmar).
@@ -390,7 +395,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Planeamento / SDD
 - **Tarefa / Módulo:** Tarefas 18, 23, 24, 25 e 33 (issues #27, #23, #29, #33, #38): specs 003–007
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 1 prompt, em texto integral em `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`. Contexto: `AGENTS.md`, `docs/requirements.md`, `docs/planning/Dados_Seed.md`, `docs/seed/`, `docs/architecture.md`, `.ai/steering/`, template de spec.
+- **Prompt / Contexto:** 1 prompt, com a redação revista, em `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`. Contexto: `AGENTS.md`, `docs/requirements.md`, `docs/planning/Dados_Seed.md`, `docs/seed/`, `docs/architecture.md`, `.ai/steering/`, template de spec.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** 5 specs criadas com `idea.md` e `plan.md`; o membro aprovou as 19 recomendações (`plan:approved`) e o agente escreveu `requirements.md` (`requirements:draft`). O agente apanhou na própria revisão uma coluna inventada (`is_active` em `ticket_types`) e removeu-a. Inicialmente 19 decisões em aberto (D1–D19) listadas com recomendação para aprovação humana, sem código de produção (`AGENTS.md` §7). Detetadas inconsistências na documentação (`price` vs `price_cents`, `code` em `ticket_types`, idempotência da compra, posse de `trip_occupancy`, formato do JWT) e dependências de tarefas de outros membros (10, 15, 20, 26).
@@ -403,7 +408,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Design / WebApp
 - **Tarefa / Módulo:** Guia de design visual comum da web app, a cumprir por todos os membros que fazem páginas (issue #48)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 11 prompts e 1 resposta, em texto integral em `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`. Contexto: `web/src/`, `docs/seed/01-rede-paragens-linhas.md` e `03-tarifario.md`, CSS de gocoimbra.pt (referência visual pedida pelo membro).
+- **Prompt / Contexto:** 11 prompts e 1 resposta, com a redação revista, em `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`. Contexto: `web/src/`, `docs/seed/01-rede-paragens-linhas.md` e `03-tarifario.md`, CSS de gocoimbra.pt (referência visual pedida pelo membro).
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Spec 008 em `plan:draft` com decisões D20–D24 (D21 e D23 atualizadas: amarelo `#FAC85A`, navy `#191428`, Parkinsans) e pré-visualização em `design/index.html` (pasta na raiz, movida de `docs/design/` a pedido do membro) (também em https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs). Quatro iterações; as duas primeiras rejeitadas pelo membro por parecerem genéricas. O logótipo oficial do Metrobus não foi reproduzido (marca de terceiros). A verificação de contraste mostrou que L3 e L4 não podem ter texto branco (2,58:1 e 3,36:1); passam a texto escuro.
@@ -418,7 +423,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Backend
 - **Tarefa / Módulo:** Tarefa 22 — compra e expiração de bilhetes (issue #23, spec 003)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 1 prompt e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`. Contexto: spec 003 aprovada, `AGENTS.md`, `docs/seed/03-tarifario.md`, `services/core`.
+- **Prompt / Contexto:** 1 prompt e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`. Contexto: spec 003 aprovada, `AGENTS.md`, `docs/seed/03-tarifario.md`, `services/core`.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Serviço Ticketing com compra idempotente (UNIQUE na mesma transação, 200 replay, 409), carteira, expiração, JWT e `/health`; `go test -race` verde (inclui 20 pedidos concorrentes → 1 bilhete). A falha deliberada mostrou que tirar só a restrição UNIQUE não faz o teste falhar (escritas já serializadas); tirar a pesquisa e a restrição faz. `go mod tidy` escolheu versões que exigem Go 1.25; fixadas versões compatíveis com Go 1.23.
@@ -432,7 +437,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Backend
 - **Tarefa / Módulo:** Tarefa 23 — API de validação idempotente (issue #29, spec 004)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-025-ticketing-validation-impl.md`. Contexto: spec 004 aprovada, código da tarefa 22, `AGENTS.md` §3–§4.
+- **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-025-ticketing-validation-impl.md`. Contexto: spec 004 aprovada, código da tarefa 22, `AGENTS.md` §3–§4.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Validação idempotente numa só transação (UNIQUE na chave, DUPLICATE na mesma viagem, REJECTED com motivo) e cliente do Core com timeout, 3 tentativas, backoff e cache. `go test -race` verde (20 pedidos concorrentes → 1 linha e 1 desconto; corrida pela última viagem → 1 aceite). Falha deliberada (desconto fora da transação) fez o teste da corrida falhar em 10 de 10 execuções. Primeira versão da falha deliberada não compilava; refeita. Limitação: numa repetição, `reason` e `remaining_journeys` são recalculados (não guardados, D9).
@@ -446,7 +451,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Backend
 - **Tarefa / Módulo:** Tarefa 24 — calcular ocupação dinamicamente (issue #33, spec 005)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-026-ticketing-occupancy-impl.md`. Contexto: spec 005 aprovada, código das tarefas 22 e 23.
+- **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-026-ticketing-occupancy-impl.md`. Contexto: spec 005 aprovada, código das tarefas 22 e 23.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Ocupação recalculada das validações ACCEPTED dentro da transação da validação, estados LOW/MEDIUM/FULL configuráveis, leitura pública e ajuste STAFF. `go test -race` verde. Erro do agente apanhado pelos testes: recálculo antes de gravar a validação (a nova não contava); corrigido.
@@ -460,7 +465,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Frontend
 - **Tarefa / Módulo:** Tarefa 17 — loja e carteira de bilhetes (issue #27, spec 006)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`. Contexto: spec 006 aprovada, contrato `ticketing.yaml` da tarefa 22, `web/`.
+- **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`. Contexto: spec 006 aprovada, contrato `ticketing.yaml` da tarefa 22, `web/`.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Loja e carteira com compra idempotente na UI e estado "indisponível"; 19 testes Vitest verdes (Node 25 e Node 20), lint e build OK; compra real pelo proxy com a mesma chave → 201 e 200. Erro do agente: `beforeEach` que devolvia o mock fazia falhar 2 testes (diagnóstico demorado). Faltam capturas de ecrã (T7), por isso fica em `implementation:in-progress`.
@@ -672,7 +677,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Medição / Análise crítica
 - **Tarefa / Módulo:** Tarefa 32 — analisar métricas de utilização de IA (issue #38, spec 007)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-028-ai-metrics-analysis.md`. Contexto: spec 007 aprovada, `docs/AI_LOGS.md`, `gh`.
+- **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-028-ai-metrics-analysis.md`. Contexto: spec 007 aprovada, `docs/AI_LOGS.md`, `gh`.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Script reproduzível (bash/awk/git/gh) que gera as lacunas e as métricas; rascunho da análise crítica. Detetou que LOG-003/004/005 referem commits inexistentes (excluídos, D18) e 8 registos com campos por preencher. Um número do rascunho estava errado (26 em vez de 21 commits), apanhado pela verificação automática. T1 (perguntar aos autores) e T4 (revisão) ficam para o membro.
@@ -932,7 +937,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** DevOps / CD
 - **Tarefa / Módulo:** `.github/workflows/ci-docker.yml`, `.github/workflows/cd.yml`, `deploy/docker-compose.dev.yml`, `docs/deploy-dev-vm.md` (spec 023)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** Preparar a VM do DEI para o deploy, seguindo a indicação do colega (runner com label, CD on push, Tailscale); decisões do membro: dev e app completa. Texto integral em `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`.
+- **Prompt / Contexto:** Preparar a VM do DEI para o deploy, seguindo a indicação do colega (runner com label, CD on push, Tailscale); decisões do membro: dev e app completa. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`.
 - **Autonomia:** 75% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 30 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** VM pronta (Docker, Tailscale na tailnet da equipa); CI publica as 3 imagens; compose de dev com 5 serviços testado localmente (todos saudáveis, login HTTPS, Core → Ticketing). Achados: o deploy não tinha label e podia cair em qualquer runner; só o Core era publicado; o link de login do Tailscale expirou (404) e as credenciais iniciais da VM vieram em claro, por isso foi recomendado mudá-las no primeiro acesso.
@@ -945,8 +950,21 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** DevOps / CD
 - **Tarefa / Módulo:** `deploy/Caddyfile`, `deploy/docker-compose.dev.yml`, `.github/workflows/cd.yml`, `docs/deploy-dev-vm.md` (spec 023)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** O link só funcionava no PC do membro e o browser avisava do certificado; o colega sugeriu o Tailscale Funnel. Texto integral em `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`.
+- **Prompt / Contexto:** O link só funcionava no PC do membro e o browser avisava do certificado; o colega sugeriu o Tailscale Funnel. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`.
 - **Autonomia:** 80% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 10 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Entrada `:8080` do Caddy para o Funnel e origem de login configurável; login testado através de um proxy TLS local que imita o Funnel. Erro do primeiro teste: o cliente de teste falou em HTTP simples e foi recusado pelo CSRF, como devia; refeito com o proxy TLS.
 - **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
+
+### LOG-083
+
+- **Data:** 2026-12-10
+- **Membro:** João Canais
+- **Fase SDLC:** Documentação / Governance
+- **Tarefa / Módulo:** `convo_log_files/` (19 ficheiros), `docs/AI_LOGS.md`, `docs/planning/Guia_Reg_IA.md` e a linha de aprovação da spec 023
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Rever a redação de todos os prompts do João Canais, sem alterações drásticas. Prompts com a redação revista em `convo_log_files/2026-12-10/LOG-083-prompt-wording.md`.
+- **Autonomia:** 90% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Prompts com ortografia, clareza e tom corrigidos; pedidos e decisões iguais. Como o texto deixou de ser literal, a indicação «texto integral» passou a «redação revista». Os registos dos outros membros não foram alterados. Os registos que ainda estão em PRs abertos foram revistos nos respetivos ramos.
+- **Evidência:** ramo `docs/M3-ai-logs-prompts`; `convo_log_files/2026-12-10/LOG-083-prompt-wording.md`
