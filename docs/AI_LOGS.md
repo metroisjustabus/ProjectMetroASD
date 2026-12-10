@@ -101,6 +101,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-067](#log-067) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #23 (Compra e expiração de bilhetes): critérios de aceitação ligados aos testes (FR10, FR12, NFR3) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #23](https://github.com/metroisjustabus/ProjectMetroASD/issues/23), PR #50, `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md` |
 | [LOG-068](#log-068) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #29 (API de validação idempotente): critérios de aceitação ligados aos testes (FR13, NFR3) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #29](https://github.com/metroisjustabus/ProjectMetroASD/issues/29), PR #51, `convo_log_files/2026-12-09/LOG-068-ticketing-validation-closure.md` |
 | [LOG-069](#log-069) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #33 (Ocupação dinâmica das viagens): critérios de aceitação ligados aos testes (FR15, FR17) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #33](https://github.com/metroisjustabus/ProjectMetroASD/issues/33), PR #52, `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md` |
+| [LOG-070](#log-070) | 2026-12-09 | João Canais | Verificação / Frontend | Fecho da issue #27 (loja e carteira de bilhetes): verificação no Chrome e critérios ligados à evidência (spec 006, FR10, FR11) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #27](https://github.com/metroisjustabus/ProjectMetroASD/issues/27), PR #53, `convo_log_files/2026-12-09/LOG-070-webapp-ticket-store-closure.md` |
 
 ---
 
@@ -1083,3 +1084,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. DUPLICATE, REJECTED e replays não contam para a ocupação (AGENTS.md §4.3).
 - **Evidência:** spec `.ai/sdd/specs/005-ticketing-occupancy/tasks.md` (secção da issue #33); `go test ./...` da Ticketing na `develop` @ `cc4f9aa` (58 testes); `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md`
+
+### LOG-070
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Verificação / Frontend
+- **Tarefa / Módulo:** `.ai/sdd/specs/006-webapp-ticket-store-wallet/` (T7 e capturas em `evidence/`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #53, faltando o T7 (capturas). Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-070-webapp-ticket-store-closure.md`.
+- **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Os quatro critérios de aceitação confirmados por testes e no Chrome; a carteira coincide com o backend (9 ativos, 2 expirados). Nenhuma falha encontrada.
+- **Evidência:** spec `.ai/sdd/specs/006-webapp-ticket-store-wallet/` (capturas em `evidence/`); lint, 109 testes e build da WebApp na `develop` @ `cc4f9aa`; `convo_log_files/2026-12-09/LOG-070-webapp-ticket-store-closure.md`
