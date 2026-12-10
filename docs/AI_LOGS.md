@@ -959,7 +959,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Verificação / Documentação
 - **Tarefa / Módulo:** `.ai/sdd/specs/003-ticketing-purchase-expiry/tasks.md`
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #50. Texto integral em `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md`.
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #50. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md`.
 - **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. A publicação do evento `TicketExpired` no RabbitMQ não faz parte desta issue: o tipo e o payload existem em `internal/events`, mas a ligação ao job de expiração pertence à #31.
