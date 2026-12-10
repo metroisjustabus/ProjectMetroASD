@@ -172,7 +172,7 @@ network pages keep working.
 | File | Use |
 |---|---|
 | `docker-compose.local.yml` | Local stack built from source |
-| `docker-compose.dev.yml` | Development environment, deployed by CD on the self-hosted runner |
+| `docker-compose.dev.yml` | Development environment on the DEI VM: the whole app from the CI images, deployed by CD on the runner labelled `dev` (spec 023, `docs/deploy-dev-vm.md`) |
 | `docker-compose.prod.yml` | Production, with the chosen deployment strategy |
 | `.env.example` | Configuration names with dummy values; real secrets are never committed |
 
