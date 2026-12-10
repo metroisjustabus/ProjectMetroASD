@@ -13,14 +13,16 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
 const (
-	serviceTokenTTL = 2 * time.Minute
-	maxTicketReply  = 1 << 20
-	ticketTimeout   = 4 * time.Second
-	ticketBackoff   = 100 * time.Millisecond
+	serviceTokenTTL   = 2 * time.Minute
+	maxTicketReply    = 1 << 20
+	ticketTimeout     = 4 * time.Second
+	validationTimeout = 9 * time.Second
+	ticketBackoff     = 100 * time.Millisecond
 )
 
 // ticketingClient forwards a request to another service with the service token. It serves
@@ -133,6 +135,45 @@ func (h *Auth) validationHistory(c *gin.Context) {
 	h.forwardSession(c, &session, "/api/validations", query, nil, "")
 }
 
+// FR13/NFR3: the same-origin Staff session authorizes the real Ticketing validation.
+// Ticketing owns the idempotency key and transaction; Core only forwards the exact attempt.
+func (h *Auth) validateTicket(c *gin.Context) {
+	session, ok := h.requireSession(c)
+	if !ok {
+		return
+	}
+	if session.Role != store.RoleStaff {
+		writeError(c, http.StatusForbidden, "forbidden", "This operation requires a staff account")
+		return
+	}
+	if !h.checkCSRF(c, session) {
+		return
+	}
+	keys := c.Request.Header.Values("Idempotency-Key")
+	if len(keys) != 1 || strings.TrimSpace(keys[0]) == "" || len(keys[0]) > 128 {
+		writeError(c, http.StatusBadRequest, "invalid_idempotency_key", "A valid Idempotency-Key is required")
+		return
+	}
+	var input struct {
+		TicketID       string  `json:"ticket_id"`
+		TripInstanceID string  `json:"trip_instance_id"`
+		StopID         *string `json:"stop_id,omitempty"`
+	}
+	if !decodeAuthRequest(c, &input) {
+		return
+	}
+	if _, err := uuid.Parse(input.TicketID); err != nil || len(input.TicketID) != 36 || strings.TrimSpace(input.TripInstanceID) == "" {
+		writeError(c, http.StatusBadRequest, "invalid_input", "Choose a valid ticket and trip")
+		return
+	}
+	body, err := json.Marshal(input)
+	if err != nil {
+		authFailure(c)
+		return
+	}
+	h.forwardSession(c, &session, "/api/validations", nil, body, keys[0])
+}
+
 func (h *Auth) forwardSession(c *gin.Context, session *store.AuthSession, path string, query url.Values, body []byte, key string) {
 	h.forwardSessionTo(c, h.ticketing, session, path, query, body, key)
 }
@@ -165,7 +206,12 @@ func (t ticketingClient) forward(c *gin.Context, path string, query url.Values, 
 	target.Path = path
 	target.RawPath = ""
 	target.RawQuery = query.Encode()
-	ctx, cancel := context.WithTimeout(c.Request.Context(), ticketTimeout)
+	timeout := ticketTimeout
+	// NFR2: validation may confirm the trip with Core through Ticketing's bounded retries.
+	if path == "/api/validations" && c.Request.Method == http.MethodPost {
+		timeout = validationTimeout
+	}
+	ctx, cancel := context.WithTimeout(c.Request.Context(), timeout)
 	defer cancel()
 	request, err := http.NewRequestWithContext(ctx, c.Request.Method, target.String(), bytes.NewReader(body))
 	if err != nil {

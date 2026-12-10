@@ -4,6 +4,7 @@ import NetworkPage from "./pages/passenger/NetworkPage.jsx";
 import TicketStore from "./pages/passenger/TicketStore.jsx";
 import TicketWallet from "./pages/passenger/TicketWallet.jsx";
 import StaffInspection from "./pages/staff/StaffInspection.jsx";
+import StaffValidation from "./pages/staff/StaffValidation.jsx";
 import StaffAccess from "./pages/staff/StaffAccess.jsx";
 import StaffDisruptions from "./pages/staff/StaffDisruptions.jsx";
 import AlertsPage from "./pages/passenger/AlertsPage.jsx";
@@ -110,7 +111,9 @@ export default function App() {
             <StaffAccess key={sessionKey} session={session}>
               {(onAccessError) => staffRoute === "disruptions"
                 ? <StaffDisruptions onAccessError={onAccessError} />
-                : <StaffInspection onAccessError={onAccessError} />}
+                : staffRoute === "validation"
+                  ? <StaffValidation onAccessError={onAccessError} />
+                  : <StaffInspection onAccessError={onAccessError} />}
             </StaffAccess>
           )
         ) : activeTripId ? (

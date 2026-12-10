@@ -4,11 +4,13 @@
 export const STAFF_ROUTE = "#/staff/inspection";
 // Spec 028: staff disruption management (FR6-FR8).
 export const STAFF_DISRUPTIONS_ROUTE = "#/staff/disruptions";
+export const STAFF_VALIDATION_ROUTE = "#/staff/validation";
 
-// Which staff page the hash opens: "inspection", "disruptions" or "" (not a staff page).
+// Which staff page the hash opens, or "" for a public route.
 export function staffPageOf(hash) {
   if (hash === STAFF_ROUTE) return "inspection";
   if (hash === STAFF_DISRUPTIONS_ROUTE) return "disruptions";
+  if (hash === STAFF_VALIDATION_ROUTE) return "validation";
   return "";
 }
 

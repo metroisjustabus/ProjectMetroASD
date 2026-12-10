@@ -4,7 +4,7 @@ import { formatLisbon } from "../../format.js";
 import StaffOccupancy from "./StaffOccupancy.jsx";
 import Select from "../../components/pickers/Select.jsx";
 
-function ValidationList({ records, emptyMessage }) {
+export function ValidationList({ records, emptyMessage }) {
   if (!records.length) return <p role="status">{emptyMessage}</p>;
 
   return (

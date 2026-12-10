@@ -517,6 +517,55 @@ paths:
           $ref: '#/components/responses/Unavailable'
       security:
         - BrowserSession: []
+    post:
+      operationId: validateTicketThroughCore
+      summary: Validate a passenger ticket on a dated trip (Staff, FR13)
+      security:
+        - BrowserSession: []
+          CSRF: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticket_id, trip_instance_id]
+              properties:
+                ticket_id: { type: string, format: uuid }
+                trip_instance_id: { type: string, minLength: 1 }
+                stop_id: { type: string, nullable: true }
+      responses:
+        '200':
+          description: Replay of an existing validation
+          content:
+            application/json:
+              schema: { $ref: './ticketing.yaml#/components/schemas/Validation' }
+        '201':
+          description: Validation recorded
+          content:
+            application/json:
+              schema: { $ref: './ticketing.yaml#/components/schemas/Validation' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Key already used with different validation data
+        '422':
+          description: Unknown trip instance
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /api/ticketing/tickets/me:
     get:
       operationId: getWalletThroughCore

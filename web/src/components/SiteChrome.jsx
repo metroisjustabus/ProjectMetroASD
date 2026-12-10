@@ -1,5 +1,6 @@
 import { useState } from "react";
 import heroScene from "../assets/hero-bus.svg?raw";
+import { STAFF_VALIDATION_ROUTE } from "../routes.js";
 import TripFinder from "../pages/passenger/TripFinder.jsx";
 import { isPassengerPage, pagePath, pagesFor, signInPath, STAFF_ROUTE, STAFF_DISRUPTIONS_ROUTE } from "../routes.js";
 
@@ -84,6 +85,11 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
               >
                 Disruptions
               </a>
+            )}
+            {session?.role === "STAFF" && (
+              <a className="nav-staff" href={STAFF_VALIDATION_ROUTE}
+                aria-current={staffRoute === "validation" ? "page" : undefined}
+                onClick={() => setOpen(false)}>Validate tickets</a>
             )}
           </div>
           <div className="acct">
@@ -187,6 +193,7 @@ export function SiteFooter({ session, onSelectPage }) {
             <b>Staff</b>
             <a href={STAFF_ROUTE}>Validations</a>
             <a href={STAFF_DISRUPTIONS_ROUTE}>Disruptions</a>
+            <a href={STAFF_VALIDATION_ROUTE}>Validate tickets</a>
           </div>
         )}
       </div>

@@ -108,6 +108,7 @@ func (h *Auth) Register(router *gin.RouterGroup) {
 	ticketing := router.Group("/ticketing")
 	ticketing.GET("/ticket-types", h.catalog)
 	ticketing.GET("/validations", noStore, h.authAvailable, h.validationHistory)
+	ticketing.POST("/validations", noStore, h.authAvailable, h.validateTicket)
 	ticketing.GET("/tickets/me", noStore, h.authAvailable, h.wallet)
 	ticketing.POST("/tickets", noStore, h.authAvailable, h.purchase)
 	h.registerNotification(router)
