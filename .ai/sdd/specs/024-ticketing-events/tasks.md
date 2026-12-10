@@ -34,4 +34,4 @@ Go tests (unit + integration) green; PR to `develop` with `Closes #31`; AI log.
 
 ## Approval
 
-Approved by João Canais on 2026-12-09 ("aprovo da pr").
+Approved by João Canais on 2026-12-09.
