@@ -12,9 +12,11 @@ const lines = [{ id: LINE, code: "L1", name: "Linha Azul", is_active: true }];
 const stops = [{ id: STOP, name: "Aeminium" }];
 
 // In-memory Notification behind the Core proxy: one active subscription per target (NFR3).
-function stubNotification({ down = false, role = "PASSENGER" } = {}) {
+function stubNotification({ down = false, role = "PASSENGER", notices = [] } = {}) {
   const state = {
     down,
+    notices,
+    noticesDown: false,
     subs: [{ id: "sub-trip", target_type: "TRIP_INSTANCE", target_id: TRIP, created_at: "2026-12-09T08:00:00Z" }],
     prefs: { notify_delays: true, notify_cancellations: true, notify_diversions: true, channel: "EMAIL", is_default: true },
     writes: [],
@@ -31,6 +33,10 @@ function stubNotification({ down = false, role = "PASSENGER" } = {}) {
     }
     if (url.startsWith("/api/notification/")) {
       if (state.down) return Response.json({ error: "notification_unavailable" }, { status: 503 });
+      if (url === "/api/notification/notifications") {
+        if (state.noticesDown) return Response.json({ error: "notification_unavailable" }, { status: 503 });
+        return Response.json(state.notices);
+      }
       if (method !== "GET") state.writes.push({ method, url, body, csrf: new Headers(options.headers).get("X-CSRF-Token") });
       if (url === "/api/notification/subscriptions" && method === "GET") return Response.json(state.subs);
       if (url === "/api/notification/subscriptions") {
@@ -121,9 +127,10 @@ describe("Alerts page (spec 029)", () => {
   it("shows a recoverable message when Notification is down (NP-06, NFR1)", async () => {
     const state = stubNotification({ down: true });
     const page = await openAlerts();
-    expect(await within(page).findByRole("alert")).toHaveTextContent("Alerts are temporarily unavailable");
+    const alerts = await within(page).findAllByRole("alert");
+    expect(alerts.map((a) => a.textContent).join(" ")).toContain("Alerts are temporarily unavailable");
     state.down = false;
-    fireEvent.click(within(page).getByRole("button", { name: "Try again" }));
+    for (const button of within(page).getAllByRole("button", { name: "Try again" })) fireEvent.click(button);
     expect(await within(page).findByText("You follow")).toBeVisible();
   });
 });
