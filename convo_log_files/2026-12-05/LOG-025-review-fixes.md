@@ -4,9 +4,9 @@
 - **Membro:** João Canais
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompt (texto integral)
+## Prompt (redação revista)
 
-> todos os pr's ja receberam os comentarios para dar fix, le os comentarios e corrige por favor!
+> Todos os PRs já receberam comentários de revisão. Lê os comentários e faz as correções, por favor.
 
 ## Comentários lidos (revisão de Rafasta236)
 

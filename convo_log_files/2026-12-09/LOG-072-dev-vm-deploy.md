@@ -4,15 +4,15 @@
 - **Membro:** João Canais
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompts (texto integral, sem credenciais)
+## Prompts (redação revista, sem credenciais)
 
-1. "ja tenho a vm, o que fazer agora para meter na vm, recebi esta mensagem do meu colega" + captura: "a unica coisa que tens de fazer é criar um runner e por a label de prod ou dev e depois modificar o cd para dar deploy on push para a que quiseres fazer" / "Usa tailwind como eu usei para qualquer um de nos conseguir aceder a App pelo link".
+1. "Já tenho a VM. Que passos devo seguir para lá colocar a aplicação? Recebi esta mensagem do meu colega." + captura: "Só tens de criar um runner com a label prod ou dev e depois alterar o CD para fazer deploy on push no ambiente que escolheres." / "Usa o Tailwind, como eu usei, para que qualquer um de nós consiga aceder à aplicação pelo link.".
 2. (dados de uma segunda VM do DEI, com credenciais iniciais — não reproduzidos aqui)
-3. "metroisjustabus-dev.dei.uc.pt esta"
+3. "O endereço é metroisjustabus-dev.dei.uc.pt."
 4. Respostas: ambiente "Dev"; serviços "App completa (Recommended)".
 5. Passos na VM colados pelo membro (aviso de chave SSH, login, `curl` em falta, instalação do Docker e do Tailscale, 404 no link de login, escolha da tailnet, `tailscale status`).
-6. "mas eu quero fazer dev, digo alguma coisa?" + captura do colega ("ou isso, é so trocares o nome").
-7. "gera tu aprovo"
+6. "O meu objetivo é o ambiente de dev. Devo avisar o meu colega de alguma coisa?" + captura do colega ("Também pode ser; basta trocares o nome.").
+7. "Podes gerar; está aprovado."
 
 ## Resultado
 

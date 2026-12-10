@@ -12,13 +12,13 @@ pull_requests: [43, 44, 45]
 
 # Integração dos ramos, sincronização da develop e fluxo GitFlow
 
-## Prompts (texto integral do membro)
+## Prompts (redação revista)
 
-1. > quero que des fetchs a todos os branchs criados com tarefas e des um merge de tudo sem conflitos para a main so se houver algum grande erro é que me dizes!
-2. > é preciso tambem colocar o branch de develop a par com o main e sempre que dermos push ser para develop primeiro, posso fazer isso esta tudo ok?
-3. > entao corrige isso tu para ficar tudo bem
-4. > certifica te que nada fica com co author, continua
-5. > ja esta na main no git e no develop?
+1. > Faz fetch de todos os ramos criados para as tarefas e integra tudo na main, sem conflitos. Avisa-me apenas se encontrares algum erro grave.
+2. > É também necessário alinhar o ramo develop com a main e garantir que os próximos pushes vão primeiro para a develop. Está tudo em condições para o fazer?
+3. > Corrige então esses pontos, por favor, para que tudo fique em ordem.
+4. > Certifica-te de que nenhum commit fica com co-autor e continua, por favor.
+5. > As alterações já estão na main e na develop do repositório remoto?
 
 ## Decisões humanas
 
