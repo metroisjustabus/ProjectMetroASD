@@ -112,6 +112,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
 | [LOG-084](#log-084) | 2026-12-10 | JLDuni | SDD / Verificação | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-084-issue-91-t1.md` |
 | [LOG-085](#log-085) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-085-issue-91-t1-baseline.md` |
+| [LOG-086](#log-086) | 2026-12-10 | JLDuni | Integração / Verificação | Issue #91, T1 — baseline verificada após merge (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-086-issue-91-t1-verified.md` |
+| [LOG-087](#log-087) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md` |
 
 ---
 
@@ -1265,3 +1267,29 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Compose, horários e rede em Chromium, sessões Staff e Passageiro, APIs e fila verificados. A WebApp não expõe notificações nesta revisão. T1 ficou por concluir. Serviços locais parados com volumes preservados.
 - **Evidência:** `convo_log_files/2026-12-10/LOG-085-issue-91-t1-baseline.md`; revisão `7eb231b`.
+
+### LOG-086
+
+- **Data:** 2026-12-10
+- **Membro:** JLDuni
+- **Fase SDLC:** Integração / Verificação
+- **Tarefa / Módulo:** Issue #91, T1 — baseline local após merge (NFR1–NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Integrar develop, preservar os registos e verificar a baseline na revisão resultante.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Merge resolvido; confirmada a ancestralidade de develop. Compose, rede, horários, sessões, Ticketing, Notification e RabbitMQ passaram. Em Chromium, Notifications do passageiro respondeu 200 e mostrou a lista vazia. T1 concluído; T2 por iniciar.
+- **Evidência:** commit de merge `a064267`; `convo_log_files/2026-12-10/LOG-086-issue-91-t1-verified.md`.
+
+### LOG-087
+
+- **Data:** 2026-12-10
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar apenas T2 com Notification parado, RabbitMQ disponível e recuperar a entrega ao passageiro subscrito.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Notificações indisponíveis com HTTP 503; rede e horários mantiveram HTTP 200. Um evento ficou em fila e foi entregue ao passageiro após reinício, com estado SENT. Fila e DLQ sem mensagens. T2 concluído.
+- **Evidência:** `convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md`; revisão `a064267`.
