@@ -959,7 +959,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Verificação / Frontend
 - **Tarefa / Módulo:** `.ai/sdd/specs/006-webapp-ticket-store-wallet/` (T7 e capturas em `evidence/`)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #53, faltando o T7 (capturas). Texto integral em `convo_log_files/2026-12-09/LOG-070-webapp-ticket-store-closure.md`.
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #53, faltando o T7 (capturas). Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-070-webapp-ticket-store-closure.md`.
 - **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Os quatro critérios de aceitação confirmados por testes e no Chrome; a carteira coincide com o backend (9 ativos, 2 expirados). Nenhuma falha encontrada.
