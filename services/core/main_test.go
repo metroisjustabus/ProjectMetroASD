@@ -210,3 +210,32 @@ func TestRequestIDInHeaderAccessLogAndErrorLog(t *testing.T) {
 		t.Fatalf("request_id %q missing from access log (%v) or error log (%v):\n%s", id, access, failure, logs.String())
 	}
 }
+
+func TestHealthReturns503WhenDatabaseClosed(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	network, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "core.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	router, err := newRouter(network)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	check := func() int {
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/health", nil))
+		return response.Code
+	}
+
+	if got := check(); got != http.StatusOK {
+		t.Fatalf("with database open: expected 200, got %d", got)
+	}
+	if err := network.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if got := check(); got != http.StatusServiceUnavailable {
+		t.Fatalf("with database closed: expected 503, got %d", got)
+	}
+}
