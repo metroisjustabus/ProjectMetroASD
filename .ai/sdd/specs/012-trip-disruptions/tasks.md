@@ -26,10 +26,10 @@ Preparar um checkout de implementação que reúna a rede do #56, a autenticaç�
 - [x] **T5 — Expor as operações autorizadas e a consulta pública** (OC-01 a OC-05)
   - Expor as escritas com sessão `STAFF` e proteção CSRF da #20. Ligar o histórico à consulta pública e devolver o efeito nas paragens a partir da mesma leitura do estado da viagem.
   - Testar sessão ausente, papel de passageiro, CSRF inválido, recursos inexistentes e conflitos. Confirmar que a consulta por ID do #56 e os horários planeados e estimados da #26 continuam disponíveis.
-- [ ] **T6 — Verificar o percurso completo e a integração com a WebApp** (OC-02 a OC-05)
+- [x] **T6 — Verificar o percurso completo e a integração com a WebApp** (OC-02 a OC-05)
   - Com dados de teste, registar a partir da terceira paragem, consultar o efeito, resolver e retomar. Testar também um desvio com omissões indicadas pelo staff. Confirmar que as horas planeadas e os registos históricos se mantêm.
   - Alinhar a leitura com a #21 e validar a apresentação no live tracking quando a vista estiver disponível. Coordenar os contratos de eventos com #31 e #28.
-- [ ] **T7 — Registar configuração e evidência** (OC-05)
+- [x] **T7 — Registar configuração e evidência** (OC-05)
   - Executar lint Go, testes, verificação do OpenAPI e build do Core. Registar o ensaio local, as dependências de integração e o resultado do CI quando publicado.
   - Atualizar o log e o índice de IA e associar o futuro PR à #22.
 
@@ -47,3 +47,9 @@ Preparar um checkout de implementação que reúna a rede do #56, a autenticaç�
 - O staff consegue registar e resolver um cancelamento ou desvio de uma viagem. Uma retoma permitida é confirmada numa ação própria. Uma viagem suprimida continua cancelada.
 - A consulta mostra o efeito nas paragens, a linha de desvio quando aplicável e o histórico da ocorrência. As consultas existentes são preservadas.
 - Os testes cobrem autorização, transações e compatibilidade. A evidência local e a evidência de integração e CI ficam identificadas na spec.
+
+## Revisão de fecho (2026-12-10, issue #94)
+
+- T6 concluída: o efeito no Live Trip Tracking foi verificado em Chromium (evidência acima) e a [issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21) está fechada. Os eventos `TripCancelled`, `TripDiverted` e `DisruptionResolved` são publicados pelo Core desde a spec 027 (`implementation:done`), segundo os contratos da spec 011.
+- T7 concluída: o [PR #74](https://github.com/metroisjustabus/ProjectMetroASD/pull/74) foi merged na `develop` a 2026-12-08 (`88bbd4c`) e fechou a [issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22). CI verde no merge commit (`quality-go`, `quality-web`, `tests`, `integration-broker`, `build-and-verify`, `deploy-dev`). Registo de IA LOG-057.
+- Todas as tarefas assinaladas. O estado passa a `implementation:done`; `review:done` fica para uma revisão humana independente.
