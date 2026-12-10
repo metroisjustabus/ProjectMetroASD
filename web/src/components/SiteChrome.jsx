@@ -170,6 +170,7 @@ export function SiteFooter({ session, onSelectPage }) {
             <b>Tickets</b>
             {link("tickets", "Fares")}
             {link("wallet", "My tickets")}
+            {link("alerts", "Alerts")}
             {link("account", "My account")}
           </div>
         ) : (

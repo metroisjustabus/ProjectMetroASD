@@ -591,6 +591,110 @@ paths:
         schema:
           type: string
           maxLength: 128
+  /api/notification/subscriptions:
+    get:
+      operationId: listSubscriptionsThroughCore
+      summary: Subscriptions of the signed-in passenger (spec 029, FR18)
+      description: Forwarded to Notification GET /api/subscriptions with a service token; the user id comes from the session.
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Active subscriptions (notification.yaml Subscription)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Subscription' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      operationId: followThroughCore
+      summary: Follow a line, stop or trip (spec 029, FR18)
+      description: 201 for a new subscription, 200 with the existing one when the passenger already follows the target (no duplicate, NFR3).
+      security:
+      - BrowserSession: []
+        CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [target_type, target_id]
+              properties:
+                target_type: { type: string, enum: [LINE, STOP, TRIP_TEMPLATE, TRIP_INSTANCE] }
+                target_id: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Already followed
+          content: { application/json: { schema: { $ref: '#/components/schemas/Subscription' } } }
+        '201':
+          description: Followed
+          content: { application/json: { schema: { $ref: '#/components/schemas/Subscription' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/notification/subscriptions/{id}:
+    delete:
+      operationId: unfollowThroughCore
+      summary: Stop following (the row is kept inactive, MI-07)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      security:
+      - BrowserSession: []
+        CSRF: []
+      responses:
+        '204': { description: Unfollowed }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/notification/preferences:
+    get:
+      operationId: getPreferencesThroughCore
+      summary: Notification preferences of the signed-in passenger (spec 029, FR19)
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Saved or default preferences
+          content: { application/json: { schema: { $ref: '#/components/schemas/NotificationPreferences' } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    put:
+      operationId: savePreferencesThroughCore
+      summary: Save the notification preferences (all four fields required)
+      security:
+      - BrowserSession: []
+        CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [notify_delays, notify_cancellations, notify_diversions, channel]
+              properties:
+                notify_delays: { type: boolean }
+                notify_cancellations: { type: boolean }
+                notify_diversions: { type: boolean }
+                channel: { type: string }
+      responses:
+        '200':
+          description: Saved
+          content: { application/json: { schema: { $ref: '#/components/schemas/NotificationPreferences' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
 components:
   parameters:
     DisruptionID:
@@ -937,3 +1041,20 @@ components:
           $ref: '#/components/schemas/Disruption'
         trip_status: { type: string, enum: [NORMAL, DELAYED] }
         delay_minutes: { type: integer, minimum: 0 }
+    Subscription:
+      type: object
+      required: [id, target_type, target_id, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        target_type: { type: string, enum: [LINE, STOP, TRIP_TEMPLATE, TRIP_INSTANCE] }
+        target_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+    NotificationPreferences:
+      type: object
+      required: [notify_delays, notify_cancellations, notify_diversions, channel, is_default]
+      properties:
+        notify_delays: { type: boolean }
+        notify_cancellations: { type: boolean }
+        notify_diversions: { type: boolean }
+        channel: { type: string }
+        is_default: { type: boolean }

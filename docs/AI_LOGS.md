@@ -94,6 +94,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-073](#log-073) | 2026-12-09 | João Canais | DevOps / CD | Acesso público à app de dev por Tailscale Funnel, com certificado válido (spec 023, DV-08, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 10 min | `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`, `docs/deploy-dev-vm.md` |
 | [LOG-078](#log-078) | 2026-12-09 | João Canais | Implementação / Backend | Atrasos registados pelo staff e publicação dos eventos de perturbação do Core (spec 027, FR6, FR9, NFR6) | Claude Code (Opus 5.5) | 85% | 20 min | [Issue #81](https://github.com/metroisjustabus/ProjectMetroASD/issues/81), `convo_log_files/2026-12-09/LOG-078-core-delay-events.md` |
 | [LOG-079](#log-079) | 2026-12-09 | João Canais | Implementação / Frontend | Interface do staff para gerir atrasos, cancelamentos e desvios (spec 028, FR6, FR7, FR8) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #82](https://github.com/metroisjustabus/ProjectMetroASD/issues/82), `convo_log_files/2026-12-09/LOG-079-webapp-staff-disruptions.md` |
+| [LOG-080](#log-080) | 2026-12-09 | João Canais | Implementação / Backend / Frontend | Subscrições e preferências de notificação na WebApp, através do Core (spec 029, FR18, FR19, NFR1) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #83](https://github.com/metroisjustabus/ProjectMetroASD/issues/83), `convo_log_files/2026-12-09/LOG-080-webapp-notification-preferences.md` |
 
 ---
 
@@ -982,3 +983,18 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência:** spec `.ai/sdd/specs/028-webapp-staff-disruptions/` (com capturas em `evidence/`); ramo `feature/M3-webapp-staff-disruptions`; `StaffDisruptions.test.jsx` (6 testes); lint, 115 testes e build da WebApp; verificação no Chrome descrita na spec; `convo_log_files/2026-12-09/LOG-079-webapp-staff-disruptions.md`
 - **Revisão do PR #101 (2026-12-10):** enquanto uma alteração é gravada, as outras ações e os seletores de linha, data e viagem ficam desativados (SD-09).
 - **Numeração (2026-12-10):** LOG-064 → LOG-079 e spec 020 → 028, porque os números anteriores já estavam usados nos PRs #96 a #99.
+
+### LOG-080
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Backend / Frontend
+- **Tarefa / Módulo:** `services/core/internal/api/notification.go` e cliente de serviço em `ticketing.go`; `web/src/pages/passenger/AlertsPage.jsx`, `components/FollowButton.jsx`, `api/notification.js`, `auth.js` (spec 029)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; decisão do membro "Via Core" para chegar à Notification; specs 027–030 aprovadas. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-080-webapp-notification-preferences.md`. Contexto: `contracts/openapi/notification.yaml`, proxy da Ticketing no Core (spec 017).
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 15 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** O passageiro segue linhas, paragens e viagens e escolhe os tipos de aviso; tudo persiste após recarregar e, com a Notification em baixo, só esta página mostra o aviso. Achados do agente ao reutilizar o proxy da Ticketing: um 204 era tratado como serviço indisponível e era enviado um `Idempotency-Key` vazio; corrigidos com teste.
+- **Evidência:** spec `.ai/sdd/specs/029-webapp-notification-preferences/` (capturas em `evidence/`); ramo `feature/M3-webapp-notification-preferences`; `notification_test.go` (Core) e `AlertsPage.test.jsx` (5 testes); testes Go do Core, lint, 114 testes e build da WebApp; `convo_log_files/2026-12-09/LOG-080-webapp-notification-preferences.md`
+- **Revisão do PR #102 (2026-12-10):** a página Alerts mostra a linha da viagem seguida (o detalhe devolve o código da linha, não o UUID) e repetir a remoção de uma subscrição já removida conta como sucesso (NP-09, NFR3).
+- **Numeração (2026-12-10):** LOG-065 → LOG-080 e spec 021 → 029, porque os números anteriores já estavam usados nos PRs #96 a #99.

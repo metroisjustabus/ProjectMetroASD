@@ -99,7 +99,7 @@ func run() error {
 		_ = router.SetTrustedProxies(nil)
 	}
 	auth, err := api.NewAuth(network, api.AuthSettings{
-		WebOrigin: os.Getenv("AUTH_WEB_ORIGIN"), TicketingURL: os.Getenv("TICKETING_URL"),
+		WebOrigin: os.Getenv("AUTH_WEB_ORIGIN"), TicketingURL: os.Getenv("TICKETING_URL"), NotificationURL: os.Getenv("NOTIFICATION_URL"),
 		JWTSecret: os.Getenv("JWT_SECRET"),
 	}, time.Now)
 	if err != nil {

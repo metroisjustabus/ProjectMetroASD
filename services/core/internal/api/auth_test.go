@@ -37,6 +37,11 @@ type authFixture struct {
 
 func setupAuth(t *testing.T, upstream string) *authFixture {
 	t.Helper()
+	return setupAuthWith(t, AuthSettings{TicketingURL: upstream})
+}
+
+func setupAuthWith(t *testing.T, settings AuthSettings) *authFixture {
+	t.Helper()
 	gin.SetMode(gin.TestMode)
 	dbPath := filepath.Join(t.TempDir(), "auth.db")
 	db, err := store.Open(context.Background(), dbPath)
@@ -45,9 +50,8 @@ func setupAuth(t *testing.T, upstream string) *authFixture {
 	}
 	t.Cleanup(func() { db.Close() })
 	f := &authFixture{dbPath: dbPath, db: db, clock: time.Now().Truncate(time.Second), router: gin.New()}
-	auth, err := NewAuth(db, AuthSettings{
-		WebOrigin: testOrigin, TicketingURL: upstream, JWTSecret: testSecret,
-	}, func() time.Time { return f.clock })
+	settings.WebOrigin, settings.JWTSecret = testOrigin, testSecret
+	auth, err := NewAuth(db, settings, func() time.Time { return f.clock })
 	if err != nil {
 		t.Fatal(err)
 	}
