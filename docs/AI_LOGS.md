@@ -1018,6 +1018,25 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Revisão do PR #101 (2026-12-10):** enquanto uma alteração é gravada, as outras ações e os seletores de linha, data e viagem ficam desativados (SD-09).
 - **Numeração (2026-12-10):** LOG-064 → LOG-079 e spec 020 → 028, porque os números anteriores já estavam usados nos PRs #96 a #99.
 
+### LOG-065
+
+- **Data** — 2026-12-09
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento SDD
+- **Tarefa** — QR Code na carteira de bilhetes ([Issue #87](https://github.com/metroisjustabus/ProjectMetroASD/issues/87)).
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a resolução das quatro issues atribuídas ao membro, sobre a develop com os PRs #77 e #79 integrados, respeitando o AGENTS.md.
+- **Autonomia e tempo humano** — Por confirmar pelo membro.
+- **Resultado / Erros** — Foi proposta a biblioteca qrcode.react, compatível com React 18; o conteúdo do QR será unicamente o ID do bilhete. A spec está em `plan:draft`, para revisão humana. Ainda não foi iniciada a implementação.
+- **Evidência** — [Issue #87](https://github.com/metroisjustabus/ProjectMetroASD/issues/87), [plano](../.ai/sdd/specs/021-wallet-qr/plan.md).
+- **Seguimento (2026-12-09)** — Rafael aprovou o plano. O estado passou por `plan:approved` e os requisitos foram preparados em `requirements:draft`, para revisão humana.
+- **Seguimento 2 (2026-12-09)** — Rafael aprovou os requisitos. O estado passou por `requirements:approved` e foi preparado o [design técnico](../.ai/sdd/specs/021-wallet-qr/design.md) em `design:draft` para revisão.
+- **Seguimento 3 (2026-12-09)** — Rafael aprovou os designs (incluindo modelo e capacidade na #86). O estado passou por `design:approved` e foi preparada a [checklist de tarefas](../.ai/sdd/specs/021-wallet-qr/tasks.md) em `tasks:draft` para aprovação antes da implementação.
+- **Seguimento 4 (2026-12-09)** — Rafael aprovou a checklist e autorizou a implementação. Estado `tasks:approved`.
+- **Seguimento 5 (2026-12-09)** — Implementado QR SVG com margem de quatro módulos e ID textual, sem token/credenciais, usando qrcode.react@4.2.0 (licença ISC, sem novas dependências de runtime). Lint, 112 testes e build passaram. Dois bilhetes comprados no stack HTTPS foram descodificados por zbarimg com UUID exato; ecrã de 360 px sem overflow. Estado `implementation:done`. Sem commit/push até autorização. Autonomia e tempo humano a confirmar pelo membro.
+- **Seguimento 6 (2026-12-09)** — Rafael autorizou explicitamente commit, push e abertura de PR separado para `develop`. Autonomia de execução (código/testes): 100% pelo agente; supervisão/decisões pelo membro, minutos humanos não medidos. Ensaio HTTPS conjunto numa cópia temporária: intenção de compra, QR, gestão e validação Staff, ocupação e 142 testes WebApp passaram. Sem merge automático.
+- **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Mantida a dependência QR aprovada e combinadas as folhas de estilos. A posição das entradas de dependência no JSON foi ajustada sem alterar valores, evitando colisão com o scanner da #88; npm ci passou no ramo e na composição conjunta. Lint, 152 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
+
 ### LOG-080
 
 - **Data:** 2026-12-09

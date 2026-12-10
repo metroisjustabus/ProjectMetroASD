@@ -1035,6 +1035,30 @@ h4 {
   padding: 0 max(4vw, 16px);
 }
 
+.ticket-qr {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--metro-border);
+}
+
+.ticket-qr svg {
+  display: block;
+  width: 160px;
+  max-width: 100%;
+  height: auto;
+  background: var(--metro-surface);
+}
+
+.ticket-id {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-size: 0.875rem;
+}
+
 /* Spec 017 (SH-07): ticket card from design/index.html (yellow top with a notched edge). */
 .app .card.tk {
   position: relative;
