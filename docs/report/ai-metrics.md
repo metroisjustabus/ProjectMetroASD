@@ -2,8 +2,10 @@
 
 > **Para revisão (spec 007, T4).** Precisa da revisão de outro membro. Os números vêm de
 > `ai-metrics-data.md` e `ai-log-gaps.md`, gerados por `bash docs/report/ai_metrics.sh` em
-> 2026-12-09 sobre a `develop` mais o LOG-071 deste PR (62 registos). Os registos LOG-063 a LOG-070 (9 de dezembro)
-> estão nos PRs #100 a #107 e entram na próxima execução do script, depois do merge.
+> 2026-12-09 sobre a `develop` mais o LOG-071 deste PR (62 registos). Os registos LOG-067 a LOG-070 e
+> LOG-078 a LOG-081 (PRs #100 a #107) e LOG-063 a LOG-066 (PRs #96 a #99, do Rafael Gomes) ainda não
+> entram nos números. **Passo final, depois de integrar os PRs:** voltar a correr o script e atualizar
+> as tabelas, para incluir todos os registos (revisão do PR #108).
 > Autonomia e tempo dos registos do João Canais a partir de LOG-059 são **estimativas do agente,
 > marcadas como tal no registo** e a confirmar pelo membro (decisão do membro, 2026-12-09).
 
@@ -79,7 +81,7 @@ não guardam o id da execução de CI em todos os casos. Fica como lacuna (ver �
 | LOG-026 | Ocupação recalculada antes de gravar a validação | Testes |
 | LOG-027 | Teste mal escrito que fazia falhar 2 testes | Diagnóstico humano demorado |
 | LOG-059, LOG-060 | Erros de CSS vistos só nas capturas; scripts de verificação com erros próprios (expansão de chavetas, limite de registos por IP); a rota `/ticketing` em falta no Caddy | Capturas no Chrome e verificação manual |
-| LOG-063 a LOG-066 (PRs abertos) | Publicador de eventos do Core nunca ligado; um `204` tratado como serviço indisponível; `Idempotency-Key` vazio enviado | O agente, ao verificar contra a stack real, com testes novos |
+| LOG-078 a LOG-081 (PRs abertos) | Publicador de eventos do Core nunca ligado; um `204` tratado como serviço indisponível; `Idempotency-Key` vazio enviado | O agente, ao verificar contra a stack real, com testes novos |
 
 ## 5. Práticas que evitaram ou detetaram problemas
 
@@ -113,7 +115,9 @@ decisão foi revertida.
 ## 7. Prompts e privacidade
 
 Esta análise e a tabela de resumo do `AI_LOGS.md` usam só o **resumo normalizado** do prompt
-(campo "Prompt / Contexto": pedido, decisões e ficheiros de contexto). O texto integral fica
-apenas em `convo_log_files/` como evidência, sem credenciais. As credenciais de teste e as
+(campo "Prompt / Contexto": pedido, decisões e ficheiros de contexto). Os prompts completos ficam
+apenas em `convo_log_files/` como evidência, sem credenciais. Nos registos do João Canais, a redação
+dos prompts foi revista em 2026-12-10 (ortografia, clareza e tom): mantém o pedido e as decisões, mas
+não é uma transcrição literal. As credenciais de teste e as
 chaves ficam em variáveis de ambiente fora do repositório (`AGENTS.md` §6).
 
