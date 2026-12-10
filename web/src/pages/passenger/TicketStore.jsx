@@ -6,7 +6,7 @@ import { formatEuros, formatJourneys, formatTicketConditions, formatTicketName, 
 import { usePurchase } from "./usePurchase.js";
 
 // Ticket store (FR10): lists ticket types and buys one with an idempotent request (WS-02, WS-03).
-export default function TicketStore({ onBought }) {
+export default function TicketStore({ onBought, selectedTypeId = "" }) {
   const [types, setTypes] = useState(null);
   const [unavailable, setUnavailable] = useState(false);
   const { buy, pendingTypeId, error, ticket } = usePurchase();
@@ -39,6 +39,9 @@ export default function TicketStore({ onBought }) {
     <section aria-labelledby="store-title">
       <h2 id="store-title">Tickets</h2>
       {!canBuy && <p className="notice">Sign in as a passenger to buy tickets.</p>}
+      {selectedTypeId && !types.some((type) => type.id === selectedTypeId) && (
+        <p role="status" className="notice">Your selected ticket is no longer available. Choose another ticket.</p>
+      )}
       {error instanceof ServiceUnavailableError && (
         <p role="alert" className="notice">
           Tickets are temporarily unavailable. You can try again without paying twice.
@@ -61,10 +64,11 @@ export default function TicketStore({ onBought }) {
       )}
       <ul className="cards">
         {types.map((t) => (
-          <li key={t.id} className="card tk">
+          <li key={t.id} className={`card tk${t.id === selectedTypeId ? " ticket-selected" : ""}`}>
             {/* Spec 017 (SH-07): ticket card from design/index.html. */}
             <div className="top">
               <h3>{formatTicketName(t.name)}</h3>
+              {t.id === selectedTypeId && <p className="ticket-selected-label">Selected ticket</p>}
               <p className="price">{formatEuros(t.price_cents)}</p>
             </div>
             <div className="bot">

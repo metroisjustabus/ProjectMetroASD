@@ -12,6 +12,50 @@ export function staffPageOf(hash) {
   return "";
 }
 
+const paths = {
+  home: "/", lines: "/lines", map: "/map", network: "/network",
+  tickets: "/tickets", wallet: "/wallet", alerts: "/alerts", notifications: "/notifications", account: "/account", "sign-in": "/sign-in",
+};
+
+const isTicketDestination = (page) => page === "tickets" || page === "wallet";
+export const isPassengerPage = (page) => isTicketDestination(page) || page === "alerts" || page === "notifications";
+
+// SR-01–SR-04: only known internal destinations can be restored after sign-in.
+export function pagePath(page, { ticketTypeId = "", line = "", passengerOnly = false } = {}) {
+  const query = new URLSearchParams();
+  if (page === "tickets" && ticketTypeId) query.set("ticket_type_id", ticketTypeId);
+  if (page === "lines" && line) query.set("line", line);
+  if (page === "account" && passengerOnly) query.set("passenger_only", "1");
+  return (paths[page] ?? "/") + (query.size ? "?" + query : "");
+}
+
+export function signInPath(returnTo, ticketTypeId = "") {
+  const query = new URLSearchParams();
+  if (isTicketDestination(returnTo)) query.set("return", returnTo);
+  if (returnTo === "tickets" && ticketTypeId) query.set("ticket_type_id", ticketTypeId);
+  return "/sign-in" + (query.size ? "?" + query : "");
+}
+
+export function readRoute(location) {
+  const url = new URL(location, "https://metro.local");
+  const page = Object.keys(paths).find((name) => paths[name] === url.pathname) ?? "home";
+  const requested = url.searchParams.get("return");
+  const returnTo = page === "sign-in" && isTicketDestination(requested) ? requested : "";
+  const ticketTypeId = page === "tickets" || returnTo === "tickets"
+    ? url.searchParams.get("ticket_type_id") ?? "" : "";
+  let tripId = url.searchParams.get("trip") ?? "";
+  const match = url.pathname.match(/^\/trips\/([^/]+)$/);
+  if (match) {
+    try { tripId = decodeURIComponent(match[1]); } catch { tripId = match[1]; }
+  }
+  return {
+    page, returnTo, ticketTypeId,
+    line: url.searchParams.get("line") ?? "",
+    passengerOnly: page === "account" && url.searchParams.get("passenger_only") === "1",
+    tripId, staffRoute: staffPageOf(url.hash),
+  };
+}
+
 export const PAGES = [
   { id: "home", label: "Home" },
   { id: "lines", label: "Lines" },
@@ -26,7 +70,7 @@ export const PAGES = [
 ];
 
 export function canOpenPage(pageId, session) {
-  if (pageId === "account") return true;
+  if (pageId === "account" || pageId === "sign-in") return true;
   const page = PAGES.find((p) => p.id === pageId);
   return Boolean(page) && (!page.role || session?.role === page.role);
 }

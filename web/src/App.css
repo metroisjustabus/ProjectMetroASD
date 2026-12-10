@@ -1142,6 +1142,16 @@ h4 {
   }
 }
 
+.app .ticket-selected {
+  outline: 3px solid var(--metro-yellow);
+  outline-offset: 3px;
+}
+
+.ticket-selected-label {
+  color: var(--metro-navy);
+  font-weight: 600;
+}
+
 /* Spec 017 (SH-13): trip search laid out as the design planner (From ⇅ To, then Date + Search). */
 .trip-finder-form {
   display: grid;

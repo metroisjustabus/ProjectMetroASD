@@ -969,6 +969,25 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Entrada `:8080` do Caddy para o Funnel e origem de login configurável; login testado através de um proxy TLS local que imita o Funnel. Erro do primeiro teste: o cliente de teste falou em HTTP simples e foi recusado pelo CSRF, como devia; refeito com o proxy TLS.
 - **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
 
+### LOG-063
+
+- **Data** — 2026-12-09
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento SDD
+- **Tarefa** — Sign in com retorno à ação pretendida ([Issue #85](https://github.com/metroisjustabus/ProjectMetroASD/issues/85)).
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a resolução das quatro issues atribuídas ao membro, sobre a develop com os PRs #77 e #79 integrados, respeitando o AGENTS.md.
+- **Autonomia e tempo humano** — Por confirmar pelo membro.
+- **Resultado / Erros** — Rafael confirmou que My tickets deve abrir Wallet. O plano propõe conservar a intenção de compra e o tipo selecionado, usando a autenticação existente. A spec está em `plan:draft`, para revisão humana. Ainda não foi iniciada a implementação.
+- **Evidência** — [Issue #85](https://github.com/metroisjustabus/ProjectMetroASD/issues/85), [plano](../.ai/sdd/specs/019-sign-in-return/plan.md).
+- **Seguimento (2026-12-09)** — Rafael aprovou o plano. O estado passou por `plan:approved` e os requisitos foram preparados em `requirements:draft`, para revisão humana.
+- **Seguimento 2 (2026-12-09)** — Rafael aprovou os requisitos. O estado passou por `requirements:approved` e foi preparado o [design técnico](../.ai/sdd/specs/019-sign-in-return/design.md) em `design:draft` para revisão.
+- **Seguimento 3 (2026-12-09)** — Rafael aprovou os designs (incluindo modelo e capacidade na #86). O estado passou por `design:approved` e foi preparada a [checklist de tarefas](../.ai/sdd/specs/019-sign-in-return/tasks.md) em `tasks:draft` para aprovação antes da implementação.
+- **Seguimento 4 (2026-12-09)** — Rafael aprovou a checklist e autorizou a implementação. Estado `tasks:approved`.
+- **Seguimento 5 (2026-12-09)** — Implementação concluída localmente. Rotas internas allowlist, seleção de tipo, fluxo Staff/Passenger e retorno Wallet, sem compra automática. Lint, 116 testes Vitest e build passaram; Chromium verificou criação de conta, refresh da intenção, compra real e login com retorno a Wallet sobre HTTPS e dois serviços. Estado SDD `implementation:done`. Sem commit/push enquanto não autorizado. Autonomia e tempo humano a confirmar pelo membro.
+- **Seguimento 6 (2026-12-09)** — Rafael autorizou explicitamente commit, push e abertura de PR separado para `develop`. Autonomia de execução (código/testes): 100% pelo agente; supervisão/decisões pelo membro, minutos humanos não medidos. Ensaio HTTPS conjunto numa cópia temporária: intenção de compra, QR, gestão e validação Staff, ocupação e 142 testes WebApp passaram. Sem merge automático.
+- **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Rotas URL do sign in preservadas com Staff Disruptions, Alerts e Notifications, sem alargar a allowlist de retorno de compra. Testes de compatibilidade de rotas acrescentados. Lint, 158 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
+
 ### LOG-078
 
 - **Data:** 2026-12-09

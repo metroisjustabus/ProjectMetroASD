@@ -54,6 +54,22 @@ describe("TicketStore", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Ticket purchased: Single Ticket");
   });
 
+  it("highlights the selected type without purchasing it (SR-02)", async () => {
+    await loginAs("PASSENGER");
+    listTicketTypes.mockResolvedValue(TYPES);
+    render(<TicketStore selectedTypeId="t4" />);
+    expect((await screen.findByText("Selected ticket")).closest("li")).toHaveTextContent("Monthly Pass");
+    expect(purchaseTicket).not.toHaveBeenCalled();
+  });
+
+  it("shows the catalogue when the selected type is unavailable (SR-02)", async () => {
+    await loginAs("PASSENGER");
+    listTicketTypes.mockResolvedValue(TYPES);
+    render(<TicketStore selectedTypeId="missing" />);
+    expect(await screen.findByText(/selected ticket is no longer available/)).toBeVisible();
+    expect(screen.getByText("Single Ticket")).toBeVisible();
+  });
+
   it("shows the unavailable message when Ticketing is down (WS-05)", async () => {
     listTicketTypes.mockRejectedValue(new ServiceUnavailableError());
     render(<TicketStore />);

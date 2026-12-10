@@ -1,7 +1,7 @@
 import { useState } from "react";
 import heroScene from "../assets/hero-bus.svg?raw";
 import TripFinder from "../pages/passenger/TripFinder.jsx";
-import { pagesFor, STAFF_DISRUPTIONS_ROUTE, STAFF_ROUTE } from "../routes.js";
+import { isPassengerPage, pagePath, pagesFor, signInPath, STAFF_ROUTE, STAFF_DISRUPTIONS_ROUTE } from "../routes.js";
 
 // Spec 017 (SH-04..06): navbar, home hero and footer from design/index.html (AGENTS.md 9.6).
 // SH-09: only the pages the visitor can use are listed (passenger pages need a PASSENGER session,
@@ -95,7 +95,7 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
             >
               {session ? "Account" : "Sign in"}
             </button>
-            {session?.role === "PASSENGER" && (
+            {(session === null || session?.role === "PASSENGER") && (
               <button type="button" className="btn y buy-link" onClick={() => select("tickets")}>
                 Buy ticket
               </button>
@@ -147,8 +147,11 @@ export function HomeHero({ tripQuery, onTripQueryChange, onOpenTrip, onSelectPag
 }
 
 export function SiteFooter({ session, onSelectPage }) {
+  const href = (page) => isPassengerPage(page) && !session
+    ? signInPath(page)
+    : page === "account" && !session ? signInPath() : pagePath(page);
   const link = (page, label) => (
-    <a href="/" onClick={(e) => goTo(e, onSelectPage, page)}>{label}</a>
+    <a href={href(page)} onClick={(e) => goTo(e, onSelectPage, page)}>{label}</a>
   );
   return (
     <footer className="site-footer">
@@ -165,14 +168,13 @@ export function SiteFooter({ session, onSelectPage }) {
           {link("map", "Network map")}
           {link("network", "Stops and times")}
         </div>
-        {session?.role === "PASSENGER" ? (
+        {(session === null || session?.role === "PASSENGER") ? (
           <div>
             <b>Tickets</b>
             {link("tickets", "Fares")}
             {link("wallet", "My tickets")}
-            {link("alerts", "Alerts")}
-            {link("notifications", "Notifications")}
-            {link("account", "My account")}
+            {session?.role === "PASSENGER" && <>{link("alerts", "Alerts")}{link("notifications", "Notifications")}</>}
+            {link("account", session ? "My account" : "Sign in or sign up")}
           </div>
         ) : (
           <div>
