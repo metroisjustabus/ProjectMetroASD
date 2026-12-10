@@ -31,7 +31,7 @@ import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
-# docs/seed/02 "Cenários de demo (dia D)". The delay uses the staff delay route of spec 019.
+# docs/seed/02 "Cenários de demo (dia D)". The delay uses the staff delay route of spec 027.
 DISRUPTIONS = [
     {"line": "L1", "direction": "OUTBOUND", "departure": "08:30", "type": "DELAY", "minutes": 10,
      "description": "Demo: trânsito intenso (docs/seed/02)"},
@@ -159,7 +159,7 @@ def seed_disruptions(staff, network):
             print(f"  - {label(item)}: trip has no stop schedules, skipped")
             continue
         if item["type"] == "DELAY":
-            # Spec 019 DE-04: the same total delay again answers 200 and changes nothing.
+            # Spec 027 DE-04: the same total delay again answers 200 and changes nothing.
             body = {"first_stop_schedule_id": stops[0]["id"], "delay_minutes": item["minutes"],
                     "description": item["description"]}
             try:

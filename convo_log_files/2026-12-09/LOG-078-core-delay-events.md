@@ -1,12 +1,12 @@
-# LOG-063 — Atrasos registados pelo staff e eventos do Core (spec 019, #81)
+# LOG-078 — Atrasos registados pelo staff e eventos do Core (spec 027, #81)
 
 - **Data:** 2026-12-09
 - **Membro:** João Canais
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompt (texto integral)
+## Prompt (redação revista)
 
-> quero que faças estas tasks a semelhança que fizeste com as outras a abrir um pr e um branch para cada a partir do develop e adocumentar tudinho
+> Realiza as tarefas seguintes, à semelhança das anteriores: um ramo e um PR para cada uma, a partir da develop, com tudo documentado.
 >
 > [Task 17][FR10][FR11] Criar loja e carteira de bilhetes #27
 > [Task 22][FR10][FR12] Implementar compra e expiração de bilhetes #23
@@ -18,7 +18,7 @@
 > [WebApp][FR18][FR19] Criar UI de subscrições e preferências de notificações #83
 > [WebApp][FR16] Mostrar o nível de ocupação no planeador de viagens #84
 >
-> ve todos os detalhes no projeto do git hub! alguma coisa pergunta
+> Consulta todos os detalhes no projeto do GitHub e, se tiveres alguma dúvida, pergunta.
 
 ## Decisões do membro (respostas às perguntas do agente)
 
@@ -26,7 +26,7 @@
 - Broker em baixo: "Melhor esforço (Recommended)" — publicar depois do commit, sem outbox.
 - WebApp → Notification: "Via Core (Recommended)" — o Core encaminha com token de serviço.
 - AI_LOGS: "Estimativa marcada" — autonomia e tempo humano estimados pelo agente, a confirmar pelo membro.
-- Specs 019–022: "Aprovo as 4 (Recommended)".
+- Specs 027–030: "Aprovo as 4 (Recommended)".
 
 ## O que o agente encontrou
 
@@ -40,3 +40,16 @@
 - `main.go` liga o publisher quando há `RABBITMQ_URL`.
 - OpenAPI, `seed-demo.py` (atraso L1 08:30 do docs/seed/02), `architecture.md`.
 - Verificação na stack local: evento consumido pela Notification; com o RabbitMQ parado o atraso foi aceite em 3 ms e o Core registou o aviso; depois de o reiniciar voltou a publicar.
+
+## Revisão do PR #100 (2026-12-10)
+
+Prompt (redação revista):
+
+> Consulta os comentários dos PRs e corrige os pontos assinalados.
+
+Comentário de Rafasta236. O que foi feito:
+
+- Confirmado: atraso, cancelamento e retoma sem atraso deixavam o registo `DELAY` como `ACTIVE`. `ResumeDisruption` passa a fechá-lo na mesma transação; se a viagem for retomada com atraso, o registo continua ativo.
+- `EventFacts` lê a vista `instance_templates` do PR #99 quando existe e o horário base quando não existe, por isso os dois PRs podem ser integrados por qualquer ordem.
+- Três testes novos; testes do Core com `-race` sem falhas. Com a leitura da versão desligada, o teste correspondente falha.
+- Specs e registos renumerados (LOG-063 → LOG-078, spec 019 → 027), como pedido na revisão do PR #108.

@@ -14,7 +14,7 @@ type EventPublisher interface {
 	Publish(ctx context.Context, eventType string, payload any) (events.Envelope, error)
 }
 
-// SetPublisher enables the disruption events (spec 019, DE-06). Without a publisher the Core keeps
+// SetPublisher enables the disruption events (spec 027, DE-06). Without a publisher the Core keeps
 // working and publishes nothing (NFR1).
 func (h *Auth) SetPublisher(publisher EventPublisher) {
 	h.publisher = publisher

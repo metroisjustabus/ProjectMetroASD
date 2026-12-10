@@ -10,7 +10,7 @@ import (
 
 func minutes(n int) *int { return &n }
 
-// Spec 019, DE-02…DE-05, DE-08.
+// Spec 027, DE-02…DE-05, DE-08.
 func TestRecordTripDelayKeepsHistoryAndRecalculates(t *testing.T) {
 	s, _, tripID, otherID := scheduleFixture(t)
 	ctx := context.Background()

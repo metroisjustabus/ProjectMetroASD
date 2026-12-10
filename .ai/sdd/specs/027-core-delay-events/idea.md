@@ -1,4 +1,4 @@
-# Idea — Staff delays and Core disruption events (spec 019)
+# Idea — Staff delays and Core disruption events (spec 027)
 
 Issue #81 · FR6, FR7, FR8, FR9, NFR1, NFR2, NFR6.
 

@@ -57,7 +57,7 @@ func (p *fakePublisher) take(t *testing.T, f *authFixture) []sentEvent {
 	return sent
 }
 
-// Spec 019: DE-01, DE-04, DE-06, DE-07.
+// Spec 027: DE-01, DE-04, DE-06, DE-07.
 func TestStaffDelayRouteAndEvents(t *testing.T) {
 	f := setupAuth(t, "")
 	RegisterNetwork(f.router.Group("/api"), f.db)

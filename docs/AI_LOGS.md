@@ -92,7 +92,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 | [LOG-072](#log-072) | 2026-12-09 | João Canais | DevOps / CD | Ambiente de dev na VM do DEI com a app completa, acesso por Tailscale (spec 023, NFR4, NFR5, NFR7) | Claude Code (Opus 5.5) | 75% | 30 min | `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`, `docs/deploy-dev-vm.md` |
 | [LOG-073](#log-073) | 2026-12-09 | João Canais | DevOps / CD | Acesso público à app de dev por Tailscale Funnel, com certificado válido (spec 023, DV-08, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 10 min | `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`, `docs/deploy-dev-vm.md` |
-| [LOG-063](#log-063) | 2026-12-09 | João Canais | Implementação / Backend | Atrasos registados pelo staff e publicação dos eventos de perturbação do Core (spec 019, FR6, FR9, NFR6) | Claude Code (Opus 5.5) | 85% | 20 min | [Issue #81](https://github.com/metroisjustabus/ProjectMetroASD/issues/81), `convo_log_files/2026-12-09/LOG-063-core-delay-events.md` |
+| [LOG-078](#log-078) | 2026-12-09 | João Canais | Implementação / Backend | Atrasos registados pelo staff e publicação dos eventos de perturbação do Core (spec 027, FR6, FR9, NFR6) | Claude Code (Opus 5.5) | 85% | 20 min | [Issue #81](https://github.com/metroisjustabus/ProjectMetroASD/issues/81), `convo_log_files/2026-12-09/LOG-078-core-delay-events.md` |
 
 ---
 
@@ -952,15 +952,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Entrada `:8080` do Caddy para o Funnel e origem de login configurável; login testado através de um proxy TLS local que imita o Funnel. Erro do primeiro teste: o cliente de teste falou em HTTP simples e foi recusado pelo CSRF, como devia; refeito com o proxy TLS.
 - **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
 
-### LOG-063
+### LOG-078
 
 - **Data:** 2026-12-09
 - **Membro:** João Canais
 - **Fase SDLC:** Implementação / Backend
-- **Tarefa / Módulo:** `services/core/internal/store/delays.go`, `internal/api/events.go`, rota `POST /api/trips/{id}/delays`, ligação do publisher em `main.go`, `contracts/openapi/core.yaml`, `deploy/seed-demo.py` (spec 019)
+- **Tarefa / Módulo:** `services/core/internal/store/delays.go`, `internal/api/events.go`, rota `POST /api/trips/{id}/delays`, ligação do publisher em `main.go`, `contracts/openapi/core.yaml`, `deploy/seed-demo.py` (spec 027)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** Pedido de 9 tarefas com um ramo e um PR cada; 4 decisões do membro (os 4 eventos, melhor esforço sem outbox, Notification via Core, estimativas marcadas) e aprovação das specs 019–022, em texto integral em `convo_log_files/2026-12-09/LOG-063-core-delay-events.md`. Contexto: specs 011 (recálculo e eventos) e 012 (perturbações), `contracts/events/`.
+- **Prompt / Contexto:** Pedido de 9 tarefas com um ramo e um PR cada; 4 decisões do membro (os 4 eventos, melhor esforço sem outbox, Notification via Core, estimativas marcadas) e aprovação das specs 027–030, com a redação revista, em `convo_log_files/2026-12-09/LOG-078-core-delay-events.md`. Contexto: specs 011 (recálculo e eventos) e 012 (perturbações), `contracts/events/`.
 - **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 20 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** O staff regista atrasos e o Core publica os quatro eventos de perturbação depois do commit; repetir o mesmo atraso não cria registo nem evento. Achado do agente: o publisher do Core nunca era chamado, por isso nenhum cancelamento ou desvio chegava à Notification. Primeiro ensaio de integração falhou porque o RabbitMQ do teste ainda não estava pronto (problema do ensaio, não do código); repetido com o broker pronto, passou.
-- **Evidência:** spec `.ai/sdd/specs/019-core-delay-events/`; ramo `feature/M3-core-delay-events`; testes `delays_test.go` (store e API) e `delays_integration_test.go`; todos os testes Go do Core com `-race`; verificação manual descrita na spec (T5); `convo_log_files/2026-12-09/LOG-063-core-delay-events.md`
+- **Evidência:** spec `.ai/sdd/specs/027-core-delay-events/`; ramo `feature/M3-core-delay-events`; testes `delays_test.go` (store e API) e `delays_integration_test.go`; todos os testes Go do Core com `-race`; verificação manual descrita na spec (T5); `convo_log_files/2026-12-09/LOG-078-core-delay-events.md`
+- **Revisão do PR #100 (2026-12-10):** retomar uma viagem sem atraso fecha o registo `DELAY` anterior e publica `DisruptionResolved` (DE-10); os eventos usam a versão do horário associada à instância (DE-11). Integração com o PR #99 verificada num ramo temporário: depois de editar um horário, os eventos da viagem antiga mantêm a partida original.
+- **Numeração (2026-12-10):** LOG-063 → LOG-078 e spec 019 → 027, porque os números anteriores já estavam usados nos PRs #96 a #99.

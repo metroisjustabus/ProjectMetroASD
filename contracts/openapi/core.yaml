@@ -146,7 +146,7 @@ paths:
   /api/trips/{trip_instance_id}/delays:
     post:
       operationId: recordTripDelay
-      summary: Register the total delay of a trip (staff, spec 019)
+      summary: Register the total delay of a trip (staff, spec 027)
       description: >-
         FR6, AM-10. delay_minutes is the total delay from the planned times; arrivals from
         first_stop_schedule_id on are recalculated in the same transaction. Each value > 0 is kept as

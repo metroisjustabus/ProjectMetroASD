@@ -60,7 +60,7 @@ func (h *Auth) resolveDisruption(c *gin.Context) {
 	}
 }
 
-// recordDelay registers the total delay of a trip (spec 019, FR6). 201 for a new state, 200 when
+// recordDelay registers the total delay of a trip (spec 027, FR6). 201 for a new state, 200 when
 // the same update is repeated (DE-04).
 func (h *Auth) recordDelay(c *gin.Context) {
 	var input store.DelayInput
