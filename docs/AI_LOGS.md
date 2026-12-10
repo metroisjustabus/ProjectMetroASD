@@ -103,6 +103,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-069](#log-069) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #33 (Ocupação dinâmica das viagens): critérios de aceitação ligados aos testes (FR15, FR17) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #33](https://github.com/metroisjustabus/ProjectMetroASD/issues/33), PR #52, `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md` |
 | [LOG-070](#log-070) | 2026-12-09 | João Canais | Verificação / Frontend | Fecho da issue #27 (loja e carteira de bilhetes): verificação no Chrome e critérios ligados à evidência (spec 006, FR10, FR11) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #27](https://github.com/metroisjustabus/ProjectMetroASD/issues/27), PR #53, `convo_log_files/2026-12-09/LOG-070-webapp-ticket-store-closure.md` |
 | [LOG-082](#log-082) | 2026-12-09 | João Canais | Implementação / Mensageria | A Ticketing publica TicketPurchased e TicketExpired (spec 024, issue #31, FR10, FR12, NFR1, NFR6) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #31](https://github.com/metroisjustabus/ProjectMetroASD/issues/31), `convo_log_files/2026-12-09/LOG-082-ticketing-events.md` |
+| [LOG-077](#log-077) | 2026-12-09 | João Canais | Implementação / Frontend | Seletores próprios (dropdown, calendário, hora) e paragem por linha (spec 026, issue #113, FR2, FR3, FR5, FR14) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #113](https://github.com/metroisjustabus/ProjectMetroASD/issues/113), `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md` |
 
 ---
 
@@ -1112,3 +1113,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Os dois eventos passam a ser publicados e consumidos pela Notification (verificado na stack local). Achado: um bilhete que gasta a última viagem fica EXPIRED pela validação e não gera TicketExpired; proposto seguimento.
 - **Evidência:** ramo `feature/M3-ticketing-events`; spec `.ai/sdd/specs/024-ticketing-events/`; testes Go da Ticketing (incl. `-race`); `convo_log_files/2026-12-09/LOG-082-ticketing-events.md`
 - **Numeração (2026-12-10):** LOG-074 → LOG-082, porque o número anterior já estava usado no PR #68.
+
+### LOG-077
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** `web/src/components/pickers/`, `web/src/pages/passenger/TripFinder.jsx`, `NetworkPage.jsx`, `web/src/pages/staff/StaffInspection.jsx` (spec 026)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Componentes próprios em vez dos nativos; paragens escolhidas por linha; linha em construção indisponível; aplicar em todo o develop. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Componentes acessíveis por teclado, com os tokens do design; L4 listada como «Under construction» e não escolhível. Verificação no Chrome encontrou sobreposição de CSS genérico de botões e falta de espaço no cartão escuro; corrigidos.
+- **Evidência:** ramo `feature/M3-webapp-pickers`; spec `.ai/sdd/specs/026-webapp-pickers/`; Vitest (119), lint, build; capturas `convo_log_files/2026-12-09/LOG-077-*.png`
