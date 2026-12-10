@@ -91,8 +91,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
 | [LOG-057](#log-057) | 2026-12-05 | Rafael Gomes | Planeamento / Implementação / Testes | Cancelamentos e desvios no Core | ChatGPT Work / Codex | 75% | 60 min | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [registo local](../convo_log_files/2026-12-05/LOG-057-trip-disruptions-planning.md) |
 | [LOG-058](#log-058) | 2026-12-08 | Rafael Gomes | Implementação e testes | Seleção de partidas no Live Tracking | ChatGPT Work / Codex | 80% | 30 min | [Issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), [registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) |
-| [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
-| [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
+| [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 30 min | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
+| [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | 85% | 20 min | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 | [LOG-072](#log-072) | 2026-12-09 | João Canais | DevOps / CD | Ambiente de dev na VM do DEI com a app completa, acesso por Tailscale (spec 023, NFR4, NFR5, NFR7) | Claude Code (Opus 5.5) | 75% | 30 min | `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`, `docs/deploy-dev-vm.md` |
 | [LOG-073](#log-073) | 2026-12-09 | João Canais | DevOps / CD | Acesso público à app de dev por Tailscale Funnel, com certificado válido (spec 023, DV-08, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 10 min | `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`, `docs/deploy-dev-vm.md` |
@@ -109,6 +109,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-082](#log-082) | 2026-12-09 | João Canais | Implementação / Mensageria | A Ticketing publica TicketPurchased e TicketExpired (spec 024, issue #31, FR10, FR12, NFR1, NFR6) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #31](https://github.com/metroisjustabus/ProjectMetroASD/issues/31), `convo_log_files/2026-12-09/LOG-082-ticketing-events.md` |
 | [LOG-077](#log-077) | 2026-12-09 | João Canais | Implementação / Frontend | Seletores próprios (dropdown, calendário, hora) e paragem por linha (spec 026, issue #113, FR2, FR3, FR5, FR14) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #113](https://github.com/metroisjustabus/ProjectMetroASD/issues/113), `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md` |
 | [LOG-083](#log-083) | 2026-12-10 | João Canais | Documentação / Governance | Revisão da redação dos prompts nos registos do João Canais | Claude Code (Opus 5.5) | 90% | 5 min | `convo_log_files/2026-12-10/LOG-083-prompt-wording.md` |
+| [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
 
 ---
 
@@ -906,9 +907,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Frontend / DevOps
 - **Tarefa / Módulo:** HTTPS para o login no Docker e na VM de dev; barra de navegação, hero, rodapé e cartões de bilhete segundo `design/` (spec 017, FR1, FR5, FR10, NFR6)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 3 prompts, em texto integral em `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md`. Contexto: `design/`, `docs/authentication.md`, compose de `deploy/`, `web/src/`, issues atribuídas.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Prompt / Contexto:** 3 prompts, com a redação revista, em `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md`. Contexto: `design/`, `docs/authentication.md`, compose de `deploy/`, `web/src/`, issues atribuídas.
+- **Autonomia:** 80% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 30 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Proxy Caddy com CA interna nas stacks local e dev; fluxo de registo, login, compra idempotente e carteira verificado em `https://localhost:8443`. Estrutura da WebApp segundo o design, sem tocar nas partes do #16, #22 e #62. Quatro erros de CSS detetados nas capturas e corrigidos; os testes `curl` falharam primeiro por erros do próprio script (expansão de chavetas, limite de registos).
 - **Evidência:** spec `.ai/sdd/specs/017-webapp-shell-https/`; ramo `feature/M3-webapp-shell-https`, commit `80c700d`, PR #77 para `develop`; `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md`
 - **Seguimento (2026-12-08):** o membro pediu as páginas Lines e Map do design, menu conforme o papel (Tickets, Wallet e Buy ticket só para passageiro com sessão; Staff só para Staff) e o merge do PR #76. Spec 017 atualizada (SH-09 a SH-12) e aprovada pelo membro, sem minutos por paragem por não existirem na API. Feito o merge dos PRs #74, #75 e #76 a pedido do membro. Erros encontrados: conflito de nomes "Lines" com o botão da página Network (teste ajustado) e regra do corredor presa a linhas com mais de 20 paragens (passou a depender dos dados).
@@ -921,9 +922,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Backend / DevOps
 - **Tarefa / Módulo:** `stop_schedules` de todas as viagens a partir dos minutos do `docs/seed/01`; `deploy/seed-demo.py` com os cenários do `docs/seed/02`, a ocupação do `docs/seed/04` e um passageiro com bilhetes; rota pública de ocupação no Caddy (spec 018)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 1 prompt e 3 decisões do membro, em texto integral em `convo_log_files/2026-12-08/LOG-060-demo-seed.md`. Contexto: `docs/seed/`, `services/core/internal/store/`, APIs de perturbações e de ocupação, specs 009, 011 e 013.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Prompt / Contexto:** 1 prompt e 3 decisões do membro, com a redação revista, em `convo_log_files/2026-12-08/LOG-060-demo-seed.md`. Contexto: `docs/seed/`, `services/core/internal/store/`, APIs de perturbações e de ocupação, specs 009, 011 e 013.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 20 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Pesquisa direta, horários por paragem e acompanhamento com dados reais (ex.: Coimbra-B → Serpins com 33 partidas num dia útil). Script corrido 5 vezes com o mesmo resultado (carteira com 4 bilhetes). Erros: o desvio exige as paragens omitidas (passou a enviar as da L2 que a L1 não serve); a segunda execução bateu no limite de registos por IP (passou a entrar primeiro e só registar se a conta não existir); a ocupação aparecia "Unavailable" em HTTPS porque o Caddy não encaminhava `/ticketing` (rota só para a leitura pública). O atraso L1 08:30 ficou de fora: não há endpoint de atraso (spec 011 / #26).
 - **Evidência:** spec `.ai/sdd/specs/018-demo-seed/`; ramo `feature/M3-demo-seed`, commits `25b2fe7`, `55ab846` e `250d03a`, PR #79 para `develop`; testes Go do Core (incluindo `stop_schedule_seed_test.go`); `convo_log_files/2026-12-08/LOG-060-demo-seed.md`
 - **Seguimento (2026-12-08):** o membro pediu que o cartão "Where are you going today?" mostrasse logo resultados. Passou a abrir em Coimbra-B → Lousã - Estação como no design, com as próximas partidas (partida → chegada, terminal, duração e estado). Se já não houver viagens hoje, mostra as do dia seguinte. Spec 017 SH-15. Erro apanhado pelos testes: o botão "See tomorrow" passava o evento do clique como argumento.
@@ -1144,3 +1145,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Prompts com ortografia, clareza e tom corrigidos; pedidos e decisões iguais. Como o texto deixou de ser literal, a indicação «texto integral» passou a «redação revista». Os registos dos outros membros não foram alterados. Os registos que ainda estão em PRs abertos foram revistos nos respetivos ramos.
 - **Evidência:** ramo `docs/M3-ai-logs-prompts`; `convo_log_files/2026-12-10/LOG-083-prompt-wording.md`
+
+### LOG-071
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Medição / Análise
+- **Tarefa / Módulo:** `docs/report/ai-metrics.md`, `ai-metrics-data.md`, `ai-log-gaps.md` (gerados), `docs/AI_LOGS.md` (LOG-059, LOG-060)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; decisão do membro: autonomia e tempo em falta nos seus registos preenchidos como estimativa marcada. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 10 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Números refeitos sobre 62 registos, incluindo este (58 verificados, autonomia média 81 %, 850 min de tempo humano registado, que é um mínimo porque só 22 registos o têm). Achado: 35 registos ainda têm campos por preencher, a maioria sem tempo humano; fica para os autores (T1).
+- **Evidência:** `bash docs/report/ai_metrics.sh` na `develop` @ `cc4f9aa`; spec `.ai/sdd/specs/007-ai-metrics-analysis/`; `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md`
+- **Revisão do PR #108 (2026-12-10):** os números repetidos foram corrigidos: os registos LOG-063 a LOG-066 dos PRs #100 a #103 passaram a LOG-078 a LOG-081 e as specs 019 a 022 passaram a 027 a 030. Os números originais ficam nos PRs #96 a #99. As métricas voltam a ser geradas depois de integrar os PRs.
