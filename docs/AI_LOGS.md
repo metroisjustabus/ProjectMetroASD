@@ -98,6 +98,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-075](#log-075) | 2026-12-09 | João Canais | Implementação / Frontend | Completa a área de notificações da Sofia (#62): via Core e na navegação atual (spec 025, issue #62, FR20, NFR1) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #62](https://github.com/metroisjustabus/ProjectMetroASD/issues/62), `convo_log_files/2026-12-09/LOG-075-webapp-notifications.md` |
 | [LOG-076](#log-076) | 2026-12-08 | Sofia Saraiva | Implementação / Frontend | Issue #62: área de notificações do passageiro na web app (spec 015) | Claude Code (Opus 5.5) | 65% | 60 min | commit `7b6116a` |
 | [LOG-081](#log-081) | 2026-12-09 | João Canais | Implementação / Frontend | Nível de ocupação em cada partida do planeador de viagens (spec 030, FR16, FR17, NFR1) | Claude Code (Opus 5.5) | 90% | 10 min | [Issue #84](https://github.com/metroisjustabus/ProjectMetroASD/issues/84), `convo_log_files/2026-12-09/LOG-081-webapp-planner-occupancy.md` |
+| [LOG-067](#log-067) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #23 (Compra e expiração de bilhetes): critérios de aceitação ligados aos testes (FR10, FR12, NFR3) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #23](https://github.com/metroisjustabus/ProjectMetroASD/issues/23), PR #50, `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md` |
 
 ---
 
@@ -1041,3 +1042,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Cada linha do planeador mostra Low/Medium/Full/Unavailable da sua viagem; planeador e Live Tracking coincidem. Durante a verificação a Ticketing ficou parada por uma execução cortada e o limite de logins por IP do Core foi atingido (ambiente local, não o código).
 - **Evidência:** spec `.ai/sdd/specs/030-webapp-planner-occupancy/` (capturas em `evidence/`); ramo `feature/M3-webapp-planner-occupancy`; testes em `TripFinder.test.jsx` e `CapacityBadge.test.jsx`; lint, 111 testes e build da WebApp; `convo_log_files/2026-12-09/LOG-081-webapp-planner-occupancy.md`
 - **Numeração (2026-12-10):** LOG-066 → LOG-081 e spec 022 → 030, porque os números anteriores já estavam usados nos PRs #96 a #99.
+
+### LOG-067
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Verificação / Documentação
+- **Tarefa / Módulo:** `.ai/sdd/specs/003-ticketing-purchase-expiry/tasks.md`
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #50. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md`.
+- **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. A publicação do evento `TicketExpired` no RabbitMQ não faz parte desta issue: o tipo e o payload existem em `internal/events`, mas a ligação ao job de expiração pertence à #31.
+- **Evidência:** spec `.ai/sdd/specs/003-ticketing-purchase-expiry/tasks.md` (secção da issue #23); `go test ./...` da Ticketing na `develop` @ `cc4f9aa` (58 testes); `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md`
