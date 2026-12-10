@@ -6,12 +6,15 @@ import TicketWallet from "./pages/passenger/TicketWallet.jsx";
 import StaffInspection from "./pages/staff/StaffInspection.jsx";
 import StaffValidation from "./pages/staff/StaffValidation.jsx";
 import StaffAccess from "./pages/staff/StaffAccess.jsx";
+import StaffDisruptions from "./pages/staff/StaffDisruptions.jsx";
+import AlertsPage from "./pages/passenger/AlertsPage.jsx";
+import Notifications from "./pages/passenger/Notifications.jsx";
 import { getSession, refreshSession, subscribeSession } from "./auth.js";
 import AuthPanel from "./pages/auth/AuthPanel.jsx";
 import { lisbonClock, lisbonServiceDate } from "./format.js";
 import HomeSections from "./components/HomeSections.jsx";
 import { HomeHero, SiteFooter, SiteHeader } from "./components/SiteChrome.jsx";
-import { canOpenPage, STAFF_ROUTE, STAFF_VALIDATION_ROUTE } from "./routes.js";
+import { canOpenPage, staffPageOf } from "./routes.js";
 import LinesPage from "./pages/passenger/LinesPage.jsx";
 import NetworkMapPage from "./pages/passenger/NetworkMapPage.jsx";
 import "./App.css";
@@ -22,7 +25,7 @@ function subscribeToHash(update) {
 }
 
 function getStaffRoute() {
-  return [STAFF_ROUTE, STAFF_VALIDATION_ROUTE].includes(window.location.hash) ? window.location.hash : "";
+  return staffPageOf(window.location.hash);
 }
 
 function getTripIdFromLocation() {
@@ -107,10 +110,12 @@ export default function App() {
       <main className={showHome ? "app-main app-main--full" : "app-main"}>
         {staffRoute ? (
           session === undefined ? <p role="status">Checking your session…</p> : (
-            <StaffAccess key={sessionKey + staffRoute} session={session}>
-              {(onAccessError) => staffRoute === STAFF_VALIDATION_ROUTE
-                ? <StaffValidation onAccessError={onAccessError} />
-                : <StaffInspection onAccessError={onAccessError} />}
+            <StaffAccess key={sessionKey} session={session}>
+              {(onAccessError) => staffRoute === "disruptions"
+                ? <StaffDisruptions onAccessError={onAccessError} />
+                : staffRoute === "validation"
+                  ? <StaffValidation onAccessError={onAccessError} />
+                  : <StaffInspection onAccessError={onAccessError} />}
             </StaffAccess>
           )
         ) : activeTripId ? (
@@ -131,6 +136,8 @@ export default function App() {
             {currentPage === "network" && <NetworkPage />}
             {currentPage === "tickets" && <TicketStore key={sessionKey} onBought={() => setPage("wallet")} />}
             {currentPage === "wallet" && <TicketWallet key={sessionKey} />}
+            {currentPage === "alerts" && <AlertsPage key={sessionKey} />}
+            {currentPage === "notifications" && <Notifications key={sessionKey} />}
             {currentPage === "account" && <AuthPanel session={session} />}
           </>
         )}

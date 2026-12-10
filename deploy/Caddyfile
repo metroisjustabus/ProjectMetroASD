@@ -7,9 +7,8 @@
 	auto_https disable_redirects
 }
 
-{$PUBLIC_HOST:localhost}:8443 {
-	tls internal
-
+# Routes shared by both entry points below.
+(app) {
 	# Spec 018: the WebApp reads public occupancy at /ticketing/api/occupancy (as the Vite dev
 	# proxy does). Only that public read is routed; when Ticketing is absent the WebApp shows
 	# "Unavailable" and the rest keeps working (NFR1).
@@ -25,4 +24,16 @@
 	}
 
 	reverse_proxy core:5000
+}
+
+{$PUBLIC_HOST:localhost}:8443 {
+	tls internal
+	import app
+}
+
+# Spec 023 (DV-08): plain HTTP entry for Tailscale Funnel on the dev VM. Funnel terminates TLS
+# with a publicly trusted certificate and forwards to this port, which the dev compose publishes
+# on 127.0.0.1 only. The local compose does not publish it.
+:8080 {
+	import app
 }

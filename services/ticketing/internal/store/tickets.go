@@ -171,13 +171,36 @@ func (s *Store) ListUserTickets(ctx context.Context, userID string) ([]domain.Ti
 	return out, rows.Err()
 }
 
-// ExpireTickets persists EXPIRED for tickets past valid_until or with no journeys left (FR12).
+// ExpiredTicket is a ticket that ExpireTickets turned from ACTIVE to EXPIRED (spec 024, TE-02).
+type ExpiredTicket struct {
+	ID     string
+	UserID string
+}
+
+// ExpireTickets persists EXPIRED for tickets past valid_until or with no journeys left (FR12) and
+// returns the tickets it changed. One statement (UPDATE … RETURNING), so a ticket is returned by
+// exactly one run and the caller publishes TicketExpired once per ticket (spec 024, TE-02).
 // Safe to run any number of times; it never deletes rows (MI-07).
-func (s *Store) ExpireTickets(ctx context.Context, now time.Time) (int64, error) {
-	res, err := s.db.ExecContext(ctx, `UPDATE passenger_tickets SET status = 'EXPIRED'
-		WHERE status = 'ACTIVE' AND (valid_until <= ? OR remaining_journeys = 0)`, formatTime(now))
+func (s *Store) ExpireTickets(ctx context.Context, now time.Time) ([]ExpiredTicket, error) {
+	rows, err := s.db.QueryContext(ctx, `UPDATE passenger_tickets SET status = 'EXPIRED'
+		WHERE status = 'ACTIVE' AND (valid_until <= ? OR remaining_journeys = 0)
+		RETURNING id, user_id`, formatTime(now))
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
-	return res.RowsAffected()
+	defer rows.Close()
+	out := []ExpiredTicket{}
+	for rows.Next() {
+		var t ExpiredTicket
+		if err := rows.Scan(&t.ID, &t.UserID); err != nil {
+			return nil, err
+		}
+		out = append(out, t)
+	}
+	return out, rows.Err()
+}
+
+// TicketType returns one ticket type by id (ErrNotFound when unknown).
+func (s *Store) TicketType(ctx context.Context, id string) (domain.TicketType, error) {
+	return getTicketType(ctx, s.db, id)
 }

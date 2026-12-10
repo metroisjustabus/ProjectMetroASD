@@ -1,8 +1,8 @@
 # LOG-060 — Horário completo e dados de demonstração
 
-## Prompt
+## Prompt (redação revista)
 
-> alimenta a base de dados imenso com um script onde metas os horarios como esta no que nos tiramos, ao maximo para podremos ver isto a funcionar
+> Preenche a base de dados com um script que inclua os horários tal como os recolhemos, com o máximo de dados possível, para podermos ver a aplicação a funcionar.
 
 ## Decisões do membro (equivalem à aprovação da spec 018 até `tasks:approved`)
 
@@ -19,21 +19,21 @@
 
 ## Seguimento
 
-> corre esse script
+> Executa esse script, por favor.
 
-> Where are you going today? mas isto ja devia mostrar algo, integra para mostrar
+> Where are you going today? Este componente já deveria mostrar resultados; faz a integração necessária, por favor.
 
 - Script corrido para 08/12 e 09/12 (limite de logins por IP atingido numa repetição; Core local reiniciado).
 - Planeador com rota por omissão, pesquisa imediata, chegada, duração, estado e passagem ao dia seguinte (SH-15).
 
-> mete tambem o filtro da hora no primeiro
+> Acrescenta também o filtro da hora ao primeiro componente.
 
 - Campo "Leave at" no planeador (SH-16), com testes e captura no Chrome.
 
-> mas depois na pesquisa mostra o mais proximo da hora
+> Na pesquisa, mostra primeiro as partidas mais próximas da hora escolhida.
 
 - "Leave at" preenchido com a hora atual; a lista começa na partida mais próxima dessa hora.
 
-> o staff inspection aparece mal, corrige tambem
+> A página Staff inspection não está a ser apresentada corretamente; corrige-a também, por favor.
 
 - Link do menu com o estilo dos restantes itens; captura no Chrome com sessão de Staff.

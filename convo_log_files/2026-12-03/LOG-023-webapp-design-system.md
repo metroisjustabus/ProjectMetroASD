@@ -12,22 +12,22 @@ human_minutes: POR COMPLETAR
 
 # Design system da web app
 
-## Prompts (texto integral do membro)
+## Prompts (redação revista)
 
-1. > alguma das minhas tasks têm frontend?
-2. > entao faz tambem um design a ser cumprido com os outros nao???
+1. > Alguma das minhas tarefas inclui frontend?
+2. > Nesse caso, não faria sentido criar também um design comum, a seguir por toda a equipa?
 3. Resposta à pergunta do agente sobre o tipo de design: `Design visual da web app`
-4. > agora nao quero que des commit do design, nem metas no git, nao quero nada assim, quero algo que nao pareça AI, algo com uma navbar, cores aplativas com um design e imagens do metrobus, tipo de letra bom, cores aplativas das linhas algo bem feito!
-5. > penso que compactaste demasiado os gasto. esta muito mau, parece super AI, quero usar o amarelo, logo do metrobus de coimbra, linhas bem montadas, bonito sem tipo de letra de ai, capricha no design
-6. > volta atualizar o link que fiz rewind
-7. > [imagem do hero] mete este fundo a branco com um tipo de letr tipo open sans, para ser mais serio
-8. > https://gocoimbra.pt/ ainda acho que o tipo de letra e as cores estao muito carregadas, mantendo o conteudo que gostei e mudando so cores tipo de letra , grossura e tamanho de letra baseia te no site
-9. > [imagem da barra de topo] retira isto, mete o metro is just a bus a branco e bem feito no autocarro que esta a andqar!
-10. > da para partilhar este link para sempre certo?
-11. > mete o design numa pasta chamada design
-12. > mete dentro do projeto e faz um commit e push num branch que digas que é o design, da pr a todas as tasks com review o rafa
-13. > entao fizeste as 5 tasks minhas? deste pr e documentaste tudo bem? tudo em branchs diferentes? um branch extra com uma pasta no root do projectMetroASD com design?
-14. > 1. Mover o design para design/ na raiz. faz isto e da um pr com tudo documentado!
+4. > Para já, não faças commit do design nem o coloques no Git. Procuro um resultado diferente, que não pareça gerado por IA: com uma barra de navegação, cores apelativas, imagens do Metrobus, um bom tipo de letra e cores apelativas para as linhas. Quero um trabalho cuidado.
+5. > Penso que o conteúdo ficou demasiado compactado e o resultado ainda parece gerado por IA. Gostaria de usar o amarelo, o logótipo do Metrobus de Coimbra, linhas bem construídas e um tipo de letra menos genérico. Dedica mais atenção ao design, por favor.
+6. > Volta a atualizar o link, por favor, porque recuei na conversa.
+7. > [imagem do hero] Coloca este fundo a branco e usa um tipo de letra semelhante ao Open Sans, para um aspeto mais sóbrio.
+8. > Ainda considero o tipo de letra e as cores demasiado carregados. Mantém o conteúdo, de que gostei, e altera apenas as cores, o tipo de letra, a espessura e o tamanho, com base no site https://gocoimbra.pt/.
+9. > [imagem da barra de topo] Retira esta barra e coloca «metro is just a bus» a branco, bem integrado no autocarro em movimento.
+10. > Este link pode ser partilhado de forma permanente, certo?
+11. > Coloca o design numa pasta chamada design.
+12. > Inclui-a no projeto e faz commit e push num ramo identificado como sendo do design. Abre também os PRs de todas as tarefas, com o Rafa como revisor.
+13. > Concluíste as minhas 5 tarefas? Abriste os PRs e documentaste tudo corretamente, cada uma no seu ramo? Existe também um ramo adicional com a pasta do design na raiz do projeto?
+14. > «Mover o design para design/ na raiz.» Faz esta alteração e abre um PR com tudo documentado, por favor.
 
 ## O que o agente fez
 

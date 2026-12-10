@@ -54,7 +54,11 @@ it("clears trip when the date changes and leaves manual input usable when camera
   fireEvent.click(screen.getByRole("button", {name: "Scan QR"}));
   await screen.findByText("Camera unavailable. Enter the ticket ID manually.");
   fireEvent.click(screen.getByRole("button", {name: "Stop camera"}));
-  fireEvent.change(screen.getByLabelText("Service date"), {target: {value: "2026-12-10"}});
+  // The service date defaults to today in Lisbon. Always choose a different day.
+  const serviceDate = screen.getByLabelText("Service date");
+  const next = new Date(serviceDate.value + "T12:00:00Z");
+  next.setUTCDate(next.getUTCDate() + 1);
+  fireEvent.change(serviceDate, {target: {value: next.toISOString().slice(0, 10)}});
   await waitFor(() => expect(screen.getByLabelText("Trip")).toHaveValue(""));
   expect(screen.getByLabelText("Ticket ID")).toHaveValue(ticket);
   expect(screen.getByRole("button", {name: "Validate ticket"})).toBeDisabled();

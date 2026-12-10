@@ -2,3 +2,4 @@
 // subscriptions and preferences (FR18, FR19) and notifications.
 
 export { default as TripTrackingPage } from "./TripTrackingPage";
+export { default as Notifications } from "./Notifications.jsx";

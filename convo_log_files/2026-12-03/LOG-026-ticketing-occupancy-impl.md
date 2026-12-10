@@ -12,12 +12,12 @@ human_minutes: POR COMPLETAR
 
 # Implementação da spec 005 (ocupação dinâmica)
 
-## Prompts (texto integral do membro)
+## Prompts (redação revista)
 
-1. > agora faz as 5 tasks documentando fazendo tudo em 5 branchs tudo bem
+1. > Avança agora com as 5 tarefas, devidamente documentadas e cada uma no seu próprio ramo.
 2. Respostas às perguntas do agente: `Aprovo as 5` (tasks), `Todos da develop` (branches),
    `Docker (Recomendado)` (testes Go).
-3. > feature/M3-ticketing-specs este branch é suposto anexares as informações de cada branch em cada branch e eliminares este branch feature/M3-ticketing-specs
+3. > Passa a informação do ramo feature/M3-ticketing-specs para o ramo de cada tarefa e, no fim, elimina o ramo feature/M3-ticketing-specs.
 
 ## O que o agente fez
 

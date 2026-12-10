@@ -69,6 +69,7 @@ Every service follows the same layout:
 | Owns | `users`, `stops`, `lines`, `line_stops`, `day_types`, `day_type_exceptions`, `trip_templates`, `trip_instances`, `stop_schedules`, `disruptions` |
 | Requirements | FR1–FR8; staff maintenance of network, schedules and disruptions |
 | Publishes | `TripDelayed`, `TripCancelled`, `TripDiverted`, `DisruptionResolved` |
+| Event flow (spec 027) | Staff delay (`POST /api/trips/{id}/delays`) → `TripDelayed` (0 ends it → `DisruptionResolved`); cancellation → `TripCancelled`; diversion → `TripDiverted`; resolution → `DisruptionResolved`. Sent in the background after the commit, best effort; without `RABBITMQ_URL` nothing is published |
 
 ### `services/ticketing/`
 
@@ -77,7 +78,7 @@ Every service follows the same layout:
 | Owns | `ticket_types`, `passenger_tickets`, `ticket_validations`, `trip_occupancy` |
 | Requirements | FR10–FR17 |
 | Calls | Core (trip existence and capacity), with timeout, retries and cached fallback (NFR2) |
-| Publishes | `TicketPurchased`, `TicketExpired` |
+| Publishes | `TicketPurchased` (after a new purchase commits) and `TicketExpired` (from the expiry job), best effort without outbox (spec 024) |
 
 ### `services/notification/`
 
@@ -86,6 +87,7 @@ Every service follows the same layout:
 | Owns | `subscriptions`, `notification_preferences`, `notifications` |
 | Requirements | FR9, FR18–FR20 |
 | Consumes | All six events, deduplicated by `event_id` |
+| Called by | The Core only, for the WebApp's subscriptions and preferences (`/api/notification/*`, spec 029): the Core checks the passenger session and CSRF and forwards with a service token; Notification down → 503 for those routes only |
 
 If Notification is down, events wait in RabbitMQ and the rest of the system keeps working (NFR1).
 
@@ -172,7 +174,7 @@ network pages keep working.
 | File | Use |
 |---|---|
 | `docker-compose.local.yml` | Local stack built from source |
-| `docker-compose.dev.yml` | Development environment, deployed by CD on the self-hosted runner |
+| `docker-compose.dev.yml` | Development environment on the DEI VM: the whole app from the CI images, deployed by CD on the runner labelled `dev` (spec 023, `docs/deploy-dev-vm.md`) |
 | `docker-compose.prod.yml` | Production, with the chosen deployment strategy |
 | `.env.example` | Configuration names with dummy values; real secrets are never committed |
 
