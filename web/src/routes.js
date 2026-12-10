@@ -21,6 +21,8 @@ export const PAGES = [
   { id: "wallet", label: "Wallet", role: "PASSENGER" },
   // Spec 029 (FR18, FR19): followed lines, stops and trips and notification preferences.
   { id: "alerts", label: "Alerts", role: "PASSENGER" },
+  // Spec 015 + 025 (FR20, issue #62): the passenger's own notifications.
+  { id: "notifications", label: "Notifications", role: "PASSENGER" },
 ];
 
 export function canOpenPage(pageId, session) {

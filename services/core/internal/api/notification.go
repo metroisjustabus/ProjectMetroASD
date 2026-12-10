@@ -19,6 +19,8 @@ func (h *Auth) registerNotification(router *gin.RouterGroup) {
 	group.DELETE("/subscriptions/:id", h.unfollow)
 	group.GET("/preferences", h.notificationRead("/api/preferences"))
 	group.PUT("/preferences", h.savePreferences)
+	// Spec 025 (PN-01, FR20): the passenger's own notifications; the user id comes from the session.
+	group.GET("/notifications", h.notificationRead("/api/notifications"))
 }
 
 func notificationUnavailable(c *gin.Context) {
