@@ -31,7 +31,7 @@ Branch: `feature/M3-core-delay-events` (from `develop`) · Issue #81
   08:42 and the Core logged `event not published … no such host`; RabbitMQ started again: the next
   delay was published.
 - T6: `docs/architecture.md` (event flow row), `docs/authentication.md` and `deploy/seed-demo.py`
-  (L1 08:30 delay of docs/seed/02), LOG-063.
+  (L1 08:30 delay of docs/seed/02), LOG-078.
 
 ## Completion Criteria
 

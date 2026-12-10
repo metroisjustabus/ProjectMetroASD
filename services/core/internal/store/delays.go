@@ -12,7 +12,7 @@ import (
 
 const delayType = "DELAY"
 
-// DelayInput is a staff delay update (spec 019, DE-01). DelayMinutes is the total delay from the
+// DelayInput is a staff delay update (spec 027, DE-01). DelayMinutes is the total delay from the
 // planned times (AM-10); zero ends the delay.
 type DelayInput struct {
 	FirstStopScheduleID string `json:"first_stop_schedule_id"`
@@ -154,7 +154,7 @@ func (f TripEventFacts) StopIDsOf(occurrences []string) []string {
 	return ids
 }
 
-// EventFacts reads the trip data published with each disruption event (spec 019, DE-06).
+// EventFacts reads the trip data published with each disruption event (spec 027, DE-06).
 func (s *Store) EventFacts(ctx context.Context, tripID string) (TripEventFacts, error) {
 	facts := TripEventFacts{TripInstanceID: tripID, StopIDs: make([]string, 0), stopOf: make(map[string]string)}
 	err := s.db.QueryRowContext(ctx, `SELECT i.trip_template_id, t.line_id, i.date, t.departure_time

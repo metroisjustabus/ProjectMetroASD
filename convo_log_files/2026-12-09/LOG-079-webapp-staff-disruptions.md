@@ -1,12 +1,12 @@
-# LOG-064 — Interface do staff para gerir perturbações (spec 020, #82)
+# LOG-079 — Interface do staff para gerir perturbações (spec 028, #82)
 
 - **Data:** 2026-12-09
 - **Membro:** João Canais
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompt (texto integral)
+## Prompt (redação revista)
 
-> quero que faças estas tasks a semelhança que fizeste com as outras a abrir um pr e um branch para cada a partir do develop e adocumentar tudinho
+> Realiza as tarefas seguintes, à semelhança das anteriores: um ramo e um PR para cada uma, a partir da develop, com tudo documentado.
 >
 > [Task 17][FR10][FR11] Criar loja e carteira de bilhetes #27
 > [Task 22][FR10][FR12] Implementar compra e expiração de bilhetes #23
@@ -18,7 +18,7 @@
 > [WebApp][FR18][FR19] Criar UI de subscrições e preferências de notificações #83
 > [WebApp][FR16] Mostrar o nível de ocupação no planeador de viagens #84
 >
-> ve todos os detalhes no projeto do git hub! alguma coisa pergunta
+> Consulta todos os detalhes no projeto do GitHub e, se tiveres alguma dúvida, pergunta.
 
 ## Decisões do membro (respostas às perguntas do agente)
 
@@ -26,7 +26,7 @@
 - Broker em baixo: "Melhor esforço (Recommended)" — publicar depois do commit, sem outbox.
 - WebApp → Notification: "Via Core (Recommended)" — o Core encaminha com token de serviço.
 - AI_LOGS: "Estimativa marcada" — autonomia e tempo humano estimados pelo agente, a confirmar pelo membro.
-- Specs 019–022: "Aprovo as 4 (Recommended)".
+- Specs 027–030: "Aprovo as 4 (Recommended)".
 
 ## Resultado
 
@@ -34,3 +34,15 @@
 - Ramo criado a partir de `feature/M3-core-delay-events` (#81, PR #100), porque usa a rota de atrasos.
 - Verificado no Chrome contra a stack local (atraso, cancelamento, resolução, retoma e desvio refletidos no Live Tracking; eventos consumidos pela Notification).
 - Erros apanhados pelos testes/lint: setState síncrono num efeito (regra react-hooks), corrigido derivando o estado de carregamento; dados de teste com hora inválida ("08:60") expuseram que a página partia com horas inválidas, passou a mostrar "—".
+
+## Revisão do PR #101 (2026-12-10)
+
+Prompt (redação revista):
+
+> Consulta os comentários dos PRs e corrige os pontos assinalados.
+
+Comentário de Rafasta236. O que foi feito:
+
+- Antes só o botão de gravar ficava desativado. Os restantes voltam a ficar ativos depois do sucesso (já com o novo estado lido) ou do erro.
+- Um teste novo com o pedido pendente; lint, 116 testes e build da WebApp sem falhas.
+- Specs e registos renumerados (LOG-064 → LOG-079, spec 020 → 028), como pedido na revisão do PR #108.

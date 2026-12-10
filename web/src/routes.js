@@ -2,7 +2,7 @@
 // Spec 017 (SH-09): a page with a role is only listed and opened for a session with that role.
 // The servers still check the role on every protected request (AGENTS.md section 6).
 export const STAFF_ROUTE = "#/staff/inspection";
-// Spec 020: staff disruption management (FR6-FR8).
+// Spec 028: staff disruption management (FR6-FR8).
 export const STAFF_DISRUPTIONS_ROUTE = "#/staff/disruptions";
 
 // Which staff page the hash opens: "inspection", "disruptions" or "" (not a staff page).

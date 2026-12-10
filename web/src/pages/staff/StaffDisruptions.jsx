@@ -1,4 +1,4 @@
-// Spec 020 (FR6-FR8, MI-04): staff registers delays, cancellations and diversions of a dated trip,
+// Spec 028 (FR6-FR8, MI-04): staff registers delays, cancellations and diversions of a dated trip,
 // resolves them and resumes the trip. The Core checks the staff role and CSRF on every write.
 import { useEffect, useState } from "react";
 import { getTripStopSchedules, listLines, listLineTrips, listStops } from "../../api/network.js";
@@ -18,7 +18,7 @@ function errorText(error) {
   return "The Core is unavailable. Try again.";
 }
 
-// What staff may do now, following the Core lifecycle (spec 012 and spec 019).
+// What staff may do now, following the Core lifecycle (spec 012 and spec 027).
 function availableActions(trip, history) {
   const current = history.disruptions.find((d) => d.id === history.current_disruption_id);
   if (current?.status === "ACTIVE") return ["resolve"];

@@ -801,7 +801,7 @@ h4 {
 .app .inspection-results dl { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
 .app .inspection-results dd { overflow-wrap: anywhere; }
 
-/* Spec 020: staff disruption management (design tokens only). */
+/* Spec 028: staff disruption management (design tokens only). */
 .app .disruption-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.75rem; }
 .app .disruption-actions [aria-pressed="true"] { background: var(--y); }
 .app .disruption-form { padding: 1rem; border: 1px solid var(--rule); border-radius: 16px; background: var(--bg); }

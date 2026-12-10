@@ -1,4 +1,4 @@
-// Staff disruption operations of the Core (spec 012 and spec 019, FR6-FR8). Writes need a staff
+// Staff disruption operations of the Core (spec 012 and spec 027, FR6-FR8). Writes need a staff
 // session and the CSRF token; the Core checks both (AGENTS.md section 6).
 import { protectedWrite } from "../auth.js";
 import { requestCore, ServiceUnavailableError } from "./core.js";
@@ -20,7 +20,7 @@ export function createDisruption(tripId, body) {
   return protectedWrite(`${tripPath(tripId)}/disruptions`, body);
 }
 
-// Spec 019: total delay in minutes from the planned times; 0 ends the delay.
+// Spec 027: total delay in minutes from the planned times; 0 ends the delay.
 export function recordDelay(tripId, body) {
   return protectedWrite(`${tripPath(tripId)}/delays`, body);
 }

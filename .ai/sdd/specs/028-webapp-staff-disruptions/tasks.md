@@ -23,7 +23,7 @@ Branch: `feature/M3-webapp-staff-disruptions` (from `feature/M3-core-delay-event
   Screenshots in `evidence/`.
 - Deviation from the design: staff navigation uses two nav links ("Staff inspection",
   "Disruptions") instead of tabs inside the staff page; same routes.
-- T6: LOG-064.
+- T6: LOG-079.
 
 ## Review of PR #101 (2026-12-10)
 

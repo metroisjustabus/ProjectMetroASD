@@ -117,7 +117,7 @@ func run() error {
 			}
 		}
 	}
-	// Spec 019 (FR9, NFR6): disruption events go to RabbitMQ after each staff change. Without a
+	// Spec 027 (FR9, NFR6): disruption events go to RabbitMQ after each staff change. Without a
 	// broker URL the Core still serves everything and publishes nothing (NFR1).
 	if brokerURL := os.Getenv("RABBITMQ_URL"); brokerURL != "" {
 		publisher := events.NewPublisher(brokerURL, slog.Default())

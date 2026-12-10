@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../../App.jsx";
 
-// Spec 020 (SD-01…SD-08).
+// Spec 028 (SD-01…SD-08).
 const lines = [
   { id: "l1", code: "L1", name: "Blue Line" },
   { id: "l2", code: "L2", name: "Yellow Line" },
@@ -63,7 +63,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
-describe("Staff disruptions (spec 020)", () => {
+describe("Staff disruptions (spec 028)", () => {
   it("is linked for staff and shows the trip stops, state and history", async () => {
     stubCore({ trip: trip(), history: history() });
     const region = await openTrip();

@@ -17,7 +17,7 @@ import (
 	"github.com/jlduni/projectmetroasd/services/core/internal/store"
 )
 
-// Spec 019 T4: a staff delay accepted by the Core reaches the broker as TripDelayed (FR9, NFR6).
+// Spec 027 T4: a staff delay accepted by the Core reaches the broker as TripDelayed (FR9, NFR6).
 // Run with -tags=integration and RABBITMQ_URL set (CI job integration-broker).
 func TestIntegrationStaffDelayPublishesTripDelayed(t *testing.T) {
 	url := os.Getenv("RABBITMQ_URL")
