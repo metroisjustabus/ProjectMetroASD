@@ -29,8 +29,9 @@ The browser shows a warning for that CA the first time; accept it for local and 
    `http://localhost:5000` still serves the public pages and `/health`, but login is refused.
 
 Dev VM (`deploy/docker-compose.dev.yml`, run by `cd.yml`): set the `development` environment
-variable `PUBLIC_HOST` to the VM address and the secrets `JWT_SECRET`, `AUTH_STAFF_EMAIL` and
-`AUTH_STAFF_PASSWORD` in GitHub. The app is then served on `https://<PUBLIC_HOST>:8443`.
+variable `PUBLIC_HOST` to the VM's Tailscale name and the secrets `JWT_SECRET`, `AUTH_STAFF_EMAIL`,
+`AUTH_STAFF_PASSWORD` and `RABBITMQ_PASSWORD` in GitHub. The app is then served on
+`https://<PUBLIC_HOST>:8443` (see `docs/deploy-dev-vm.md`, spec 023).
 
 ### Demo data (spec 018)
 
