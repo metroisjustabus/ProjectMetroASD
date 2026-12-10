@@ -959,7 +959,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Verificação / Documentação
 - **Tarefa / Módulo:** `.ai/sdd/specs/005-ticketing-occupancy/tasks.md`
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #52. Texto integral em `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md`.
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #52. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md`.
 - **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
 - **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. DUPLICATE, REJECTED e replays não contam para a ocupação (AGENTS.md §4.3).
