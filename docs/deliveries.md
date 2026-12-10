@@ -51,7 +51,10 @@ environments with a deployment strategy and monitoring.
 Must cover: problem analysis and requirements; system design (domain/data models,
 architecture, interfaces, communication); traceability; AI-assisted and agentic process;
 testing and verification strategy; CI/CDE/CD process; deployment and operation; evidence,
-metrics and critical analysis; team contributions. Status: not started.
+metrics and critical analysis; team contributions. 
+
+Status: In progress. The architecture, traceability, and CI/CD documentation is completed
+in `docs/report/architecture-and-processes.md` (Task 31).
 
 ### Video (10 min)
 
