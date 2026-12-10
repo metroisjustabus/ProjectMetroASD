@@ -20,6 +20,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | **Resultado / Erros** | Resultado obtido e erros detetados |
 | **Evidência** | Commit SHA, PR, CI run ou ficheiro de log |
 
+> **Redação dos prompts** — nos registos do João Canais, os prompts em `convo_log_files/` têm a
+> redação revista (ortografia, clareza e tom). O pedido e as decisões são os mesmos, mas o texto não
+> é uma transcrição literal (ver LOG-083).
+
 ## Resumo
 
 > **POR COMPLETAR** — registo criado retroativamente para commits que já existem mas não
@@ -87,10 +91,25 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-054](#log-054) | 2026-12-05 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | Recálculo de chegadas por atraso | ChatGPT Work / Codex | 80% | 80 min | [Issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26), [registo local](../convo_log_files/2026-12-05/LOG-054-trip-delay-planning.md) |
 | [LOG-057](#log-057) | 2026-12-05 | Rafael Gomes | Planeamento / Implementação / Testes | Cancelamentos e desvios no Core | ChatGPT Work / Codex | 75% | 60 min | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [registo local](../convo_log_files/2026-12-05/LOG-057-trip-disruptions-planning.md) |
 | [LOG-058](#log-058) | 2026-12-08 | Rafael Gomes | Implementação e testes | Seleção de partidas no Live Tracking | ChatGPT Work / Codex | 80% | 30 min | [Issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), [registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) |
-| [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
-| [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
+| [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 30 min | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
+| [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | 85% | 20 min | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
 | [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
-| [LOG-064](#log-064) | 2026-12-09 | Rafael Gomes | Planeamento SDD | Gestão da rede e horários por Staff | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #86](https://github.com/metroisjustabus/ProjectMetroASD/issues/86), [plano](../.ai/sdd/specs/020-staff-network-management/plan.md) |
+| [LOG-072](#log-072) | 2026-12-09 | João Canais | DevOps / CD | Ambiente de dev na VM do DEI com a app completa, acesso por Tailscale (spec 023, NFR4, NFR5, NFR7) | Claude Code (Opus 5.5) | 75% | 30 min | `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`, `docs/deploy-dev-vm.md` |
+| [LOG-073](#log-073) | 2026-12-09 | João Canais | DevOps / CD | Acesso público à app de dev por Tailscale Funnel, com certificado válido (spec 023, DV-08, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 10 min | `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`, `docs/deploy-dev-vm.md` |
+| [LOG-078](#log-078) | 2026-12-09 | João Canais | Implementação / Backend | Atrasos registados pelo staff e publicação dos eventos de perturbação do Core (spec 027, FR6, FR9, NFR6) | Claude Code (Opus 5.5) | 85% | 20 min | [Issue #81](https://github.com/metroisjustabus/ProjectMetroASD/issues/81), `convo_log_files/2026-12-09/LOG-078-core-delay-events.md` |
+| [LOG-079](#log-079) | 2026-12-09 | João Canais | Implementação / Frontend | Interface do staff para gerir atrasos, cancelamentos e desvios (spec 028, FR6, FR7, FR8) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #82](https://github.com/metroisjustabus/ProjectMetroASD/issues/82), `convo_log_files/2026-12-09/LOG-079-webapp-staff-disruptions.md` |
+| [LOG-080](#log-080) | 2026-12-09 | João Canais | Implementação / Backend / Frontend | Subscrições e preferências de notificação na WebApp, através do Core (spec 029, FR18, FR19, NFR1) | Claude Code (Opus 5.5) | 85% | 15 min | [Issue #83](https://github.com/metroisjustabus/ProjectMetroASD/issues/83), `convo_log_files/2026-12-09/LOG-080-webapp-notification-preferences.md` |
+| [LOG-075](#log-075) | 2026-12-09 | João Canais | Implementação / Frontend | Completa a área de notificações da Sofia (#62): via Core e na navegação atual (spec 025, issue #62, FR20, NFR1) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #62](https://github.com/metroisjustabus/ProjectMetroASD/issues/62), `convo_log_files/2026-12-09/LOG-075-webapp-notifications.md` |
+| [LOG-076](#log-076) | 2026-12-08 | Sofia Saraiva | Implementação / Frontend | Issue #62: área de notificações do passageiro na web app (spec 015) | Claude Code (Opus 5.5) | 65% | 60 min | commit `7b6116a` |
+| [LOG-081](#log-081) | 2026-12-09 | João Canais | Implementação / Frontend | Nível de ocupação em cada partida do planeador de viagens (spec 030, FR16, FR17, NFR1) | Claude Code (Opus 5.5) | 90% | 10 min | [Issue #84](https://github.com/metroisjustabus/ProjectMetroASD/issues/84), `convo_log_files/2026-12-09/LOG-081-webapp-planner-occupancy.md` |
+| [LOG-067](#log-067) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #23 (Compra e expiração de bilhetes): critérios de aceitação ligados aos testes (FR10, FR12, NFR3) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #23](https://github.com/metroisjustabus/ProjectMetroASD/issues/23), PR #50, `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md` |
+| [LOG-068](#log-068) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #29 (API de validação idempotente): critérios de aceitação ligados aos testes (FR13, NFR3) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #29](https://github.com/metroisjustabus/ProjectMetroASD/issues/29), PR #51, `convo_log_files/2026-12-09/LOG-068-ticketing-validation-closure.md` |
+| [LOG-069](#log-069) | 2026-12-09 | João Canais | Verificação / Documentação | Fecho da issue #33 (Ocupação dinâmica das viagens): critérios de aceitação ligados aos testes (FR15, FR17) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #33](https://github.com/metroisjustabus/ProjectMetroASD/issues/33), PR #52, `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md` |
+| [LOG-070](#log-070) | 2026-12-09 | João Canais | Verificação / Frontend | Fecho da issue #27 (loja e carteira de bilhetes): verificação no Chrome e critérios ligados à evidência (spec 006, FR10, FR11) | Claude Code (Opus 5.5) | 95% | 5 min | [Issue #27](https://github.com/metroisjustabus/ProjectMetroASD/issues/27), PR #53, `convo_log_files/2026-12-09/LOG-070-webapp-ticket-store-closure.md` |
+| [LOG-082](#log-082) | 2026-12-09 | João Canais | Implementação / Mensageria | A Ticketing publica TicketPurchased e TicketExpired (spec 024, issue #31, FR10, FR12, NFR1, NFR6) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #31](https://github.com/metroisjustabus/ProjectMetroASD/issues/31), `convo_log_files/2026-12-09/LOG-082-ticketing-events.md` |
+| [LOG-077](#log-077) | 2026-12-09 | João Canais | Implementação / Frontend | Seletores próprios (dropdown, calendário, hora) e paragem por linha (spec 026, issue #113, FR2, FR3, FR5, FR14) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #113](https://github.com/metroisjustabus/ProjectMetroASD/issues/113), `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md` |
+| [LOG-083](#log-083) | 2026-12-10 | João Canais | Documentação / Governance | Revisão da redação dos prompts nos registos do João Canais | Claude Code (Opus 5.5) | 90% | 5 min | `convo_log_files/2026-12-10/LOG-083-prompt-wording.md` |
+| [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
 
 ---
 
@@ -103,7 +122,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Requisitos
 - **Tarefa / Módulo:** Extração de ambiguidades do PDF
 - **Ferramenta IA:** Gemini 3.5 Pro
-- **Prompt / Contexto:** Prompt: 'Analisa o enunciado e lista ambiguidades AM-XX'
+- **Prompt / Contexto:** Prompt: 'Analisa o enunciado do projeto e lista as ambiguidades encontradas, identificadas como AM-XX.'
 - **Autonomia:** 70%
 - **Tempo humano:** 30 min
 - **Resultado / Erros:** Identificou 26 itens. 2 foram rejeitados por decisão da equipa.
@@ -155,7 +174,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Ticketing
 - **Tarefa / Módulo:** Lógica de Validação com Idempotência
 - **Ferramenta IA:** GitHub Copilot
-- **Prompt / Contexto:** Implementar chave de idempotência no endpoint /tickets/validate
+- **Prompt / Contexto:** Implementar uma chave de idempotência no endpoint `/tickets/validate`.
 - **Autonomia:** 60%
 - **Tempo humano:** 50 min
 - **Resultado / Erros:** IA gerou validação simples. Esforço humano para garantir NFR3 (cache/redis).
@@ -168,7 +187,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Governance / IA
 - **Tarefa / Módulo:** AGENTS.md com diretivas para agentes (Tarefa 9)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** Contexto: requirements.md, Dados_Seed, Diretivas GitHub. Prompt: 'Cria AGENTS.md com regras de arquitetura, idempotência (NFR3) e schemas BD'
+- **Prompt / Contexto:** Contexto: requirements.md, Dados_Seed, Diretivas GitHub. Prompt: 'Cria o ficheiro AGENTS.md com as regras de arquitetura, de idempotência (NFR3) e dos schemas da base de dados.'
 - **Autonomia:** 80%
 - **Tempo humano:** 30 min
 - **Resultado / Erros:** AGENTS.md antigo descrevia outro projeto (TaskFlow Pro); reescrito. Regra de IDs ajustada após revisão humana.
@@ -181,7 +200,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Backend / Seed
 - **Tarefa / Módulo:** Seed Data: rede, horários, tarifário e ocupação (Tarefas 11-14)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** Contexto: Dados_Seed, mapa Rede Metrobus, requirements.md (AM-01..07). Prompt: 'Define os dados seed só com tabelas'
+- **Prompt / Contexto:** Contexto: Dados_Seed, mapa Rede Metrobus, requirements.md (AM-01..07). Prompt: 'Define os dados seed, usando apenas tabelas.'
 - **Autonomia:** 60%
 - **Tempo humano:** 60 min
 - **Resultado / Erros:** 1.ª versão tinha paragens inventadas e UUIDs desnecessários; refeita com o mapa Metrobus. Coordenadas GPS não obtidas (OSM indisponível). Utilizadores seed removidos. Detetou 4 inconsistências no Dados_Seed.
@@ -194,7 +213,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Processo / Git
 - **Tarefa / Módulo:** Normas GitHub, GitFlow e template de PR
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** Contexto: Diretivas_GIT_HUB_FLOW, Guia_Reg_IA. Prompt: 'Cria GITHUB_GUIDELINES.md com as normas do Excel'
+- **Prompt / Contexto:** Contexto: Diretivas_GIT_HUB_FLOW, Guia_Reg_IA. Prompt: 'Cria o ficheiro GITHUB_GUIDELINES.md com as normas definidas no Excel.'
 - **Autonomia:** 85%
 - **Tempo humano:** 15 min
 - **Resultado / Erros:** Criados GITHUB_GUIDELINES.md e pull_request_template.md. 1.º commit ficou com mensagem mal formatada; corrigido antes do push.
@@ -363,7 +382,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Processo / Git / CI-CD
 - **Tarefa / Módulo:** Integrar na `main` todos os ramos de tarefas, sincronizar a `develop` com a `main` e ajustar os workflows ao GitFlow (push primeiro para `develop`)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 5 prompts, em texto integral em `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`. Contexto: repositório, `AGENTS.md`, `docs/GITHUB_GUIDELINES.md`, histórico de PRs e CI.
+- **Prompt / Contexto:** 5 prompts, com a redação revista, em `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`. Contexto: repositório, `AGENTS.md`, `docs/GITHUB_GUIDELINES.md`, histórico de PRs e CI.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Só o commit `219e0be` (reorganização por componentes) faltava na `main` → PR #43, sem conflitos, CI verde. `develop` sincronizada pelo PR #44 (7 conflitos resolvidos com a versão da `main`, após confirmar que nada se perdia) e workflows ajustados pelo PR #45 (CD para dev a partir da `develop`, CI em PRs para `main`, `test-runner` manual). O agente tentou fazer merge do próprio PR #44 e foi bloqueado pelo classificador de permissões (sem revisão humana); o merge foi feito pelo membro. Ficou por corrigir `deploy/docker-compose.local.yml` (caminhos antigos).
@@ -376,7 +395,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Planeamento
 - **Tarefa / Módulo:** Divisão das tarefas 7–34 e da entrega final pelos 5 membros
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 3 prompts, em texto integral em `convo_log_files/2026-11-30/LOG-021-task-division.md`. Contexto: issues abertas, `docs/planning/Plano_Tarefas.md`.
+- **Prompt / Contexto:** 3 prompts, com a redação revista, em `convo_log_files/2026-11-30/LOG-021-task-division.md`. Contexto: issues abertas, `docs/planning/Plano_Tarefas.md`.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Issues #16–#39 atribuídas por componente e coluna "Responsável" do plano preenchida; reequilíbrio pedido pelo membro (#25 → João Dias, #35 → Rodrigo). Sem acesso aos campos do GitHub Project (falta o scope `project` no token). Assumido `JLDuni` = João Dias (por confirmar).
@@ -389,7 +408,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Planeamento / SDD
 - **Tarefa / Módulo:** Tarefas 18, 23, 24, 25 e 33 (issues #27, #23, #29, #33, #38): specs 003–007
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 1 prompt, em texto integral em `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`. Contexto: `AGENTS.md`, `docs/requirements.md`, `docs/planning/Dados_Seed.md`, `docs/seed/`, `docs/architecture.md`, `.ai/steering/`, template de spec.
+- **Prompt / Contexto:** 1 prompt, com a redação revista, em `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`. Contexto: `AGENTS.md`, `docs/requirements.md`, `docs/planning/Dados_Seed.md`, `docs/seed/`, `docs/architecture.md`, `.ai/steering/`, template de spec.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** 5 specs criadas com `idea.md` e `plan.md`; o membro aprovou as 19 recomendações (`plan:approved`) e o agente escreveu `requirements.md` (`requirements:draft`). O agente apanhou na própria revisão uma coluna inventada (`is_active` em `ticket_types`) e removeu-a. Inicialmente 19 decisões em aberto (D1–D19) listadas com recomendação para aprovação humana, sem código de produção (`AGENTS.md` §7). Detetadas inconsistências na documentação (`price` vs `price_cents`, `code` em `ticket_types`, idempotência da compra, posse de `trip_occupancy`, formato do JWT) e dependências de tarefas de outros membros (10, 15, 20, 26).
@@ -402,7 +421,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Design / WebApp
 - **Tarefa / Módulo:** Guia de design visual comum da web app, a cumprir por todos os membros que fazem páginas (issue #48)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 11 prompts e 1 resposta, em texto integral em `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`. Contexto: `web/src/`, `docs/seed/01-rede-paragens-linhas.md` e `03-tarifario.md`, CSS de gocoimbra.pt (referência visual pedida pelo membro).
+- **Prompt / Contexto:** 11 prompts e 1 resposta, com a redação revista, em `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`. Contexto: `web/src/`, `docs/seed/01-rede-paragens-linhas.md` e `03-tarifario.md`, CSS de gocoimbra.pt (referência visual pedida pelo membro).
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Spec 008 em `plan:draft` com decisões D20–D24 (D21 e D23 atualizadas: amarelo `#FAC85A`, navy `#191428`, Parkinsans) e pré-visualização em `design/index.html` (pasta na raiz, movida de `docs/design/` a pedido do membro) (também em https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs). Quatro iterações; as duas primeiras rejeitadas pelo membro por parecerem genéricas. O logótipo oficial do Metrobus não foi reproduzido (marca de terceiros). A verificação de contraste mostrou que L3 e L4 não podem ter texto branco (2,58:1 e 3,36:1); passam a texto escuro.
@@ -417,7 +436,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Backend
 - **Tarefa / Módulo:** Tarefa 22 — compra e expiração de bilhetes (issue #23, spec 003)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 1 prompt e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`. Contexto: spec 003 aprovada, `AGENTS.md`, `docs/seed/03-tarifario.md`, `services/core`.
+- **Prompt / Contexto:** 1 prompt e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`. Contexto: spec 003 aprovada, `AGENTS.md`, `docs/seed/03-tarifario.md`, `services/core`.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Serviço Ticketing com compra idempotente (UNIQUE na mesma transação, 200 replay, 409), carteira, expiração, JWT e `/health`; `go test -race` verde (inclui 20 pedidos concorrentes → 1 bilhete). A falha deliberada mostrou que tirar só a restrição UNIQUE não faz o teste falhar (escritas já serializadas); tirar a pesquisa e a restrição faz. `go mod tidy` escolheu versões que exigem Go 1.25; fixadas versões compatíveis com Go 1.23.
@@ -431,7 +450,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Backend
 - **Tarefa / Módulo:** Tarefa 23 — API de validação idempotente (issue #29, spec 004)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-025-ticketing-validation-impl.md`. Contexto: spec 004 aprovada, código da tarefa 22, `AGENTS.md` §3–§4.
+- **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-025-ticketing-validation-impl.md`. Contexto: spec 004 aprovada, código da tarefa 22, `AGENTS.md` §3–§4.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Validação idempotente numa só transação (UNIQUE na chave, DUPLICATE na mesma viagem, REJECTED com motivo) e cliente do Core com timeout, 3 tentativas, backoff e cache. `go test -race` verde (20 pedidos concorrentes → 1 linha e 1 desconto; corrida pela última viagem → 1 aceite). Falha deliberada (desconto fora da transação) fez o teste da corrida falhar em 10 de 10 execuções. Primeira versão da falha deliberada não compilava; refeita. Limitação: numa repetição, `reason` e `remaining_journeys` são recalculados (não guardados, D9).
@@ -445,7 +464,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Backend
 - **Tarefa / Módulo:** Tarefa 24 — calcular ocupação dinamicamente (issue #33, spec 005)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-026-ticketing-occupancy-impl.md`. Contexto: spec 005 aprovada, código das tarefas 22 e 23.
+- **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-026-ticketing-occupancy-impl.md`. Contexto: spec 005 aprovada, código das tarefas 22 e 23.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Ocupação recalculada das validações ACCEPTED dentro da transação da validação, estados LOW/MEDIUM/FULL configuráveis, leitura pública e ajuste STAFF. `go test -race` verde. Erro do agente apanhado pelos testes: recálculo antes de gravar a validação (a nova não contava); corrigido.
@@ -459,7 +478,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Frontend
 - **Tarefa / Módulo:** Tarefa 17 — loja e carteira de bilhetes (issue #27, spec 006)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`. Contexto: spec 006 aprovada, contrato `ticketing.yaml` da tarefa 22, `web/`.
+- **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`. Contexto: spec 006 aprovada, contrato `ticketing.yaml` da tarefa 22, `web/`.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Loja e carteira com compra idempotente na UI e estado "indisponível"; 19 testes Vitest verdes (Node 25 e Node 20), lint e build OK; compra real pelo proxy com a mesma chave → 201 e 200. Erro do agente: `beforeEach` que devolvia o mock fazia falhar 2 testes (diagnóstico demorado). Faltam capturas de ecrã (T7), por isso fica em `implementation:in-progress`.
@@ -671,7 +690,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Medição / Análise crítica
 - **Tarefa / Módulo:** Tarefa 32 — analisar métricas de utilização de IA (issue #38, spec 007)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 2 prompts e 3 respostas, em texto integral em `convo_log_files/2026-12-03/LOG-028-ai-metrics-analysis.md`. Contexto: spec 007 aprovada, `docs/AI_LOGS.md`, `gh`.
+- **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-028-ai-metrics-analysis.md`. Contexto: spec 007 aprovada, `docs/AI_LOGS.md`, `gh`.
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Script reproduzível (bash/awk/git/gh) que gera as lacunas e as métricas; rascunho da análise crítica. Detetou que LOG-003/004/005 referem commits inexistentes (excluídos, D18) e 8 registos com campos por preencher. Um número do rascunho estava errado (26 em vez de 21 commits), apanhado pela verificação automática. T1 (perguntar aos autores) e T4 (revisão) ficam para o membro.
@@ -888,9 +907,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Frontend / DevOps
 - **Tarefa / Módulo:** HTTPS para o login no Docker e na VM de dev; barra de navegação, hero, rodapé e cartões de bilhete segundo `design/` (spec 017, FR1, FR5, FR10, NFR6)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 3 prompts, em texto integral em `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md`. Contexto: `design/`, `docs/authentication.md`, compose de `deploy/`, `web/src/`, issues atribuídas.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Prompt / Contexto:** 3 prompts, com a redação revista, em `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md`. Contexto: `design/`, `docs/authentication.md`, compose de `deploy/`, `web/src/`, issues atribuídas.
+- **Autonomia:** 80% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 30 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Proxy Caddy com CA interna nas stacks local e dev; fluxo de registo, login, compra idempotente e carteira verificado em `https://localhost:8443`. Estrutura da WebApp segundo o design, sem tocar nas partes do #16, #22 e #62. Quatro erros de CSS detetados nas capturas e corrigidos; os testes `curl` falharam primeiro por erros do próprio script (expansão de chavetas, limite de registos).
 - **Evidência:** spec `.ai/sdd/specs/017-webapp-shell-https/`; ramo `feature/M3-webapp-shell-https`, commit `80c700d`, PR #77 para `develop`; `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md`
 - **Seguimento (2026-12-08):** o membro pediu as páginas Lines e Map do design, menu conforme o papel (Tickets, Wallet e Buy ticket só para passageiro com sessão; Staff só para Staff) e o merge do PR #76. Spec 017 atualizada (SH-09 a SH-12) e aprovada pelo membro, sem minutos por paragem por não existirem na API. Feito o merge dos PRs #74, #75 e #76 a pedido do membro. Erros encontrados: conflito de nomes "Lines" com o botão da página Network (teste ajustado) e regra do corredor presa a linhas com mais de 20 paragens (passou a depender dos dados).
@@ -903,9 +922,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Fase SDLC:** Implementação / Backend / DevOps
 - **Tarefa / Módulo:** `stop_schedules` de todas as viagens a partir dos minutos do `docs/seed/01`; `deploy/seed-demo.py` com os cenários do `docs/seed/02`, a ocupação do `docs/seed/04` e um passageiro com bilhetes; rota pública de ocupação no Caddy (spec 018)
 - **Ferramenta IA:** Claude Code (Opus 5.5)
-- **Prompt / Contexto:** 1 prompt e 3 decisões do membro, em texto integral em `convo_log_files/2026-12-08/LOG-060-demo-seed.md`. Contexto: `docs/seed/`, `services/core/internal/store/`, APIs de perturbações e de ocupação, specs 009, 011 e 013.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Prompt / Contexto:** 1 prompt e 3 decisões do membro, com a redação revista, em `convo_log_files/2026-12-08/LOG-060-demo-seed.md`. Contexto: `docs/seed/`, `services/core/internal/store/`, APIs de perturbações e de ocupação, specs 009, 011 e 013.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 20 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Pesquisa direta, horários por paragem e acompanhamento com dados reais (ex.: Coimbra-B → Serpins com 33 partidas num dia útil). Script corrido 5 vezes com o mesmo resultado (carteira com 4 bilhetes). Erros: o desvio exige as paragens omitidas (passou a enviar as da L2 que a L1 não serve); a segunda execução bateu no limite de registos por IP (passou a entrar primeiro e só registar se a conta não existir); a ocupação aparecia "Unavailable" em HTTPS porque o Caddy não encaminhava `/ticketing` (rota só para a leitura pública). O atraso L1 08:30 ficou de fora: não há endpoint de atraso (spec 011 / #26).
 - **Evidência:** spec `.ai/sdd/specs/018-demo-seed/`; ramo `feature/M3-demo-seed`, commits `25b2fe7`, `55ab846` e `250d03a`, PR #79 para `develop`; testes Go do Core (incluindo `stop_schedule_seed_test.go`); `convo_log_files/2026-12-08/LOG-060-demo-seed.md`
 - **Seguimento (2026-12-08):** o membro pediu que o cartão "Where are you going today?" mostrasse logo resultados. Passou a abrir em Coimbra-B → Lousã - Estação como no design, com as próximas partidas (partida → chegada, terminal, duração e estado). Se já não houver viagens hoje, mostra as do dia seguinte. Spec 017 SH-15. Erro apanhado pelos testes: o botão "See tomorrow" passava o evento do clique como argumento.
@@ -923,6 +942,47 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia e tempo humano** — Por confirmar pelo membro.
 - **Resultado / Erros** — O planeador verifica as ocorrências da origem e do destino, sinaliza o percurso indisponível e permite abrir o acompanhamento. Uma viagem desviada ou parcialmente cancelada continua disponível quando ambas as paragens selecionadas são servidas. Foi estabilizado o teste de inversão de origem e destino, que dependia da hora real.
 - **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
+
+### LOG-072
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** DevOps / CD
+- **Tarefa / Módulo:** `.github/workflows/ci-docker.yml`, `.github/workflows/cd.yml`, `deploy/docker-compose.dev.yml`, `docs/deploy-dev-vm.md` (spec 023)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Preparar a VM do DEI para o deploy, seguindo a indicação do colega (runner com label, CD on push, Tailscale); decisões do membro: dev e app completa. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`.
+- **Autonomia:** 75% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 30 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** VM pronta (Docker, Tailscale na tailnet da equipa); CI publica as 3 imagens; compose de dev com 5 serviços testado localmente (todos saudáveis, login HTTPS, Core → Ticketing). Achados: o deploy não tinha label e podia cair em qualquer runner; só o Core era publicado; o link de login do Tailscale expirou (404) e as credenciais iniciais da VM vieram em claro, por isso foi recomendado mudá-las no primeiro acesso.
+- **Evidência:** ramo `feature/M3-dev-vm-deploy`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (evidência em `tasks.md`); actionlint e `docker compose config`; `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`
+
+### LOG-073
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** DevOps / CD
+- **Tarefa / Módulo:** `deploy/Caddyfile`, `deploy/docker-compose.dev.yml`, `.github/workflows/cd.yml`, `docs/deploy-dev-vm.md` (spec 023)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O link só funcionava no PC do membro e o browser avisava do certificado; o colega sugeriu o Tailscale Funnel. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`.
+- **Autonomia:** 80% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 10 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Entrada `:8080` do Caddy para o Funnel e origem de login configurável; login testado através de um proxy TLS local que imita o Funnel. Erro do primeiro teste: o cliente de teste falou em HTTP simples e foi recusado pelo CSRF, como devia; refeito com o proxy TLS.
+- **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
+
+### LOG-078
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Backend
+- **Tarefa / Módulo:** `services/core/internal/store/delays.go`, `internal/api/events.go`, rota `POST /api/trips/{id}/delays`, ligação do publisher em `main.go`, `contracts/openapi/core.yaml`, `deploy/seed-demo.py` (spec 027)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Pedido de 9 tarefas com um ramo e um PR cada; 4 decisões do membro (os 4 eventos, melhor esforço sem outbox, Notification via Core, estimativas marcadas) e aprovação das specs 027–030, com a redação revista, em `convo_log_files/2026-12-09/LOG-078-core-delay-events.md`. Contexto: specs 011 (recálculo e eventos) e 012 (perturbações), `contracts/events/`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 20 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** O staff regista atrasos e o Core publica os quatro eventos de perturbação depois do commit; repetir o mesmo atraso não cria registo nem evento. Achado do agente: o publisher do Core nunca era chamado, por isso nenhum cancelamento ou desvio chegava à Notification. Primeiro ensaio de integração falhou porque o RabbitMQ do teste ainda não estava pronto (problema do ensaio, não do código); repetido com o broker pronto, passou.
+- **Evidência:** spec `.ai/sdd/specs/027-core-delay-events/`; ramo `feature/M3-core-delay-events`; testes `delays_test.go` (store e API) e `delays_integration_test.go`; todos os testes Go do Core com `-race`; verificação manual descrita na spec (T5); `convo_log_files/2026-12-09/LOG-078-core-delay-events.md`
+- **Revisão do PR #100 (2026-12-10):** retomar uma viagem sem atraso fecha o registo `DELAY` anterior e publica `DisruptionResolved` (DE-10); os eventos usam a versão do horário associada à instância (DE-11). Integração com o PR #99 verificada num ramo temporário: depois de editar um horário, os eventos da viagem antiga mantêm a partida original.
+- **Numeração (2026-12-10):** LOG-063 → LOG-078 e spec 019 → 027, porque os números anteriores já estavam usados nos PRs #96 a #99.
 
 ### LOG-064
 
@@ -943,3 +1003,180 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Decisão do membro (2026-12-09)** — Rafael aprovou integrar a lotação por viagem no Core e Ticketing. Acrescentado NM-08 e detalhada a integração REST, cache e fallback no desenho, que permanece em `design:draft`.
 - **Seguimento 5 (2026-12-09)** — Implementação local da migração 0005/0004, snapshots, CRUD Staff, service window, Core max_capacity e cache Ticketing concluída. Core/Ticketing go vet/test verdes; WebApp lint, 114 testes e build verdes; contrato validado. Testes reais em Chromium HTTPS confirmaram criação/ativação de linha, paragens, percurso de 7 min, partida 40 lugares, exceção, consulta pública 0/40, compra, replay concorrente 201/200 com um efeito, DUPLICATE, subida 1/40 e persistência após restart. Core parado: cache 1/40 e fallback 80. Detectado/corrigido um campo de contrato YAML inválido pelo validador e o risco de overflow na ocupação. Testes com deteção de corridas em execução. Autonomia na execução das alterações/testes: 100% pelo agente; decisões/aprovações do membro; minutos humanos não medidos (a confirmar).
 - **Seguimento 6 (2026-12-09)** — Core e Ticketing passaram `go test -race ./...` (store Core 459,5 s no local, nenhuma corrida). Ensaio de integração dos quatro ramos passou 142 testes Vitest e Chromium: sign in com retorno, compra QR, ambos menus de Staff, validação e ocupação. Estado `implementation:done`. Rafael autorizou explicitamente commit, push e PR separado para develop; nenhum merge automático. Autonomia de execução 100% pelo agente, tempo humano não medido.
+- **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Mantidas as rotas e eventos de perturbações do João, os contratos Notification, e o cliente CSRF generalizado. Novo teste confirma EventFacts sobre a vista real instance_templates e preserva hora/linha histórica após alteração. Go vet/test Core, Ticketing e Notification passaram, assim como Core na composição conjunta. Lint, 154 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
+
+### LOG-079
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** `web/src/pages/staff/StaffDisruptions.jsx`, `web/src/api/disruptions.js`, rota `#/staff/disruptions`, menu e rodapé do staff, estilos em `App.css` (spec 028)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas e as decisões do LOG-078; specs 027–030 aprovadas pelo membro. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-079-webapp-staff-disruptions.md`. Contexto: API de perturbações (spec 012), rota de atrasos (spec 027), `design/`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 15 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** O staff escolhe linha, data e viagem e regista atraso, cancelamento ou desvio, resolve e retoma, vendo as paragens e o histórico. O lint apontou um setState síncrono num efeito (corrigido); um fixture de teste com hora inválida mostrou que a página partia nesse caso (passou a mostrar "—"). Desvio ao desenho: dois links no menu em vez de separadores.
+- **Evidência:** spec `.ai/sdd/specs/028-webapp-staff-disruptions/` (com capturas em `evidence/`); ramo `feature/M3-webapp-staff-disruptions`; `StaffDisruptions.test.jsx` (6 testes); lint, 115 testes e build da WebApp; verificação no Chrome descrita na spec; `convo_log_files/2026-12-09/LOG-079-webapp-staff-disruptions.md`
+- **Revisão do PR #101 (2026-12-10):** enquanto uma alteração é gravada, as outras ações e os seletores de linha, data e viagem ficam desativados (SD-09).
+- **Numeração (2026-12-10):** LOG-064 → LOG-079 e spec 020 → 028, porque os números anteriores já estavam usados nos PRs #96 a #99.
+
+### LOG-080
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Backend / Frontend
+- **Tarefa / Módulo:** `services/core/internal/api/notification.go` e cliente de serviço em `ticketing.go`; `web/src/pages/passenger/AlertsPage.jsx`, `components/FollowButton.jsx`, `api/notification.js`, `auth.js` (spec 029)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; decisão do membro "Via Core" para chegar à Notification; specs 027–030 aprovadas. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-080-webapp-notification-preferences.md`. Contexto: `contracts/openapi/notification.yaml`, proxy da Ticketing no Core (spec 017).
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 15 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** O passageiro segue linhas, paragens e viagens e escolhe os tipos de aviso; tudo persiste após recarregar e, com a Notification em baixo, só esta página mostra o aviso. Achados do agente ao reutilizar o proxy da Ticketing: um 204 era tratado como serviço indisponível e era enviado um `Idempotency-Key` vazio; corrigidos com teste.
+- **Evidência:** spec `.ai/sdd/specs/029-webapp-notification-preferences/` (capturas em `evidence/`); ramo `feature/M3-webapp-notification-preferences`; `notification_test.go` (Core) e `AlertsPage.test.jsx` (5 testes); testes Go do Core, lint, 114 testes e build da WebApp; `convo_log_files/2026-12-09/LOG-080-webapp-notification-preferences.md`
+- **Revisão do PR #102 (2026-12-10):** a página Alerts mostra a linha da viagem seguida (o detalhe devolve o código da linha, não o UUID) e repetir a remoção de uma subscrição já removida conta como sucesso (NP-09, NFR3).
+- **Numeração (2026-12-10):** LOG-065 → LOG-080 e spec 021 → 029, porque os números anteriores já estavam usados nos PRs #96 a #99.
+
+### LOG-075
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** `services/core/internal/api/notification.go`, `contracts/openapi/core.yaml`, `web/src/pages/passenger/AlertsPage.jsx`, `web/src/api/notification.js` (spec 025)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Fazer as tarefas da Sofia que faltavam, como as anteriores; specs 024 e 025 aprovadas pelo membro. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-075-webapp-notifications.md`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Integrado o trabalho da Sofia (LOG-076, spec 015): a página Notifications dela passa a pedir via Core com a sessão (o JWT já não existe no browser), entra na navegação atual e sai o proxy direto do Vite; a secção duplicada em Alerts foi retirada. O caminho Core → Notification foi verificado no Chrome com um atraso real (stack local com #100). Achados: a entrada da Sofia colidia com LOG-038 (renumerada para LOG-076); #100 e #102 entram em conflito (resolução na spec 025).
+- **Evidência:** ramo `feature/M3-webapp-notifications-complete`; specs `.ai/sdd/specs/015-webapp-passenger-notifications/` e `025-webapp-notifications/`; testes Core e Vitest; capturas `convo_log_files/2026-12-09/LOG-075-notices.png` e `LOG-075-notices-down.png`
+
+### LOG-076
+
+- **Data:** 2026-12-08
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** Issue #62 (FR20; FR9 adiado por IN-01): área de notificações do passageiro na web app (spec `015-webapp-passenger-notifications`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #62, `design/` (PR #64, regra 9.6 do AGENTS.md), contrato `notification.yaml` (spec 013), padrão da web do PR #53 (cliente, testes Vitest). Resumo: o agente propôs o plano; a humana decidiu acrescentar `type` à API, ramo empilhado sobre #32, design só na página nova; pediu para ver como os colegas tratam a língua; o agente encontrou a MI-09 («Single language (English)») em conflito com a web e o design em português; a humana levou a questão à equipa, que decidiu inglês, e o agente passou a página para inglês.
+- **Autonomia:** 65%
+- **Tempo humano:** 60 min
+- **Resultado / Erros:** Notification: campo `type` em `GET /api/notifications` (tirado da `deduplication_key`, sem migração) e no contrato. Web: cliente `api/notification.js` (timeout, indisponível em erro de rede/5xx/não JSON, 401/403), página «Notifications» em inglês (MI-09) com estados de carregamento, vazio, indisponível e sessão, etiqueta por tipo, data em Europe/Lisbon, botão «Refresh», estilos só com os tokens de `design/`, proxy Vite `/notification` e fonte Parkinsans. Testes: Go do Notification verdes (`-race`, gofmt, vet); web 39 testes (15 novos), lint e build verdes em Node 20; 6 mutações apanhadas pelos testes. Revisão automática: data inválida já não deita a app abaixo e, depois de um 401/403, a página recarrega com um novo token e mostra «Try again». Verificação manual com compose + Vite: subscrição, `TripDelayed` publicado no RabbitMQ e notificação lida pelo proxy com `type: DELAY`; sem token → 401. Erro do agente: recomendou textos em português sem ver a MI-09; corrigido antes do commit (alteração descartada depois de a equipa decidir inglês).
+- **Evidência:** commit `7b6116a` no ramo `feature/M3-webapp-notifications`; integrado no PR do ramo `feature/M3-webapp-notifications-complete` (ver LOG-075). Registado originalmente como LOG-038; renumerado para LOG-076 porque LOG-038 já existia em develop.
+
+### LOG-081
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** `web/src/pages/passenger/TripFinder.jsx`, `web/src/components/CapacityBadge.jsx` (forma compacta), `App.css` (spec 030)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; specs 027–030 aprovadas pelo membro. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-081-webapp-planner-occupancy.md`. Contexto: spec 005 (ocupação), PR #63 (capacidade no Live Tracking), spec 017 (planeador).
+- **Autonomia:** 90% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 10 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Cada linha do planeador mostra Low/Medium/Full/Unavailable da sua viagem; planeador e Live Tracking coincidem. Durante a verificação a Ticketing ficou parada por uma execução cortada e o limite de logins por IP do Core foi atingido (ambiente local, não o código).
+- **Evidência:** spec `.ai/sdd/specs/030-webapp-planner-occupancy/` (capturas em `evidence/`); ramo `feature/M3-webapp-planner-occupancy`; testes em `TripFinder.test.jsx` e `CapacityBadge.test.jsx`; lint, 111 testes e build da WebApp; `convo_log_files/2026-12-09/LOG-081-webapp-planner-occupancy.md`
+- **Numeração (2026-12-10):** LOG-066 → LOG-081 e spec 022 → 030, porque os números anteriores já estavam usados nos PRs #96 a #99.
+
+### LOG-067
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Verificação / Documentação
+- **Tarefa / Módulo:** `.ai/sdd/specs/003-ticketing-purchase-expiry/tasks.md`
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #50. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md`.
+- **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. A publicação do evento `TicketExpired` no RabbitMQ não faz parte desta issue: o tipo e o payload existem em `internal/events`, mas a ligação ao job de expiração pertence à #31.
+- **Evidência:** spec `.ai/sdd/specs/003-ticketing-purchase-expiry/tasks.md` (secção da issue #23); `go test ./...` da Ticketing na `develop` @ `cc4f9aa` (58 testes); `convo_log_files/2026-12-09/LOG-067-ticketing-purchase-closure.md`
+
+### LOG-068
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Verificação / Documentação
+- **Tarefa / Módulo:** `.ai/sdd/specs/004-ticketing-validation/tasks.md`
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #51. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-068-ticketing-validation-closure.md`.
+- **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. A unicidade é garantida na base de dados (`UNIQUE` na chave, inserida na mesma transação que o decremento), como pede o AGENTS.md §4.
+- **Evidência:** spec `.ai/sdd/specs/004-ticketing-validation/tasks.md` (secção da issue #29); `go test ./...` da Ticketing na `develop` @ `cc4f9aa` (58 testes); `convo_log_files/2026-12-09/LOG-068-ticketing-validation-closure.md`
+
+### LOG-069
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Verificação / Documentação
+- **Tarefa / Módulo:** `.ai/sdd/specs/005-ticketing-occupancy/tasks.md`
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #52. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md`.
+- **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Todos os critérios de aceitação têm testes que passam na `develop`; nenhuma falha encontrada. DUPLICATE, REJECTED e replays não contam para a ocupação (AGENTS.md §4.3).
+- **Evidência:** spec `.ai/sdd/specs/005-ticketing-occupancy/tasks.md` (secção da issue #33); `go test ./...` da Ticketing na `develop` @ `cc4f9aa` (58 testes); `convo_log_files/2026-12-09/LOG-069-ticketing-occupancy-closure.md`
+
+### LOG-070
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Verificação / Frontend
+- **Tarefa / Módulo:** `.ai/sdd/specs/006-webapp-ticket-store-wallet/` (T7 e capturas em `evidence/`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; esta já estava implementada no PR #53, faltando o T7 (capturas). Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-070-webapp-ticket-store-closure.md`.
+- **Autonomia:** 95% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Os quatro critérios de aceitação confirmados por testes e no Chrome; a carteira coincide com o backend (9 ativos, 2 expirados). Nenhuma falha encontrada.
+- **Evidência:** spec `.ai/sdd/specs/006-webapp-ticket-store-wallet/` (capturas em `evidence/`); lint, 109 testes e build da WebApp na `develop` @ `cc4f9aa`; `convo_log_files/2026-12-09/LOG-070-webapp-ticket-store-closure.md`
+
+### LOG-082
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Mensageria
+- **Tarefa / Módulo:** `services/ticketing/main.go`, `internal/api/tickets.go`, `internal/expiry/job.go`, `internal/store/tickets.go` (spec 024)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Fazer as tarefas da Sofia que faltavam, como as anteriores; specs 024 e 025 aprovadas pelo membro. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-082-ticketing-events.md`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Os dois eventos passam a ser publicados e consumidos pela Notification (verificado na stack local). Achado: um bilhete que gasta a última viagem fica EXPIRED pela validação e não gera TicketExpired; proposto seguimento.
+- **Evidência:** ramo `feature/M3-ticketing-events`; spec `.ai/sdd/specs/024-ticketing-events/`; testes Go da Ticketing (incl. `-race`); `convo_log_files/2026-12-09/LOG-082-ticketing-events.md`
+- **Numeração (2026-12-10):** LOG-074 → LOG-082, porque o número anterior já estava usado no PR #68.
+
+### LOG-077
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Frontend
+- **Tarefa / Módulo:** `web/src/components/pickers/`, `web/src/pages/passenger/TripFinder.jsx`, `NetworkPage.jsx`, `web/src/pages/staff/StaffInspection.jsx` (spec 026)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Componentes próprios em vez dos nativos; paragens escolhidas por linha; linha em construção indisponível; aplicar em todo o develop. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Componentes acessíveis por teclado, com os tokens do design; L4 listada como «Under construction» e não escolhível. Verificação no Chrome encontrou sobreposição de CSS genérico de botões e falta de espaço no cartão escuro; corrigidos.
+- **Evidência:** ramo `feature/M3-webapp-pickers`; spec `.ai/sdd/specs/026-webapp-pickers/`; Vitest (119), lint, build; capturas `convo_log_files/2026-12-09/LOG-077-*.png`
+
+### LOG-083
+
+- **Data:** 2026-12-10
+- **Membro:** João Canais
+- **Fase SDLC:** Documentação / Governance
+- **Tarefa / Módulo:** `convo_log_files/` (19 ficheiros), `docs/AI_LOGS.md`, `docs/planning/Guia_Reg_IA.md` e a linha de aprovação da spec 023
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Rever a redação de todos os prompts do João Canais, sem alterações drásticas. Prompts com a redação revista em `convo_log_files/2026-12-10/LOG-083-prompt-wording.md`.
+- **Autonomia:** 90% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 5 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Prompts com ortografia, clareza e tom corrigidos; pedidos e decisões iguais. Como o texto deixou de ser literal, a indicação «texto integral» passou a «redação revista». Os registos dos outros membros não foram alterados. Os registos que ainda estão em PRs abertos foram revistos nos respetivos ramos.
+- **Evidência:** ramo `docs/M3-ai-logs-prompts`; `convo_log_files/2026-12-10/LOG-083-prompt-wording.md`
+
+### LOG-071
+
+- **Data:** 2026-12-09
+- **Membro:** João Canais
+- **Fase SDLC:** Medição / Análise
+- **Tarefa / Módulo:** `docs/report/ai-metrics.md`, `ai-metrics-data.md`, `ai-log-gaps.md` (gerados), `docs/AI_LOGS.md` (LOG-059, LOG-060)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** O mesmo pedido de 9 tarefas; decisão do membro: autonomia e tempo em falta nos seus registos preenchidos como estimativa marcada. Prompts com a redação revista em `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md`.
+- **Autonomia:** 85% (estimativa do agente, a confirmar pelo membro)
+- **Tempo humano:** 10 min (estimativa do agente, a confirmar pelo membro)
+- **Resultado / Erros:** Números refeitos sobre 62 registos, incluindo este (58 verificados, autonomia média 81 %, 850 min de tempo humano registado, que é um mínimo porque só 22 registos o têm). Achado: 35 registos ainda têm campos por preencher, a maioria sem tempo humano; fica para os autores (T1).
+- **Evidência:** `bash docs/report/ai_metrics.sh` na `develop` @ `cc4f9aa`; spec `.ai/sdd/specs/007-ai-metrics-analysis/`; `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md`
+- **Revisão do PR #108 (2026-12-10):** os números repetidos foram corrigidos: os registos LOG-063 a LOG-066 dos PRs #100 a #103 passaram a LOG-078 a LOG-081 e as specs 019 a 022 passaram a 027 a 030. Os números originais ficam nos PRs #96 a #99. As métricas voltam a ser geradas depois de integrar os PRs.

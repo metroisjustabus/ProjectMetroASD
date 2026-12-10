@@ -143,6 +143,54 @@ paths:
         "409": { $ref: '#/components/responses/DisruptionConflict' }
         "500": { $ref: '#/components/responses/InternalError' }
         "503": { $ref: '#/components/responses/Unavailable' }
+  /api/trips/{trip_instance_id}/delays:
+    post:
+      operationId: recordTripDelay
+      summary: Register the total delay of a trip (staff, spec 027)
+      description: >-
+        FR6, AM-10. delay_minutes is the total delay from the planned times; arrivals from
+        first_stop_schedule_id on are recalculated in the same transaction. Each value > 0 is kept as
+        an ACTIVE DELAY record and closes the previous one; 0 ends the delay (trip NORMAL). The same
+        update again answers 200 with no new effect (NFR3). After the commit the Core publishes
+        TripDelayed, or DisruptionResolved when the delay ends (best effort, NFR1).
+      parameters:
+        - name: trip_instance_id
+          in: path
+          required: true
+          schema: { type: string }
+      security:
+        - BrowserSession: []
+          CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [first_stop_schedule_id, delay_minutes]
+              properties:
+                first_stop_schedule_id: { type: string }
+                delay_minutes: { type: integer, minimum: 0 }
+                description: { type: string, description: Required when delay_minutes > 0 }
+      responses:
+        "200":
+          description: The same delay was already recorded; nothing changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DelayChange' }
+        "201":
+          description: Delay recorded (or ended) and arrivals recalculated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DelayChange' }
+        "400": { $ref: '#/components/responses/InvalidDisruption' }
+        "401": { $ref: '#/components/responses/Unauthenticated' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "404": { $ref: '#/components/responses/NotFound' }
+        "409": { $ref: '#/components/responses/DisruptionConflict' }
+        "500": { $ref: '#/components/responses/InternalError' }
+        "503": { $ref: '#/components/responses/Unavailable' }
   /api/lines:
     get:
       operationId: listLines
@@ -543,6 +591,128 @@ paths:
         schema:
           type: string
           maxLength: 128
+  /api/notification/subscriptions:
+    get:
+      operationId: listSubscriptionsThroughCore
+      summary: Subscriptions of the signed-in passenger (spec 029, FR18)
+      description: Forwarded to Notification GET /api/subscriptions with a service token; the user id comes from the session.
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Active subscriptions (notification.yaml Subscription)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Subscription' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      operationId: followThroughCore
+      summary: Follow a line, stop or trip (spec 029, FR18)
+      description: 201 for a new subscription, 200 with the existing one when the passenger already follows the target (no duplicate, NFR3).
+      security:
+      - BrowserSession: []
+        CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [target_type, target_id]
+              properties:
+                target_type: { type: string, enum: [LINE, STOP, TRIP_TEMPLATE, TRIP_INSTANCE] }
+                target_id: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Already followed
+          content: { application/json: { schema: { $ref: '#/components/schemas/Subscription' } } }
+        '201':
+          description: Followed
+          content: { application/json: { schema: { $ref: '#/components/schemas/Subscription' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/notification/subscriptions/{id}:
+    delete:
+      operationId: unfollowThroughCore
+      summary: Stop following (the row is kept inactive, MI-07)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      security:
+      - BrowserSession: []
+        CSRF: []
+      responses:
+        '204': { description: Unfollowed }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/notification/notifications:
+    get:
+      operationId: listNotificationsThroughCore
+      summary: Notifications of the signed-in passenger, newest first, at most 100 (spec 025, FR20)
+      description: Forwarded to Notification `GET /api/notifications` with a service token; the user id comes from the session.
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: The passenger's notifications.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PassengerNotification' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/notification/preferences:
+    get:
+      operationId: getPreferencesThroughCore
+      summary: Notification preferences of the signed-in passenger (spec 029, FR19)
+      security:
+      - BrowserSession: []
+      responses:
+        '200':
+          description: Saved or default preferences
+          content: { application/json: { schema: { $ref: '#/components/schemas/NotificationPreferences' } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    put:
+      operationId: savePreferencesThroughCore
+      summary: Save the notification preferences (all four fields required)
+      security:
+      - BrowserSession: []
+        CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [notify_delays, notify_cancellations, notify_diversions, channel]
+              properties:
+                notify_delays: { type: boolean }
+                notify_cancellations: { type: boolean }
+                notify_diversions: { type: boolean }
+                channel: { type: string }
+      responses:
+        '200':
+          description: Saved
+          content: { application/json: { schema: { $ref: '#/components/schemas/NotificationPreferences' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /api/staff/network/lines:
     get:
       operationId: listAdminLine
@@ -1439,7 +1609,7 @@ components:
       required: [id, type, status]
       properties:
         id: { type: string }
-        type: { type: string, enum: [CANCELLATION, DIVERSION] }
+        type: { type: string, enum: [DELAY, CANCELLATION, DIVERSION], description: DELAY only appears in the history and in delay answers; the trip effect is a cancellation or a diversion }
         status: { type: string, enum: [ACTIVE, RESOLVED] }
         destination_line_id: { type: string }
     Disruption:
@@ -1474,5 +1644,51 @@ components:
       properties:
         disruption:
           $ref: '#/components/schemas/Disruption'
+        closed_delay:
+          description: DELAY record resolved by a resume without delay (only then)
+          allOf:
+            - $ref: '#/components/schemas/Disruption'
         trip_status: { type: string, enum: [NORMAL, DELAYED, CANCELLED, DIVERTED] }
         delay_minutes: { type: integer, minimum: 0 }
+    DelayChange:
+      type: object
+      required: [disruption, trip_status, delay_minutes]
+      properties:
+        disruption:
+          description: The active DELAY record; null when the delay was ended (0)
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Disruption'
+        closed:
+          $ref: '#/components/schemas/Disruption'
+        trip_status: { type: string, enum: [NORMAL, DELAYED] }
+        delay_minutes: { type: integer, minimum: 0 }
+    Subscription:
+      type: object
+      required: [id, target_type, target_id, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        target_type: { type: string, enum: [LINE, STOP, TRIP_TEMPLATE, TRIP_INSTANCE] }
+        target_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+    PassengerNotification:
+      type: object
+      required: [id, disruption_id, type, title, message, channel, status, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        disruption_id: { type: string, format: uuid }
+        type: { type: string, enum: [DELAY, CANCELLATION, DIVERSION, RESOLVED], description: From the deduplication key (spec 015) }
+        title: { type: string, example: Trip delayed }
+        message: { type: string }
+        channel: { type: string, enum: [IN_APP, EMAIL] }
+        status: { type: string, enum: [PENDING, SENT, READ] }
+        created_at: { type: string, format: date-time, description: UTC }
+    NotificationPreferences:
+      type: object
+      required: [notify_delays, notify_cancellations, notify_diversions, channel, is_default]
+      properties:
+        notify_delays: { type: boolean }
+        notify_cancellations: { type: boolean }
+        notify_diversions: { type: boolean }
+        channel: { type: string }
+        is_default: { type: boolean }

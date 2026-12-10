@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import App from "../../App.jsx";
 import { expireSession } from "../../auth.js";
 import { loginAs } from "../../test/helpers.js";
+import { pick } from "../../test/pickers.js";
 
 const stopTime = "2026-07-14T08:00:00Z";
 const trip = "trip/2026-07-14";
@@ -43,9 +44,7 @@ async function setup(occupancy, history = []) {
 }
 
 function selectTripMode() {
-  fireEvent.change(screen.getByRole("combobox", { name: "Search by" }), {
-    target: { value: "trip_instance_id" },
-  });
+  pick("Search by", "trip_instance_id");
 }
 
 async function search(label, value) {
@@ -106,9 +105,9 @@ it("waits for explicit trip selection in ticket mode and stops when cleared", as
   }]);
   await search("Ticket ID", "ticket-1");
   expect(occupancy).not.toHaveBeenCalled();
-  await act(async () => {
-    fireEvent.change(screen.getByRole("combobox", { name: "Trip for occupancy" }), { target: { value: trip } });
-  });
+  // Spec 026: the picker opens, then the choice is made; the occupancy request settles after.
+  pick("Trip for occupancy", trip);
+  await act(async () => {});
   expect(panel().getByText("2 / 80 passengers")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Clear" }));
   await act(() => vi.advanceTimersByTimeAsync(10000));

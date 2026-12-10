@@ -148,6 +148,12 @@ func TestStaffNetworkVersionsAndMaterializesWithoutChangingPublishedTrips(t *tes
 	if err != nil || len(before.Stops) != 3 || before.MaxCapacity != 40 || before.Stops[0].ID == before.Stops[2].ID || before.Stops[1].ScheduledArrival != "2026-12-09T08:12:00Z" {
 		t.Fatalf("new stops %+v %v", before, err)
 	}
+	// NM-06 / FR9: the real migrated instance_templates view must also preserve
+	// the historical schedule sent to Notification by the integrated delay events.
+	factsBefore, err := s.EventFacts(ctx, trip.ID)
+	if err != nil || factsBefore.DepartureTime != "08:05:00" || factsBefore.LineID != line.ID {
+		t.Fatalf("published event facts: %+v, %v", factsBefore, err)
+	}
 	if err = s.ApplyTripDelay(ctx, trip.ID, before.Stops[1].ID, 3); err != nil {
 		t.Fatal(err)
 	}
@@ -182,6 +188,10 @@ func TestStaffNetworkVersionsAndMaterializesWithoutChangingPublishedTrips(t *tes
 	if !reflect.DeepEqual(before, after) {
 		t.Fatalf("old published trip changed:\n%+v\n%+v", before, after)
 	}
+	factsAfter, err := s.EventFacts(ctx, trip.ID)
+	if err != nil || !reflect.DeepEqual(factsBefore, factsAfter) {
+		t.Fatalf("historical disruption event facts changed: %+v vs %+v (%v)", factsBefore, factsAfter, err)
+	}
 	exceptionDate := nextDate(schedule.FirstEligible)
 	if _, err = s.SaveException(ctx, "", ExceptionInput{Date: serviceDate(now), DayTypeID: sundayID, Reason: "Bad date", IsActive: true}, now); !errors.Is(err, ErrNetworkConflict) {
 		t.Fatalf("published calendar change %v", err)
@@ -215,6 +225,10 @@ func TestStaffNetworkVersionsAndMaterializesWithoutChangingPublishedTrips(t *tes
 	newTrip, err := s.StopSchedules(ctx, trips[0].ID)
 	if err != nil || newTrip.MaxCapacity != 70 || len(newTrip.Stops) != 2 || newTrip.Stops[0].StopID != b.ID {
 		t.Fatalf("future snapshot %+v %v", newTrip, err)
+	}
+	futureFacts, err := s.EventFacts(ctx, trips[0].ID)
+	if err != nil || futureFacts.DepartureTime != "09:05:00" || futureFacts.LineID != line.ID {
+		t.Fatalf("future event facts: %+v, %v", futureFacts, err)
 	}
 	holiday, _ := s.Trips(ctx, exception.Date, line.ID)
 	if len(holiday) != 0 {

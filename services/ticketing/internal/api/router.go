@@ -8,8 +8,14 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/jlduni/projectmetroasd/services/ticketing/internal/events"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/store"
 )
+
+// EventPublisher sends one event (implemented by *events.Publisher). Nil disables publishing.
+type EventPublisher interface {
+	Publish(ctx context.Context, eventType string, payload any) (events.Envelope, error)
+}
 
 // TripChecker confirms a trip instance with Core (implemented by coreclient.Client).
 type TripChecker interface {
@@ -22,6 +28,10 @@ type Config struct {
 	Logger    *slog.Logger
 	Now       func() time.Time
 	Trips     TripChecker
+	// Events publishes TicketPurchased after a purchase commits (spec 024); nil = disabled.
+	Events EventPublisher
+	// Published, when set, is called after each publish attempt (tests wait on it).
+	Published func()
 }
 
 // Server holds the dependencies of the handlers.

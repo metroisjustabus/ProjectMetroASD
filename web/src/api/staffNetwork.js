@@ -1,4 +1,4 @@
-import { expireSession, getSession, protectedWrite } from "../auth.js";
+import { expireSession, getSession, protectedRequest } from "../auth.js";
 import { requestCore } from "./core.js";
 
 async function withStaffSession(action) {
@@ -15,5 +15,5 @@ export function getNetworkResource(path, signal) {
   return withStaffSession(() => requestCore(base + path, { signal }));
 }
 export function saveNetworkResource(path, payload, method) {
-  return withStaffSession(() => protectedWrite(base + path, payload, { method, timeoutMs: 11000 }));
+  return withStaffSession(() => protectedRequest(method, base + path, payload, { timeoutMs: 11000 }));
 }

@@ -1,7 +1,8 @@
+import { STAFF_NETWORK_ROUTE } from "../routes.js";
 import { useState } from "react";
 import heroScene from "../assets/hero-bus.svg?raw";
 import TripFinder from "../pages/passenger/TripFinder.jsx";
-import { pagesFor, STAFF_ROUTE, STAFF_NETWORK_ROUTE } from "../routes.js";
+import { pagesFor, STAFF_DISRUPTIONS_ROUTE, STAFF_ROUTE } from "../routes.js";
 
 // Spec 017 (SH-04..06): navbar, home hero and footer from design/index.html (AGENTS.md 9.6).
 // SH-09: only the pages the visitor can use are listed (passenger pages need a PASSENGER session,
@@ -66,19 +67,29 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
               </button>
             ))}
             {session?.role === "STAFF" && (
-              <>
+              <a className="nav-staff" href={STAFF_NETWORK_ROUTE}
+                aria-current={staffRoute === "network" ? "page" : undefined}
+                onClick={() => setOpen(false)}>Manage network</a>
+            )}
+            {session?.role === "STAFF" && (
               <a
                 className="nav-staff"
                 href={STAFF_ROUTE}
-                aria-current={staffRoute === STAFF_ROUTE ? "page" : undefined}
+                aria-current={staffRoute === "inspection" ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 Staff inspection
               </a>
-              <a className="nav-staff" href={STAFF_NETWORK_ROUTE}
-                aria-current={staffRoute === STAFF_NETWORK_ROUTE ? "page" : undefined}
-                onClick={() => setOpen(false)}>Manage network</a>
-              </>
+            )}
+            {session?.role === "STAFF" && (
+              <a
+                className="nav-staff"
+                href={STAFF_DISRUPTIONS_ROUTE}
+                aria-current={staffRoute === "disruptions" ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
+                Disruptions
+              </a>
             )}
           </div>
           <div className="acct">
@@ -165,6 +176,8 @@ export function SiteFooter({ session, onSelectPage }) {
             <b>Tickets</b>
             {link("tickets", "Fares")}
             {link("wallet", "My tickets")}
+            {link("alerts", "Alerts")}
+            {link("notifications", "Notifications")}
             {link("account", "My account")}
           </div>
         ) : (
@@ -176,8 +189,9 @@ export function SiteFooter({ session, onSelectPage }) {
         {session?.role === "STAFF" && (
           <div>
             <b>Staff</b>
-            <a href={STAFF_ROUTE}>Validations</a>
             <a href={STAFF_NETWORK_ROUTE}>Manage network</a>
+            <a href={STAFF_ROUTE}>Validations</a>
+            <a href={STAFF_DISRUPTIONS_ROUTE}>Disruptions</a>
           </div>
         )}
       </div>

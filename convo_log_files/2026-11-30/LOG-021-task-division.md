@@ -12,14 +12,14 @@ pull_request: 46
 
 # Divisão das tarefas pelos membros
 
-## Prompts (texto integral do membro)
+## Prompts (redação revista)
 
-1. > vai ao project e faz uma divisao quase total por 5 membros da mais trabalaho a 2
+1. > Consulta o GitHub Project e propõe uma divisão de quase todas as tarefas pelos 5 membros, atribuindo mais trabalho a dois deles.
 2. Respostas às perguntas do agente:
    - Membros com mais trabalho: `J0aoCanais (João Canais), Rafasta236 (Rafa)`
    - Onde aplicar: `Issues + Plano_Tarefas`
 3. (colou a linha do Rodrigo e do João Dias da tabela proposta)
-   > da mais a estes
+   > Atribui mais tarefas a estes dois membros, por favor.
 
 ## Decisões humanas
 

@@ -31,9 +31,10 @@ import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
-# docs/seed/02 "Cenários de demo (dia D)". The L1 08:30 delay is left out: there is no staff
-# delay endpoint yet (spec 011 / #26).
+# docs/seed/02 "Cenários de demo (dia D)". The delay uses the staff delay route of spec 027.
 DISRUPTIONS = [
+    {"line": "L1", "direction": "OUTBOUND", "departure": "08:30", "type": "DELAY", "minutes": 10,
+     "description": "Demo: trânsito intenso (docs/seed/02)"},
     {"line": "L2", "direction": "OUTBOUND", "departure": "09:00", "type": "CANCELLATION",
      "description": "Demo: viagem suprimida (docs/seed/02)"},
     {"line": "L2", "direction": "OUTBOUND", "departure": "17:00", "type": "DIVERSION", "to": "L1",
@@ -156,6 +157,18 @@ def seed_disruptions(staff, network):
         stops = staff.request("GET", f"/api/trips/{trip['id']}/stop-schedules")["stops"]
         if not stops:
             print(f"  - {label(item)}: trip has no stop schedules, skipped")
+            continue
+        if item["type"] == "DELAY":
+            # Spec 027 DE-04: the same total delay again answers 200 and changes nothing.
+            body = {"first_stop_schedule_id": stops[0]["id"], "delay_minutes": item["minutes"],
+                    "description": item["description"]}
+            try:
+                staff.request("POST", f"/api/trips/{trip['id']}/delays", body)
+                print(f"  ✓ {label(item)}: delayed {item['minutes']} min")
+            except ApiError as error:
+                if error.status != 409:
+                    raise
+                print(f"  = {label(item)}: {trip['status'].lower()}, delay not applied")
             continue
         body = {"type": item["type"], "description": item["description"],
                 "first_stop_schedule_id": stops[0]["id"]}
