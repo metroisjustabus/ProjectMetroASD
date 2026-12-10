@@ -110,6 +110,15 @@ func seedNetworkRows(ctx context.Context, tx *sql.Tx) error {
 		}
 	}
 
+	// FR2/MI-07: once a route exists, never regenerate it from seed.
+	initialRoute := make(map[string]bool)
+	for _, line := range seedLines {
+		var exists bool
+		if err := tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM line_stops ls JOIN lines l ON l.id=ls.line_id WHERE l.code=?)", line.code).Scan(&exists); err != nil {
+			return err
+		}
+		initialRoute[line.code] = !exists
+	}
 	reader := csv.NewReader(strings.NewReader(stopSeed))
 	reader.FieldsPerRecord = 3 + len(seedLines)
 	if _, err := reader.Read(); err != nil {
@@ -135,9 +144,16 @@ func seedNetworkRows(ctx context.Context, tx *sql.Tx) error {
 				return fmt.Errorf("invalid sequence for stop %s: %w", code, err)
 			}
 			line := seedLines[index].code
-			_, err = tx.ExecContext(ctx, `INSERT INTO line_stops (id, line_id, stop_id, sequence_order)
-				VALUES (?, (SELECT id FROM lines WHERE code = ?), (SELECT id FROM stops WHERE code = ?), ?)
-				ON CONFLICT (line_id, sequence_order) DO NOTHING`, seedID("line-stop", line, code), line, code, sequence)
+			if !initialRoute[line] {
+				continue
+			}
+			minutes := segmentMinutes(code)
+			if sequence == 1 {
+				minutes = 0
+			}
+			_, err = tx.ExecContext(ctx, `INSERT INTO line_stops (id,line_id,stop_id,sequence_order,route_version,valid_from,minutes_from_previous)
+				VALUES (?,(SELECT id FROM lines WHERE code=?),(SELECT id FROM stops WHERE code=?),?,(SELECT id FROM lines WHERE code=?),'0001-01-01',?)
+				ON CONFLICT(id) DO NOTHING`, seedID("line-stop", line, code), line, code, sequence, line, minutes)
 			if err != nil {
 				return err
 			}
@@ -182,56 +198,95 @@ func seedTemplates(ctx context.Context, tx *sql.Tx, rule departureRule) error {
 	for departure := first; !departure.After(last); departure = departure.Add(rule.interval) {
 		clock := departure.Format("15:04:05")
 		for _, direction := range []string{"OUTBOUND", "INBOUND"} {
-			_, err := tx.ExecContext(ctx, `INSERT INTO trip_templates
+			result, err := tx.ExecContext(ctx, `INSERT INTO trip_templates
 				(id, line_id, day_type_id, departure_time, direction, max_capacity)
-				VALUES (?, (SELECT id FROM lines WHERE code = ?), (SELECT id FROM day_types WHERE code = ?), ?, ?, 80)
-				ON CONFLICT (line_id, day_type_id, departure_time, direction) DO NOTHING`,
-				seedID("template", rule.line, rule.dayType, clock, direction), rule.line, rule.dayType, clock, direction)
+				SELECT ?, l.id, d.id, ?, ?, 80 FROM lines l, day_types d
+				WHERE l.code=? AND d.code=? AND NOT EXISTS (
+					SELECT 1 FROM trip_template_versions v
+					WHERE v.line_id=l.id AND v.day_type_id=d.id AND v.departure_time=? AND v.direction=?
+					AND (v.valid_until IS NULL OR v.valid_until>v.valid_from))
+				ON CONFLICT (id) DO NOTHING`,
+				seedID("template", rule.line, rule.dayType, clock, direction), clock, direction, rule.line, rule.dayType, clock, direction)
 			if err != nil {
 				return err
+			}
+			n, err := result.RowsAffected()
+			if err != nil {
+				return err
+			}
+			if n == 1 {
+				_, err = tx.ExecContext(ctx, `INSERT INTO trip_template_versions
+					SELECT id,id,line_id,day_type_id,departure_time,direction,max_capacity,'0001-01-01',NULL FROM trip_templates WHERE id=?`, seedID("template", rule.line, rule.dayType, clock, direction))
+				if err != nil {
+					return err
+				}
 			}
 		}
 	}
 	return nil
 }
 
-type templateDay struct {
-	id, dayType string
+type templateDay struct{ id, version string }
+
+func serviceDate(now time.Time) string {
+	location, _ := time.LoadLocation(serviceZone)
+	return now.In(location).Format(dateLayout)
 }
 
 func seedTripInstances(ctx context.Context, tx *sql.Tx, today time.Time) error {
-	templates, err := queryList(ctx, tx, `SELECT t.id, d.code FROM trip_templates t
-		JOIN day_types d ON d.id = t.day_type_id`, func(row *sql.Rows) (templateDay, error) {
-		var template templateDay
-		err := row.Scan(&template.id, &template.dayType)
-		return template, err
-	})
-	if err != nil {
-		return err
-	}
 	for offset := -1; offset <= 7; offset++ {
 		day := today.AddDate(0, 0, offset)
 		date := day.Format(dateLayout)
 		var dayType string
 		if err := tx.QueryRowContext(ctx, `SELECT COALESCE((
-			SELECT d.code FROM day_type_exceptions e JOIN day_types d ON d.id = e.day_type_id
-			WHERE e.date = ?
-		), ?)`, date, defaultDayType(day)).Scan(&dayType); err != nil {
+			SELECT d.code FROM day_type_exceptions e JOIN day_types d ON d.id=e.day_type_id
+			WHERE e.date=? AND e.is_active=1),?)`, date, defaultDayType(day)).Scan(&dayType); err != nil {
 			return err
 		}
-		for _, template := range templates {
-			if template.dayType != dayType {
-				continue
-			}
-			_, err := tx.ExecContext(ctx, `INSERT INTO trip_instances (id, trip_template_id, date)
-				VALUES (?, ?, ?) ON CONFLICT (trip_template_id, date) DO NOTHING`,
-				seedID("trip", template.id, date), template.id, date)
-			if err != nil {
+		templates, err := queryList(ctx, tx, `SELECT v.trip_template_id,v.id
+			FROM trip_template_versions v JOIN day_types d ON d.id=v.day_type_id
+			JOIN lines l ON l.id=v.line_id
+			WHERE l.is_active=1 AND d.code=? AND v.valid_from<=? AND (v.valid_until IS NULL OR v.valid_until>?)
+			AND EXISTS (SELECT 1 FROM line_stops ls WHERE ls.line_id=v.line_id AND ls.valid_from<=? AND (ls.valid_until IS NULL OR ls.valid_until>?))`,
+			func(row *sql.Rows) (templateDay, error) {
+				var t templateDay
+				err := row.Scan(&t.id, &t.version)
+				return t, err
+			}, dayType, date, date, date, date)
+		if err != nil {
+			return err
+		}
+		for _, t := range templates {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO trip_instances(id,trip_template_id,date,trip_template_version_id)
+				VALUES(?,?,?,?) ON CONFLICT(trip_template_id,date) DO NOTHING`, seedID("trip", t.id, date), t.id, date, t.version); err != nil {
 				return err
 			}
 		}
 	}
 	return nil
+}
+
+// FR4: generate the dated timetable atomically, never amend published instances.
+func (s *Store) RefreshServiceWindow(ctx context.Context, now time.Time) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err := materialize(ctx, tx, now); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+func materialize(ctx context.Context, tx *sql.Tx, now time.Time) error {
+	loc, err := time.LoadLocation(serviceZone)
+	if err != nil {
+		return err
+	}
+	if err := seedTripInstances(ctx, tx, now.In(loc)); err != nil {
+		return err
+	}
+	return seedStopSchedulesTx(ctx, tx, loc)
 }
 
 func defaultDayType(day time.Time) string {

@@ -120,3 +120,46 @@ func TestOccupancyConfigAndBatch(t *testing.T) {
 		t.Fatalf("%+v", list)
 	}
 }
+
+func TestConfirmedCapacityBeforeAndAfterValidation(t *testing.T) {
+	s := newTestStore(t)
+	ctx := context.Background()
+	if err := s.MarkTripKnownCapacity(ctx, "trip-40", 40, now); err != nil {
+		t.Fatal(err)
+	}
+	o := occ(t, s, "trip-40")
+	if o.MaxCapacity != 40 || o.Remaining != 40 || o.UpdatedAt != nil {
+		t.Fatalf("synthetic capacity %+v", o)
+	}
+	ticket := buy(t, s, "T3")
+	for _, key := range []string{"key40", "key40", "duplicate40"} {
+		if _, _, err := validate(s, ticket.ID, "trip-40", key, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	o = occ(t, s, "trip-40")
+	if o.MaxCapacity != 40 || o.Remaining != 39 || o.CurrentOccupancy != 1 {
+		t.Fatalf("validation capacity %+v", o)
+	}
+	if err := s.MarkTripKnown(ctx, "trip-40", now); err != nil {
+		t.Fatal(err)
+	}
+	if o = occ(t, s, "trip-40"); o.MaxCapacity != 40 {
+		t.Fatal("legacy confirmation erased capacity")
+	}
+	earlier, err := s.SetManualAdjustment(ctx, "legacy", 45, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = s.MarkTripKnownCapacity(ctx, "legacy", 30, now.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	corrected := occ(t, s, "legacy")
+	if corrected.MaxCapacity != 30 || corrected.CurrentOccupancy != 30 || corrected.ManualAdjustment != 45 || !corrected.UpdatedAt.Equal(*earlier.UpdatedAt) {
+		t.Fatalf("invalid historical correction %+v", corrected)
+	}
+	list, err := s.GetOccupancies(ctx, []string{"legacy", "unknown", "trip-40"})
+	if err != nil || list[0].MaxCapacity != 30 || list[1].MaxCapacity != 80 || list[2].MaxCapacity != 40 {
+		t.Fatalf("batch %+v %v", list, err)
+	}
+}

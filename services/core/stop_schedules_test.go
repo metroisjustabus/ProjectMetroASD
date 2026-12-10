@@ -137,7 +137,7 @@ func createLegacyScheduleFixture(t *testing.T, path string) {
         INSERT INTO lines VALUES ('line', 'L1', 'Fixture line', '#000000', 1);
         INSERT INTO stops (id, code, name, zone) VALUES ('stop', 'T1', 'Fixture stop', 'A');
         INSERT INTO day_types VALUES ('weekday', 'WEEKDAY', 'Fixture weekday');
-        INSERT INTO trip_templates VALUES ('template', 'line', 'weekday', '08:00', 'OUTBOUND', 80);
+        INSERT INTO trip_templates (id,line_id,day_type_id,departure_time,direction,max_capacity) VALUES ('template', 'line', 'weekday', '08:00', 'OUTBOUND', 80);
         INSERT INTO trip_instances (id, trip_template_id, date) VALUES ('fixture-trip', 'template', '2026-12-04');`); err != nil {
 		t.Fatal(err)
 	}

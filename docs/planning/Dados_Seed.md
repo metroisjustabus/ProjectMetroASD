@@ -19,3 +19,13 @@
 | **15. subscriptions** | Notification Service | FR18, AM-13 | `id` (UUID), `user_id` (UUID), `target_type` (ENUM: LINE, STOP, TRIP_TEMPLATE, TRIP_INSTANCE), `target_id` (UUID), `created_at` (TIMESTAMP) | PK: `id`<br>FK: `user_id` → `users.id` | 1) User Passageiro1 → Subscrição na Linha L1<br>2) User Passageiro1 → Subscrição na Paragem STOP_02 |
 | **16. notification_preferences** | Notification Service | FR19 | `id` (UUID), `user_id` (UUID), `notify_delays` (BOOLEAN), `notify_cancellations` (BOOLEAN), `notify_diversions` (BOOLEAN), `channel` (ENUM: IN_APP, EMAIL) | PK: `id`<br>FK: `user_id` → `users.id` | 1) User Passageiro1 \| Delays: true \| Cancellations: true \| Diversions: true \| Channel: IN_APP |
 | **17. notifications** | Notification Service | FR9, FR20, AM-12, MI-06 | `id` (UUID), `user_id` (UUID), `disruption_id` (UUID), `title` (VARCHAR), `message` (TEXT), `deduplication_key` (VARCHAR), `channel` (VARCHAR), `status` (ENUM: PENDING, SENT, READ), `created_at` (TIMESTAMP), `delivery_attempts` (INT, default 0), `last_delivery_error` (TEXT), `next_attempt_at` (TIMESTAMP) — as 3 últimas acrescentadas na spec 014 (decisão da Sofia, 2026-12-06) para repetir entregas falhadas | PK: `id`<br>FK: `user_id` → `users.id`<br>FK: `disruption_id` → `disruptions.id` | 1) NOTIF_901 \| User Passageiro1 \| Disruption DIS_01 \| Title: 'Atraso na Linha 1' \| Msg: 'A viagem das 08:30 está atrasada 10m' \| Key: USER1_DIS01_DELAY \| Status: SENT |
+## Extensão aprovada — gestão Staff (#86, FR2–FR4, FR15–FR17, MI-07)
+
+A migração Core 0005 preserva IDs, horários publicados, perturbações e todas as referências existentes. Acrescenta `is_active` a stops, trip_templates e day_type_exceptions; `line_stops` recebe `route_version`, `valid_from`, `valid_until` e `minutes_from_previous`. A unicidade de sequência passa a (line_id, route_version, sequence_order). Datas de vigência são datas de serviço de Lisboa, início inclusivo e fim exclusivo.
+
+| Tabela | Serviço | Campos e chaves |
+|---|---|---|
+| trip_template_versions | Core | id (UUID PK), trip_template_id (FK lógica recorrente dentro do Core), line_id (FK), day_type_id (FK), departure_time (TIME local), direction (OUTBOUND/INBOUND), max_capacity (>0), valid_from (DATE), valid_until (DATE, nullable). A instância recebe trip_template_version_id (FK) sem perder o trip_template_id lógico. |
+| known_trips (cache existente, migração 0004) | Ticketing | max_capacity (INTEGER >0 ou NULL), confirmado por REST; nunca FK entre serviços. |
+
+Os snapshots mantêm a capacidade e os horários antigos mesmo que um Staff programe uma edição futura. A migração de reconstrução utiliza conexão exclusiva, valida as FKs antes do commit e reativa as FKs ao terminar.

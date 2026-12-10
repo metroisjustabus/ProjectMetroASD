@@ -40,17 +40,26 @@ func Occupancy(accepted, manual, maxCapacity int, t Thresholds) (current int, st
 	if maxCapacity <= 0 {
 		return 0, "UNAVAILABLE"
 	}
-	current = accepted + manual
+	// FR15/NM-08: Staff-supplied capacity and adjustments may be large; clamp
+	// before addition and compare thresholds without overflowing integer products.
+	if manual >= 0 && accepted > maxCapacity-manual {
+		current = maxCapacity
+	} else {
+		current = accepted + manual
+	}
 	if current < 0 {
 		current = 0
 	}
 	if current > maxCapacity {
 		current = maxCapacity
 	}
+	threshold := func(pct int) int {
+		return (maxCapacity/100)*pct + ((maxCapacity%100)*pct+99)/100
+	}
 	switch {
-	case int64(current)*100 >= int64(t.FullPct)*int64(maxCapacity):
+	case current >= threshold(t.FullPct):
 		status = OccupancyFull
-	case int64(current)*100 >= int64(t.MediumPct)*int64(maxCapacity):
+	case current >= threshold(t.MediumPct):
 		status = OccupancyMedium
 	default:
 		status = OccupancyLow

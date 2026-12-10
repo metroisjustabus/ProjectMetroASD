@@ -31,6 +31,7 @@ type StopSchedule struct {
 
 type TripStopSchedules struct {
 	lineCode       string
+	MaxCapacity    int               `json:"max_capacity"`
 	TripInstanceID string            `json:"trip_instance_id"`
 	Status         string            `json:"status"`
 	DelayMinutes   int               `json:"delay_minutes"`
@@ -47,11 +48,11 @@ func readStopSchedules(ctx context.Context, db queryer, tripID string) (TripStop
 	rows, err := db.QueryContext(ctx, `SELECT t.id, t.status, t.delay_minutes, s.id,
         COALESCE(s.stop_id, ''), COALESCE(s.sequence_order, 0), COALESCE(s.scheduled_arrival, ''),
         COALESCE(s.scheduled_departure, ''), COALESCE(s.estimated_arrival, ''), COALESCE(s.status, ''),
-        l.code, COALESCE(p.name, ''), COALESCE(d.description, ''), COALESCE(destination.code, ''),
+        l.code, template.max_capacity, COALESCE(p.name, ''), COALESCE(d.description, ''), COALESCE(destination.code, ''),
         d.id, COALESCE(d.type, ''), COALESCE(d.status, ''), COALESCE(d.destination_line_id, ''),
         COALESCE(first.sequence_order, 0), COALESCE(d.omitted_stop_schedule_ids, '[]')
         FROM trip_instances t
-        JOIN trip_templates template ON template.id = t.trip_template_id
+        JOIN instance_templates template ON template.instance_id = t.id
         JOIN lines l ON l.id = template.line_id
         LEFT JOIN stop_schedules s ON s.trip_instance_id = t.id
         LEFT JOIN stops p ON p.id = s.stop_id
@@ -75,7 +76,7 @@ func readStopSchedules(ctx context.Context, db queryer, tripID string) (TripStop
 		var stop StopSchedule
 		if err := rows.Scan(&schedules.TripInstanceID, &schedules.Status, &schedules.DelayMinutes, &id,
 			&stop.StopID, &stop.SequenceOrder, &stop.ScheduledArrival, &stop.ScheduledDeparture,
-			&stop.EstimatedArrival, &stop.Status, &schedules.lineCode, &stop.stopName,
+			&stop.EstimatedArrival, &stop.Status, &schedules.lineCode, &schedules.MaxCapacity, &stop.stopName,
 			&effect.description, &effect.destinationLineCode, &effectID, &effect.Type, &effect.Status,
 			&effect.DestinationLineID, &firstSequence, &omitted); err != nil {
 			return TripStopSchedules{}, err

@@ -73,8 +73,31 @@ func (s *Store) migrate(ctx context.Context) error {
 	return nil
 }
 
-func (s *Store) applyMigration(ctx context.Context, path string) error {
-	tx, err := s.db.BeginTx(ctx, nil)
+func (s *Store) applyMigration(ctx context.Context, path string) (result error) {
+	// MI-07: the single approved table rebuild must preserve every referenced ID.
+	conn, err := s.db.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	rebuild := path == "0005_network_management.sql"
+	if rebuild {
+		if _, err := conn.ExecContext(ctx, "PRAGMA foreign_keys=OFF"); err != nil {
+			return err
+		}
+		defer func() {
+			// Restore even if the migration context was cancelled.
+			if _, err := conn.ExecContext(context.Background(), "PRAGMA foreign_keys=ON"); err != nil {
+				result = errors.Join(result, err)
+				return
+			}
+			var enabled int
+			if err := conn.QueryRowContext(context.Background(), "PRAGMA foreign_keys").Scan(&enabled); err != nil || enabled != 1 {
+				result = errors.Join(result, fmt.Errorf("failed to restore foreign keys: %v", err))
+			}
+		}()
+	}
+	tx, err := conn.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
@@ -95,6 +118,21 @@ func (s *Store) applyMigration(ctx context.Context, path string) error {
 	}
 	if _, err := tx.ExecContext(ctx, string(sqlText)); err != nil {
 		return err
+	}
+	if rebuild {
+		rows, err := tx.QueryContext(ctx, "PRAGMA foreign_key_check")
+		if err != nil {
+			return err
+		}
+		violation := rows.Next()
+		err = rows.Err()
+		rows.Close()
+		if err != nil {
+			return err
+		}
+		if violation {
+			return errors.New("network migration would violate a foreign key")
+		}
 	}
 	if _, err := tx.ExecContext(ctx, "INSERT INTO schema_migrations (version) VALUES (?)", path); err != nil {
 		return err

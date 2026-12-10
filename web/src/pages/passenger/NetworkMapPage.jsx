@@ -53,7 +53,7 @@ function NetworkMap({ lines }) {
       <text x="200" y="300" className="map-river" transform="rotate(-24 200 300)">Mondego river</text>
       {runs.map((run, i) => (
         <polyline key={i} points={run.points.map((p) => `${p.x},${p.y}`).join(" ")} fill="none"
-          stroke={lineColour(run.line.code)} strokeWidth={run.line.is_active ? 10 : 9}
+          stroke={lineColour(run.line.code, run.line.color)} strokeWidth={run.line.is_active ? 10 : 9}
           strokeLinejoin="round" strokeLinecap="round"
           strokeDasharray={run.line.is_active ? undefined : "3 16"} />
       ))}
@@ -71,7 +71,7 @@ function NetworkMap({ lines }) {
         <text className="map-legend-title">Key</text>
         {lines.map((line, i) => (
           <g key={line.id} transform={`translate(0 ${26 + i * 26})`}>
-            <line x1="0" y1="0" x2="40" y2="0" stroke={lineColour(line.code)} strokeWidth="9" strokeLinecap="round"
+            <line x1="0" y1="0" x2="40" y2="0" stroke={lineColour(line.code, line.color)} strokeWidth="9" strokeLinecap="round"
               strokeDasharray={line.is_active ? undefined : "3 12"} />
             <text x="54" y="5" className="map-legend">
               {line.code} {lineTitle(line)}{line.is_active ? "" : " (future)"}
@@ -86,6 +86,9 @@ function NetworkMap({ lines }) {
 export default function NetworkMapPage() {
   const network = useLineNetwork();
   const active = network.lines.filter((l) => l.is_active);
+  const positions = schematicPositions(network.lines);
+  const unmapped = network.lines.map(line => ({ ...line, stops: line.stops.filter(stop => !positions.has(stop.id)) }))
+    .filter(line => line.stops.length > 0);
   const description = active.length
     ? "Where every line runs and where they meet. Lines drawn side by side share the same busway."
     : "";
@@ -111,13 +114,21 @@ export default function NetworkMapPage() {
           <div className="map-lines visually-hidden">
             {network.lines.map((line) => (
               <section key={line.id} aria-label={lineTitle(line)}>
-                <LineSymbol code={line.code} small />
+                <LineSymbol code={line.code} color={line.color} small />
                 <ol>
-                  {line.stops.map((stop) => <li key={stop.id}>{stop.name}</li>)}
+                  {line.stops.map((stop, i) => <li key={stop.id + ":" + i}>{stop.name}</li>)}
                 </ol>
               </section>
             ))}
           </div>
+          {unmapped.length > 0 && <section aria-label="Stops not shown on the schematic">
+            <h3>Other stops</h3>
+            <p>These stops are listed in the official network but have no established schematic position.</p>
+            {unmapped.map(line => <div key={line.id}>
+              <strong>{line.code} · {lineTitle(line)}</strong>
+              <ul>{line.stops.map((stop,i) => <li key={stop.id+":"+i}>{stop.name}</li>)}</ul>
+            </div>)}
+          </section>}
         </>
       )}
     </section>

@@ -1,7 +1,9 @@
+import { STAFF_NETWORK_ROUTE } from "../routes.js";
 import { useState } from "react";
 import heroScene from "../assets/hero-bus.svg?raw";
+import { STAFF_VALIDATION_ROUTE } from "../routes.js";
 import TripFinder from "../pages/passenger/TripFinder.jsx";
-import { pagesFor, STAFF_DISRUPTIONS_ROUTE, STAFF_ROUTE } from "../routes.js";
+import { isPassengerPage, pagePath, pagesFor, signInPath, STAFF_ROUTE, STAFF_DISRUPTIONS_ROUTE } from "../routes.js";
 
 // Spec 017 (SH-04..06): navbar, home hero and footer from design/index.html (AGENTS.md 9.6).
 // SH-09: only the pages the visitor can use are listed (passenger pages need a PASSENGER session,
@@ -66,6 +68,11 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
               </button>
             ))}
             {session?.role === "STAFF" && (
+              <a className="nav-staff" href={STAFF_NETWORK_ROUTE}
+                aria-current={staffRoute === "network" ? "page" : undefined}
+                onClick={() => setOpen(false)}>Manage network</a>
+            )}
+            {session?.role === "STAFF" && (
               <a
                 className="nav-staff"
                 href={STAFF_ROUTE}
@@ -85,6 +92,11 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
                 Disruptions
               </a>
             )}
+            {session?.role === "STAFF" && (
+              <a className="nav-staff" href={STAFF_VALIDATION_ROUTE}
+                aria-current={staffRoute === "validation" ? "page" : undefined}
+                onClick={() => setOpen(false)}>Validate tickets</a>
+            )}
           </div>
           <div className="acct">
             <button
@@ -95,7 +107,7 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
             >
               {session ? "Account" : "Sign in"}
             </button>
-            {session?.role === "PASSENGER" && (
+            {(session === null || session?.role === "PASSENGER") && (
               <button type="button" className="btn y buy-link" onClick={() => select("tickets")}>
                 Buy ticket
               </button>
@@ -147,8 +159,11 @@ export function HomeHero({ tripQuery, onTripQueryChange, onOpenTrip, onSelectPag
 }
 
 export function SiteFooter({ session, onSelectPage }) {
+  const href = (page) => isPassengerPage(page) && !session
+    ? signInPath(page)
+    : page === "account" && !session ? signInPath() : pagePath(page);
   const link = (page, label) => (
-    <a href="/" onClick={(e) => goTo(e, onSelectPage, page)}>{label}</a>
+    <a href={href(page)} onClick={(e) => goTo(e, onSelectPage, page)}>{label}</a>
   );
   return (
     <footer className="site-footer">
@@ -165,14 +180,13 @@ export function SiteFooter({ session, onSelectPage }) {
           {link("map", "Network map")}
           {link("network", "Stops and times")}
         </div>
-        {session?.role === "PASSENGER" ? (
+        {(session === null || session?.role === "PASSENGER") ? (
           <div>
             <b>Tickets</b>
             {link("tickets", "Fares")}
             {link("wallet", "My tickets")}
-            {link("alerts", "Alerts")}
-            {link("notifications", "Notifications")}
-            {link("account", "My account")}
+            {session?.role === "PASSENGER" && <>{link("alerts", "Alerts")}{link("notifications", "Notifications")}</>}
+            {link("account", session ? "My account" : "Sign in or sign up")}
           </div>
         ) : (
           <div>
@@ -183,8 +197,10 @@ export function SiteFooter({ session, onSelectPage }) {
         {session?.role === "STAFF" && (
           <div>
             <b>Staff</b>
+            <a href={STAFF_NETWORK_ROUTE}>Manage network</a>
             <a href={STAFF_ROUTE}>Validations</a>
             <a href={STAFF_DISRUPTIONS_ROUTE}>Disruptions</a>
+            <a href={STAFF_VALIDATION_ROUTE}>Validate tickets</a>
           </div>
         )}
       </div>

@@ -134,6 +134,23 @@ func run() error {
 	cleanup, cancel := context.WithCancel(ctx)
 	defer cancel()
 	go auth.CleanupSessions(cleanup)
+	if !demo {
+		// FR4: advance the Lisbon service window without overwriting published trips.
+		go func() {
+			ticker := time.NewTicker(time.Hour)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-cleanup.Done():
+					return
+				case now := <-ticker.C:
+					if err := network.RefreshServiceWindow(cleanup, now); err != nil {
+						slog.Warn("Could not extend service window", "error", err)
+					}
+				}
+			}
+		}()
+	}
 
 	address := ":" + port
 	if demo {

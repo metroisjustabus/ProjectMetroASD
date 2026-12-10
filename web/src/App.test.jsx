@@ -244,18 +244,20 @@ describe("Site chrome and role-aware navigation (spec 017, SH-04..06, SH-09)", (
     expect(await screen.findByRole("heading", { name: "The lines, stop by stop" })).toBeVisible();
   });
 
-  it("shows guests only the public pages", async () => {
+  it("shows guests the public pages and sign-in actions for tickets (SR-01)", async () => {
     stubSession(null);
     render(<App />);
     await nav().findByRole("button", { name: "Sign in" });
     for (const page of ["Home", "Lines", "Map", "Network"]) {
       expect(nav().getByRole("button", { name: page, exact: true })).toBeVisible();
     }
-    for (const page of ["Tickets", "Wallet", "Buy ticket"]) {
+    for (const page of ["Tickets", "Wallet"]) {
       expect(nav().queryByRole("button", { name: page })).toBeNull();
     }
+    expect(await nav().findByRole("button", { name: "Buy ticket" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "Staff inspection" })).toBeNull();
-    expect(footer().queryByRole("link", { name: "Fares" })).toBeNull();
+    expect(footer().getByRole("link", { name: "Fares" })).toHaveAttribute("href", "/sign-in?return=tickets");
+    expect(footer().getByRole("link", { name: "My tickets" })).toHaveAttribute("href", "/sign-in?return=wallet");
     expect(footer().getByRole("link", { name: "Sign in or sign up" })).toBeVisible();
   });
 
@@ -302,5 +304,93 @@ describe("Site chrome and role-aware navigation (spec 017, SH-04..06, SH-09)", (
     fireEvent.click(nav().getByRole("button", { name: "Map" }));
     expect(menu).toHaveAttribute("aria-expanded", "false");
     expect(await screen.findByRole("heading", { name: "Network map" })).toBeVisible();
+  });
+});
+
+describe("Sign-in return (SR-01–SR-05)", () => {
+  const fares = [
+    { id: "single", name: "Bilhete Simples", price_cents: 150, validity_hours: 2, max_journeys: 1 },
+    { id: "monthly", name: "Passe Mensal", price_cents: 3000, validity_hours: 720, max_journeys: null },
+  ];
+
+  function stub({ initial = null, loginRole = "PASSENGER", rejectFirst = false } = {}) {
+    let role = initial;
+    let rejected = false;
+    const fetchMock = vi.fn(async (url) => {
+      if (url === "/api/auth/session") return role ? Response.json({ user_id: "session-user", role }) : new Response(null, { status: 401 });
+      if (url === "/api/auth/csrf") return Response.json({ csrf_token: "test" });
+      if (url === "/api/auth/login") {
+        if (rejectFirst && !rejected) {
+          rejected = true;
+          return Response.json({ error: "invalid_credentials" }, { status: 401 });
+        }
+        role = loginRole;
+        return Response.json({ user_id: "session-user", role });
+      }
+      if (url === "/api/ticketing/ticket-types") return Response.json(fares);
+      return Response.json([]);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  async function login() {
+    const form = await screen.findByRole("region", { name: "Sign in" });
+    fireEvent.change(within(form).getByLabelText("Email address"), { target: { value: "p@example.test" } });
+    fireEvent.change(within(form).getByLabelText("Password"), { target: { value: "local test password" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Sign in" }));
+  }
+
+  it("resumes the chosen fare after a failed sign-in without purchasing it", async () => {
+    const fetchMock = stub({ rejectFirst: true });
+    render(<App />);
+    const fare = (await screen.findByRole("heading", { name: "Monthly Pass" })).closest("li");
+    fireEvent.click(within(fare).getByRole("button", { name: "Sign in to buy" }));
+    expect(window.location.pathname + window.location.search).toBe("/sign-in?return=tickets&ticket_type_id=monthly");
+    await login();
+    expect(await screen.findByRole("alert")).toHaveTextContent("incorrect");
+    expect(window.location.search).toContain("ticket_type_id=monthly");
+    await login();
+    const selected = await screen.findByText("Selected ticket");
+    expect(selected.closest("li")).toHaveTextContent("Monthly Pass");
+    expect(window.location.pathname + window.location.search).toBe("/tickets?ticket_type_id=monthly");
+    expect(fetchMock.mock.calls.some(([path]) => path === "/api/ticketing/tickets")).toBe(false);
+  });
+
+  it("takes a visitor from My tickets to Wallet after login", async () => {
+    stub();
+    render(<App />);
+    fireEvent.click(await screen.findByRole("link", { name: "My tickets" }));
+    expect(window.location.search).toBe("?return=wallet");
+    await login();
+    expect(await screen.findByRole("heading", { name: "My wallet" })).toBeVisible();
+    expect(window.location.pathname).toBe("/wallet");
+  });
+
+  it("restores a saved selection on reload without another login", async () => {
+    stub({ initial: "PASSENGER" });
+    window.history.replaceState(null, "", "/sign-in?return=tickets&ticket_type_id=single");
+    render(<App />);
+    expect((await screen.findByText("Selected ticket")).closest("li")).toHaveTextContent("Single Ticket");
+    expect(window.location.pathname).toBe("/tickets");
+  });
+
+  it("does not enter the ticket store when a staff member signs in", async () => {
+    stub({ loginRole: "STAFF" });
+    window.history.replaceState(null, "", "/sign-in?return=tickets&ticket_type_id=monthly");
+    render(<App />);
+    await login();
+    expect(await screen.findByText("Signed in as a staff member.")).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent("passenger account");
+    expect(window.location.pathname).toBe("/account");
+    expect(screen.queryByText("Selected ticket")).toBeNull();
+  });
+
+  it("ignores a return destination outside the allowed pages", async () => {
+    stub({ initial: "PASSENGER" });
+    window.history.replaceState(null, "", "/sign-in?return=https%3A%2F%2Fexample.test");
+    render(<App />);
+    expect(await screen.findByText("Signed in as a passenger.")).toBeVisible();
+    expect(window.location.pathname).toBe("/account");
   });
 });

@@ -222,7 +222,7 @@ func validateDisruption(ctx context.Context, tx *sql.Tx, trip TripStopSchedules,
 	var destinationValid bool
 	if err := tx.QueryRowContext(ctx, `SELECT EXISTS (
         SELECT 1 FROM lines destination, trip_instances i
-        JOIN trip_templates t ON t.id = i.trip_template_id
+        JOIN instance_templates t ON t.instance_id = i.id
         WHERE i.id = ? AND destination.id = ? AND destination.id <> t.line_id
     )`, trip.TripInstanceID, input.DestinationLineID).Scan(&destinationValid); err != nil {
 		return err

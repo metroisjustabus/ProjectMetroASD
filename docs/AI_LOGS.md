@@ -973,6 +973,25 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
 
 
+### LOG-063
+
+- **Data** — 2026-12-09
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento SDD
+- **Tarefa** — Sign in com retorno à ação pretendida ([Issue #85](https://github.com/metroisjustabus/ProjectMetroASD/issues/85)).
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a resolução das quatro issues atribuídas ao membro, sobre a develop com os PRs #77 e #79 integrados, respeitando o AGENTS.md.
+- **Autonomia e tempo humano** — Por confirmar pelo membro.
+- **Resultado / Erros** — Rafael confirmou que My tickets deve abrir Wallet. O plano propõe conservar a intenção de compra e o tipo selecionado, usando a autenticação existente. A spec está em `plan:draft`, para revisão humana. Ainda não foi iniciada a implementação.
+- **Evidência** — [Issue #85](https://github.com/metroisjustabus/ProjectMetroASD/issues/85), [plano](../.ai/sdd/specs/019-sign-in-return/plan.md).
+- **Seguimento (2026-12-09)** — Rafael aprovou o plano. O estado passou por `plan:approved` e os requisitos foram preparados em `requirements:draft`, para revisão humana.
+- **Seguimento 2 (2026-12-09)** — Rafael aprovou os requisitos. O estado passou por `requirements:approved` e foi preparado o [design técnico](../.ai/sdd/specs/019-sign-in-return/design.md) em `design:draft` para revisão.
+- **Seguimento 3 (2026-12-09)** — Rafael aprovou os designs (incluindo modelo e capacidade na #86). O estado passou por `design:approved` e foi preparada a [checklist de tarefas](../.ai/sdd/specs/019-sign-in-return/tasks.md) em `tasks:draft` para aprovação antes da implementação.
+- **Seguimento 4 (2026-12-09)** — Rafael aprovou a checklist e autorizou a implementação. Estado `tasks:approved`.
+- **Seguimento 5 (2026-12-09)** — Implementação concluída localmente. Rotas internas allowlist, seleção de tipo, fluxo Staff/Passenger e retorno Wallet, sem compra automática. Lint, 116 testes Vitest e build passaram; Chromium verificou criação de conta, refresh da intenção, compra real e login com retorno a Wallet sobre HTTPS e dois serviços. Estado SDD `implementation:done`. Sem commit/push enquanto não autorizado. Autonomia e tempo humano a confirmar pelo membro.
+- **Seguimento 6 (2026-12-09)** — Rafael autorizou explicitamente commit, push e abertura de PR separado para `develop`. Autonomia de execução (código/testes): 100% pelo agente; supervisão/decisões pelo membro, minutos humanos não medidos. Ensaio HTTPS conjunto numa cópia temporária: intenção de compra, QR, gestão e validação Staff, ocupação e 142 testes WebApp passaram. Sem merge automático.
+- **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Rotas URL do sign in preservadas com Staff Disruptions, Alerts e Notifications, sem alargar a allowlist de retorno de compra. Testes de compatibilidade de rotas acrescentados. Lint, 158 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
+
 ### LOG-078
 
 - **Data:** 2026-12-09
@@ -988,6 +1007,27 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Revisão do PR #100 (2026-12-10):** retomar uma viagem sem atraso fecha o registo `DELAY` anterior e publica `DisruptionResolved` (DE-10); os eventos usam a versão do horário associada à instância (DE-11). Integração com o PR #99 verificada num ramo temporário: depois de editar um horário, os eventos da viagem antiga mantêm a partida original.
 - **Numeração (2026-12-10):** LOG-063 → LOG-078 e spec 019 → 027, porque os números anteriores já estavam usados nos PRs #96 a #99.
 
+### LOG-064
+
+- **Data** — 2026-12-09
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento SDD
+- **Tarefa** — Gestão da rede e horários por Staff ([Issue #86](https://github.com/metroisjustabus/ProjectMetroASD/issues/86)).
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a resolução das quatro issues atribuídas ao membro, sobre a develop com os PRs #77 e #79 integrados, respeitando o AGENTS.md.
+- **Autonomia e tempo humano** — Por confirmar pelo membro.
+- **Resultado / Erros** — Rafael escolheu implementar a gestão. O plano propõe conservar instâncias publicadas e aplicar alterações administrativas a datas ainda não materializadas; a migração e as regras de vigência requerem aprovação. A spec está em `plan:draft`, para revisão humana. Ainda não foi iniciada a implementação.
+- **Evidência** — [Issue #86](https://github.com/metroisjustabus/ProjectMetroASD/issues/86), [plano](../.ai/sdd/specs/020-staff-network-management/plan.md).
+- **Seguimento (2026-12-09)** — Rafael aprovou o plano. O estado passou por `plan:approved` e os requisitos foram preparados em `requirements:draft`, para revisão humana.
+- **Seguimento 2 (2026-12-09)** — Rafael aprovou os requisitos. O estado passou por `requirements:approved` e foi preparado o [design técnico](../.ai/sdd/specs/020-staff-network-management/design.md) em `design:draft` para revisão.
+- **Seguimento 3 (2026-12-09)** — Rafael aprovou os designs (incluindo modelo e capacidade na #86). O estado passou por `design:approved` e foi preparada a [checklist de tarefas](../.ai/sdd/specs/020-staff-network-management/tasks.md) em `tasks:draft` para aprovação antes da implementação.
+- **Seguimento 4 (2026-12-09)** — Rafael aprovou a checklist e autorizou a implementação. Estado `tasks:approved`.
+- **Questão de desenho** — Identificou-se que a ocupação usa DEFAULT_MAX_CAPACITY no Ticketing, e não a capacidade do template do Core. A decisão sobre edição de lotação e sincronização entre os serviços foi apresentada ao membro antes da aprovação do desenho.
+- **Decisão do membro (2026-12-09)** — Rafael aprovou integrar a lotação por viagem no Core e Ticketing. Acrescentado NM-08 e detalhada a integração REST, cache e fallback no desenho, que permanece em `design:draft`.
+- **Seguimento 5 (2026-12-09)** — Implementação local da migração 0005/0004, snapshots, CRUD Staff, service window, Core max_capacity e cache Ticketing concluída. Core/Ticketing go vet/test verdes; WebApp lint, 114 testes e build verdes; contrato validado. Testes reais em Chromium HTTPS confirmaram criação/ativação de linha, paragens, percurso de 7 min, partida 40 lugares, exceção, consulta pública 0/40, compra, replay concorrente 201/200 com um efeito, DUPLICATE, subida 1/40 e persistência após restart. Core parado: cache 1/40 e fallback 80. Detectado/corrigido um campo de contrato YAML inválido pelo validador e o risco de overflow na ocupação. Testes com deteção de corridas em execução. Autonomia na execução das alterações/testes: 100% pelo agente; decisões/aprovações do membro; minutos humanos não medidos (a confirmar).
+- **Seguimento 6 (2026-12-09)** — Core e Ticketing passaram `go test -race ./...` (store Core 459,5 s no local, nenhuma corrida). Ensaio de integração dos quatro ramos passou 142 testes Vitest e Chromium: sign in com retorno, compra QR, ambos menus de Staff, validação e ocupação. Estado `implementation:done`. Rafael autorizou explicitamente commit, push e PR separado para develop; nenhum merge automático. Autonomia de execução 100% pelo agente, tempo humano não medido.
+- **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Mantidas as rotas e eventos de perturbações do João, os contratos Notification, e o cliente CSRF generalizado. Novo teste confirma EventFacts sobre a vista real instance_templates e preserva hora/linha histórica após alteração. Go vet/test Core, Ticketing e Notification passaram, assim como Core na composição conjunta. Lint, 154 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
+
 ### LOG-079
 
 - **Data:** 2026-12-09
@@ -1002,6 +1042,25 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência:** spec `.ai/sdd/specs/028-webapp-staff-disruptions/` (com capturas em `evidence/`); ramo `feature/M3-webapp-staff-disruptions`; `StaffDisruptions.test.jsx` (6 testes); lint, 115 testes e build da WebApp; verificação no Chrome descrita na spec; `convo_log_files/2026-12-09/LOG-079-webapp-staff-disruptions.md`
 - **Revisão do PR #101 (2026-12-10):** enquanto uma alteração é gravada, as outras ações e os seletores de linha, data e viagem ficam desativados (SD-09).
 - **Numeração (2026-12-10):** LOG-064 → LOG-079 e spec 020 → 028, porque os números anteriores já estavam usados nos PRs #96 a #99.
+
+### LOG-065
+
+- **Data** — 2026-12-09
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento SDD
+- **Tarefa** — QR Code na carteira de bilhetes ([Issue #87](https://github.com/metroisjustabus/ProjectMetroASD/issues/87)).
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a resolução das quatro issues atribuídas ao membro, sobre a develop com os PRs #77 e #79 integrados, respeitando o AGENTS.md.
+- **Autonomia e tempo humano** — Por confirmar pelo membro.
+- **Resultado / Erros** — Foi proposta a biblioteca qrcode.react, compatível com React 18; o conteúdo do QR será unicamente o ID do bilhete. A spec está em `plan:draft`, para revisão humana. Ainda não foi iniciada a implementação.
+- **Evidência** — [Issue #87](https://github.com/metroisjustabus/ProjectMetroASD/issues/87), [plano](../.ai/sdd/specs/021-wallet-qr/plan.md).
+- **Seguimento (2026-12-09)** — Rafael aprovou o plano. O estado passou por `plan:approved` e os requisitos foram preparados em `requirements:draft`, para revisão humana.
+- **Seguimento 2 (2026-12-09)** — Rafael aprovou os requisitos. O estado passou por `requirements:approved` e foi preparado o [design técnico](../.ai/sdd/specs/021-wallet-qr/design.md) em `design:draft` para revisão.
+- **Seguimento 3 (2026-12-09)** — Rafael aprovou os designs (incluindo modelo e capacidade na #86). O estado passou por `design:approved` e foi preparada a [checklist de tarefas](../.ai/sdd/specs/021-wallet-qr/tasks.md) em `tasks:draft` para aprovação antes da implementação.
+- **Seguimento 4 (2026-12-09)** — Rafael aprovou a checklist e autorizou a implementação. Estado `tasks:approved`.
+- **Seguimento 5 (2026-12-09)** — Implementado QR SVG com margem de quatro módulos e ID textual, sem token/credenciais, usando qrcode.react@4.2.0 (licença ISC, sem novas dependências de runtime). Lint, 112 testes e build passaram. Dois bilhetes comprados no stack HTTPS foram descodificados por zbarimg com UUID exato; ecrã de 360 px sem overflow. Estado `implementation:done`. Sem commit/push até autorização. Autonomia e tempo humano a confirmar pelo membro.
+- **Seguimento 6 (2026-12-09)** — Rafael autorizou explicitamente commit, push e abertura de PR separado para `develop`. Autonomia de execução (código/testes): 100% pelo agente; supervisão/decisões pelo membro, minutos humanos não medidos. Ensaio HTTPS conjunto numa cópia temporária: intenção de compra, QR, gestão e validação Staff, ocupação e 142 testes WebApp passaram. Sem merge automático.
+- **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Mantida a dependência QR aprovada e combinadas as folhas de estilos. A posição das entradas de dependência no JSON foi ajustada sem alterar valores, evitando colisão com o scanner da #88; npm ci passou no ramo e na composição conjunta. Lint, 152 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
 
 ### LOG-080
 
@@ -1043,6 +1102,25 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 60 min
 - **Resultado / Erros:** Notification: campo `type` em `GET /api/notifications` (tirado da `deduplication_key`, sem migração) e no contrato. Web: cliente `api/notification.js` (timeout, indisponível em erro de rede/5xx/não JSON, 401/403), página «Notifications» em inglês (MI-09) com estados de carregamento, vazio, indisponível e sessão, etiqueta por tipo, data em Europe/Lisbon, botão «Refresh», estilos só com os tokens de `design/`, proxy Vite `/notification` e fonte Parkinsans. Testes: Go do Notification verdes (`-race`, gofmt, vet); web 39 testes (15 novos), lint e build verdes em Node 20; 6 mutações apanhadas pelos testes. Revisão automática: data inválida já não deita a app abaixo e, depois de um 401/403, a página recarrega com um novo token e mostra «Try again». Verificação manual com compose + Vite: subscrição, `TripDelayed` publicado no RabbitMQ e notificação lida pelo proxy com `type: DELAY`; sem token → 401. Erro do agente: recomendou textos em português sem ver a MI-09; corrigido antes do commit (alteração descartada depois de a equipa decidir inglês).
 - **Evidência:** commit `7b6116a` no ramo `feature/M3-webapp-notifications`; integrado no PR do ramo `feature/M3-webapp-notifications-complete` (ver LOG-075). Registado originalmente como LOG-038; renumerado para LOG-076 porque LOG-038 já existia em develop.
+
+### LOG-066
+
+- **Data** — 2026-12-09
+- **Membro** — Rafael Gomes
+- **Fase SDLC** — Planeamento SDD
+- **Tarefa** — Validação de bilhetes por QR Code na área Staff ([Issue #88](https://github.com/metroisjustabus/ProjectMetroASD/issues/88)).
+- **Ferramenta IA** — ChatGPT Work / Codex
+- **Prompt / Contexto** — Preparar a resolução das quatro issues atribuídas ao membro, sobre a develop com os PRs #77 e #79 integrados, respeitando o AGENTS.md.
+- **Autonomia e tempo humano** — Por confirmar pelo membro.
+- **Resultado / Erros** — Foi proposto reutilizar a sessão e proxy Core-Ticketing, iniciar a câmara apenas por ação do Staff, disponibilizar introdução manual e preservar a chave numa tentativa com resultado desconhecido. A spec está em `plan:draft`, para revisão humana. Ainda não foi iniciada a implementação.
+- **Evidência** — [Issue #88](https://github.com/metroisjustabus/ProjectMetroASD/issues/88), [plano](../.ai/sdd/specs/022-staff-ticket-validation/plan.md).
+- **Seguimento (2026-12-09)** — Rafael aprovou o plano. O estado passou por `plan:approved` e os requisitos foram preparados em `requirements:draft`, para revisão humana.
+- **Seguimento 2 (2026-12-09)** — Rafael aprovou os requisitos. O estado passou por `requirements:approved` e foi preparado o [design técnico](../.ai/sdd/specs/022-staff-ticket-validation/design.md) em `design:draft` para revisão.
+- **Seguimento 3 (2026-12-09)** — Rafael aprovou os designs (incluindo modelo e capacidade na #86). O estado passou por `design:approved` e foi preparada a [checklist de tarefas](../.ai/sdd/specs/022-staff-ticket-validation/tasks.md) em `tasks:draft` para aprovação antes da implementação.
+- **Seguimento 4 (2026-12-09)** — Rafael aprovou a checklist e autorizou a implementação. Estado `tasks:approved`.
+- **Seguimento 5 (2026-12-09)** — Implementação e verificação local concluídas. Proxy Core Staff/CSRF, chave persistente por tentativa, seleção de viagem real, QR via qr-scanner@1.4.2 (MIT, lazy e processamento local) e fallback manual, resultado/histórico/ocupação. Lint, 127 testes Vitest, build, OpenAPI e Go vet/test/race Core e Ticketing passaram. Em Chromium HTTPS, QR lido por câmara de teste, confirmação explícita, entrada manual, DUPLICATE e dois POST simultâneos com mesma chave retornaram o mesmo ID (201/200), uma validação aceite para esse bilhete; ocupação preservada em replay. Lines funcionou com Ticketing parado. Erros corrigidos: nome acessível dos selects no Chromium e estado de loading assíncrono indicado pelo lint. Estado `implementation:done`; sem commit/push até autorização. Alterações e execução dos testes foram realizadas pelo agente, sob decisões/aprovações humanas; tempo humano não medido.
+- **Seguimento 6 (2026-12-09)** — Rafael autorizou explicitamente commit, push e abertura de PR separado para `develop`. Autonomia de execução (código/testes): 100% pelo agente; supervisão/decisões pelo membro, minutos humanos não medidos. Ensaio HTTPS conjunto numa cópia temporária: intenção de compra, QR, gestão e validação Staff, ocupação e 142 testes WebApp passaram. Sem merge automático.
+- **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Mantidos os endpoints e o cliente partilhado do Core→Notification e Ticketing, e os menus Staff de perturbações. Corrigido teste com data fixa que coincidia com o dia atual. Go vet/test Core passaram. Lint, 167 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
 
 ### LOG-081
 

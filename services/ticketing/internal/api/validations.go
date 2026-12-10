@@ -104,15 +104,22 @@ func (s *Server) validateTicket(c *gin.Context) {
 func (s *Server) confirmTrip(c *gin.Context, tripID string, now time.Time) bool {
 	ctx := c.Request.Context()
 	var err error
+	var capacity int
 	if s.cfg.Trips == nil {
 		err = coreclient.ErrUnavailable
+	} else if checker, ok := s.cfg.Trips.(tripCapacityChecker); ok {
+		capacity, err = checker.TripCapacity(ctx, tripID)
 	} else {
 		err = s.cfg.Trips.TripExists(ctx, tripID)
 	}
 	switch {
 	case err == nil:
-		if err := s.store.MarkTripKnown(ctx, tripID, now); err != nil {
-			_ = c.Error(err) // the cache is best effort; the trip is confirmed
+		if err := s.store.MarkTripKnownCapacity(ctx, tripID, capacity, now); err != nil {
+			_ = c.Error(err)
+			if capacity > 0 {
+				writeError(c, http.StatusInternalServerError, "internal_error", "could not cache trip capacity")
+				return false
+			} // legacy existence cache remains best effort
 		}
 		return true
 	case errors.Is(err, coreclient.ErrTripNotFound):

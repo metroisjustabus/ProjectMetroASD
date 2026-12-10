@@ -96,3 +96,17 @@ func TestUnreachableAndUnconfigured(t *testing.T) {
 		t.Fatalf("empty CORE_URL: want ErrUnavailable, got %v", err)
 	}
 }
+
+func TestTripCapacityOptionalAndPositive(t *testing.T) {
+	for _, tt := range []struct {
+		body string
+		want int
+	}{{`{"max_capacity":40}`, 40}, {`{}`, 0}, {`{"max_capacity":-5}`, 0}, {`{"max_capacity":"40"}`, 0}} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(tt.body)) }))
+		n, err := New(srv.URL).TripCapacity(context.Background(), "trip-1")
+		srv.Close()
+		if err != nil || n != tt.want {
+			t.Fatalf("got %d %v want %d", n, err, tt.want)
+		}
+	}
+}
