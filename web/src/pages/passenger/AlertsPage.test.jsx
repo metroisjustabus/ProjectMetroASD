@@ -4,7 +4,7 @@ import App from "../../App.jsx";
 import FollowButton from "../../components/FollowButton.jsx";
 import { refreshSession } from "../../auth.js";
 
-// Spec 021 (NP-03…NP-08).
+// Spec 029 (NP-03…NP-08).
 const LINE = "11111111-1111-4111-8111-111111111111";
 const STOP = "22222222-2222-4222-8222-222222222222";
 const TRIP = "33333333-3333-4333-8333-333333333333";
@@ -70,7 +70,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Alerts page (spec 021)", () => {
+describe("Alerts page (spec 029)", () => {
   it("lists followed targets by name, follows a stop and unfollows a trip (NP-03, NP-07)", async () => {
     const state = stubNotification();
     const page = await openAlerts();

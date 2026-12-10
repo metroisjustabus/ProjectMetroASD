@@ -61,7 +61,7 @@ func notificationUpstream(t *testing.T, status *int) (*httptest.Server, func() [
 	}
 }
 
-// Spec 021: NP-01, NP-02, NP-08.
+// Spec 029: NP-01, NP-02, NP-08.
 func TestNotificationProxyForPassengers(t *testing.T) {
 	status := 0
 	upstream, calls := notificationUpstream(t, &status)

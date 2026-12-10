@@ -45,7 +45,7 @@ services:
       AUTH_WEB_ORIGIN: https://${PUBLIC_HOST:-localhost}:8443
       JWT_SECRET: ${JWT_SECRET:-}
       TICKETING_URL: http://ticketing:5001
-      # Spec 021: the WebApp reaches Notification through the Core (FR18, FR19).
+      # Spec 029: the WebApp reaches Notification through the Core (FR18, FR19).
       NOTIFICATION_URL: http://notification:8082
       APP_ENV: ${APP_ENV:-development}
       AUTH_STAFF_EMAIL: ${AUTH_STAFF_EMAIL:-}

@@ -10,7 +10,7 @@ export const PAGES = [
   { id: "network", label: "Network" },
   { id: "tickets", label: "Tickets", role: "PASSENGER" },
   { id: "wallet", label: "Wallet", role: "PASSENGER" },
-  // Spec 021 (FR18, FR19): followed lines, stops and trips and notification preferences.
+  // Spec 029 (FR18, FR19): followed lines, stops and trips and notification preferences.
   { id: "alerts", label: "Alerts", role: "PASSENGER" },
   // Spec 015 + 025 (FR20, issue #62): the passenger's own notifications.
   { id: "notifications", label: "Notifications", role: "PASSENGER" },

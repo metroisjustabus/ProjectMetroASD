@@ -1293,7 +1293,7 @@ h4 {
   padding-inline: 22px;
 }
 
-/* Spec 021: Alerts page and Follow buttons (design tokens only). */
+/* Spec 029: Alerts page and Follow buttons (design tokens only). */
 .app .alerts-page { display: grid; gap: 1rem; }
 .app .alerts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .app .alerts-list li {

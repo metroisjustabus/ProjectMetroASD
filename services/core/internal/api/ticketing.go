@@ -24,7 +24,7 @@ const (
 )
 
 // ticketingClient forwards a request to another service with the service token. It serves
-// Ticketing and, since spec 021, Notification; unavailable answers that service's 503.
+// Ticketing and, since spec 029, Notification; unavailable answers that service's 503.
 type ticketingClient struct {
 	base        *url.URL
 	http        *http.Client

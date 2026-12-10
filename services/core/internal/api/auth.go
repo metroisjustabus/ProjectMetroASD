@@ -39,7 +39,7 @@ const (
 type AuthSettings struct {
 	WebOrigin    string
 	TicketingURL string
-	// NotificationURL is the Notification service origin (spec 021); empty answers 503.
+	// NotificationURL is the Notification service origin (spec 029); empty answers 503.
 	NotificationURL string
 	JWTSecret       string
 }

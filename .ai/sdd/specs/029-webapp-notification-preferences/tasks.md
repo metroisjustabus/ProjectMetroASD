@@ -26,7 +26,7 @@ Branch: `feature/M3-webapp-notification-preferences` (from `develop`) · Issue #
   still there; Notification container stopped → "Alerts are temporarily unavailable…" with "Try
   again", Lines page still shown with "Alerts unavailable" in place of the button. Screenshots in
   `evidence/`.
-- T7: `docs/architecture.md`, LOG-065.
+- T7: `docs/architecture.md`, LOG-080.
 
 ## Completion Criteria
 

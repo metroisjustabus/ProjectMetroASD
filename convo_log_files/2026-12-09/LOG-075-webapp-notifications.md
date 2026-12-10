@@ -4,10 +4,10 @@
 - **Membro:** João Canais (tarefa da issue #62, atribuída a sofiass17, feita a pedido do membro)
 - **Ferramenta:** Claude Code (Opus 5.5)
 
-## Prompts (texto integral)
+## Prompts (redação revista)
 
-1. "ja esta, da pr das tasks da sofia tambem que dizes que falta fazer como fizeste com as outras"
-2. "aprovo da pr" (specs 024 e 025)
+1. "Já está. Abre também PRs para as tarefas da Sofia que indicaste como em falta, tal como fizeste com as outras."
+2. "Aprovado; abre os PRs." (specs 024 e 025)
 
 ## Resultado
 
@@ -18,7 +18,7 @@
 
 ## Continuação: integrar o trabalho da Sofia
 
-3. Pergunta do agente: a Sofia já tinha o #62 no ramo `feature/M3-webapp-notifications` (spec 015, sem PR). Resposta do membro: "pega no pr da sofia, metes as mudanças dela e alguma coisa mais que precise para ficar completo"
+3. Pergunta do agente: a Sofia já tinha o #62 no ramo `feature/M3-webapp-notifications` (spec 015, sem PR). Resposta do membro: "Parte do trabalho da Sofia, integra as alterações dela e acrescenta o que for necessário para ficar completo."
 
 - Ramo novo `feature/M3-webapp-notifications-complete` = este trabalho + merge do ramo da Sofia (o ramo dela não foi alterado).
 - A página Notifications dela fica; passa a pedir via Core com a sessão; sai o proxy do Vite e a secção duplicada em Alerts.

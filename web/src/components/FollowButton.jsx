@@ -1,4 +1,4 @@
-// Spec 021 (NP-05, FR18): "Follow" a line or a trip from the page that shows it. Only passengers
+// Spec 029 (NP-05, FR18): "Follow" a line or a trip from the page that shows it. Only passengers
 // see it; Notification failing hides nothing else on the page (NFR1).
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getSession, subscribeSession } from "../auth.js";

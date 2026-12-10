@@ -69,7 +69,7 @@ export function protectedWrite(path, body, options = {}) {
   return protectedRequest("POST", path, body, options);
 }
 
-// Spec 021: a CSRF-protected write with another method (PUT, DELETE).
+// Spec 029: a CSRF-protected write with another method (PUT, DELETE).
 export async function protectedRequest(method, path, body, options = {}) {
   const token = await currentCSRFToken();
   try {

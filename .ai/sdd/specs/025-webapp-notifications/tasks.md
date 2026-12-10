@@ -26,7 +26,7 @@ Branch: `feature/M3-webapp-notifications` (from `feature/M3-webapp-notification-
   `contracts/openapi/core.yaml` (schemas) and `docs/AI_LOGS.md`. Both sides must be kept; whichever merges second
   needs this resolution.
 
-## Amendment (2026-12-09, decided by João Canais: "pega no pr da sofia, metes as mudanças dela e alguma coisa mais que precise para ficar completo")
+## Amendment (2026-12-09, decided by João Canais: start from Sofia's work, integrate her changes and add what is missing)
 
 Sofia already had #62 work on `feature/M3-webapp-notifications` (spec 015, no PR, based on an old
 develop). This spec now completes that work instead of adding a second notices area:
@@ -35,7 +35,7 @@ develop). This spec now completes that work instead of adding a second notices a
   empty / unavailable / login states, Refresh), `type` in Notification `GET /api/notifications`,
   her tests and docs.
 - Changed to fit develop: the page asks the Core (`GET /api/notification/notifications`, this spec's
-  PN-01) with the session cookie, because the browser no longer holds a JWT (spec 017/021). This
+  PN-01) with the session cookie, because the browser no longer holds a JWT (spec 017/029). This
   replaces spec 015 WN-05 (JWT to Notification) and WN-07 (Vite `/notification` proxy, removed).
   The page is a "Notifications" entry in the current navigation and footer (passengers only).
 - Removed: the "Your notices" section of PN-02 in Alerts, so there is one notifications area.
@@ -49,4 +49,4 @@ Tests green; PR to `develop` with `Closes #62` (merge after #102); AI log.
 
 ## Approval
 
-Approved by João Canais on 2026-12-09 ("aprovo da pr").
+Approved by João Canais on 2026-12-09.

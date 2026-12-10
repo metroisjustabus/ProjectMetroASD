@@ -546,7 +546,7 @@ paths:
   /api/notification/subscriptions:
     get:
       operationId: listSubscriptionsThroughCore
-      summary: Subscriptions of the signed-in passenger (spec 021, FR18)
+      summary: Subscriptions of the signed-in passenger (spec 029, FR18)
       description: Forwarded to Notification GET /api/subscriptions with a service token; the user id comes from the session.
       security:
       - BrowserSession: []
@@ -561,7 +561,7 @@ paths:
         '503': { $ref: '#/components/responses/Unavailable' }
     post:
       operationId: followThroughCore
-      summary: Follow a line, stop or trip (spec 021, FR18)
+      summary: Follow a line, stop or trip (spec 029, FR18)
       description: 201 for a new subscription, 200 with the existing one when the passenger already follows the target (no duplicate, NFR3).
       security:
       - BrowserSession: []
@@ -628,7 +628,7 @@ paths:
   /api/notification/preferences:
     get:
       operationId: getPreferencesThroughCore
-      summary: Notification preferences of the signed-in passenger (spec 021, FR19)
+      summary: Notification preferences of the signed-in passenger (spec 029, FR19)
       security:
       - BrowserSession: []
       responses:
