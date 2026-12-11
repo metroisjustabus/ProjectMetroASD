@@ -68,7 +68,9 @@ func (h *Auth) publishOne(ctx context.Context, event coreEvent) {
 	case events.TripDelayed:
 		payload = events.TripDelayedPayload{TripDisruption: base, DelayMinutes: event.delay}
 	case events.TripCancelled:
-		payload = events.TripCancelledPayload{TripDisruption: base}
+		// R5 / FR7, FR9, FR20: include the Core line code so Notification
+		// can format the message from the event alone.
+		payload = events.TripCancelledPayload{TripDisruption: base, LineCode: facts.LineCode}
 	case events.TripDiverted:
 		var target *string
 		if d.DestinationLineID != "" {

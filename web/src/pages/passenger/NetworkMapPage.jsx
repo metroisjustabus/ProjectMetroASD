@@ -1,12 +1,10 @@
 import { linesByStop, useLineNetwork } from "../../hooks/useLineNetwork.js";
 import { lineColour, lineTitle } from "../../lines.js";
 import LineSymbol from "../../components/LineSymbol.jsx";
-import { H, lineRuns, schematicPositions, W } from "../../networkMapLayout.js";
+import { lineRuns, schematicPositions, schematicViewBox } from "../../networkMapLayout.js";
 import "./LinesPage.css";
 
 // Spec 017 (SH-11): "Network map" from design/index.html (FR2, IN-02).
-// Lines, their stop order and stop names come from the Core. Only the drawing positions are a
-// fixed schematic layout (like a printed map); a stop without a position is listed but not drawn.
 
 function StopLabel({ p, emphasis }) {
   const name = p.stop.name;
@@ -45,14 +43,15 @@ function NetworkMap({ lines }) {
   const served = linesByStop(lines);
   const terminals = new Set(lines.flatMap((l) => (l.stops.length ? [l.stops[0].id, l.stops[l.stops.length - 1].id] : [])));
   const runs = lineRuns(lines, positions);
+  const colours = new Map(lines.map(line => [line.code, lineColour(line.code, line.color)]));
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+    <svg viewBox={schematicViewBox(positions)} aria-hidden="true">
       <path d="M60 330 C200 300 260 260 300 240 S360 160 380 120" fill="none" stroke="#9CC9E8"
         strokeWidth="26" opacity=".35" strokeLinecap="round" />
       <text x="200" y="300" className="map-river" transform="rotate(-24 200 300)">Mondego river</text>
       {runs.map((run, i) => (
-        <polyline key={i} points={run.points.map((p) => `${p.x},${p.y}`).join(" ")} fill="none"
+        <polyline key={i} data-line={run.line.code} points={run.points.map((p) => `${p.x},${p.y}`).join(" ")} fill="none"
           stroke={lineColour(run.line.code, run.line.color)} strokeWidth={run.line.is_active ? 10 : 9}
           strokeLinejoin="round" strokeLinecap="round"
           strokeDasharray={run.line.is_active ? undefined : "3 16"} />
@@ -62,7 +61,7 @@ function NetworkMap({ lines }) {
         const emphasis = terminals.has(p.stop.id) || codes.length >= 3;
         return (
           <g key={p.stop.id} data-stop={p.stop.code}>
-            <StopMark p={p} served={codes.length} colour={lineColour(codes[0])} />
+            <StopMark p={p} served={codes.length} colour={colours.get(codes[0])} />
             <StopLabel p={p} emphasis={emphasis} />
           </g>
         );
@@ -86,9 +85,6 @@ function NetworkMap({ lines }) {
 export default function NetworkMapPage() {
   const network = useLineNetwork();
   const active = network.lines.filter((l) => l.is_active);
-  const positions = schematicPositions(network.lines);
-  const unmapped = network.lines.map(line => ({ ...line, stops: line.stops.filter(stop => !positions.has(stop.id)) }))
-    .filter(line => line.stops.length > 0);
   const description = active.length
     ? "Where every line runs and where they meet. Lines drawn side by side share the same busway."
     : "";
@@ -121,14 +117,6 @@ export default function NetworkMapPage() {
               </section>
             ))}
           </div>
-          {unmapped.length > 0 && <section aria-label="Stops not shown on the schematic">
-            <h3>Other stops</h3>
-            <p>These stops are listed in the official network but have no established schematic position.</p>
-            {unmapped.map(line => <div key={line.id}>
-              <strong>{line.code} · {lineTitle(line)}</strong>
-              <ul>{line.stops.map((stop,i) => <li key={stop.id+":"+i}>{stop.name}</li>)}</ul>
-            </div>)}
-          </section>}
         </>
       )}
     </section>

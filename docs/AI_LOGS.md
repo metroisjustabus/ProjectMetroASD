@@ -149,6 +149,12 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-112](#log-112) | 2026-12-11 | João Canais | SDD / Documentação | Atualização do estado das specs depois dos PRs #67, #68, #80, #119 e #120 (issue #94, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estado-specs.md](report/estado-specs.md); PR #117 |
 | [LOG-113](#log-113) | 2026-12-11 | João Canais | Deploy / Segurança | O deploy passa a aplicar o Caddyfile novo na VM (spec 031, issue #92, NFR5) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #124 |
 | [LOG-114](#log-114) | 2026-12-11 | João Canais | Deploy / Infra | Estratégia Blue/Green e ambiente de produção (spec 036, issue #36, NFR5, NFR7) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estrategia-deployment.md](report/estrategia-deployment.md); PR #126 |
+| [LOG-115](#log-115) | 2026-12-11 | JLDuni | Verificação / Diagnóstico | Spec 035, T1 — sincronização da rede Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T1-reproduction.md) |
+| [LOG-116](#log-116) | 2026-12-11 | JLDuni | Verificação | Spec 035, T2 — propagação da rede no Core (FR2–FR5, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md) |
+| [LOG-117](#log-117) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T3 — mapas de passageiro e vigência no Staff (FR2, FR4, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md) |
+| [LOG-118](#log-118) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T4 — identificação da linha no aviso de cancelamento (FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md) |
+| [LOG-119](#log-119) | 2026-12-11 | JLDuni | Verificação | Spec 035, T5 — verificação integrada (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md) |
+| [LOG-120](#log-120) | 2026-12-11 | João Canais | Implementação / Verificação | Spec 035, T5 — data de serviço no acompanhamento da viagem e integração na develop (FR5, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11) |
 
 ## Registos detalhados
 
@@ -1720,3 +1726,81 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Decisões humanas: Blue/Green, servidor de outro membro, lançamento por push na `main` com merge humano, conta de staff criada a partir de secrets. Implementado e ensaiado localmente: seis trocas sob carga sem falhas, recusa de versões avariadas e retrocesso. O ensaio revelou erros do agente, corrigidos: um lançamento falhado deixava o retrocesso sem destino, e uma configuração errada do Caddy só era detetada depois da troca. Ensaio no servidor de produção (Debian 13), por SSH com a chave de João Canais: três trocas sob carga, 14 187 leituras e 783 compras sem falhas; apagado no fim. O agente não previu que o primeiro script, lido pela ligação SSH, seria consumido por um comando, e teve de o repetir a partir de um ficheiro. Primeira versão em produção: PR #128 para a `main`, lançamento aprovado por João Canais e endereço público apontado para ela; verificado por fora com contas de staff e de passageiro. A app anterior do servidor foi parada, sem ser apagada.
 - **Evidência:** PRs #126, #127 e #128; [run 48862391127](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48862391127); [tarefas e resultados dos ensaios](../.ai/sdd/specs/036-production-deployment/tasks.md); [registo da conversa](../convo_log_files/2026-12-11/LOG-114-production-deploy.md)
+
+### LOG-115
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Diagnóstico
+- **Tarefa / Módulo:** Spec 035, T1 — sincronização da rede Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Reproduzir quatro sintomas com sessões separadas, comparar viagens publicadas e novas e localizar o primeiro ponto de divergência.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Com vigência controlada em 2026-12-19, a paragem partilhada saiu da L3 e manteve-se na L2. A nova paragem chegou ao Core, ao diagrama da linha e à viagem, mas o mapa da rede não desenhou o respetivo marcador. A alteração de Aeminium acresceu três minutos a partir desse ponto no sentido OUTBOUND. A notificação foi entregue sem nome ou código da linha. Teste de regressão Core passou; recursos locais removidos. T1 concluído.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-115-staff-network-passenger-sync-t1.md); [reprodução local](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T1-reproduction.md); revisão `6a5f9b7`.
+
+### LOG-116
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação
+- **Tarefa / Módulo:** Spec 035, T2 — propagação da rede no Core (FR2–FR5, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Usar T1 para verificar as leituras públicas, a vigência das versões, as ocorrências repetidas, os horários nos dois sentidos e a preservação das viagens publicadas.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O Core devolveu a versão correta antes e na data de vigência. A sequência e os horários refletiram as alterações nos dois sentidos. Aeminium passou de 8 para 11 minutos após a partida em OUTBOUND, e o acréscimo começou na paragem seguinte em INBOUND. Os horários publicados e o cancelamento ativo mantiveram-se. O teste de regressão passou. A suíte completa passou após execução com acesso a loopback. Sem alterações ao código de produção.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-116-staff-network-passenger-sync-t2.md); [regressão e resultados Go](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md); revisão `6a5f9b7`.
+
+### LOG-117
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Verificação
+- **Tarefa / Módulo:** Spec 035, T3 — mapas de passageiro e confirmação de vigência no Staff (FR2, FR4, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Atualizar os dois mapas após novas leituras, verificar marcadores, ligações e listas acessíveis e mostrar a data de vigência após guardar uma rota.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O mapa passou a desenhar a paragem sem posição predefinida e a contornar a paragem removida da L3, que se manteve na L2. A edição do nome refletiu-se nos dois mapas. O formulário apresentou a data de vigência devolvida pelo Core. Verificação Chromium, 13 testes focados e lint concluídos com sucesso.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-117-staff-network-passenger-sync-t3.md); [capturas, dados e resultados](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md); revisão de base `8debe8e`.
+
+### LOG-118
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Verificação
+- **Tarefa / Módulo:** Spec 035, T4 — identificação da linha nos avisos de cancelamento (FR7, FR9, FR20, AM-12, AM-15, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Seguir um cancelamento desde o produtor até à interface do passageiro, preservar data, hora, motivo e deduplicação, e manter a leitura de eventos anteriores.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O Core enviou o código da linha em dois cancelamentos às 08:00 e o passageiro recebeu mensagens distintas para L2 e L3. A repetição no RabbitMQ não duplicou os avisos. O evento anterior sem código nem motivo continuou a ser entregue. Testes Go e validação dos contratos passaram.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-118-staff-network-passenger-sync-t4.md); [eventos, avisos e testes](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md); revisão de base `e87883c`.
+
+### LOG-119
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação
+- **Tarefa / Módulo:** Spec 035, T5 — verificação integrada Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Validar os mapas e horários após vigência, comparar viagens publicadas e novas, verificar avisos de cancelamento e executar as suítes Go e WebApp.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** R1, R2, R3 e R5 verificados. A vigência foi 2026-12-19, o ajuste em Aeminium acrescentou três minutos em OUTBOUND, e as viagens publicadas preservaram horários e cancelamento. O passageiro recebeu avisos distintos para L2 e L3. A interface de acompanhamento omite a data de serviço, pelo que R4 continua aberto e o estado mantém-se em `implementation:in-progress`. Suítes Go, lint, 187 testes WebApp e build passaram.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-119-staff-network-passenger-sync-t5.md); [verificação integrada](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md); revisão `03a78f5`.
+
+### LOG-120
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Verificação
+- **Tarefa / Módulo:** Spec `035-staff-network-passenger-sync`, T5: falha da R4 e integração do ramo `fix/stops-not-updating-maps-tracking` na develop (FR5, NFR8)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Acabar a T5 do ramo de JLDuni e integrá-lo na develop. Contexto: spec 035, evidência da T5 e página de acompanhamento da viagem.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** A página da viagem passou a mostrar a data de serviço, derivada da primeira paragem, sem alterar a API. Um teste novo cobre a data e uma paragem depois da meia-noite. Na junção com a develop, os registos LOG-113 e LOG-114 do ramo colidiam com registos existentes; os cinco registos da spec passaram a LOG-115–LOG-119. Testes Go, lint, 188 testes e build da WebApp passaram, e a data foi confirmada no Chromium. O percurso completo Staff → passageiro não foi repetido.
+- **Evidência:** [T5 e captura](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11); [registo da conversa](../convo_log_files/2026-12-11/LOG-120-staff-network-passenger-sync-t5-r4.md)

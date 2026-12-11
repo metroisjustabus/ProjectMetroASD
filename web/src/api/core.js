@@ -80,7 +80,7 @@ export class ApiError extends Error {
 }
 
 // FR1 and WS-05: keep the session on the Core origin and apply the timeout to the full response.
-export async function requestCore(path, { method = "GET", body, headers, signal, timeoutMs = 5000 } = {}) {
+export async function requestCore(path, { method = "GET", body, headers, signal, cache, timeoutMs = 5000 } = {}) {
   const requestHeaders = new Headers(headers);
   requestHeaders.set("Accept", "application/json");
   if (body !== undefined) requestHeaders.set("Content-Type", "application/json");
@@ -93,6 +93,7 @@ export async function requestCore(path, { method = "GET", body, headers, signal,
     const response = await fetch(path, {
       method,
       credentials: "same-origin",
+      cache,
       redirect: "error",
       headers: requestHeaders,
       body: body === undefined ? undefined : JSON.stringify(body),
