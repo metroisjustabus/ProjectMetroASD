@@ -73,3 +73,4 @@
   .account-intro h1 { max-width: none; }
   .account-intro p { font-size: 1rem; }
 }
+.account-panel button:disabled { opacity: 0.55; cursor: not-allowed; }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -182,13 +183,40 @@ func TestAuthValidationAndLimits(t *testing.T) {
 	if known.Body.String() != unknown.Body.String() {
 		t.Fatal("login response identifies existing accounts")
 	}
-	for i := 0; i < 4; i++ {
-		f.request(t, "POST", "/api/auth/login", authFields(testStaff, "incorrect password"), headers, 401)
+	// Spec 038, LA-01: each failure says how many attempts are left; the first one above left 4.
+	if left := limitBody(t, known)["attempts_left"]; left != float64(4) {
+		t.Fatalf("first failure attempts_left = %v, want 4", left)
+	}
+	for want := 3; want >= 0; want-- {
+		body := limitBody(t, f.request(t, "POST", "/api/auth/login", authFields(testStaff, "incorrect password"), headers, 401))
+		if body["attempts_left"] != float64(want) {
+			t.Fatalf("attempts_left = %v, want %d", body["attempts_left"], want)
+		}
+		// LA-03: the failure that uses the last attempt already says how long the block lasts.
+		_, hasRetry := body["retry_after_seconds"]
+		if hasRetry != (want == 0) {
+			t.Fatalf("attempts_left %d: retry_after_seconds present = %v", want, hasRetry)
+		}
 	}
 	blocked := f.request(t, "POST", "/api/auth/login", authFields(testStaff, testPassword), headers, 429)
-	if blocked.Header().Get("Retry-After") == "" {
+	retryAfter := blocked.Header().Get("Retry-After")
+	if retryAfter == "" {
 		t.Fatal("rate limiting omitted Retry-After")
 	}
+	// LA-03: the body repeats Retry-After, within the 15-minute window.
+	seconds := limitBody(t, blocked)["retry_after_seconds"]
+	if fmt.Sprint(seconds) != retryAfter || seconds.(float64) < 1 || seconds.(float64) > 900 {
+		t.Fatalf("retry_after_seconds = %v, Retry-After = %q", seconds, retryAfter)
+	}
+}
+
+func limitBody(t *testing.T, w *httptest.ResponseRecorder) map[string]any {
+	t.Helper()
+	var body map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	return body
 }
 
 func TestAuthSessionExpiry(t *testing.T) {

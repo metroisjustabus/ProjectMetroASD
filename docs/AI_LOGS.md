@@ -157,6 +157,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-120](#log-120) | 2026-12-11 | João Canais | Implementação / Verificação | Spec 035, T5 — data de serviço no acompanhamento da viagem e integração na develop (FR5, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11) |
 | [LOG-121](#log-121) | 2026-12-11 | Rodrigo R | Testes | Spec 037, T1–T5 — suite E2E com Playwright (NFR8, FR10, FR11, FR16) | Claude | 60 | 180 | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
 | [LOG-122](#log-122) | 2026-12-11 | João Canais | Testes / Revisão | Spec 037 — correções da revisão do PR #131 (NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
+| [LOG-123](#log-123) | 2026-12-11 | João Canais | Implementação | Spec 038 — tentativas de login restantes e contagem do bloqueio (FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Spec 038](../.ai/sdd/specs/038-login-attempts-feedback/tasks.md) |
 
 ## Registos detalhados
 
@@ -1843,3 +1844,20 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
   - 2 testes passam, duas vezes seguidas, no contentor.
 - **Evidência:** PR #131; [registo da conversa](../convo_log_files/2026-12-11/LOG-122-e2e-playwright-review.md)
 
+### LOG-123
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Especificação / Implementação
+- **Tarefa / Módulo:** Spec `038-login-attempts-feedback`: mostrar as tentativas de login que faltam e uma contagem decrescente quando o login fica bloqueado (FR1, NFR6)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Mostrar quantas tentativas faltam para o bloqueio e, se bloquear, um temporizador de 15 min visível. Contexto: limitador do Core (`auth_limits.go`), `AuthPanel.jsx`, contrato OpenAPI.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:**
+  - O agente escreveu a spec e João Canais aprovou-a, mantendo a janela fixa de 15 min.
+  - O Core devolve `attempts_left` e `retry_after_seconds`, e o contrato foi atualizado.
+  - A WebApp mostra as tentativas que faltam, a contagem `mm:ss` e o botão desativado.
+  - Um teste novo falhou primeiro, porque o texto da contagem está partido em dois elementos; foi corrigido.
+  - Testes Go, 191 testes da WebApp, lint e build passam; verificado no browser.
+- **Evidência:** [spec 038 e capturas](../.ai/sdd/specs/038-login-attempts-feedback/tasks.md); [registo da conversa](../convo_log_files/2026-12-11/LOG-123-login-attempts.md)

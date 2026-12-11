@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signIn, signOut, signUp } from "../../auth.js";
 import "./authentication.css";
 
@@ -26,6 +26,42 @@ function messageFor(error) {
   return authErrors[error.code] ?? "We couldn't complete the request. Please try again.";
 }
 
+// Spec 038 (LA-01): after a failed sign-in, say how many attempts are left before the block.
+function attemptsText(left) {
+  if (typeof left !== "number" || left <= 0) return "";
+  return ` ${left} ${left === 1 ? "attempt" : "attempts"} left before sign-in is blocked for up to 15 minutes.`;
+}
+
+// Spec 038 (LA-03, LA-04): when sign-in is blocked, the Core says for how many seconds.
+function blockSeconds(error) {
+  const seconds = error?.details?.retry_after_seconds;
+  return Number.isInteger(seconds) && seconds > 0 ? seconds : 0;
+}
+
+function formatWait(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+// Spec 038 (LA-04): a visible countdown while sign-in is blocked; it calls onEnd at zero.
+function BlockedCountdown({ until, onEnd }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (now >= until) onEnd();
+  }, [now, until, onEnd]);
+  const left = formatWait(until - now);
+  return (
+    <p role="alert">
+      Sign-in is blocked after too many attempts. Try again in{" "}
+      <time dateTime={`PT${Math.max(0, Math.ceil((until - now) / 1000))}S`} className="num">{left}</time>.
+    </p>
+  );
+}
+
 function HttpsNotice() {
   if (!insecurePage()) return null;
   return (
@@ -40,6 +76,8 @@ export default function AuthPanel({ session, onSignedIn, returnTo, passengerOnly
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  // Spec 038: the sign-in block, per email address, shown until it ends.
+  const [blocked, setBlocked] = useState(null);
 
   async function submit(event) {
     event.preventDefault();
@@ -60,7 +98,13 @@ export default function AuthPanel({ session, onSignedIn, returnTo, passengerOnly
         onSignedIn?.(profile);
       }
     } catch (error) {
-      setError(messageFor(error));
+      const seconds = blockSeconds(error);
+      if (seconds) {
+        setBlocked({ email: credentials.email, until: Date.now() + seconds * 1000 });
+        setError(error.code === "rate_limited" ? "" : messageFor(error));
+      } else {
+        setError(messageFor(error) + (error.code === "invalid_credentials" ? attemptsText(error.details?.attempts_left) : ""));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -97,6 +141,11 @@ export default function AuthPanel({ session, onSignedIn, returnTo, passengerOnly
   }
 
   const signup = mode === "signup";
+  function endBlock() {
+    setBlocked(null);
+    setError("");
+    setNotice("You can try signing in again.");
+  }
   return (
     <section className="account-page" aria-labelledby="account-title">
       <div className="account-intro">
@@ -111,7 +160,8 @@ export default function AuthPanel({ session, onSignedIn, returnTo, passengerOnly
         <form onSubmit={submit} key={mode}>
           <div className="account-field">
             <label htmlFor="account-email">Email address</label>
-            <input id="account-email" name="email" type="email" required autoComplete="username" />
+            <input id="account-email" name="email" type="email" required autoComplete="username"
+              onChange={(event) => { if (blocked && event.target.value !== blocked.email) setBlocked(null); }} />
           </div>
           <div className="account-field">
             <label htmlFor="account-password">Password</label>
@@ -120,13 +170,15 @@ export default function AuthPanel({ session, onSignedIn, returnTo, passengerOnly
               aria-describedby={signup ? "password-hint" : undefined} />
             {signup && <p id="password-hint">Use at least 15 characters and no more than 72 bytes.</p>}
           </div>
-          <button type="submit" disabled={submitting}>
+          <button type="submit" disabled={submitting || Boolean(blocked)}>
             {submitting ? (signup ? "Creating account…" : "Signing in…") : signup ? "Create account" : "Sign in"}
           </button>
         </form>
         {notice && <p role="status">{notice}</p>}
         {error && <p role="alert">{error}</p>}
+        {blocked && <BlockedCountdown key={blocked.until} until={blocked.until} onEnd={endBlock} />}
         <button className="account-secondary" type="button" disabled={submitting} onClick={() => {
+          setBlocked(null);
           setMode(signup ? "login" : "signup");
           setNotice("");
           setError("");

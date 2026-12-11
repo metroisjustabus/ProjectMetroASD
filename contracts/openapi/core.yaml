@@ -1459,6 +1459,10 @@ components:
       properties:
         error: { type: string }
         message: { type: string }
+        # Spec 038: sign-in attempts left before the block (401 from /api/auth/login).
+        attempts_left: { type: integer, minimum: 0 }
+        # Spec 038: seconds until the block ends; same value as Retry-After (429, and the 401 that uses the last attempt).
+        retry_after_seconds: { type: integer, minimum: 1 }
     Line:
       type: object
       required: [id, code, name, color, is_active]
