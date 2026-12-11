@@ -1,0 +1,15 @@
+npm notice run metro-frontend@0.1.0 test
+npm notice run vitest run src/pages/passenger/LinesPage.test.jsx src/pages/staff/StaffNetwork.test.jsx
+
+ RUN  v2.1.9 /home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/web
+
+ ✓ src/pages/passenger/LinesPage.test.jsx (8 tests) 179ms
+ ✓ src/pages/staff/StaffNetwork.test.jsx (5 tests) 293ms
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  17:18:52
+   Duration  1.02s (transform 297ms, setup 194ms, collect 411ms, tests 472ms, environment 340ms, prepare 68ms)
+
+npm notice run metro-frontend@0.1.0 lint
+npm notice run eslint .

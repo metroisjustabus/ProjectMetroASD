@@ -24,11 +24,11 @@ const trips = [
   { departure_time: "05:00:00", direction: "INBOUND" },
 ];
 
-function stubCore({ failLines = false } = {}) {
+function stubCore({ failLines = false, routes = stopsByLine } = {}) {
   const fetch = vi.fn(async (url) => {
     if (url === "/api/lines") return failLines ? new Response(null, { status: 503 }) : Response.json(lines);
     const lineStops = /^\/api\/lines\/(\w+)\/stops$/.exec(url);
-    if (lineStops) return Response.json(stopsByLine[lineStops[1]].map((s, i) => ({ ...s, sequence_order: i + 1 })));
+    if (lineStops) return Response.json(routes[lineStops[1]].map((s, i) => ({ ...s, sequence_order: i + 1 })));
     if (url.startsWith("/api/trips?")) return Response.json(trips);
     return new Response(null, { status: 404 });
   });
@@ -85,28 +85,115 @@ describe("Lines page (SH-10)", () => {
   });
 });
 
+const newStop = stop("NEW_A", "New interchange");
+const effectiveRoutes = {
+  ...stopsByLine,
+  l1: stopsByLine.l1.map(s => s.code === "STOP_05" ? { ...s, name: "Aeminium Centre" } : s),
+  l3: [stopsByLine.l3[0], newStop, { ...stopsByLine.l3[1], name: "Aeminium Centre" }],
+};
+
+function marker(container, code) {
+  return container.querySelector(`[data-stop="${code}"]`);
+}
+
 describe("Network map (SH-11)", () => {
-  it("draws every mapped stop of the API lines and keeps the full list for screen readers", async () => {
+  it("uses fresh routes for markers, labels, connections and the accessible list", async () => {
     stubCore();
+    const before = render(<NetworkMapPage />);
+    const mapName = "Schematic map of lines L1, L3, L4";
+    await screen.findByRole("img", { name: mapName });
+    expect(marker(before.container, "STOP_37").querySelector("rect")).toBeInTheDocument();
+    expect(marker(before.container, "STOP_05")).toHaveTextContent("Aeminium");
+    expect(marker(before.container, "NEW_A")).toBeNull();
+    before.unmount();
+
+    const fetch = stubCore({ routes: effectiveRoutes });
     const { container } = render(<NetworkMapPage />);
-    expect(await screen.findByRole("img", { name: "Schematic map of lines L1, L3, L4" })).toBeVisible();
-    const drawn = [...container.querySelectorAll("[data-stop]")].map((g) => g.dataset.stop).sort();
-    expect(drawn).toEqual(["STOP_01", "STOP_05", "STOP_06", "STOP_33", "STOP_37", "STOP_38"]);
-    expect(within(screen.getByRole("region", { name: "Hospital Line" })).getByText("Unmapped")).toBeInTheDocument();
+    const map = await screen.findByRole("img", { name: mapName });
+    const newMark = marker(map, "NEW_A");
+    expect(newMark.querySelector("text")).toHaveTextContent("New interchange");
+    const circle = newMark.querySelector("circle");
+    const newPoint = `${circle.getAttribute("cx")},${circle.getAttribute("cy")}`;
+    const route = map.querySelector('polyline[data-line="L3"]');
+    expect(route.getAttribute("points").split(" ")).toEqual(["80,90", newPoint, "400,200"]);
+    expect(marker(map, "STOP_05").querySelector("text")).toHaveTextContent("Aeminium Centre");
+    expect(marker(map, "STOP_01").querySelector("rect")).toHaveAttribute("x", "69");
+    expect(marker(map, "STOP_37").querySelector("circle")).toHaveAttribute("stroke", "var(--L4)");
+    const hospitalPath = map.querySelector('polyline[data-line="L4"]');
+    expect(hospitalPath.getAttribute("points").split(" ")).toContain("330,480");
+    expect(marker(map, "STOP_99").querySelector("circle")).toBeInTheDocument();
+    const green = within(screen.getByRole("region", { name: "Green Line" }));
+    expect(green.getAllByRole("listitem").map(item => item.textContent)).toEqual([
+      "Coimbra-B", "New interchange", "Aeminium Centre",
+    ]);
+    const hospital = within(screen.getByRole("region", { name: "Hospital Line" }));
+    expect(hospital.getByText("República")).toBeInTheDocument();
+    expect(hospital.getByText("Unmapped")).toBeInTheDocument();
     expect(container.querySelector(".map-legend").parentElement.parentElement).toHaveTextContent("L4 Hospital Line (future)");
+    expect(fetch).toHaveBeenCalledWith("/api/lines/l3/stops", expect.objectContaining({ cache: "no-store" }));
+  });
+
+  it("routes around a removed marker even when it lies on the straight segment", async () => {
+    const hub = stop("STOP_05", "Aeminium");
+    const shared = stop("STOP_34", "Loja do Cidadão");
+    const next = stop("STOP_35", "Câmara");
+    stubCore({ routes: { l1: [hub, shared, next], l3: [hub, next], l4: [] } });
+    render(<NetworkMapPage />);
+    const map = await screen.findByRole("img", { name: /Schematic map/ });
+    expect(marker(map, "STOP_34").querySelector("circle")).toHaveAttribute("cy", "290");
+    expect(map.querySelector('[data-line="L1"]')).toHaveAttribute("points", "400,200 400,290 400,350");
+    expect(map.querySelector('[data-line="L3"]')).toHaveAttribute("points", "400,200 364,290 400,350");
+  });
+
+  it("draws an entirely new route with no schematic anchors", async () => {
+    const nextStop = stop("NEW_B", "New terminal");
+    vi.stubGlobal("fetch", vi.fn(async url => Response.json(url === "/api/lines"
+      ? [{ id: "new-line", code: "L5", name: "New route", color: "#123456", is_active: true }]
+      : [newStop, nextStop].map((s, i) => ({ ...s, sequence_order: i + 1 })))));
+    render(<NetworkMapPage />);
+    const map = await screen.findByRole("img", { name: "Schematic map of lines L5" });
+    const points = [newStop, nextStop].map(s => {
+      const group = marker(map, s.code);
+      expect(group.querySelector("text")).toHaveTextContent(s.name);
+      const circle = group.querySelector("circle");
+      expect(circle).toHaveAttribute("stroke", "#123456");
+      return `${circle.getAttribute("cx")},${circle.getAttribute("cy")}`;
+    });
+    expect(map.querySelector("polyline")).toHaveAttribute("points", points.join(" "));
+    expect(within(screen.getByRole("region", { name: "New route" })).getAllByRole("listitem")).toHaveLength(2);
   });
 });
 
-it("preserves an edited line name and lists new stops without fabricating schematic positions", async () => {
-  const newStop = { id: "new", code: "NEW_A", name: "New interchange", sequence_order: 2, zone: "Z1" };
-  vi.stubGlobal("fetch", vi.fn(async url => {
-    if (url === "/api/lines") return Response.json([{id:"new-line",code:"L5",name:"New route",color:"#123456",is_active:true}]);
-    if (url === "/api/lines/new-line/stops") return Response.json([{id:"hub",code:"STOP_05",name:"Aeminium",sequence_order:1,zone:"Z1"},newStop]);
-    return Response.json([]);
-  }));
-  const {container}=render(<NetworkMapPage/>);
-  const other=await screen.findByRole("region",{name:"Stops not shown on the schematic"});
-  expect(other).toHaveTextContent("New route");
-  expect(other).toHaveTextContent("New interchange");
-  expect(container.querySelector('[data-stop="NEW_A"]')).toBeNull();
+it("reads the effective route independently in the line diagram and accessible list", async () => {
+  stubCore();
+  const before = render(<LinesPage initialLine="L3" />);
+  const old = await screen.findByRole("tabpanel", { name: "Green Line" });
+  expect(marker(old, "STOP_37").querySelector("rect")).toBeInTheDocument();
+  expect(marker(old, "NEW_A")).toBeNull();
+  before.unmount();
+
+  const fetch = stubCore({ routes: effectiveRoutes });
+  render(<LinesPage initialLine="L3" />);
+  const green = await screen.findByRole("tabpanel", { name: "Green Line" });
+  const diagram = green.querySelector(".strip svg");
+  const mark = marker(diagram, "NEW_A");
+  expect(mark.querySelector("text")).toHaveTextContent("New interchange");
+  expect(marker(diagram, "STOP_05").querySelector("text")).toHaveTextContent("Aeminium Centre");
+  expect(marker(diagram, "STOP_37")).toBeNull();
+  const track = diagram.querySelector('line[data-line="L3"]');
+  const circle = mark.querySelector("circle");
+  expect(circle.getAttribute("cy")).toBe(track.getAttribute("y1"));
+  expect(Number(circle.getAttribute("cx"))).toBeGreaterThan(Number(track.getAttribute("x1")));
+  expect(Number(circle.getAttribute("cx"))).toBeLessThan(Number(track.getAttribute("x2")));
+  const list = within(green).getByRole("list", { name: "Stops of the Green Line" });
+  expect(within(list).getAllByRole("listitem").map(item => item.textContent)).toEqual([
+    "Coimbra-B, Zone 1, change to L1",
+    "New interchange, Zone 1",
+    "Aeminium Centre, Zone 1, change to L1",
+  ]);
+  fireEvent.click(screen.getByRole("tab", { name: /Hospital Line/ }));
+  const hospital = screen.getByRole("tabpanel", { name: "Hospital Line" });
+  expect(marker(hospital, "STOP_37").querySelector("circle")).toBeInTheDocument();
+  expect(within(hospital).getByRole("list")).toHaveTextContent("República, Zone 1Sereia");
+  expect(fetch).toHaveBeenCalledWith("/api/lines/l3/stops", expect.objectContaining({ cache: "no-store" }));
 });

@@ -140,11 +140,12 @@ func closeActiveDelay(ctx context.Context, tx *sql.Tx, tripID, stamp string) (*D
 }
 
 // TripEventFacts holds the trip fields the Core disruption events carry
-// (contracts/events/trip-disruption-base.json).
+// (contracts/events/trip-disruption-base.json and the per-event extensions).
 type TripEventFacts struct {
 	TripInstanceID string
 	TripTemplateID string
 	LineID         string
+	LineCode       string
 	ServiceDate    string
 	DepartureTime  string
 	StopIDs        []string
@@ -187,9 +188,9 @@ func (s *Store) EventFacts(ctx context.Context, tripID string) (TripEventFacts, 
 	if err != nil {
 		return TripEventFacts{}, err
 	}
-	err = s.db.QueryRowContext(ctx, `SELECT i.trip_template_id, t.line_id, i.date, t.departure_time
-        FROM trip_instances i JOIN `+schedule+` WHERE i.id = ?`, tripID).
-		Scan(&facts.TripTemplateID, &facts.LineID, &facts.ServiceDate, &facts.DepartureTime)
+	err = s.db.QueryRowContext(ctx, `SELECT i.trip_template_id, t.line_id, l.code, i.date, t.departure_time
+        FROM trip_instances i JOIN `+schedule+` JOIN lines l ON l.id = t.line_id WHERE i.id = ?`, tripID).
+		Scan(&facts.TripTemplateID, &facts.LineID, &facts.LineCode, &facts.ServiceDate, &facts.DepartureTime)
 	if errors.Is(err, sql.ErrNoRows) {
 		return TripEventFacts{}, ErrNotFound
 	}

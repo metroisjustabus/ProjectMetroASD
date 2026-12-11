@@ -140,8 +140,24 @@ func TestStaffDelayRouteAndEvents(t *testing.T) {
 	cancel := decode[store.DisruptionChange](t, f.request(t, "POST", base+"/disruptions",
 		store.DisruptionInput{Type: "CANCELLATION", FirstStopScheduleID: "occurrence-2", Description: "Road closed"}, headers, http.StatusCreated))
 	sent = publisher.take(t, f)
-	if len(sent) != 1 || sent[0].Type != events.TripCancelled || sent[0].Payload["disruption_id"] != cancel.Disruption.ID {
+	if len(sent) != 1 || sent[0].Type != events.TripCancelled {
 		t.Fatalf("events after cancellation: %+v", sent)
+	}
+	cancelPayload := sent[0].Payload
+	lines, err := f.db.Lines(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wantCode string
+	for _, line := range lines {
+		if line.ID == p["line_id"] {
+			wantCode = line.Code
+		}
+	}
+	if wantCode == "" || cancelPayload["line_code"] != wantCode || cancelPayload["line_id"] != p["line_id"] ||
+		cancelPayload["disruption_id"] != cancel.Disruption.ID || cancelPayload["departure_time"] != p["departure_time"] ||
+		cancelPayload["service_date"] != p["service_date"] || cancelPayload["description"] != "Road closed" {
+		t.Fatalf("TripCancelled payload: %+v, want line code %q", cancelPayload, wantCode)
 	}
 	f.request(t, "POST", base+"/delays", body, headers, http.StatusConflict)
 	f.request(t, "POST", "/api/disruptions/"+cancel.Disruption.ID+"/resolve", map[string]string{"outcome": "KEEP_OUTCOME"}, headers, http.StatusOK)

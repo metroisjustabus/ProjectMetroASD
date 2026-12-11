@@ -1,9 +1,7 @@
 # Estratégia de deployment
 
-> **Estado:** estratégia aprovada por João Canais em 2026-12-11, implementada e ensaiada localmente
-> (issue [#36](https://github.com/metroisjustabus/ProjectMetroASD/issues/36), spec
-> `036-production-deployment`). Falta preparar o servidor e lançar a primeira versão:
-> [deploy-prod.md](../deploy-prod.md).
+> **Estado:** em produção desde 2026-12-11, em https://debian.tail19f1b3.ts.net (issue [#36](https://github.com/metroisjustabus/ProjectMetroASD/issues/36), spec
+> `036-production-deployment`). Operação: [deploy-prod.md](../deploy-prod.md).
 
 ## 1. Escolha: Blue/Green
 
@@ -25,8 +23,8 @@ parada, pronta para voltar.
 | Estratégia | Substitui os contentores | Blue/Green |
 | Configuração e segredos | Ambiente `development` do GitHub | Ambiente `production`, com valores próprios |
 | Dados | Dados de teste, que qualquer membro pode alterar | Volumes próprios, só com a rede da seed |
-| Endereço | `metroisjustabus-dev.tail19f1b3.ts.net` | Por definir com o servidor (`PUBLIC_ORIGIN`) |
-| Servidor | VM do DEI | Outro servidor |
+| Endereço | `metroisjustabus-dev.tail19f1b3.ts.net` | `debian.tail19f1b3.ts.net` |
+| Servidor | VM do DEI | Servidor `debian` de outro membro da equipa |
 
 ## 3. Como sai uma versão
 
@@ -55,9 +53,23 @@ As duas cópias usam as mesmas bases SQLite, por isso:
 - uma migração só pode acrescentar. O que deixar de ser usado é removido numa versão seguinte;
 - durante a troca, a idempotência (NFR3) impede compras, validações e notificações repetidas.
 
-## 6. Ensaio local
+## 6. Ensaios e primeira versão
 
-Feito a 2026-12-11 com a aplicação real e imagens locais:
+**Primeira versão:** commit `656b445` (PR #128), aprovada no ambiente `production` e verificada no
+endereço público: página com cabeçalhos de segurança, login de staff e de passageiro, carteira e
+notificações. Para provar no vídeo que é a versão em produção, o cabeçalho `X-Release` mostra o commit.
+
+**No servidor de produção** (`debian`, Debian 13), com os segredos de produção e o tráfego a passar pela
+porta real:
+
+| Caso | Resultado |
+|---|---|
+| Primeira versão | No ar em 1 min 14 s |
+| Troca, retrocesso e nova troca, com visitantes e compras a decorrer | 14 187 leituras e 783 compras sem nenhuma falha; 783 bilhetes |
+
+O ensaio foi apagado no fim, para a produção começar com a base de dados vazia.
+
+**No Mac de um membro da equipa**, com a aplicação real e imagens locais:
 
 | Caso | Resultado |
 |---|---|
@@ -68,8 +80,7 @@ Feito a 2026-12-11 com a aplicação real e imagens locais:
 | Retrocesso pedido à mão | Funciona, sem precisar de segredos |
 
 Em dois ensaios com a carga a passar pela porta do Mac houve cortes de cerca de 10 segundos durante a
-troca. Dentro da rede do Docker não houve nenhum, por isso atribuem-se ao Docker Desktop. Falta
-confirmar num servidor Linux.
+troca. Não aconteceram dentro da rede do Docker nem no servidor Linux, por isso são do Docker Desktop.
 
 ## 7. Limitações
 

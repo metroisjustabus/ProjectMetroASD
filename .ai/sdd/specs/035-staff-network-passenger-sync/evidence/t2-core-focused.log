@@ -1,0 +1,14 @@
+=== RUN   TestStaffRoutePropagation
+=== RUN   TestStaffRoutePropagation/day-before
+    network_propagation_test.go:213: OUTBOUND: L2 published e2f1a06a-a4f6-519e-959c-dbcc820d929d (2026-12-11), new bc7c10fc-e932-5fcb-a04b-7b329680fe74 (2026-12-12), Aeminium 8m0s → 11m0s, first shifted occurrence 5; L3 new db58d9c7-11f2-5043-83db-fe20f0131e12, 10 occurrences
+    network_propagation_test.go:213: INBOUND: L2 published eb00de2b-08e4-55b0-a36d-7110ec311c07 (2026-12-11), new fefd67ce-b4ea-5f4d-89af-cfff41b37303 (2026-12-12), Aeminium 1h9m0s → 1h9m0s, first shifted occurrence 29; L3 new bbb006d4-64be-5406-ba5c-8f188e21cc6d, 10 occurrences
+    network_propagation_test.go:216: public read 2026-12-11, route effective 2026-12-12, L3 public occurrences 9, preserved cancellation 673d15dd-9a18-4963-991d-8f886575b08d
+=== RUN   TestStaffRoutePropagation/effective-day
+    network_propagation_test.go:213: OUTBOUND: L2 published 686db4bf-11fe-55c8-98d1-ecb82d065699 (2026-12-10), new e2f1a06a-a4f6-519e-959c-dbcc820d929d (2026-12-11), Aeminium 8m0s → 11m0s, first shifted occurrence 5; L3 new ece671e0-970e-5750-87a7-c815b5b05fad, 10 occurrences
+    network_propagation_test.go:213: INBOUND: L2 published 497273d0-062a-5947-9fc0-3419d572d255 (2026-12-10), new eb00de2b-08e4-55b0-a36d-7110ec311c07 (2026-12-11), Aeminium 1h9m0s → 1h9m0s, first shifted occurrence 29; L3 new e2caa909-f6f4-5c4f-a586-e596b9a5df33, 10 occurrences
+    network_propagation_test.go:216: public read 2026-12-11, route effective 2026-12-11, L3 public occurrences 10, preserved cancellation 146ad159-3faa-4dce-bc53-a7380830e23b
+--- PASS: TestStaffRoutePropagation (1.89s)
+    --- PASS: TestStaffRoutePropagation/day-before (0.93s)
+    --- PASS: TestStaffRoutePropagation/effective-day (0.96s)
+PASS
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/api	1.896s

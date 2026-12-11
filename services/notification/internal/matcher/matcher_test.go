@@ -306,3 +306,47 @@ func TestEventWithoutSubscribers(t *testing.T) {
 		t.Error("second delivery should be recognised as a duplicate")
 	}
 }
+
+// R5 / FR20, AM-12 and AM-15: matching still uses UUIDs and the persisted
+// notice distinguishes same-time cancellations, including on broker replay.
+func TestCancellationLineCodeDeliveryAndLegacyReplay(t *testing.T) {
+	f := newFixture(t)
+	f.subscribe(alice, domain.TargetLine, lineID)
+	f.subscribe(alice, domain.TargetLine, otherID)
+	f.subscribe(alice, domain.TargetStop, stopID)
+	l2 := example(t, "TripCancelled", nil)
+	l3 := example(t, "TripCancelled", func(env, payload map[string]any) {
+		env["event_id"] = "aaaaaaaa-1d2f-4a5b-8c6d-7e8f9a0b1c2d"
+		payload["line_id"], payload["line_code"], payload["disruption_id"] = otherID, "L3", otherID
+		delete(payload, "description")
+	})
+	legacy := example(t, "TripCancelled", func(env, payload map[string]any) {
+		env["event_id"] = "bbbbbbbb-1d2f-4a5b-8c6d-7e8f9a0b1c2d"
+		payload["disruption_id"] = instID
+		delete(payload, "line_code")
+		delete(payload, "description")
+	})
+	sameDisruption := example(t, "TripCancelled", withEventID("cccccccc-1d2f-4a5b-8c6d-7e8f9a0b1c2d"))
+	for _, env := range []consumer.Envelope{l2, l3, legacy, l2, l3, legacy, sameDisruption} {
+		if err := f.matcher.Handle(context.Background(), env); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	want := map[string]string{
+		disrID:  "The 08:30 trip on line L2 on 2026-12-11 has been cancelled. Road closure in the Baixa.",
+		otherID: "The 08:30 trip on line L3 on 2026-12-11 has been cancelled.",
+		instID:  "The 08:30 trip on 2026-12-11 has been cancelled.",
+	}
+	list := f.notifications(alice)
+	if len(list) != len(want) {
+		t.Fatalf("got %d notifications, want %d", len(list), len(want))
+	}
+	for _, n := range list {
+		if n.Title != "Trip cancelled" || n.Message != want[n.DisruptionID] || n.Status != domain.StatusSent ||
+			n.DeduplicationKey != domain.DeduplicationKey(alice, n.DisruptionID, domain.NotificationCancellation) {
+			t.Errorf("unexpected delivered notification: %+v", n)
+		}
+		delete(want, n.DisruptionID)
+	}
+}

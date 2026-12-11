@@ -484,6 +484,11 @@ h4 {
   color: var(--muted);
 }
 
+.tracking-date {
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+}
+
 .tracking-badges {
   display: flex;
   flex-wrap: wrap;

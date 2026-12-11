@@ -9,7 +9,8 @@ const data = {
 };
 afterEach(()=>{vi.unstubAllGlobals();history.replaceState(null,"","/");});
 
-async function open(role="STAFF"){
+async function open(role="STAFF", savedRoute) {
+  let route = {first_eligible_date:"2027-01-01",entries:[]};
   const fetch=vi.fn(async (url,options)=>{
     if(url==="/api/auth/session")return Response.json({user_id:"member",role});
     if(url==="/api/auth/csrf")return Response.json({csrf_token:"csrf"});
@@ -17,8 +18,12 @@ async function open(role="STAFF"){
     if(url==="/api/staff/network/lines"&&options.method==="GET")return Response.json(data.lines);
     if(url==="/api/staff/network/stops")return Response.json(data.stops);
     if(url==="/api/staff/network/calendar")return Response.json(data.calendar);
-    if(url==="/api/staff/network/lines/line1/route"&&options.method==="GET")return Response.json({first_eligible_date:"2027-01-01",entries:[]});
-    if(url==="/api/staff/network/lines/line1/route"&&options.method==="PUT")return Response.json({error:"network_conflict",message:"Published trips prevent this change"},{status:409});
+    if(url==="/api/staff/network/lines/line1/route"&&options.method==="GET")return Response.json(route);
+    if (url === "/api/staff/network/lines/line1/route" && options.method === "PUT") {
+      if (!savedRoute) return Response.json({error:"network_conflict",message:"Published trips prevent this change"},{status:409});
+      route = savedRoute;
+      return Response.json(route);
+    }
     if(url.startsWith("/api/staff/network/schedules?"))return Response.json([]);
     if(url==="/api/staff/network/schedules"&&options.method==="POST")return Response.json({id:"dep",...JSON.parse(options.body)},{status:201});
     return Response.json([]);
@@ -73,4 +78,27 @@ it("denies network management to Passenger",async()=>{
   const fetch=await open("PASSENGER");
   expect(await screen.findByText(/Access denied/)).toBeVisible();
   expect(fetch.mock.calls.filter(([url])=>url.startsWith("/api/staff/network"))).toHaveLength(0);
+});
+
+it("keeps the saved route's effective date visible after reloading the editor", async () => {
+  const validFrom = "2027-01-04";
+  await open("STAFF", {
+    first_eligible_date: "2027-01-01",
+    entries: ["a", "b"].map((id, i) => ({
+      id, stop_id: id, sequence_order: i + 1, minutes_from_previous: i * 2,
+      route_version: "saved", valid_from: validFrom, valid_until: null,
+    })),
+  });
+  fireEvent.click(await screen.findByRole("tab", { name: "Route" }));
+  await screen.findByRole("option", { name: /L1/ });
+  field("Select line", "line1");
+  await screen.findByLabelText("Stop 1");
+  field("Stop 1", "a");
+  field("Stop 2", "b");
+  field("Effective from", validFrom);
+  save();
+  await screen.findByText("Route versions (1)");
+  const date = screen.getByText(validFrom, { selector: "time" });
+  expect(date).toHaveAttribute("datetime", validFrom);
+  expect(date.closest('[role="status"]')).toHaveTextContent("Route saved. Effective from 2027-01-04 (Lisbon service date).");
 });

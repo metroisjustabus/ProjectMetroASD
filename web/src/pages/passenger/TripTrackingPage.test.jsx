@@ -472,4 +472,36 @@ describe("TripTrackingPage (FR5 + FR16)", () => {
       );
     });
   });
+
+  it("identifies the dated trip and marks stops reached after midnight (spec 035, R4)", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation((url) => {
+      if (String(url).includes("/api/trips/")) {
+        return Promise.resolve(
+          jsonResponse({
+            id: "trip-late",
+            line_id: "L2",
+            status: "ON_TIME",
+            disruption: null,
+            stops: [
+              { stop_id: "S01", name: "Coimbra-B", scheduled_arrival_utc: "2026-12-19T23:40:00Z",
+                estimated_arrival_utc: "2026-12-19T23:40:00Z", stop_status: "ON_TIME" },
+              { stop_id: "S02", name: "Aeminium", scheduled_arrival_utc: "2026-12-20T00:11:00Z",
+                estimated_arrival_utc: null, stop_status: "ON_TIME" },
+            ],
+          })
+        );
+      }
+      return Promise.resolve(jsonResponse({ trip_instance_id: "trip-late", current_occupancy: 0, max_capacity: 80, status: "LOW" }));
+    });
+
+    render(<TripTrackingPage tripInstanceId="trip-late" />);
+
+    const date = await screen.findByTestId("trip-service-date");
+    // Winter: Lisbon is UTC, so the first stop is on Saturday 19 December.
+    expect(date).toHaveTextContent("Service date: Saturday 19 December 2026");
+    expect(date.querySelector("time")).toHaveAttribute("dateTime", "2026-12-19");
+    expect(screen.getByTestId("stop-row-S01")).toHaveTextContent("23:40");
+    expect(screen.getByTestId("stop-row-S01")).not.toHaveTextContent("December");
+    expect(screen.getByTestId("stop-row-S02")).toHaveTextContent("00:11 (Sunday 20 December)");
+  });
 });

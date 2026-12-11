@@ -2,6 +2,7 @@ import CapacityBadge from "../../components/CapacityBadge";
 import FollowButton from "../../components/FollowButton.jsx";
 import { useTripTracking } from "../../hooks/useTripTracking";
 import { DISPLAY_TIMEZONE, formatLisbonTime } from "../../utils/time";
+import { formatPassageTime, formatServiceDay, lisbonServiceDate } from "../../format.js";
 
 const STATUS_DISPLAY = {
   ON_TIME: { label: "On time", className: "status-pill--ok" },
@@ -37,6 +38,22 @@ function disruptionBannerClass(type) {
     return "disruption-banner disruption-banner--diverted";
   }
   return "disruption-banner";
+}
+
+// Spec 035, R4: a dated trip is identified by its Lisbon service date, the day of its first stop. The
+// trip API has no date field, so it is derived from the timeline (MI-09).
+function tripServiceDate(stops) {
+  const first = stops.find((stop) => stop.scheduledArrivalUtc)?.scheduledArrivalUtc;
+  if (!first || Number.isNaN(new Date(first).getTime())) return null;
+  return lisbonServiceDate(first);
+}
+
+// A stop reached after midnight carries its own day, so its time is not read as the service date's.
+function formatStopTime(utcTimestamp, serviceDate) {
+  if (!serviceDate || !utcTimestamp || Number.isNaN(new Date(utcTimestamp).getTime())) {
+    return formatLisbonTime(utcTimestamp);
+  }
+  return formatPassageTime(utcTimestamp, serviceDate);
 }
 
 /**
@@ -131,6 +148,7 @@ export default function TripTrackingPage({
 
   const tripStatus = STATUS_DISPLAY[trip.status] ?? UNKNOWN_STATUS;
   const stops = Array.isArray(trip?.stops) ? trip.stops : [];
+  const serviceDate = tripServiceDate(stops);
 
   return (
     <section className="tracking-page">
@@ -151,6 +169,14 @@ export default function TripTrackingPage({
         <div className="tracking-summary">
           <div>
             <h1 className="tracking-title">Live trip tracking</h1>
+            {serviceDate ? (
+              <p className="tracking-date" data-testid="trip-service-date">
+                Service date:{" "}
+                <time dateTime={serviceDate}>
+                  {formatServiceDay(serviceDate)} {serviceDate.slice(0, 4)}
+                </time>
+              </p>
+            ) : null}
             <p className="tracking-meta num">
               Times shown in {DISPLAY_TIMEZONE}
               {lastUpdatedUtc
@@ -210,11 +236,13 @@ export default function TripTrackingPage({
           <ol aria-label="Trip stops" className="stop-list">
             {stops.map((stop, index) => {
               const stopStatus = STATUS_DISPLAY[stop.stopStatus] ?? UNKNOWN_STATUS;
-              const scheduledFormatted = formatLisbonTime(
-                stop.scheduledArrivalUtc
+              const scheduledFormatted = formatStopTime(
+                stop.scheduledArrivalUtc,
+                serviceDate
               );
-              const estimatedFormatted = formatLisbonTime(
-                stop.estimatedArrivalUtc
+              const estimatedFormatted = formatStopTime(
+                stop.estimatedArrivalUtc,
+                serviceDate
               );
               const isInactive =
                 stop.stopStatus === "CANCELLED" ||
