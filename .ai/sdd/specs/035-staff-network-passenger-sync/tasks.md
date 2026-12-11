@@ -21,5 +21,6 @@ before the next task. Do not commit or push.
   - [Verified Core regression and Go test results](evidence/T2-core-propagation.md).
 - [x] **T3 — Fix passenger maps and Staff feedback (R1/R2/R4).** Verify fresh reads, marker placement, stop labels, route connections, shared-line membership and the effective date shown after saving. Test the network map and line detail/map independently. Capture browser evidence.
   - [Verified passenger maps, accessible lists and Staff confirmation](evidence/T3-passenger-maps.md).
-- [ ] **T4 — Identify the line in cancellation messages (R5).** Add a passenger-facing line label using authoritative data. Cover two lines cancelled at the same time, a reason when supplied, older event payloads and deduplication. Verify the message actually received by the passenger.
+- [x] **T4 — Identify the line in cancellation messages (R5).** Add a passenger-facing line label using authoritative data. Cover two lines cancelled at the same time, a reason when supplied, older event payloads and deduplication. Verify the message actually received by the passenger.
+  - [Verified cancellation events, replay and received passenger notices](evidence/T4-cancellation-line.md).
 - [ ] **T5 — Verify the integrated behaviour (R6).** Run the applicable Go tests and the WebApp lint, tests and build. Exercise the real Staff-to-passenger flow locally and map each requirement to observed evidence. Record limitations. Set implementation:done when all requirements are verified and leave final review to the human.

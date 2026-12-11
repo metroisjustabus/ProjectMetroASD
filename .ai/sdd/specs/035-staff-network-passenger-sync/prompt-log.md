@@ -39,3 +39,17 @@ Public route responses and dated trips matched R1–R4 for Core. L3 switched ver
 Both passenger views and their accessible lists reflected the effective route after fresh reads. Mondego Gate gained a marker, label and route connections. L3 visibly bypassed Loja do Cidadão while L2 retained it. Casa do Sal Norte appeared in both views, and Staff saw the date returned by the saved route. The isolated Chromium walkthrough passed, as did 13 focused tests and WebApp lint. T3 complete and status implementation:in-progress.
 
 [Evidence](evidence/T3-passenger-maps.md)
+
+## 2026-12-11T17:26:44Z — T4 cancellation notifications (LOG-116)
+
+### Exact prompt
+
+```text
+[@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/requirements.md)Execute only T4. Trace a cancellation from its real producer to the passenger-visible notification. Add the actual human-readable line code or name to the message, preserving the departure time, date and optional reason. Test two different lines cancelled at the same time and confirm the messages distinguish them. Keep older event payloads consumable, preserve deduplication and avoid introducing a mandatory live lookup to Core. If a contract change is needed, follow the repository's compatibility rules. Run the relevant tests, record evidence and stop. Do not commit or push but write commit message.
+```
+
+### Outcome
+
+Core includes the authoritative line code on new TripCancelled events. A fresh local stack delivered distinct L2 and L3 notices for the same 08:00 departure and kept the date and reason. Broker replay produced no duplicate notices. Legacy payloads remained consumable and a labeled fixture without a reason passed. Notification formats without a Core lookup. Contract validation and relevant Go tests passed. T4 complete and status implementation:in-progress.
+
+[Evidence](evidence/T4-cancellation-line.md)

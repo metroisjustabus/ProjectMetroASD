@@ -146,6 +146,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-113](#log-113) | 2026-12-11 | JLDuni | Verificação / Diagnóstico | Spec 035, T1 — sincronização da rede Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T1-reproduction.md) |
 | [LOG-114](#log-114) | 2026-12-11 | JLDuni | Verificação | Spec 035, T2 — propagação da rede no Core (FR2–FR5, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md) |
 | [LOG-115](#log-115) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T3 — mapas de passageiro e vigência no Staff (FR2, FR4, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md) |
+| [LOG-116](#log-116) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T4 — identificação da linha no aviso de cancelamento (FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md) |
 
 ## Registos detalhados
 
@@ -1678,3 +1679,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** O mapa passou a desenhar a paragem sem posição predefinida e a contornar a paragem removida da L3, que se manteve na L2. A edição do nome refletiu-se nos dois mapas. O formulário apresentou a data de vigência devolvida pelo Core. Verificação Chromium, 13 testes focados e lint concluídos com sucesso.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-115-staff-network-passenger-sync-t3.md); [capturas, dados e resultados](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md); revisão de base `8debe8e`.
+
+### LOG-116
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Verificação
+- **Tarefa / Módulo:** Spec 035, T4 — identificação da linha nos avisos de cancelamento (FR7, FR9, FR20, AM-12, AM-15, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Seguir um cancelamento desde o produtor até à interface do passageiro, preservar data, hora, motivo e deduplicação, e manter a leitura de eventos anteriores.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O Core enviou o código da linha em dois cancelamentos às 08:00 e o passageiro recebeu mensagens distintas para L2 e L3. A repetição no RabbitMQ não duplicou os avisos. O evento anterior sem código nem motivo continuou a ser entregue. Testes Go e validação dos contratos passaram.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-116-staff-network-passenger-sync-t4.md); [eventos, avisos e testes](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md); revisão de base `e87883c`.

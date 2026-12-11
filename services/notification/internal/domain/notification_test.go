@@ -69,6 +69,9 @@ func TestParseDisruptionEventRejects(t *testing.T) {
 		"missing skipped stops":   {"TripDiverted", func(p map[string]any) { delete(p, "skipped_stop_ids") }},
 		"missing resolved_at":     {"DisruptionResolved", func(p map[string]any) { delete(p, "resolved_at") }},
 		"unknown field":           {"TripCancelled", func(p map[string]any) { p["platform"] = 2 }},
+		"line code on delay":      {"TripDelayed", func(p map[string]any) { p["line_code"] = "L2" }},
+		"bad line code":           {"TripCancelled", func(p map[string]any) { p["line_code"] = " " }},
+		"null line code":          {"TripCancelled", func(p map[string]any) { p["line_code"] = nil }},
 		"bad line id":             {"TripCancelled", func(p map[string]any) { p["line_id"] = "L1" }},
 		"bad stop id":             {"TripCancelled", func(p map[string]any) { p["stop_ids"] = []string{"S1"} }},
 		"missing stop_ids":        {"TripCancelled", func(p map[string]any) { delete(p, "stop_ids") }},
@@ -133,7 +136,7 @@ func TestParseDisruptionEventNormalisesIDs(t *testing.T) {
 func TestTextAndKey(t *testing.T) {
 	cases := map[string][2]string{
 		"TripDelayed":        {"Trip delayed", "The 08:30 trip on 2026-12-11 is running 10 minutes late."},
-		"TripCancelled":      {"Trip cancelled", "The 08:30 trip on 2026-12-11 has been cancelled."},
+		"TripCancelled":      {"Trip cancelled", "The 08:30 trip on line L2 on 2026-12-11 has been cancelled."},
 		"TripDiverted":       {"Trip diverted", "The 08:30 trip on 2026-12-11 is diverted; 1 stop(s) will not be served."},
 		"DisruptionResolved": {"Disruption resolved", "The delay affecting the 08:30 trip on 2026-12-11 is over."},
 	}

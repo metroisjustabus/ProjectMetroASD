@@ -1,0 +1,29 @@
+Core: go test -count=1 ./...
+ok  	github.com/jlduni/projectmetroasd/services/core	0.229s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/api	7.594s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/domain	0.002s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/events	0.003s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/store	6.549s
+?   	github.com/jlduni/projectmetroasd/services/core/migrations	[no test files]
+
+Core: go test -race -count=1 -run '^(TestStaffDelayRouteAndEvents|TestEventFactsListsDistinctStops|TestEventFactsUseTheScheduleVersionOfTheInstance)$' ./internal/api ./internal/store
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/api	10.193s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/store	8.939s
+
+Notification: go test -race -count=1 ./...
+ok  	github.com/jlduni/projectmetroasd/services/notification	1.019s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/api	1.636s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/consumer	1.276s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/delivery	1.307s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/domain	1.016s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/matcher	1.344s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/store	1.565s
+?   	github.com/jlduni/projectmetroasd/services/notification/migrations	[no test files]
+
+Core: go test -race -count=1 ./...
+ok  	github.com/jlduni/projectmetroasd/services/core	9.979s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/api	200.552s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/domain	1.008s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/events	1.015s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/store	295.512s
+?   	github.com/jlduni/projectmetroasd/services/core/migrations	[no test files]
