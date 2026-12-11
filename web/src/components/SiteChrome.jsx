@@ -1,5 +1,5 @@
 import { STAFF_NETWORK_ROUTE } from "../routes.js";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import heroScene from "../assets/hero-bus.svg?raw";
 import { STAFF_VALIDATION_ROUTE } from "../routes.js";
 import TripFinder from "../pages/passenger/TripFinder.jsx";
@@ -129,8 +129,24 @@ export function SiteHeader({ currentPage, staffRoute, session, onSelectPage }) {
 }
 
 export function HomeHero({ tripQuery, onTripQueryChange, onOpenTrip, onSelectPage }) {
+  const heroRef = useRef(null);
+
+  // SH-05: the header height changes with the role, viewport and loaded font.
+  // Reserve exactly the remaining viewport for the opening scene (without clipping results).
+  useLayoutEffect(() => {
+    const hero = heroRef.current;
+    const header = hero?.closest(".app")?.querySelector(".site-header");
+    if (!header) return;
+    const measure = () => hero.style.setProperty("--hero-header-height", `${header.getBoundingClientRect().height}px`);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section ref={heroRef} className="hero" aria-labelledby="hero-title">
       <div className="wrap">
         <div>
           <h1 id="hero-title">

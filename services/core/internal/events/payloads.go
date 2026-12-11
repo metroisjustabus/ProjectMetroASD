@@ -28,6 +28,7 @@ type TripDelayedPayload struct {
 // TripCancelledPayload is the payload of TripCancelled (DisruptionType CANCELLATION).
 type TripCancelledPayload struct {
 	TripDisruption
+	LineCode string `json:"line_code,omitempty"`
 }
 
 // TripDivertedPayload is the payload of TripDiverted (DisruptionType DIVERSION).

@@ -7,7 +7,12 @@
   "type": "object",
   "required": [],
   "properties": {
-    "disruption_type": { "const": "CANCELLATION" }
+    "disruption_type": { "const": "CANCELLATION" },
+    "line_code": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "description": "Passenger-facing lines.code from Core. Optional so older v1 cancellation events remain valid. Deploy the accepting consumer before producers include this field."
+    }
   },
   "unevaluatedProperties": false
 }

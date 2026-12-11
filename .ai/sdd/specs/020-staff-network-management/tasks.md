@@ -52,3 +52,7 @@ Operações aprovadas reais exercitadas com papel Staff, tabela/versões e capac
 - Verificação final: `go vet ./...`, `go test ./...` e `go test -race ./...` Core e Ticketing passaram. O teste race de store Core demorou 459,5 s no computador local (sem corridas indicadas); a suíte completa terminou com código 0. O ensaio HTTPS combinado dos quatro ramos confirmou também a navegação de sign in, compra e QR na carteira, menu Staff de gestão + validação e ocupação 1/80 após validação.
 
 - **Integração 2026-12-10 com develop e93093d**: Mantidas as rotas e eventos de perturbações do João, os contratos Notification, e o cliente CSRF generalizado. Novo teste confirma EventFacts sobre a vista real instance_templates e preserva hora/linha histórica após alteração. Go vet/test Core, Ticketing e Notification passaram, assim como Core na composição conjunta. Lint, 154 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop.
+
+## Ajuste visual (2026-12-11)
+
+- A pedido do membro, as cinco tabs de texto da administração têm espaçamento simétrico e texto centrado (NM-07). As tabs públicas com símbolos de linha não mudam. Verificado por Playwright e no preview local.

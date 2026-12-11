@@ -1,0 +1,8 @@
+Initial sandboxed run: API package failed when httptest tried to bind a loopback socket (operation not permitted).
+Rerun with loopback access: go test -count=1 ./...
+ok  	github.com/jlduni/projectmetroasd/services/core	0.228s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/api	6.348s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/domain	0.002s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/events	0.003s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/store	5.692s
+?   	github.com/jlduni/projectmetroasd/services/core/migrations	[no test files]

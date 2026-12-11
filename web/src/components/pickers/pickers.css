@@ -80,3 +80,19 @@
 .app .plan .pk .pk-button[aria-expanded="true"] { border-color: var(--y); }
 .app .plan .pk-placeholder, .app .plan .pk-caret { color: #B7B2C7; }
 .plan .pk-stop > .pk-label { color: #B7B2C7; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Long trip lists: one bounded, searchable popover rather than the browser's native menu. */
+.pk-search-pop { display: grid; gap: 0.4rem; }
+.app .pk .pk-filter {
+  font: 400 15px "Parkinsans", sans-serif;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  color: var(--k);
+  background: var(--bg);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+}
+.pk-filtered-list { padding: 0; max-height: min(18rem, 40vh); }
+.pk-filter:focus-visible, .pk-filtered-list:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
+.pk-empty { padding: 0.5rem 0.75rem; margin: 0; color: var(--muted); }

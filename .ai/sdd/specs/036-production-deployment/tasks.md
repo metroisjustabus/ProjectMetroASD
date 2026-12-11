@@ -7,7 +7,7 @@
 - [x] T5 - Local rehearsal (evidence below)
 - [x] T6 - Server `debian` with runner `runner-ASD` (label `prod`), `production` environment with its secrets and João Canais as reviewer
 - [x] T7a - Rehearsal on the production server (evidence below)
-- [ ] T7b - First release from `main`, and the public address pointed at it
+- [x] T7b - First release from `main`, and the public address pointed at it (evidence below)
 - [x] T8 - Documentation
 
 ## Approval
@@ -45,4 +45,14 @@ through the server's own port 8080. The public address was not changed.
 
 Everything the rehearsal created was then removed (containers, volumes, images, build cache), so the
 first release from `main` starts with an empty database.
+
+## Evidence of T7b (2026-12-11)
+
+| Step | Result |
+|---|---|
+| PR #128 `develop` -> `main` | Merged (`656b445`); CI green |
+| `deploy-prod`, approved by João Canais | [Run 48862391127](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48862391127): release `656b445` live on blue |
+| Public address | `tailscale funnel --bg 8080`, after the server owner's account allowed `jld` to manage Tailscale |
+| Public checks | Page with CSP and HSTS, `X-Release: 656b445...`; staff and passenger sign-in; wallet, ticket types, notifications; passenger on a staff route `403`; wallet after sign-out `401` |
+| Previous app (dev compose of 2026-12-09) | Stopped, not removed, restart disabled. Its ports 5000 and 8443 are closed; only `127.0.0.1:8080` listens |
 

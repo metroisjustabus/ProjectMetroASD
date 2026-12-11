@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getNetworkResource, saveNetworkResource } from "../../api/staffNetwork.js";
 import { lisbonServiceDate } from "../../format.js";
 
@@ -200,27 +200,43 @@ export default function StaffNetwork({ onAccessError }) {
   const [tab,setTab]=useState("Lines");
   const [line,setLine]=useState("");
   const [revision,setRevision]=useState(0);
-  const [message,setMessage]=useState("");
+  const [message,setMessage]=useState(null);
+  const notice = useRef(null);
+  useEffect(() => {
+    if (message?.effectiveDate) notice.current?.scrollIntoView?.({ block: "center" });
+  }, [message]);
   const lines=useResource("/lines",revision,onAccessError);
   const stops=useResource("/stops",revision,onAccessError);
   const calendar=useResource("/calendar",revision,onAccessError);
   const route=useResource(line&&tab==="Route"?"/lines/"+line+"/route":null,revision,onAccessError);
   const schedules=useResource(line&&tab==="Schedules"?"/schedules?line_id="+encodeURIComponent(line):null,revision,onAccessError);
   async function save(path,payload,method) {
-    try { const saved=await saveNetworkResource(path,payload,method);setRevision(n=>n+1);setMessage("Network changes saved.");return saved; }
+    setMessage(null);
+    try {
+      const saved = await saveNetworkResource(path, payload, method);
+      // R4 / FR4: use the saved version's date, even after the route form reloads.
+      const effectiveDate = path.endsWith("/route")
+        ? saved.entries.find(entry => entry.valid_until === null)?.valid_from
+        : null;
+      setMessage({ effectiveDate });
+      setRevision(n => n + 1);
+      return saved;
+    }
     catch(err){onAccessError(err);throw err;}
   }
   return <>
     <h2>Network management</h2>
     <p>Maintain lines, stops, routes, departures and the service calendar. Already published trips are preserved.</p>
-    <div className="tabs" role="tablist" aria-label="Network administration">
-      {["Lines","Stops","Route","Schedules","Calendar"].map(name=><button type="button" key={name} role="tab" className="tab" aria-selected={tab===name} onClick={()=>{setTab(name);setMessage("");}}>{name}</button>)}
+    <div className="tabs network-admin-tabs" role="tablist" aria-label="Network administration">
+      {["Lines","Stops","Route","Schedules","Calendar"].map(name=><button type="button" key={name} role="tab" className="tab" aria-selected={tab===name} onClick={()=>{setTab(name);setMessage(null);}}>{name}</button>)}
     </div>
-    {message&&<p role="status">{message}</p>}
+    {message && <p ref={notice} role="status">{message.effectiveDate
+      ? <>Route saved. Effective from <time dateTime={message.effectiveDate}>{message.effectiveDate}</time> (Lisbon service date).</>
+      : "Network changes saved."}</p>}
     <section role="tabpanel" aria-label={tab} className="network-admin">
       {tab==="Lines"&&<Resource resource={lines}>{items=><Catalogue type="lines" items={items} save={save}/>}</Resource>}
       {tab==="Stops"&&<Resource resource={stops}>{items=><Catalogue type="stops" items={items} save={save}/>}</Resource>}
-      {(tab==="Route"||tab==="Schedules")&&<Resource resource={lines}>{items=><OptionField label="Select line" value={line} change={setLine} items={items} text={describe}/>}</Resource>}
+      {(tab==="Route"||tab==="Schedules")&&<Resource resource={lines}>{items=><OptionField label="Select line" value={line} change={value=>{setLine(value);setMessage(null);}} items={items} text={describe}/>}</Resource>}
       {tab==="Route"&&line&&<Resource resource={route}>{current=><Resource resource={stops}>{items=><RouteEditor line={line} route={current} stops={items} save={save}/>}</Resource>}</Resource>}
       {tab==="Schedules"&&line&&<Resource resource={schedules}>{items=><Resource resource={calendar}>{dayData=><Resource resource={lines}>{all=><Schedules key={line} items={items} line={line} lines={all} calendar={dayData} save={save}/>}</Resource>}</Resource>}</Resource>}
       {tab==="Calendar"&&<Resource resource={calendar}>{data=><Calendar calendar={data} save={save}/>}</Resource>}

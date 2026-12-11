@@ -3,6 +3,47 @@ info:
   title: MetroIsJustABus - Core
   version: 0.1.0
 paths:
+  /health:
+    get:
+      operationId: healthCheck
+      summary: Health check endpoint (NFR7)
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+        "503":
+          description: Service unavailable (database down)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "unavailable"
+
+  /api/hello:
+    get:
+      operationId: helloWorld
+      summary: Test endpoint
+      responses:
+        "200":
+          description: Hello message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Hello from MetroIsJustABus backend"
   /api/trips/{trip_instance_id}:
     get:
       operationId: getTripInstance
@@ -1418,6 +1459,10 @@ components:
       properties:
         error: { type: string }
         message: { type: string }
+        # Spec 038: sign-in attempts left before the block (401 from /api/auth/login).
+        attempts_left: { type: integer, minimum: 0 }
+        # Spec 038: seconds until the block ends; same value as Retry-After (429, and the 401 that uses the last attempt).
+        retry_after_seconds: { type: integer, minimum: 1 }
     Line:
       type: object
       required: [id, code, name, color, is_active]

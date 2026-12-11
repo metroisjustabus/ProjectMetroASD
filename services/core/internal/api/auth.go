@@ -382,7 +382,11 @@ func (h *Auth) signup(c *gin.Context) {
 
 func (h *Auth) login(c *gin.Context) {
 	pre, ok := h.preSession(c)
-	if !ok || !h.withinLimit(c, "login-ip", clientNetwork(c), 30) {
+	if !ok {
+		return
+	}
+	ok, left, wait := h.attempt(c, "login-ip", clientNetwork(c), 30)
+	if !ok {
 		return
 	}
 	var input credentials
@@ -391,11 +395,15 @@ func (h *Auth) login(c *gin.Context) {
 	}
 	email := normalizeEmail(input.Email)
 	if !validEmail(email) || len(input.Password) == 0 || len(input.Password) > maxPassword {
-		loginDenied(c)
+		loginDenied(c, left, wait)
 		return
 	}
-	if !h.withinLimit(c, "login-email", email, 5) {
+	ok, emailLeft, emailWait := h.attempt(c, "login-email", email, 5)
+	if !ok {
 		return
+	}
+	if emailLeft < left {
+		left, wait = emailLeft, emailWait
 	}
 	user, err := h.store.UserByEmail(c.Request.Context(), email)
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
@@ -407,7 +415,7 @@ func (h *Auth) login(c *gin.Context) {
 		hash = []byte(user.PasswordHash)
 	}
 	if bcrypt.CompareHashAndPassword(hash, []byte(input.Password)) != nil || user.ID == "" {
-		loginDenied(c)
+		loginDenied(c, left, wait)
 		return
 	}
 
@@ -430,9 +438,16 @@ func (h *Auth) login(c *gin.Context) {
 	}
 }
 
-func loginDenied(c *gin.Context) {
-	requestLogger(c, slog.Default()).Info("Login rejected", "reason", "invalid_credentials")
-	writeError(c, http.StatusUnauthorized, "invalid_credentials", "Email or password is incorrect")
+// loginDenied tells the client how many attempts are left before sign-in is blocked, and when the
+// last one is used, how long the block lasts (spec 038, LA-01, LA-03). The counter is per email
+// address whether or not the account exists, so the response does not reveal accounts (LA-02).
+func loginDenied(c *gin.Context, left int, wait time.Duration) {
+	requestLogger(c, slog.Default()).Info("Login rejected", "reason", "invalid_credentials", "attempts_left", left)
+	body := gin.H{"error": "invalid_credentials", "message": "Email or password is incorrect", "attempts_left": left}
+	if left == 0 {
+		body["retry_after_seconds"] = retrySeconds(wait)
+	}
+	c.JSON(http.StatusUnauthorized, body)
 }
 
 func (h *Auth) session(c *gin.Context) {

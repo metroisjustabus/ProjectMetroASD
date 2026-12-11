@@ -1,0 +1,34 @@
+diff --git a/services/core/main.go b/services/core/main.go
+index 8a69088..44532f2 100644
+--- a/services/core/main.go
++++ b/services/core/main.go
+@@ -140 +140 @@ func run() error {
+-			ticker := time.NewTicker(time.Hour)
++			ticker := time.NewTicker(2 * time.Second)
+@@ -147 +147 @@ func run() error {
+-					if err := network.RefreshServiceWindow(cleanup, now); err != nil {
++					if err := network.RefreshServiceWindow(cleanup, store.ReproductionTime(now)); err != nil {
+diff --git a/services/core/internal/store/network.go b/services/core/internal/store/network.go
+index dffcea6..10b6aed 100644
+--- a/services/core/internal/store/network.go
++++ b/services/core/internal/store/network.go
+@@ -3,0 +4 @@ import (
++ "os"
+@@ -105 +106 @@ func (s *Store) LineStops(ctx context.Context, lineID string) ([]LineStop, error
+-	}, lineID, serviceDate(time.Now()), serviceDate(time.Now()))
++	}, lineID, serviceDate(ReproductionTime(time.Now())), serviceDate(ReproductionTime(time.Now())))
+@@ -120 +121 @@ func (s *Store) Stop(ctx context.Context, stopID string) (StopDetails, error) {
+-        WHERE ls.stop_id = ? AND ls.valid_from<=? AND (ls.valid_until IS NULL OR ls.valid_until>?) ORDER BY l.code`, scanLine, stopID, serviceDate(time.Now()), serviceDate(time.Now()))
++        WHERE ls.stop_id = ? AND ls.valid_from<=? AND (ls.valid_until IS NULL OR ls.valid_until>?) ORDER BY l.code`, scanLine, stopID, serviceDate(ReproductionTime(time.Now())), serviceDate(ReproductionTime(time.Now())))
+@@ -140,0 +142,11 @@ func (s *Store) Trips(ctx context.Context, date, lineID string) ([]TripInstance,
++
++// ReproductionTime adjusts only the service-window experiment; auth stays on wall time.
++func ReproductionTime(now time.Time) time.Time {
++ raw, err := os.ReadFile("/t1-clock/service-date")
++ if err == nil {
++  if date, parseErr := time.Parse(time.DateOnly, string(raw)); parseErr == nil {
++   return date.Add(12*time.Hour)
++  }
++ }
++ return now
++}
