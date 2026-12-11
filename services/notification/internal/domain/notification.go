@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -59,6 +60,7 @@ type DisruptionPayload struct {
 	TripInstanceID   string     `json:"trip_instance_id"`
 	TripTemplateID   string     `json:"trip_template_id"`
 	LineID           string     `json:"line_id"`
+	LineCode         *string    `json:"line_code"`
 	ServiceDate      string     `json:"service_date"`
 	DepartureTime    string     `json:"departure_time"`
 	StopIDs          []string   `json:"stop_ids"`
@@ -108,7 +110,9 @@ func ParseDisruptionEvent(eventType string, payload []byte) (DisruptionEvent, er
 	if err := dec.Decode(&p); err != nil {
 		return DisruptionEvent{}, fmt.Errorf("%w: payload: %v", ErrInvalid, err)
 	}
-	p.acceptNullLists(eventType, payload)
+	if err := p.checkOptionalFields(eventType, payload); err != nil {
+		return DisruptionEvent{}, err
+	}
 	if err := p.normalise(); err != nil {
 		return DisruptionEvent{}, err
 	}
@@ -138,14 +142,17 @@ func ParseDisruptionEvent(eventType string, payload []byte) (DisruptionEvent, er
 	return ev, nil
 }
 
-// acceptNullLists reads a stop list sent as null as an empty list. A producer that encodes an
+// checkOptionalFields validates field presence and reads a null stop list as an empty list. A producer that encodes an
 // empty Go slice sends null instead of [], and rejecting it would send the event to the DLQ and
 // notify nobody (PR #58/#60 review). Only a field that is present is changed: a missing stop_ids,
 // or a missing skipped_stop_ids on TripDiverted, is still rejected as the contract requires.
-func (p *DisruptionPayload) acceptNullLists(eventType string, payload []byte) {
+func (p *DisruptionPayload) checkOptionalFields(eventType string, payload []byte) error {
 	var keys map[string]json.RawMessage
 	if json.Unmarshal(payload, &keys) != nil {
-		return // not a single JSON object: leave the payload as decoded, normalise rejects it
+		return nil // not a single JSON object: leave the payload as decoded, normalise rejects it
+	}
+	if _, ok := keys["line_code"]; ok && p.LineCode == nil {
+		return fmt.Errorf("%w: line_code must be a string when present", ErrInvalid)
 	}
 	if _, ok := keys["stop_ids"]; ok && p.StopIDs == nil {
 		p.StopIDs = []string{}
@@ -153,6 +160,7 @@ func (p *DisruptionPayload) acceptNullLists(eventType string, payload []byte) {
 	if _, ok := keys["skipped_stop_ids"]; ok && p.SkippedStopIDs == nil && eventType == "TripDiverted" {
 		p.SkippedStopIDs = []string{}
 	}
+	return nil
 }
 
 // normalise checks the required base fields and lower-cases every id.
@@ -193,10 +201,13 @@ func (p *DisruptionPayload) normalise() error {
 	return nil
 }
 
+var lineCodePattern = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,64}$`)
+
 // checkExtras enforces the per-event fields of the contract: required where the event defines
 // them, absent otherwise (each event schema has unevaluatedProperties: false).
 func (p *DisruptionPayload) checkExtras(eventType string) error {
 	has := map[string]bool{
+		"line_code":           p.LineCode != nil,
 		"delay_minutes":       p.DelayMinutes != nil,
 		"diverted_to_line_id": p.DivertedToLineID != nil,
 		"skipped_stop_ids":    p.SkippedStopIDs != nil,
@@ -204,7 +215,7 @@ func (p *DisruptionPayload) checkExtras(eventType string) error {
 	}
 	allowed := map[string][]string{
 		"TripDelayed":        {"delay_minutes"},
-		"TripCancelled":      {},
+		"TripCancelled":      {"line_code"},
 		"TripDiverted":       {"diverted_to_line_id", "skipped_stop_ids"},
 		"DisruptionResolved": {"resolved_at"},
 	}[eventType]
@@ -216,6 +227,9 @@ func (p *DisruptionPayload) checkExtras(eventType string) error {
 		if present && !contains(allowed, field) {
 			return fmt.Errorf("%w: %s does not allow %s", ErrInvalid, eventType, field)
 		}
+	}
+	if p.LineCode != nil && !lineCodePattern.MatchString(*p.LineCode) {
+		return fmt.Errorf("%w: invalid line_code", ErrInvalid)
 	}
 	if p.DelayMinutes != nil && *p.DelayMinutes < 0 {
 		return fmt.Errorf("%w: delay_minutes must be >= 0", ErrInvalid)
@@ -233,6 +247,10 @@ func (ev DisruptionEvent) Text() (title, message string) {
 		message = fmt.Sprintf("%s is running %d minutes late.", trip, *p.DelayMinutes)
 	case NotificationCancellation:
 		title = "Trip cancelled"
+		// R5 / FR20: older v1 events have no line code and keep the original text.
+		if p.LineCode != nil {
+			trip = fmt.Sprintf("The %s trip on line %s on %s", shortClock(p.DepartureTime), *p.LineCode, p.ServiceDate)
+		}
 		message = trip + " has been cancelled."
 	case NotificationDiversion:
 		title = "Trip diverted"

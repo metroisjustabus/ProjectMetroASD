@@ -1,0 +1,28 @@
+
+services/core — go test -count=1 ./...
+ok  	github.com/jlduni/projectmetroasd/services/core	0.248s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/api	7.024s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/domain	0.002s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/events	0.004s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/store	6.560s
+?   	github.com/jlduni/projectmetroasd/services/core/migrations	[no test files]
+
+services/notification — go test -count=1 ./...
+ok  	github.com/jlduni/projectmetroasd/services/notification	0.005s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/api	0.342s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/consumer	0.263s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/delivery	0.114s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/domain	0.004s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/matcher	0.022s
+ok  	github.com/jlduni/projectmetroasd/services/notification/internal/store	0.040s
+?   	github.com/jlduni/projectmetroasd/services/notification/migrations	[no test files]
+
+services/ticketing — go test -count=1 ./...
+ok  	github.com/jlduni/projectmetroasd/services/ticketing	0.004s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/api	0.171s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/coreclient	0.312s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/domain	0.002s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/events	0.003s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/expiry	0.030s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/store	0.053s
+?   	github.com/jlduni/projectmetroasd/services/ticketing/migrations	[no test files]

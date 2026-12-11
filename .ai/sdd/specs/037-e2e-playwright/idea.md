@@ -2,7 +2,7 @@
 
 ## Source
 - Task plan ID: Task 35 — M3 (Testing & Validation)
-- Issue: #35
+- Issue: #89
 - Requirements: NFR8 (Automated tests), FR1, FR10, FR13, FR15
 - Owner: Rodrigo Rodrigues
 - Priority: Alta
@@ -19,7 +19,7 @@ The system has unit and contract tests, but no automated verification of the ful
 
 ## Source
 - Task plan ID: Task 35 — M3 (Testing & Validation)
-- Issue: #35
+- Issue: #89
 - Requirements: NFR8 (Automated tests), FR1, FR10, FR13, FR15
 - Owner: Rodrigo Rodrigues
 - Priority: Alta

@@ -1,100 +1,73 @@
 # E2E tests (Playwright)
 
-End-to-end tests against the local Docker Compose stack (Core, WebApp, Ticketing, Notification, RabbitMQ), using real services and test data.
+Spec 037 · Issue #89 · NFR8. End-to-end tests against the local Docker Compose stack (Core, WebApp,
+Ticketing, Notification, RabbitMQ), with real services and data.
 
-## Prerequisites
+| Spec | What it covers |
+|---|---|
+| `passenger.spec.ts` | Consults the network, signs in as a passenger, buys a ticket, sees it in the wallet (FR1, FR10, FR11) |
+| `staff.spec.ts` | Staff signs in, picks a trip, validates the passenger's ticket by ID, sees "Valid" and the trip occupancy go up by one (FR13, FR15, FR16) |
 
-- Node.js 20+
-- Docker Desktop (Compose v2)
-- Playwright browsers: `npx playwright install chromium`
+Each run creates a new passenger (`e2e-<id>@example.test`) in `global-setup.ts`, so runs do not share
+tickets. Staff uses the account from `AUTH_STAFF_*`. No credentials are stored in the repository.
 
 ## 1. Start the stack
 
-From the repository root:
-
-**PowerShell:**
-
-```powershell
-copy deploy\.env.example deploy\.env
-```
-
-**Bash (macOS/Linux):**
+From the repository root, create `deploy/.env` from `deploy/.env.example` and set `JWT_SECRET`
+(at least 32 characters, e.g. `openssl rand -hex 32`), `AUTH_STAFF_EMAIL` and `AUTH_STAFF_PASSWORD`
+(15 to 72 characters). Then:
 
 ```bash
-cp deploy/.env.example deploy/.env
+docker compose --env-file deploy/.env -f deploy/docker-compose.local.yml up --build -d --wait
 ```
 
-Edit `deploy/.env` and set:
+## 2a. Run in a container (recommended)
 
-- `JWT_SECRET` to a random string of at least 32 characters (`openssl rand -hex 32`)
-- `AUTH_STAFF_EMAIL` and `AUTH_STAFF_PASSWORD` (password between 15 and 72 characters)
-
-`deploy/.env` is not committed. Then start the stack:
-
-**PowerShell:**
-
-```powershell
-docker compose -f deploy/docker-compose.local.yml up --build -d
-curl.exe http://localhost:5000/health
-```
-
-**Bash (macOS/Linux):**
+No local Node or browsers needed. The container shares the network of the `https` service, so
+`https://localhost:8443` is the stack's HTTPS entry point.
 
 ```bash
-docker compose -f deploy/docker-compose.local.yml up --build -d
-curl http://localhost:5000/health
+docker compose --env-file deploy/.env -f deploy/docker-compose.local.yml \
+  -f deploy/docker-compose.e2e.yml run --rm e2e
 ```
 
-Wait for the health check to return 200.
+## 2b. Run on your machine
 
-## 2. Set the test credentials
+Needs Node.js 20+. The Staff values must match `AUTH_STAFF_*` in `deploy/.env`.
 
-The Staff values must match `AUTH_STAFF_*` in `deploy/.env`. The passenger account is created by `global-setup.ts` on each run, so any valid values work. None of these are committed.
+macOS / Linux:
 
 ```bash
 cd e2e
-npm install
-```
-
-**PowerShell:**
-
-```powershell
-$env:E2E_STAFF_EMAIL="<same as AUTH_STAFF_EMAIL>"
-$env:E2E_STAFF_PASSWORD="<same as AUTH_STAFF_PASSWORD>"
-$env:E2E_PASSENGER_EMAIL="passenger@e2e.test"
-$env:E2E_PASSENGER_PASSWORD="E2e-Passenger-Pass-1"
-```
-
-**Bash (macOS/Linux):**
-
-```bash
-export E2E_STAFF_EMAIL="<same as AUTH_STAFF_EMAIL>"
-export E2E_STAFF_PASSWORD="<same as AUTH_STAFF_PASSWORD>"
-export E2E_PASSENGER_EMAIL="passenger@e2e.test"
-export E2E_PASSENGER_PASSWORD="E2e-Passenger-Pass-1"
-```
-
-## 3. Run
-
-```bash
+npm ci
+npx playwright install chromium
+export E2E_STAFF_EMAIL='<AUTH_STAFF_EMAIL>' E2E_STAFF_PASSWORD='<AUTH_STAFF_PASSWORD>'
 npx playwright test
 npx playwright show-report
 ```
 
-## Scenarios
+Windows (PowerShell):
 
-| Spec | What it covers |
-|---|---|
-| `passenger.spec.ts` | Consults the network, signs in as a passenger, buys a ticket, sees it in the wallet |
-| `staff.spec.ts` | Staff signs in, picks a trip, validates the ticket by ID, sees the "Valid" result and trip occupancy above 0 |
+```powershell
+cd e2e
+npm ci
+npx playwright install chromium
+$env:E2E_STAFF_EMAIL="<AUTH_STAFF_EMAIL>"
+$env:E2E_STAFF_PASSWORD="<AUTH_STAFF_PASSWORD>"
+npx playwright test
+```
+
+`E2E_BASE_URL` changes the target (default `https://localhost:8443`). It must be the HTTPS origin the
+Core accepts (`AUTH_WEB_ORIGIN`, spec 017).
 
 ## Known limitations
 
-- **Login rate limit (HTTP 429):** Core limits login attempts per client IP. Running the suite several times in a row can return `429` / "Too many attempts". Wait a few minutes, or restart Core.
-- **Test order:** the staff test uses the ticket bought by the passenger test, so run the whole suite, not only `staff.spec.ts`.
-- **Shared passenger:** the passenger account is reused between runs, so tickets accumulate. The staff test currently selects the most recent ticket from the wallet; the test does not explicitly filter by `ACTIVE` status or remaining journeys.
-- **Ticket validation through the WebApp** depends on issue #88. The staff scenario uses the WebApp form (Line, Trip, Ticket ID).
-- **CI integration:** the E2E suite is currently not executed in the CI pipeline. Tests must be run locally against the Docker Compose stack. This is a known, non-blocking limitation.
+- **Test order:** the staff test validates the ticket bought by the passenger test, so run the whole
+  suite, not only `staff.spec.ts`.
+- **Login rate limit (HTTP 429):** the Core limits login attempts per client IP. Many runs in a row
+  can return `429`. Wait a few minutes, or restart the Core.
+- **Data left behind:** each run leaves one test passenger and its validated ticket on the stack.
+- **Not in CI:** the suite needs the full stack and runs locally.
 
 ## Results
 
@@ -103,14 +76,11 @@ npx playwright show-report
 | Initial run after merge | 1 passed, 1 failed | Staff login: credentials in the tests did not match `AUTH_STAFF_*` |
 | Second run | 1 passed, 1 failed | Strict mode violation: "Validate tickets" link appears in both nav and footer |
 | Third run | 1 passed, 1 failed | `429` from the login rate limiter, so the wallet call returned 401 |
-| Final run | 2 passed | Passenger and staff scenarios pass |
+| Fourth run | 2 passed | Passenger and staff scenarios pass |
+| Container runs, 2026-12-11 (twice in a row) | 2 passed | New passenger per run; occupancy checked as before + 1 |
 
 ## Evidence
 
-- HTML report: `e2e/playwright-report/` (`npx playwright show-report`)
-- Screenshots of failures: `e2e/test-results/`
-- Traces: enabled on first retry (`trace: 'on-first-retry'`)
-
-## Pull Request
-
-Closes #35
+- HTML report: `e2e/playwright-report/` (`npx playwright show-report`); not committed
+- Screenshots of failures: `e2e/test-results/`; not committed
+- Traces: on first retry (`trace: 'on-first-retry'`)

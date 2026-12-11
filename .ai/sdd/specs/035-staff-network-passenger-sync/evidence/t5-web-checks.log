@@ -1,0 +1,71 @@
+npm notice run metro-frontend@0.1.0 lint
+npm notice run eslint .
+npm notice run metro-frontend@0.1.0 test
+npm notice run vitest run
+
+ RUN  v2.1.9 /home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/web
+
+ ✓ src/pages/passenger/Notifications.test.jsx (10 tests) 173ms
+ ✓ src/pages/passenger/TripTrackingPage.test.jsx (7 tests) 157ms
+ ✓ src/pages/passenger/TicketStore.test.jsx (7 tests) 131ms
+ ✓ src/components/HomeSections.test.jsx (5 tests) 269ms
+ ✓ src/components/pickers/pickers.test.jsx (10 tests) 387ms
+ ✓ src/pages/passenger/LinesPage.test.jsx (8 tests) 369ms
+ ✓ src/api/ticketing.test.js (7 tests) 67ms
+ ✓ src/pages/staff/StaffNetwork.test.jsx (5 tests) 1209ms
+   ✓ keeps the saved route's effective date visible after reloading the editor 417ms
+ ✓ src/pages/staff/StaffInspection.test.jsx (6 tests) 1218ms
+ ✓ src/auth.test.js (3 tests) 27ms
+ ✓ src/pages/passenger/TripFinder.test.jsx (15 tests) 1630ms
+   ✓ Trip planner (SH-15) > lists departures from the chosen time (SH-16) 507ms
+ ✓ src/pages/passenger/TicketWallet.test.jsx (6 tests) 320ms
+ ✓ src/pages/passenger/NetworkPage.test.jsx (6 tests) 1646ms
+   ✓ Network (FR2–FR4) > opens the first catalogue stop without moving focus and lets the user expand its timetable 318ms
+   ✓ Network (FR2–FR4) > recovers from a timeout and preserves the selected day 538ms
+ ✓ src/pages/passenger/usePurchase.test.js (5 tests) 63ms
+ ✓ src/pages/auth/AuthPanel.test.jsx (2 tests) 930ms
+   ✓ registers, signs in, restores the account after reopening and signs out 796ms
+ ✓ src/pages/staff/StaffDisruptions.test.jsx (7 tests) 1811ms
+   ✓ Staff disruptions (spec 028) > blocks the other actions and the trip choice while a change is saved (SD-09) 485ms
+   ✓ Staff disruptions (spec 028) > diverts to another line with the chosen stops not served (SD-05) 327ms
+ ✓ src/components/CapacityBadge.test.jsx (6 tests) 93ms
+ ✓ src/pages/staff/StaffValidation.test.jsx (12 tests) 2157ms
+   ✓ confirms REJECTED only after pressing Validate and refreshes the trip's occupancy/history 353ms
+   ✓ clears trip when the date changes and leaves manual input usable when camera is unavailable 317ms
+ ✓ src/pages/staff/useValidation.test.js (3 tests) 30ms
+ ✓ src/pages/passenger/AlertsPage.test.jsx (7 tests) 2196ms
+   ✓ Alerts page (spec 029) > lists followed targets by name, follows a stop and unfollows a trip (NP-03, NP-07) 935ms
+   ✓ Alerts page (spec 029) > accepts the retry of an unfollow whose first answer was lost (NP-09, NFR3) 425ms
+   ✓ Alerts page (spec 029) > saves the three kinds of notice together (NP-04) 537ms
+ ✓ src/routes.test.js (2 tests) 6ms
+ ✓ src/api/notification.test.js (4 tests) 15ms
+ ✓ src/pages/staff/StaffOccupancy.test.jsx (12 tests) 2285ms
+   ✓ loads an encoded trip immediately and shows the updated reading after five seconds 699ms
+   ✓ waits for explicit trip selection in ticket mode and stops when cleared 339ms
+ ✓ src/format.test.js (3 tests) 5ms
+ ✓ src/utils/time.test.js (3 tests) 4ms
+ ✓ src/pages/staff/TicketScanner.test.jsx (3 tests) 157ms
+ ✓ src/App.test.jsx (21 tests) 2812ms
+   ✓ App (WS-05, NFR1) > keeps the rest of the app working when Ticketing is down 536ms
+   ✓ App (WS-05, NFR1) > finds a direct trip by origin, destination and date and preserves those fields on return 1061ms
+   ✓ App (WS-05, NFR1) > allows retrying a failed lookup and keeps an empty result on the chosen date 427ms
+ ✓ src/pages/staff/StaffAccess.test.jsx (2 tests) 83ms
+
+ Test Files  28 passed (28)
+      Tests  187 passed (187)
+   Start at  19:06:00
+   Duration  4.10s (transform 1.38s, setup 4.14s, collect 5.08s, tests 20.25s, environment 12.88s, prepare 2.32s)
+
+npm notice run metro-frontend@0.1.0 build
+npm notice run vite build
+vite v5.4.21 building for production...
+transforming...
+✓ 91 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                  0.79 kB │ gzip:  0.39 kB
+dist/assets/index-Cz74t-iK.css                  41.58 kB │ gzip:  8.69 kB
+dist/assets/qr-scanner.min-Cokep5SD.js          15.77 kB │ gzip:  5.59 kB
+dist/assets/qr-scanner-worker.min-D85Z9gVD.js   43.95 kB │ gzip: 10.40 kB
+dist/assets/index-BeXgv_1B.js                  295.80 kB │ gzip: 92.77 kB
+✓ built in 596ms
