@@ -147,6 +147,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-111](#log-111) | 2026-12-11 | João Canais | Testes / Segurança / Implementação | Revisão de segurança, correção de oito problemas e capítulo de segurança do relatório (spec 031, issue #92, NFR1, NFR3, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #118 |
 | [LOG-084](#log-084) | 2026-12-10 | Sofia Saraiva | Verificação / Governance | Issue #94: revisão do estado de todas as specs e fecho das concluídas | Claude Code (Opus 5.5) | 80% | 20 min | ramo `feature/M3-sdd-specs-review` |
 | [LOG-112](#log-112) | 2026-12-11 | João Canais | SDD / Documentação | Atualização do estado das specs depois dos PRs #67, #68, #80, #119 e #120 (issue #94, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estado-specs.md](report/estado-specs.md); PR #117 |
+| [LOG-113](#log-113) | 2026-12-11 | João Canais | Deploy / Segurança | O deploy passa a aplicar o Caddyfile novo na VM (spec 031, issue #92, NFR5) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); `.github/workflows/cd.yml` |
 
 ## Registos detalhados
 
@@ -1692,3 +1693,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Lista passou de 37 para 44 specs e foi comparada com os ficheiros `.status`. As specs 009-independent-dockerfiles, 015-m2-docker-compose e 033-m3-report-docs passaram a `implementation:done`, porque o trabalho está na `develop` com CI verde; falta a confirmação do autor. Nenhum estado de aprovação foi alterado.
 - **Evidência:** PR #117; [estado-specs.md](report/estado-specs.md)
+
+### LOG-113
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Deploy / Segurança
+- **Tarefa / Módulo:** Aplicar o Caddyfile novo em cada deploy na VM (spec `031-security-load-tests`, issue #92, NFR5)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Fazer merge dos PRs #117 e #118 e acabar o que faltava neles, incluindo a verificação na VM.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Depois do merge do #118, o login, a compra e os alertas funcionavam na VM, mas faltavam os cabeçalhos de segurança: o Compose não recria o Caddy quando só muda o ficheiro montado. O agente não previu isto no #118. Causa reproduzida localmente; o `cd.yml` recria o Caddy e verifica os cabeçalhos.
+- **Evidência:** ramo `feature/M3-deploy-caddy-reload`; `.github/workflows/cd.yml`

@@ -98,8 +98,14 @@ Dois contentores com endereços diferentes, ambos através do Caddy:
 
 Os testes `TestLimitsAreSeparatePerClientBehindTheProxy`,
 `TestLimitsIgnoreForwardedHeaderFromUntrustedPeer` e `TestLimitsGroupIPv6ByNetwork` impedem que o
-problema volte. No Funnel, o endereço foi simulado na stack local; falta confirmá-lo na VM depois do
-deploy.
+problema volte. No Funnel, o endereço foi simulado na stack local.
+
+### Proteções que não chegavam à VM
+
+O primeiro deploy destas correções passou no CI, mas a verificação na VM mostrou que os cabeçalhos de
+segurança não estavam lá. O Compose não deteta alterações ao `Caddyfile`, por ser um ficheiro montado,
+e o Caddy continuava com as regras antigas. O `cd.yml` passou a recriar o Caddy em cada deploy e falha
+se o endereço público não enviar a Content-Security-Policy.
 
 ## 5. Riscos que ficam
 
