@@ -35,3 +35,29 @@
 **Outcome:** Generated 50 mutants: 15 killed, 23 survived, 8 compilation errors and 4 duplicates. The conclusive score was 15/38 (39.47%); the tool displays 50% because it includes compile skips in its numerator. Preserved raw output, patches, test logs and a reconciled ledger. Tests and application source remain unchanged. Marked T3 complete and stopped before T4 without committing or pushing.
 
 **Evidence:** [test-evidence/issue-93/T3-campaign.md](../../../../test-evidence/issue-93/T3-campaign.md)
+
+## 2026-12-11T02:54:41Z — T4
+
+**Prompt**
+
+~~~~text
+[@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/requirements.md)[@plan.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/plan.md)[@.status](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/.status)Execute only T4 in .ai/sdd/specs/032-ticket-validation-mutation/tasks.md. Analyse the results for single journey deduction, identical-key replay, conflicting key reuse and concurrent validation. Cite mutant IDs, source changes and the tests or gaps that explain each finding. Identify any behaviour the tool did not mutate. If a meaningful survivor can be caught by a focused test, add it, verify it on the original code and repeat the campaign with comparable settings. Preserve the original score alongside the new result. Stop before T5. Do not commit or push.
+~~~~
+
+**Outcome:** Mapped mutations to the four validation invariants and documented unmutated SQL and concurrency mechanisms. Added a focused replay subtest with a non-null stop and a changed-stop conflict. The full suite, original-code control and focused race checks passed. Comparable rerun matched all patches and checksums; mutants 4, 23 and 24 moved from survived to killed and the conclusive score increased from 15/38 to 18/38. T4 complete. Stopped before T5 without committing or pushing.
+
+**Evidence:** [test-evidence/issue-93/T4-effectiveness.md](../../../../test-evidence/issue-93/T4-effectiveness.md)
+
+## 2026-12-11T02:58:23Z — T5 reproduction and handoff (LOG-088)
+
+### Exact prompt
+
+```text
+[@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/requirements.md)[@plan.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/plan.md)[@.status](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/032-ticket-validation-mutation/.status)Execute only T5 in .ai/sdd/specs/032-ticket-validation-mutation/tasks.md. Verify the reproduction commands from a clean checkout. Complete test-evidence/issue-93/README.md with the tested revision, pinned tool version, scope, commands, outcome counts, score definition, findings for each required behaviour and known limitations. Link the raw outputs and distinguish original results from any post-improvement run. Verify links, complete the logs and report whether M1–M4 are satisfied for the issue #34 handoff. Do not introduce a score threshold. Do not commit or push but write commit message.
+```
+
+### Outcome
+
+Both clean-checkout campaigns reproduced the saved ledgers and scores. Original: 15/38 (39.47%). Improved: 18/38 (47.37%). Each generated 50 entries, including eight compile errors and four duplicates. Ticketing suite, focused race checks, shell syntax, compressed evidence integrity and evidence links passed. The first sandbox attempt failed to reach the Go module proxy and the network-enabled retry passed. M1–M4 satisfied for issue #34. T5 checked and status set to implementation:done. Human review remains pending.
+
+[Issue #93 evidence index](../../../../test-evidence/issue-93/README.md)

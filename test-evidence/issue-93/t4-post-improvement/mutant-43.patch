@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -100,7 +100,8 @@
+ 			d = domain.Decision{Status: domain.ValidationRejected, Reason: domain.ReasonNoJourneysLeft}
+ 		} else {
+ 			left := *t.RemainingJourneys - 1
+-			remaining = &left
++			_, _ = remaining, left
++
+ 		}
+ 	}
+ 

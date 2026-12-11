@@ -115,6 +115,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-084](#log-084) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T1 — piloto de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-084-issue-93-t1-mutation-pilot.md` |
 | [LOG-085](#log-085) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T2 — baseline Ticketing (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-085-issue-93-t2-baseline.md` |
 | [LOG-086](#log-086) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T3 — campanha de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-086-issue-93-t3-campaign.md` |
+| [LOG-087](#log-087) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T4 — análise e reforço de testes (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-087-issue-93-t4-effectiveness.md` |
+| [LOG-088](#log-088) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T5 — reprodução e entrega (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-088-issue-93-t5-handoff.md` |
 | [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
 | [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
 
@@ -1351,3 +1353,29 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** 50 gerados, 15 detetados, 23 sobreviventes, 8 erros de compilação e 4 duplicados. Taxa conclusiva 39,47% (15/38). A ferramenta conta erros de compilação no numerador e apresenta 50%. T3 concluído.
 - **Evidência:** `convo_log_files/2026-12-11/LOG-086-issue-93-t3-campaign.md`; [test-evidence/issue-93/T3-campaign.md](../test-evidence/issue-93/T3-campaign.md); revisão `b283d8c`.
+
+### LOG-087
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T4 — eficácia dos testes de validação (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Analisar invariantes, reforçar cobertura de um sobrevivente relevante e repetir a campanha.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Novo subteste verifica a paragem, o saldo devolvido na repetição e conflito ao mudar a paragem. Suite, race e controlo passaram. Mutantes 4, 23 e 24 detetados; score passou de 39,47% para 47,37% com o mesmo denominador. T4 concluído.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-087-issue-93-t4-effectiveness.md`; [test-evidence/issue-93/T4-effectiveness.md](../test-evidence/issue-93/T4-effectiveness.md); revisão `ee7a708` com alteração de teste documentada.
+
+### LOG-088
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T5 — reprodução e entrega para issue #34 (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Reproduzir as campanhas em checkouts limpos, verificar a evidência e documentar M1–M4 sem impor um limiar de score.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O primeiro acesso ao proxy Go falhou no sandbox. A repetição com acesso à rede confirmou 15/38 (39,47%) na campanha original e 18/38 (47,37%) após o reforço. Suite, race e ligações verificadas. M1–M4 satisfeitos e T5 concluído.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-088-issue-93-t5-handoff.md); [índice de evidência](../test-evidence/issue-93/README.md); revisões `b283d8c` e `ee7a708` com o patch de teste registado.

@@ -1,0 +1,8 @@
+ok  	github.com/jlduni/projectmetroasd/services/ticketing	0.005s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/api	0.154s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/coreclient	0.308s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/domain	0.002s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/events	0.003s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/expiry	0.024s
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/store	0.060s
+?   	github.com/jlduni/projectmetroasd/services/ticketing/migrations	[no test files]

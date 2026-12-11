@@ -1,0 +1,16 @@
+=== RUN   TestValidateAcceptsAndConsumesOneJourney
+--- PASS: TestValidateAcceptsAndConsumesOneJourney (0.00s)
+=== RUN   TestValidateSameRequestTwice
+    validations_test.go:58: replay: {ID: TicketID: TripInstanceID: StopID:<nil> ValidationTimestamp:0001-01-01 00:00:00 +0000 UTC Status: RemainingJourneys:<nil> Reason: TripFull:false} replayed=false err=constraint failed: UNIQUE constraint failed: ticket_validations.idempotency_key (2067)
+--- FAIL: TestValidateSameRequestTwice (0.00s)
+=== RUN   TestValidateSameKeyDifferentPayloadConflicts
+    validations_test.go:109: want ErrConflict, got constraint failed: UNIQUE constraint failed: ticket_validations.idempotency_key (2067)
+--- FAIL: TestValidateSameKeyDifferentPayloadConflicts (0.00s)
+=== RUN   TestValidateConcurrentSameKey
+    validations_test.go:134: request 0: id= err=constraint failed: UNIQUE constraint failed: ticket_validations.idempotency_key (2067) (request 0: )
+--- FAIL: TestValidateConcurrentSameKey (0.01s)
+=== RUN   TestValidateLastJourneyRace
+--- PASS: TestValidateLastJourneyRace (0.00s)
+FAIL
+FAIL	github.com/jlduni/projectmetroasd/services/ticketing/internal/store	0.018s
+FAIL
