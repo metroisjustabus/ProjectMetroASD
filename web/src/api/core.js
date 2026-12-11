@@ -71,11 +71,13 @@ export class ServiceUnavailableError extends Error {
 }
 
 export class ApiError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, details) {
     super(message || `Request failed (${status}).`);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    // The whole error body, e.g. attempts_left and retry_after_seconds on sign-in (spec 038).
+    this.details = details;
   }
 }
 
@@ -103,7 +105,7 @@ export async function requestCore(path, { method = "GET", body, headers, signal,
     if (response.status === 204) return null;
     const data = await response.json().catch(() => undefined);
     if (controller.signal.aborted) throw new ServiceUnavailableError();
-    if (!response.ok) throw new ApiError(response.status, data?.error, data?.message);
+    if (!response.ok) throw new ApiError(response.status, data?.error, data?.message, data);
     if (data === undefined) throw new ServiceUnavailableError();
     return data;
   } catch (error) {

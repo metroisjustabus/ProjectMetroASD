@@ -80,3 +80,60 @@ it("explains that sign-in needs HTTPS when the page is served over HTTP (spec 01
   fireEvent.click(within(login).getByRole("button", { name: "Sign in" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Sign-in needs the secure (HTTPS) address");
 });
+
+function stubLogin(loginResponse) {
+  vi.stubGlobal("fetch", vi.fn(async (path) => {
+    switch (path) {
+      case "/api/auth/session":
+        return Response.json({ error: "unauthenticated" }, { status: 401 });
+      case "/api/auth/csrf":
+        return Response.json({ csrf_token: "valid-token" });
+      case "/api/auth/login":
+        return loginResponse();
+      default:
+        return Response.json({ status: "ok", message: "hi" });
+    }
+  }));
+}
+
+async function trySignIn(email = "passenger@example.test") {
+  const login = await screen.findByRole("region", { name: "Sign in" });
+  fireEvent.change(within(login).getByLabelText("Email address"), { target: { value: email } });
+  fireEvent.change(within(login).getByLabelText(/^Password$/), { target: { value: "wrong password for tests" } });
+  fireEvent.click(within(login).getByRole("button", { name: "Sign in" }));
+  return login;
+}
+
+it("says how many sign-in attempts are left after a failure (spec 038, LA-01)", async () => {
+  stubLogin(() => Response.json({ error: "invalid_credentials", message: "Email or password is incorrect", attempts_left: 3 }, { status: 401 }));
+  window.history.replaceState(null, "", "/sign-in");
+  render(<App />);
+  await trySignIn();
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "The email address or password is incorrect. 3 attempts left before sign-in is blocked for up to 15 minutes.");
+});
+
+it("shows a countdown and disables sign-in while blocked, then allows it again (spec 038, LA-04)", async () => {
+  stubLogin(() => Response.json({ error: "rate_limited", message: "Too many attempts. Try again later.", retry_after_seconds: 2 },
+    { status: 429, headers: { "Retry-After": "2" } }));
+  window.history.replaceState(null, "", "/sign-in");
+  render(<App />);
+  const login = await trySignIn();
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent(/Sign-in is blocked after too many attempts\. Try again in 00:0[12]\./);
+  expect(within(login).getByRole("button", { name: "Sign in" })).toBeDisabled();
+  expect(await screen.findByText("You can try signing in again.", {}, { timeout: 4000 })).toBeVisible();
+  expect(within(login).getByRole("button", { name: "Sign in" })).toBeEnabled();
+});
+
+it("starts the countdown when the last attempt fails, and another email address is not blocked (spec 038, LA-03)", async () => {
+  stubLogin(() => Response.json({ error: "invalid_credentials", message: "Email or password is incorrect", attempts_left: 0, retry_after_seconds: 600 }, { status: 401 }));
+  window.history.replaceState(null, "", "/sign-in");
+  render(<App />);
+  const login = await trySignIn();
+  expect(await screen.findByText((_, el) => el?.tagName === "P" && /Try again in (10:00|09:59)\./.test(el.textContent))).toBeVisible();
+  expect(screen.getByText("The email address or password is incorrect.")).toBeVisible();
+  expect(within(login).getByRole("button", { name: "Sign in" })).toBeDisabled();
+  fireEvent.change(within(login).getByLabelText("Email address"), { target: { value: "other@example.test" } });
+  expect(within(login).getByRole("button", { name: "Sign in" })).toBeEnabled();
+});

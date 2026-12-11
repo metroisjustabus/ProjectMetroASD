@@ -49,8 +49,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-015](#log-015) | 2026-11-10 | Rodrigo R. | Processo / Git | CODEOWNERS e conversão do plano Excel para Markdown | POR COMPLETAR | POR COMPLETAR | ~30 min (est.) | `f2e303f`, `f20691f` |
 | [LOG-016](#log-016) | 2026-11-14 a 2026-11-16 | JLD43 (por confirmar) | DevOps / CD | Pipeline CD: build/push GHCR e deploy para dev | POR COMPLETAR | POR COMPLETAR | ~180 min (est.) | `8156f3d` … `710f902`, PR #9 |
 | [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | ~15 min (est.) | `b738c52`, PR #15 |
-| [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | ~90 min (est.) | commit pendente |
-| [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | ~120 min (est.) | commit pendente |
+| [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | 75% | 30 min | commits `eabdcf5` e `46e33fa`, [PR #40](https://github.com/metroisjustabus/ProjectMetroASD/pull/40) |
+| [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | 70% | 45 min | commit `219e0be`, [PR #41](https://github.com/metroisjustabus/ProjectMetroASD/pull/41) |
 | [LOG-020](#log-020) | 2026-11-30 | João Canais | Processo / Git / CI-CD | Integração dos ramos na `main`, sincronização da `develop` e fluxo GitFlow nos workflows | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | PR #43, #44, #45; LOG-020 file |
 | [LOG-021](#log-021) | 2026-11-30 | João Canais | Planeamento | Divisão das tarefas 7–34 pelos 5 membros (issues + plano) | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | PR #46; LOG-021 file |
 | [LOG-022](#log-022) | 2026-12-03 | João Canais | Planeamento / SDD | Specs 003–007 (até `tasks:approved`) das tarefas 17, 22, 23, 24 e 32 | Claude Code (Opus 5.5) | POR COMPLETAR | ~90 min (est.) | `9554681`…`e81d08a`; cada spec no ramo da sua tarefa |
@@ -158,9 +158,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-122](#log-122) | 2026-12-11 | João Canais | Testes / Revisão | Spec 037 — correções da revisão do PR #131 (NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
 | [LOG-123](#log-123) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Spec 017 — ajuste visual da página inicial (SH-05, FR5) | ChatGPT / Codex | POR COMPLETAR | ~20 min (est.) | [Registo](../convo_log_files/2026-12-11/LOG-123-home-hero-layout.md) |
 | [LOG-124](#log-124) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Specs 017, 020, 022, 026 — refinamentos da WebApp e pré-visualização local (FR5, FR13, NFR8) | ChatGPT / Codex | POR COMPLETAR | ~30 min (est.) | [Registo](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md) |
+| [LOG-125](#log-125) | 2026-12-11 | João Canais | Implementação | Spec 038 — tentativas de login restantes e contagem do bloqueio (FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Spec 038](../.ai/sdd/specs/038-login-attempts-feedback/tasks.md) |
 | [LOG-126](#log-126) | 2026-12-11 | Rafael Gomes | Documentação | Disponibilização do relatório em versão incompleta (issue #35; PROCESS) | ChatGPT / Codex | POR COMPLETAR | ~15 min (est.) | [Registo](../convo_log_files/2026-12-11/LOG-126-report-incomplete-publication.md) |
 | [LOG-127](#log-127) | 2026-12-11 | JLDuni | Documentação / Edição | Tradução inglesa e condensação do relatório final | Zed coding agent (GPT-6 Luna) | 95% (estimativa) | ~60 min (est.) | [Relatório e registo](../convo_log_files/2026-12-11/LOG-127-report-english-concision.md) |
-
 | [LOG-128](#log-128) | 2026-12-11 | JLDuni | Documentação / Métricas | Estimativas retroativas de esforço humano e atualização da tabela do relatório | Zed coding agent (GPT-6 Luna) | 95% (estimativa) | ~15 min (est.) | `docs/AI_LOGS.md`; `docs/report/Relatorio_Final_MetroIsJustABus.tex`; `convo_log_files/2026-12-11/LOG-128-retroactive-effort-estimates.md` |
 | [LOG-129](#log-129) | 2026-12-11 | JLDuni | Documentação / Métricas | Consolidação de aliases de autores na tabela de esforço do relatório | Zed coding agent (GPT-6 Luna) | 95% (estimativa) | ~10 min (est.) | `docs/report/Relatorio_Final_MetroIsJustABus.tex`; `convo_log_files/2026-12-11/LOG-129-merge-effort-author-aliases.md` |
 
@@ -407,10 +407,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa / Módulo:** Análise do estado do repositório face ao enunciado; registo  dos commits sem entrada no AI_LOGS; reorganização de `convo_log_files/`; limpeza e estruturação da documentação (branch `feature/M3-structuring-docs`)
 - **Ferramenta IA:** Claude
 - **Prompt / Contexto:** Contexto: enunciado do projeto (PDF), AGENTS.md, histórico git, `docs/`, `convo_log_files/`. Resumo: avaliar onde está o projeto; marcar como "por completar" os commits feitos sem log; mover as conversas de `convo_log_files/3/11/` para a convenção `AAAA-MM-DD/LOG-NNN-*.md`; não alterar LOG-003 e LOG-005 (exemplos). Depois: renomear `docs/excels/` para `docs/planning/` com extensão `.md`, mover o CODEOWNERS, apagar duplicados, preencher os ficheiros vazios e atualizar os estados do plano, confirmando cada passo com a humana antes de mover ficheiros.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** 90 min (estimativa retroativa)
+- **Autonomia:** 75%
+- **Tempo humano:** 30 min
 - **Resultado / Erros:** Criadas entradas LOG-012 a LOG-017 (por completar) a partir do histórico git; conversas do port para Go movidas para `convo_log_files/2026-11-03/` e associadas a LOG-014. `docs/excels/` → `docs/planning/*.md` (referências atualizadas em AGENTS.md, GITHUB_GUIDELINES.md e AI_LOGS.md; registos históricos não alterados). CODEOWNERS movido para `.github/` (antes estava em `.github/workflows/`, onde o GitHub o ignora) e caminhos `/src/`, `/tests/` corrigidos para `/backend/`, `/frontend/`. Apagados `docs/teckStack.md` (duplicado), `.github/workflows/requirements.txt` e o bloco Python comentado do Dockerfile. Preenchidos `.ai/steering/*`, `docs/deliveries.md` e o template `000-feature-example` só com conteúdo já existente nos documentos do projeto. Estados de `Plano_Tarefas.md` e `Resumo_Projeto.md` atualizados com evidência.
-- **Evidência:** commit pendente
+- **Evidência:** commits `eabdcf5` e `46e33fa`, [PR #40](https://github.com/metroisjustabus/ProjectMetroASD/pull/40)
 
 ### LOG-019
 
@@ -420,10 +420,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa / Módulo:** Reorganizar o repositório por componentes em vez de uma pasta `backend/` única e documentar a estrutura
 - **Ferramenta IA:** Claude
 - **Prompt / Contexto:**  Resumo: planeamento da estrutura do repo e agente pedido para reorganizar o repositório, com cada ficheiro novo contendo apenas um comentário com o seu propósito, e para documentar a estrutura.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** 120 min (estimativa retroativa)
+- **Autonomia:** 70%
+- **Tempo humano:** 45 min
 - **Resultado / Erros:** `backend/` → `services/core/` (módulo Go renomeado) e `frontend/` → `web/`; criados placeholders para `services/ticketing/`, `services/notification/`, `contracts/` (OpenAPI e JSON Schema dos 6 eventos), `deploy/docker-compose.prod.yml` e `deploy/.env.example`; CI, Dockerfile da raiz, `.gitignore`, `.dockerignore` e CODEOWNERS atualizados; criado `docs/architecture.md` com 7 questões em aberto para a equipa (incluindo duas tabelas que não existem no modelo de dados). A imagem continua a ser única (Dockerfile da raiz); a separação das imagens fica para depois. Validação local (2026-11-25, em contentores Docker iguais ao CI): `npm run lint` e `npm run build` passaram; `gofmt` sem problemas nos 17 ficheiros Go dos 3 serviços; `go vet`, `go test` e `go build` de `services/core` passaram; imagem da raiz construída e smoke test OK (`/health`, `/api/hello` e `/` responderam).
-- **Evidência:** commit pendente
+- **Evidência:** commit `219e0be`, [PR #41](https://github.com/metroisjustabus/ProjectMetroASD/pull/41)
 
 
 ### LOG-020
@@ -1876,6 +1876,24 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Tabs centradas, seletor acessível e filtrável com hora/sentido/estado/identificadores determináveis, hero adaptado à altura do cabeçalho. Lint, 190 testes WebApp, build, 6 testes de layout e 2 E2E reais passaram; stack HTTPS local verificada.
 - **Evidência:** [Issue #135](https://github.com/metroisjustabus/ProjectMetroASD/issues/135); [registo da sessão](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md); testes `e2e/tests/home-layout.spec.ts`, `e2e/tests/staff.spec.ts` e `web/src/components/pickers/TripPicker.test.jsx`.
+
+### LOG-125
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Especificação / Implementação
+- **Tarefa / Módulo:** Spec `038-login-attempts-feedback`: mostrar as tentativas de login que faltam e uma contagem decrescente quando o login fica bloqueado (FR1, NFR6)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Mostrar quantas tentativas faltam para o bloqueio e, se bloquear, um temporizador de 15 min visível. Contexto: limitador do Core (`auth_limits.go`), `AuthPanel.jsx`, contrato OpenAPI.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:**
+  - O agente escreveu a spec e João Canais aprovou-a, mantendo a janela fixa de 15 min.
+  - O Core devolve `attempts_left` e `retry_after_seconds`, e o contrato foi atualizado.
+  - A WebApp mostra as tentativas que faltam, a contagem `mm:ss` e o botão desativado.
+  - Um teste novo falhou primeiro, porque o texto da contagem está partido em dois elementos; foi corrigido.
+  - Testes Go, 191 testes da WebApp, lint e build passam; verificado no browser.
+- **Evidência:** [spec 038 e capturas](../.ai/sdd/specs/038-login-attempts-feedback/tasks.md); [registo da conversa](../convo_log_files/2026-12-11/LOG-125-login-attempts.md)
 
 ### LOG-126
 
