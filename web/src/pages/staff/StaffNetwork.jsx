@@ -227,7 +227,7 @@ export default function StaffNetwork({ onAccessError }) {
   return <>
     <h2>Network management</h2>
     <p>Maintain lines, stops, routes, departures and the service calendar. Already published trips are preserved.</p>
-    <div className="tabs" role="tablist" aria-label="Network administration">
+    <div className="tabs network-admin-tabs" role="tablist" aria-label="Network administration">
       {["Lines","Stops","Route","Schedules","Calendar"].map(name=><button type="button" key={name} role="tab" className="tab" aria-selected={tab===name} onClick={()=>{setTab(name);setMessage(null);}}>{name}</button>)}
     </div>
     {message && <p ref={notice} role="status">{message.effectiveDate

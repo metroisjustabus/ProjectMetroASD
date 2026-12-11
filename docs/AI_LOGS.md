@@ -157,6 +157,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-120](#log-120) | 2026-12-11 | João Canais | Implementação / Verificação | Spec 035, T5 — data de serviço no acompanhamento da viagem e integração na develop (FR5, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11) |
 | [LOG-121](#log-121) | 2026-12-11 | Rodrigo R | Testes | Spec 037, T1–T5 — suite E2E com Playwright (NFR8, FR10, FR11, FR16) | Claude | 60 | 180 | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
 | [LOG-122](#log-122) | 2026-12-11 | João Canais | Testes / Revisão | Spec 037 — correções da revisão do PR #131 (NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
+| [LOG-123](#log-123) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Spec 017 — ajuste visual da página inicial (SH-05, FR5) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-123-home-hero-layout.md) |
+| [LOG-124](#log-124) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Specs 017, 020, 022, 026 — refinamentos da WebApp e pré-visualização local (FR5, FR13, NFR8) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md) |
 
 ## Registos detalhados
 
@@ -1843,3 +1845,29 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
   - 2 testes passam, duas vezes seguidas, no contentor.
 - **Evidência:** PR #131; [registo da conversa](../convo_log_files/2026-12-11/LOG-122-e2e-playwright-review.md)
 
+
+### LOG-123
+
+- **Data:** 2026-12-11
+- **Membro:** Rafael Gomes
+- **Fase SDLC:** Implementação / Testes
+- **Tarefa / Módulo:** Spec 017 — ajuste visual da página inicial (SH-05, FR5)
+- **Ferramenta IA:** ChatGPT / Codex
+- **Prompt / Contexto:** Compactar a página inicial para mostrar a ilustração animada do autocarro sem scroll, conforme as capturas do membro.
+- **Autonomia:** POR COMPLETAR (não medida)
+- **Tempo humano:** POR COMPLETAR (não medido)
+- **Resultado / Erros:** Ajustados os espaçamentos do hero e do planeador, a disposição nos ecrãs desktop baixos e a fase inicial da animação. Mantidos o conteúdo, a expansão de resultados, o movimento reduzido e a disposição mobile. Lint, 188 testes WebApp, build e 3 testes Playwright de layout com API simulada passaram.
+- **Evidência:** [Registo da sessão](../convo_log_files/2026-12-11/LOG-123-home-hero-layout.md); [testes de layout](../e2e/tests/home-layout.spec.ts).
+
+### LOG-124
+
+- **Data:** 2026-12-11
+- **Membro:** Rafael Gomes
+- **Fase SDLC:** Implementação / Testes
+- **Tarefa / Módulo:** Specs 017, 020, 022, 026 — refinamento visual da WebApp (FR5, FR13, NFR8)
+- **Ferramenta IA:** ChatGPT / Codex
+- **Prompt / Contexto:** Centrar tabs Staff, melhorar a escolha de viagens e colocar a barra de linhas abaixo do primeiro ecrã; disponibilizar preview local antes de abrir PR.
+- **Autonomia:** POR COMPLETAR (não medida)
+- **Tempo humano:** POR COMPLETAR (não medido)
+- **Resultado / Erros:** Tabs centradas, seletor acessível e filtrável com hora/sentido/estado/identificadores determináveis, hero adaptado à altura do cabeçalho. Lint, 190 testes WebApp, build, 6 testes de layout e 2 E2E reais passaram; stack HTTPS local verificada.
+- **Evidência:** [Issue #135](https://github.com/metroisjustabus/ProjectMetroASD/issues/135); [registo da sessão](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md); testes `e2e/tests/home-layout.spec.ts`, `e2e/tests/staff.spec.ts` e `web/src/components/pickers/TripPicker.test.jsx`.

@@ -24,8 +24,10 @@ async function open(status = "ACCEPTED", reason = null, role = "STAFF", httpStat
   if (role === "STAFF") {
     await screen.findByRole("option", {name: "L1 · Blue"});
     fireEvent.change(screen.getByLabelText("Line"), {target: {value: "line"}});
-    await screen.findByRole("option", {name: /09:00.*OUTBOUND/});
-    fireEvent.change(screen.getByLabelText("Trip"), {target: {value: "trip"}});
+    const trip = screen.getByRole("button", {name: /^Trip /});
+    await waitFor(() => expect(trip).toBeEnabled());
+    fireEvent.click(trip);
+    fireEvent.click(await screen.findByRole("option", {name: /09:00.*Outbound/}));
     fireEvent.change(screen.getByLabelText("Ticket ID"), {target: {value: ticket}});
   }
   return fetch;
@@ -59,7 +61,7 @@ it("clears trip when the date changes and leaves manual input usable when camera
   const next = new Date(serviceDate.value + "T12:00:00Z");
   next.setUTCDate(next.getUTCDate() + 1);
   fireEvent.change(serviceDate, {target: {value: next.toISOString().slice(0, 10)}});
-  await waitFor(() => expect(screen.getByLabelText("Trip")).toHaveValue(""));
+  await waitFor(() => expect(screen.getByRole("button", {name: /^Trip /})).toHaveAttribute("data-value", ""));
   expect(screen.getByLabelText("Ticket ID")).toHaveValue(ticket);
   expect(screen.getByRole("button", {name: "Validate ticket"})).toBeDisabled();
   expect(fetch.mock.calls.filter(([url]) => url === "/api/ticketing/validations")).toHaveLength(0);
