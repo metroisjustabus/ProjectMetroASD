@@ -51,3 +51,15 @@ A merge commit is allowed if needed. Leave the T1 changes uncommitted and do not
 **Outcome:** Stopped only Notification. RabbitMQ stayed healthy and Chromium displayed the Notifications unavailable state with HTTP 503. Fresh network and Coimbra-B timetable requests returned HTTP 200. Published one persistent matching TripDelayed event. The queue moved from zero to one ready event with no consumers. After restart the same signed-in passenger saw the matching SENT notification. The queue drained and the DLQ remained empty. T2 is complete and the isolated stack is restored. T3 did not start.
 
 **Evidence:** `convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md`
+
+## 2026-12-11T01:29:20Z — T3 verified
+
+**Prompt**
+
+~~~~text
+[@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/031-integrated-failure-recovery/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/031-integrated-failure-recovery/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/031-integrated-failure-recovery/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/031-integrated-failure-recovery/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/031-integrated-failure-recovery/requirements.md)[@plan.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/031-integrated-failure-recovery/plan.md)[@.status](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/031-integrated-failure-recovery/.status)Execute only T3 in .ai/sdd/specs/031-integrated-failure-recovery/tasks.md. Follow its shared instructions. Confirm Notification is healthy, then stop only Ticketing. Verify fresh network and timetable requests still work and capture what the WebApp shows for the affected feature. Restore Ticketing and demonstrate a successful retry through that feature. Stop after T3.
+~~~~
+
+**Outcome:** Confirmed Notification healthy with broker connected and passenger Notifications HTTP 200. Stopped only Ticketing. The WebApp catalogue returned 503 and displayed “Tickets are temporarily unavailable” with “Try again.” Fresh network and Coimbra-B timetable requests returned 200. After restart and Core proxy readiness, clicking “Try again” returned a fresh catalogue 200 and restored four ticket cards. T3 complete. Stack restored; T4 did not start.
+
+**Evidence:** `convo_log_files/2026-12-11/LOG-088-issue-91-t3-ticketing-recovery.md`

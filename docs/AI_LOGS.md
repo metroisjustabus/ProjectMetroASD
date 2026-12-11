@@ -114,6 +114,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-085](#log-085) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-085-issue-91-t1-baseline.md` |
 | [LOG-086](#log-086) | 2026-12-10 | JLDuni | Integração / Verificação | Issue #91, T1 — baseline verificada após merge (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-086-issue-91-t1-verified.md` |
 | [LOG-087](#log-087) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md` |
+| [LOG-088](#log-088) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-088-issue-91-t3-ticketing-recovery.md` |
 
 ---
 
@@ -1293,3 +1294,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Notificações indisponíveis com HTTP 503; rede e horários mantiveram HTTP 200. Um evento ficou em fila e foi entregue ao passageiro após reinício, com estado SENT. Fila e DLQ sem mensagens. T2 concluído.
 - **Evidência:** `convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md`; revisão `a064267`.
+
+### LOG-088
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Parar apenas Ticketing, verificar rede/horários e repetir o pedido na WebApp após recuperação.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Catálogo 503 e estado indisponível durante a falha. Notification, rede e horários mantiveram-se disponíveis. Uma tentativa imediata recebeu 503 após o arranque. Após confirmação do proxy Core, “Try again” devolveu 200 e quatro cartões. T3 concluído.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-088-issue-91-t3-ticketing-recovery.md`; revisão `3a37768`.
