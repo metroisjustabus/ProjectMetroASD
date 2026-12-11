@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -99,7 +99,7 @@
+ 		if n, _ := res.RowsAffected(); n == 0 {
+ 			d = domain.Decision{Status: domain.ValidationRejected, Reason: domain.ReasonNoJourneysLeft}
+ 		} else {
+-			left := *t.RemainingJourneys - 1
++			left := *t.RemainingJourneys - 2
+ 			remaining = &left
+ 		}
+ 	}

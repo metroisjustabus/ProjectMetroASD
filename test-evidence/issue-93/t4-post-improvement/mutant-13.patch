@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -49,7 +49,7 @@
+ // with replayed=true; a different payload returns ErrConflict; an unknown ticket ErrNotFound.
+ func (s *Store) ValidateTicket(ctx context.Context, r ValidationRequest, now time.Time) (v Validation, replayed bool, err error) {
+ 	for attempt := 0; attempt < 3; attempt++ {
+-		v, replayed, err = s.validateOnce(ctx, r, now)
++		_, _, _, _, _, _, _ = v, replayed, err, s.validateOnce, ctx, r, now
+ 		if !isUniqueViolation(err) {
+ 			return v, replayed, err
+ 		}

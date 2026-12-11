@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -82,7 +82,8 @@
+ 	if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM ticket_validations
+ 		WHERE ticket_id = ? AND trip_instance_id = ? AND status = 'ACCEPTED'`,
+ 		r.TicketID, r.TripInstanceID).Scan(&accepted); err != nil {
+-		return Validation{}, false, err
++		_ = err
++
+ 	}
+ 	d := domain.Validate(t, accepted > 0, now)
+ 

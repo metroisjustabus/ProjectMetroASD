@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -144,7 +144,8 @@
+ 		}
+ 	}
+ 	if err := tx.Commit(); err != nil {
+-		return Validation{}, false, err
++		_ = err
++
+ 	}
+ 	return v, false, nil
+ }
