@@ -1,0 +1,39 @@
+services:
+  core:
+    environment:
+      - AUTH_WEB_ORIGIN=https://localhost:8443
+      - JWT_SECRET=${JWT_SECRET:-local-dev-only-not-for-production-0123456789abcdef}
+      - APP_ENV=development
+      - AUTH_STAFF_EMAIL=${AUTH_STAFF_EMAIL:-staff@local.test}
+      - AUTH_STAFF_PASSWORD=${AUTH_STAFF_PASSWORD:-ChangeMe-Staff-1}
+    volumes:
+      - e2e-core-data:/data
+
+  ticketing:
+    volumes:
+      - e2e-ticketing-data:/data
+
+  notification:
+    volumes:
+      - e2e-notification-data:/data
+
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.49.0-jammy
+    working_dir: /e2e
+    volumes:
+      - ../e2e:/e2e
+    environment:
+      - BASE_URL=https://host.docker.internal:8443
+      - NODE_TLS_REJECT_UNAUTHORIZED=0
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - core
+      - web
+      - ticketing
+    command: npx playwright test
+
+volumes:
+  e2e-core-data:
+  e2e-ticketing-data:
+  e2e-notification-data:
