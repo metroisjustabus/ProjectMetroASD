@@ -116,6 +116,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-087](#log-087) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md` |
 | [LOG-088](#log-088) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-088-issue-91-t3-ticketing-recovery.md` |
 | [LOG-089](#log-089) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T4 — idempotência de compra e validação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-089-issue-91-t4-idempotency.md` |
+| [LOG-090](#log-090) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T5 — deduplicação de notificações (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-090-issue-91-t5-notification-dedup.md` |
 
 ---
 
@@ -1321,3 +1322,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Ambas retornaram 201/200/409. Após cada resposta, as leituras confirmaram um bilhete comprado, uma validação aceite, uma viagem consumida e um incremento de ocupação na viagem original. T4 concluído.
 - **Evidência:** `convo_log_files/2026-12-11/LOG-089-issue-91-t4-idempotency.md`; revisão `ff215a7`.
+
+### LOG-090
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T5 — deduplicação de notificações (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Entregar o mesmo evento, um evento equivalente e uma ocorrência distinta e verificar logs e resultados por passageiro.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O consumidor confirmou a duplicação pelo ID e processou o evento equivalente sem criar notificações. Cada subscritor recebeu uma notificação por ocorrência. O controlo sem subscrição permaneceu vazio, assim como a DLQ. T5 concluído.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-090-issue-91-t5-notification-dedup.md`; revisão `ab1ad53`.
