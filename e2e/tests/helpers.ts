@@ -1,11 +1,23 @@
 import { Page, expect } from '@playwright/test';
 
-export const BASE_URL = 'https://localhost:8443';
+export const BASE_URL = process.env.E2E_BASE_URL ?? 'https://localhost:8443';
 
-export const PASSENGER = { email: 'passenger@e2e.test', password: 'E2e-Passenger-Pass-1' };
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing environment variable ${name}. See e2e/README.md.`);
+  }
+  return value;
+}
+
 export const STAFF = {
-  email: process.env.AUTH_STAFF_EMAIL || 'staff@local.test',
-  password: process.env.AUTH_STAFF_PASSWORD || 'ChangeMe-Staff-1',
+  email: required('E2E_STAFF_EMAIL'),
+  password: required('E2E_STAFF_PASSWORD'),
+};
+
+export const PASSENGER = {
+  email: required('E2E_PASSENGER_EMAIL'),
+  password: required('E2E_PASSENGER_PASSWORD'),
 };
 
 export async function login(page: Page, email: string, password: string) {
