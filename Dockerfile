@@ -8,7 +8,7 @@ COPY web/ ./
 RUN npm run build
 
 # ---- Stage 2: build the Go backend ----
-FROM golang:1.23-alpine AS backend
+FROM golang:1.26-alpine AS backend
 WORKDIR /backend
 COPY services/core/go.mod services/core/go.sum* ./
 RUN go mod download
