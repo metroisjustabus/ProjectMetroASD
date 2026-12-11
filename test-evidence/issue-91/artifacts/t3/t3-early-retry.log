@@ -1,0 +1,13 @@
+Baseline: Notification {"broker":"connected","dlq_messages":0,"failed_deliveries":0,"pending_notifications":0,"status":"ok"} passenger Notification HTTP 200; four ticket cards.
+docker compose … stop ticketing
+docker compose … ps -a --format {{.Service}} {{.State}}
+core running
+https running
+notification running
+rabbitmq running
+ticketing exited
+Outage catalogue HTTP 503; UI: Tickets are temporarily unavailable. |  | Try again
+Outage network and Coimbra-B timetable HTTP 200: [["/api/stops",200],["/api/stops/ca49fd23-b99b-5e27-80b3-fff6be8b0a30",200],["/api/lines/03deb6ad-79be-51cc-98f9-c8a308eaa29a/stops",200],["/api/lines/3af8344c-2177-5ba0-9f1f-e0f0086db37c/stops",200],["/api/stops/ca49fd23-b99b-5e27-80b3-fff6be8b0a30/schedules",200]]
+docker compose … start ticketing
+docker compose … start ticketing
+

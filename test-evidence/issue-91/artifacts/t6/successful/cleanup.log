@@ -1,0 +1,30 @@
+ Container metro-91-t6-repeat-ticketing-1 Stopping 
+ Container metro-91-t6-repeat-core-1 Stopping 
+ Container metro-91-t6-repeat-rabbitmq-1 Stopping 
+ Container metro-91-t6-repeat-notification-1 Stopping 
+ Container metro-91-t6-repeat-https-1 Stopping 
+ Container metro-91-t6-repeat-https-1 Stopped 
+ Container metro-91-t6-repeat-notification-1 Stopped 
+ Container metro-91-t6-repeat-ticketing-1 Stopped 
+ Container metro-91-t6-repeat-core-1 Stopped 
+ Container metro-91-t6-repeat-rabbitmq-1 Stopped 
+core exited
+https exited
+notification exited
+rabbitmq exited
+ticketing exited
+ Container metro-91-t1-updated-ticketing-1 Starting 
+ Container metro-91-t1-updated-https-1 Starting 
+ Container metro-91-t1-updated-rabbitmq-1 Starting 
+ Container metro-91-t1-updated-core-1 Starting 
+ Container metro-91-t1-updated-notification-1 Starting 
+ Container metro-91-t1-updated-ticketing-1 Started 
+ Container metro-91-t1-updated-https-1 Started 
+ Container metro-91-t1-updated-rabbitmq-1 Started 
+ Container metro-91-t1-updated-core-1 Started 
+ Container metro-91-t1-updated-notification-1 Started 
+core running
+https running
+notification running
+rabbitmq running
+ticketing running
