@@ -112,13 +112,18 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-082](#log-082) | 2026-12-09 | João Canais | Implementação / Mensageria | A Ticketing publica TicketPurchased e TicketExpired (spec 024, issue #31, FR10, FR12, NFR1, NFR6) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #31](https://github.com/metroisjustabus/ProjectMetroASD/issues/31), `convo_log_files/2026-12-09/LOG-082-ticketing-events.md` |
 | [LOG-077](#log-077) | 2026-12-09 | João Canais | Implementação / Frontend | Seletores próprios (dropdown, calendário, hora) e paragem por linha (spec 026, issue #113, FR2, FR3, FR5, FR14) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #113](https://github.com/metroisjustabus/ProjectMetroASD/issues/113), `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md` |
 | [LOG-083](#log-083) | 2026-12-10 | João Canais | Documentação / Governance | Revisão da redação dos prompts nos registos do João Canais | Claude Code (Opus 5.5) | 90% | 5 min | `convo_log_files/2026-12-10/LOG-083-prompt-wording.md` |
+| [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
+
+
+| [LOG-074](#log-074) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 30: Logs e observabilidade centralizados (NFR7) | Claude (Opus) | 80% | 45 min | commit pendente; PR pendente |
+
+| [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
+| [LOG-100](#log-100) | 2026-12-08 | Rodrigo Rodrigues | Documentação / Processo | Tarefa 31: Arquitetura, Traceability e CI/CD (PROCESS) | Claude (Opus) | 90% | 30 min | commit `bb28914`; [PR #80](https://github.com/metroisjustabus/ProjectMetroASD/pull/80) |
 | [LOG-084](#log-084) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T1 — piloto de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-084-issue-93-t1-mutation-pilot.md` |
 | [LOG-085](#log-085) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T2 — baseline Ticketing (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-085-issue-93-t2-baseline.md` |
 | [LOG-086](#log-086) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T3 — campanha de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-086-issue-93-t3-campaign.md` |
 | [LOG-087](#log-087) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T4 — análise e reforço de testes (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-087-issue-93-t4-effectiveness.md` |
 | [LOG-088](#log-088) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T5 — reprodução e entrega (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-088-issue-93-t5-handoff.md` |
-| [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
-| [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
 
 ## Registos detalhados
 
@@ -694,6 +699,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 ### LOG-043
 
+
 - **Data:** 2026-12-03
 - **Membro:** João Canais
 - **Fase SDLC:** Medição / Análise crítica
@@ -954,6 +960,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
 
 
+
 ### LOG-062
 
 - **Data:** 2026-12-08
@@ -1044,6 +1051,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 10 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Entrada `:8080` do Caddy para o Funnel e origem de login configurável; login testado através de um proxy TLS local que imita o Funnel. Erro do primeiro teste: o cliente de teste falou em HTTP simples e foi recusado pelo CSRF, como devia; refeito com o proxy TLS.
 - **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
+
 
 ### LOG-063
 
@@ -1313,7 +1321,33 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Números refeitos sobre 62 registos, incluindo este (58 verificados, autonomia média 81 %, 850 min de tempo humano registado, que é um mínimo porque só 22 registos o têm). Achado: 35 registos ainda têm campos por preencher, a maioria sem tempo humano; fica para os autores (T1).
 - **Evidência:** `bash docs/report/ai_metrics.sh` na `develop` @ `cc4f9aa`; spec `.ai/sdd/specs/007-ai-metrics-analysis/`; `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md`
 - **Revisão do PR #108 (2026-12-10):** os números repetidos foram corrigidos: os registos LOG-063 a LOG-066 dos PRs #100 a #103 passaram a LOG-078 a LOG-081 e as specs 019 a 022 passaram a 027 a 030. Os números originais ficam nos PRs #96 a #99. As métricas voltam a ser geradas depois de integrar os PRs.
->>>>>>> origin/develop
+
+
+### LOG-074
+- **Data:** 2026-12-08
+- **Membro:** Rodrigo Rodrigues
+- **Fase SDLC:** Implementação / Infra
+- **Tarefa / Módulo:** Tarefa 30 — Logs e observabilidade centralizados (NFR7)
+- **Ferramenta IA:** Claude (Opus)
+- **Prompt / Contexto:** Contexto: `services/core`, `services/ticketing`, `services/notification`, `AGENTS.md`, NFR7. Resumo: verificar e padronizar o uso de `slog` JSON e health checks profundos em todos os serviços.
+- **Autonomia:** 80%
+- **Tempo humano:** 45 min
+- **Resultado / Erros:** O Ticketing e o Notification já implementavam `request_id` e health checks profundos (integrados por outros membros nas specs 003 e 014). No Core, foi adicionado o `RequestIDMiddleware` e o `structuredLogger` passou a incluir o `request_id`. O `docs/architecture.md` foi atualizado com a secção de Observabilidade. Testes e validação manual (via `curl` com `X-Request-ID`) passaram nos 3 serviços. Nota: O teste `TestTripExistsOK` em `services/ticketing/internal/coreclient` falhou esporadicamente por timeout de rede local no Windows, não estando relacionado com esta tarefa.
+- **Evidência:** `services/core/internal/api/middleware.go`; `services/core/internal/api/router.go`; `docs/architecture.md`; commit pendente; PR pendente.
+
+### LOG-100
+
+- **Data:** 2026-12-08
+- **Membro:** Rodrigo Rodrigues
+- **Fase SDLC:** Documentação / Processo
+- **Tarefa / Módulo:** Tarefa 31 — Arquitetura, Traceability e CI/CD (PROCESS)
+- **Ferramenta IA:** Claude (Opus)
+- **Prompt / Contexto:** Contexto: `docs/requirements.md`, `docs/architecture.md`, `.github/workflows/`, `AGENTS.md`. Resumo: criar o documento técnico do relatório final em `docs/report/architecture-and-processes.md`.
+- **Autonomia:** 90%
+- **Tempo humano:** 30 min
+- **Resultado / Erros:** Criado `docs/report/architecture-and-processes.md` com as secções de Arquitetura, Matriz de Traceability (FR/NFR -> PR) e Pipeline de CI/CD. Atualizado o estado em `docs/deliveries.md`.
+- **Evidência:** `docs/report/architecture-and-processes.md`; commit `bb28914`; PR #80.
+- **Integração (2026-12-11, João Canais, Claude Code Opus 5.5):** LOG-059 → LOG-100 e spec 017 → 033, porque os números já estavam usados na `develop` (LOG-084 a LOG-099 ficam para os PRs #117 a #120). O documento foi atualizado para o estado atual da `develop`: WebApp → Core → Notification, imagens e deploy da VM de dev, testes que mudaram de ficheiro, FR9 pendente da decisão IN-01.
 
 ### LOG-084
 

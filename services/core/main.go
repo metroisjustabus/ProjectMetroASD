@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+
 	"net/http"
 	"os"
 	"strings"
@@ -16,7 +17,10 @@ import (
 )
 
 func newRouter(network *store.Store) (*gin.Engine, error) {
-	router, err := api.NewRouter(store.NewSQLiteTripReader(network), slog.Default())
+	router, err := api.NewRouter(pingableReader{
+		TripReader: store.NewSQLiteTripReader(network),
+		db:         network,
+	}, slog.Default())
 	if err != nil {
 		return nil, err
 	}
@@ -167,4 +171,14 @@ func main() {
 		slog.Error("Core stopped", "error", err)
 		os.Exit(1)
 	}
+}
+
+// pingableReader adds a database health check to the trip reader.
+type pingableReader struct {
+	store.TripReader
+	db *store.Store
+}
+
+func (r pingableReader) Ping(ctx context.Context) error {
+	return r.db.Ping(ctx)
 }
