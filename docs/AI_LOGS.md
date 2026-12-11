@@ -50,8 +50,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-015](#log-015) | 2026-11-10 | Rodrigo R. | Processo / Git | CODEOWNERS e conversão do plano Excel para Markdown | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `f2e303f`, `f20691f` |
 | [LOG-016](#log-016) | 2026-11-14 a 2026-11-16 | JLD43 (por confirmar) | DevOps / CD | Pipeline CD: build/push GHCR e deploy para dev | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `8156f3d` … `710f902`, PR #9 |
 | [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `b738c52`, PR #15 |
-| [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
-| [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
+| [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | 75% | 30 min | commits `eabdcf5` e `46e33fa`, [PR #40](https://github.com/metroisjustabus/ProjectMetroASD/pull/40) |
+| [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | 70% | 45 min | commit `219e0be`, [PR #41](https://github.com/metroisjustabus/ProjectMetroASD/pull/41) |
 | [LOG-020](#log-020) | 2026-11-30 | João Canais | Processo / Git / CI-CD | Integração dos ramos na `main`, sincronização da `develop` e fluxo GitFlow nos workflows | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #43, #44, #45; LOG-020 file |
 | [LOG-021](#log-021) | 2026-11-30 | João Canais | Planeamento | Divisão das tarefas 7–34 pelos 5 membros (issues + plano) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #46; LOG-021 file |
 | [LOG-022](#log-022) | 2026-12-03 | João Canais | Planeamento / SDD | Specs 003–007 (até `tasks:approved`) das tarefas 17, 22, 23, 24 e 32 | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `9554681`…`e81d08a`; cada spec no ramo da sua tarefa |
@@ -149,6 +149,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-112](#log-112) | 2026-12-11 | João Canais | SDD / Documentação | Atualização do estado das specs depois dos PRs #67, #68, #80, #119 e #120 (issue #94, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estado-specs.md](report/estado-specs.md); PR #117 |
 | [LOG-113](#log-113) | 2026-12-11 | João Canais | Deploy / Segurança | O deploy passa a aplicar o Caddyfile novo na VM (spec 031, issue #92, NFR5) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #124 |
 | [LOG-114](#log-114) | 2026-12-11 | João Canais | Deploy / Infra | Estratégia Blue/Green e ambiente de produção (spec 036, issue #36, NFR5, NFR7) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estrategia-deployment.md](report/estrategia-deployment.md); PR #126 |
+| [LOG-118](#log-118) | 2026-12-11 | Sofia Saraiva | Verificação / Integração | Registos LOG-018/019 completos; verificação final da `develop` antes da entrega; correções no contrato do Ticketing e nos fins de linha dos scripts | Claude Code (Opus 5.5) | 85% (estimativa do agente, a confirmar) | 10 min (estimativa do agente, a confirmar) | ramo `feature/M3-ai-logs-sofia` |
 
 ## Registos detalhados
 
@@ -393,10 +394,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa / Módulo:** Análise do estado do repositório face ao enunciado; registo  dos commits sem entrada no AI_LOGS; reorganização de `convo_log_files/`; limpeza e estruturação da documentação (branch `feature/M3-structuring-docs`)
 - **Ferramenta IA:** Claude
 - **Prompt / Contexto:** Contexto: enunciado do projeto (PDF), AGENTS.md, histórico git, `docs/`, `convo_log_files/`. Resumo: avaliar onde está o projeto; marcar como "por completar" os commits feitos sem log; mover as conversas de `convo_log_files/3/11/` para a convenção `AAAA-MM-DD/LOG-NNN-*.md`; não alterar LOG-003 e LOG-005 (exemplos). Depois: renomear `docs/excels/` para `docs/planning/` com extensão `.md`, mover o CODEOWNERS, apagar duplicados, preencher os ficheiros vazios e atualizar os estados do plano, confirmando cada passo com a humana antes de mover ficheiros.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Autonomia:** 75%
+- **Tempo humano:** 30 min
 - **Resultado / Erros:** Criadas entradas LOG-012 a LOG-017 (por completar) a partir do histórico git; conversas do port para Go movidas para `convo_log_files/2026-11-03/` e associadas a LOG-014. `docs/excels/` → `docs/planning/*.md` (referências atualizadas em AGENTS.md, GITHUB_GUIDELINES.md e AI_LOGS.md; registos históricos não alterados). CODEOWNERS movido para `.github/` (antes estava em `.github/workflows/`, onde o GitHub o ignora) e caminhos `/src/`, `/tests/` corrigidos para `/backend/`, `/frontend/`. Apagados `docs/teckStack.md` (duplicado), `.github/workflows/requirements.txt` e o bloco Python comentado do Dockerfile. Preenchidos `.ai/steering/*`, `docs/deliveries.md` e o template `000-feature-example` só com conteúdo já existente nos documentos do projeto. Estados de `Plano_Tarefas.md` e `Resumo_Projeto.md` atualizados com evidência.
-- **Evidência:** commit pendente
+- **Evidência:** commits `eabdcf5` e `46e33fa`, [PR #40](https://github.com/metroisjustabus/ProjectMetroASD/pull/40)
 
 ### LOG-019
 
@@ -406,10 +407,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa / Módulo:** Reorganizar o repositório por componentes em vez de uma pasta `backend/` única e documentar a estrutura
 - **Ferramenta IA:** Claude
 - **Prompt / Contexto:**  Resumo: planeamento da estrutura do repo e agente pedido para reorganizar o repositório, com cada ficheiro novo contendo apenas um comentário com o seu propósito, e para documentar a estrutura.
-- **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Autonomia:** 70%
+- **Tempo humano:** 45 min
 - **Resultado / Erros:** `backend/` → `services/core/` (módulo Go renomeado) e `frontend/` → `web/`; criados placeholders para `services/ticketing/`, `services/notification/`, `contracts/` (OpenAPI e JSON Schema dos 6 eventos), `deploy/docker-compose.prod.yml` e `deploy/.env.example`; CI, Dockerfile da raiz, `.gitignore`, `.dockerignore` e CODEOWNERS atualizados; criado `docs/architecture.md` com 7 questões em aberto para a equipa (incluindo duas tabelas que não existem no modelo de dados). A imagem continua a ser única (Dockerfile da raiz); a separação das imagens fica para depois. Validação local (2026-11-25, em contentores Docker iguais ao CI): `npm run lint` e `npm run build` passaram; `gofmt` sem problemas nos 17 ficheiros Go dos 3 serviços; `go vet`, `go test` e `go build` de `services/core` passaram; imagem da raiz construída e smoke test OK (`/health`, `/api/hello` e `/` responderam).
-- **Evidência:** commit pendente
+- **Evidência:** commit `219e0be`, [PR #41](https://github.com/metroisjustabus/ProjectMetroASD/pull/41)
 
 
 ### LOG-020
@@ -1720,3 +1721,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Decisões humanas: Blue/Green, servidor de outro membro, lançamento por push na `main` com merge humano, conta de staff criada a partir de secrets. Implementado e ensaiado localmente: seis trocas sob carga sem falhas, recusa de versões avariadas e retrocesso. O ensaio revelou erros do agente, corrigidos: um lançamento falhado deixava o retrocesso sem destino, e uma configuração errada do Caddy só era detetada depois da troca. Ensaio no servidor de produção (Debian 13), por SSH com a chave de João Canais: três trocas sob carga, 14 187 leituras e 783 compras sem falhas; apagado no fim. O agente não previu que o primeiro script, lido pela ligação SSH, seria consumido por um comando, e teve de o repetir a partir de um ficheiro. Falta a primeira versão a partir da `main` e apontar o endereço público para ela.
 - **Evidência:** PR #126 (merge `f9464b9`); [tarefas e resultados dos ensaios](../.ai/sdd/specs/036-production-deployment/tasks.md); [registo da conversa](../convo_log_files/2026-12-11/LOG-114-production-deploy.md)
+
+### LOG-118
+
+- **Data:** 2026-12-11
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Completar os registos LOG-018 e LOG-019 e verificar a `develop` (`be9ced8`) antes da entrega final
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** A humana pediu para ver o que faltava da sua parte e corrigir, depois para atualizar a partir da `develop` e verificar tudo antes do commit, com todos os testes necessários. Autonomia e tempo do LOG-018/019 escolhidos pela humana.
+- **Autonomia:** 85% (estimativa do agente, a confirmar)
+- **Tempo humano:** 10 min (estimativa do agente, a confirmar)
+- **Resultado / Erros:** LOG-018 (75%, 30 min, commits `eabdcf5`/`46e33fa`, PR #40) e LOG-019 (70%, 45 min, commit `219e0be`, PR #41) completos. Verificação em Docker com Go 1.26 e Node 20: gofmt, vet e `go test -race` nos três serviços; integração com RabbitMQ; web com lint, 184 testes e build; `npm audit --omit=dev` sem vulnerabilidades; esquemas dos eventos válidos; CI da `develop` verde (run 48859023562). Stack local construída de raiz (6 serviços saudáveis): percurso de ponta a ponta com 24/24 verificações (rede pública, registo, login, compra, carteira, 403/401/CSRF, validação, `DUPLICATE`, ocupação, subscrição, atraso do staff, notificação recebida); isolamento de falhas (Notification, Ticketing ou RabbitMQ parados: rede e web continuam; loja em `503`); k6 de compra e validação com efeito único. Correções: `contracts/openapi/ticketing.yaml` tinha três descrições com vírgulas sem aspas em mapas YAML, que partiam o contrato (agora válido em OpenAPI 3.0); `.gitattributes` com `*.sh text eol=lf`, porque com `core.autocrlf=true` no Windows o `docker-entrypoint.sh` do Core ficava com CRLF e o contentor não arrancava (`exec ... no such file or directory`). Os testes de integração do Notification falharam com a stack local ligada, porque o serviço consumia a mesma fila; passaram com ele parado (artefacto do ambiente local, não do código).
+- **Evidência:** ramo `feature/M3-ai-logs-sofia` (commit por fazer)
