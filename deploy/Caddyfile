@@ -10,8 +10,6 @@
 }
 
 (app) {
-<<<<<<< HEAD
-=======
 	# Spec 031, SEC-03: browser protections for every response. Inline styles are needed by React;
 	# scripts only load from the app itself. blob: is the QR scanner's worker and camera image.
 	header {
@@ -29,7 +27,6 @@
 	# Spec 018: the WebApp reads public occupancy at /ticketing/api/occupancy (as the Vite dev
 	# proxy does). Only that public read is routed; when Ticketing is absent the WebApp shows
 	# "Unavailable" and the rest keeps working (NFR1).
->>>>>>> origin/develop
 	handle_path /ticketing/* {
 		@occupancy {
 			method GET
@@ -58,12 +55,9 @@
 	import app
 }
 
-<<<<<<< HEAD
-=======
 # Spec 023 (DV-08): plain HTTP entry for Tailscale Funnel on the dev VM. Funnel terminates TLS
 # with a publicly trusted certificate and forwards to this port, which the dev compose publishes
 # on 127.0.0.1 only. Production (spec 036) uses the same entry and sets the upstreams to the live colour.
->>>>>>> origin/develop
 :8080 {
 	# HSTS only here: this is the public address with a trusted certificate. On localhost it would
 	# force HTTPS on every other local port.
