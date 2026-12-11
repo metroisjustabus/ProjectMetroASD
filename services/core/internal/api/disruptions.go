@@ -111,7 +111,7 @@ func respondDisruption(c *gin.Context, change store.DisruptionChange, status int
 	case errors.Is(err, store.ErrDisruptionConflict), errors.Is(err, store.ErrDelayOrder):
 		writeError(c, http.StatusConflict, "disruption_conflict", err.Error())
 	default:
-		slog.ErrorContext(c.Request.Context(), "Core disruption operation failed", "route", c.FullPath(), "error", err)
+		requestLogger(c, slog.Default()).ErrorContext(c.Request.Context(), "Core disruption operation failed", "route", c.FullPath(), "error", err)
 		writeError(c, http.StatusInternalServerError, "internal_error", "Could not complete the request")
 	}
 }

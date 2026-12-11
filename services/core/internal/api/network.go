@@ -96,7 +96,7 @@ func respond(c *gin.Context, result any, err error) {
 	case errors.Is(err, store.ErrNotFound):
 		NotFound(c)
 	default:
-		slog.ErrorContext(c.Request.Context(), "Core network query failed", "path", c.FullPath(), "error", err)
+		requestLogger(c, slog.Default()).ErrorContext(c.Request.Context(), "Core network query failed", "path", c.FullPath(), "error", err)
 		writeError(c, http.StatusInternalServerError, "internal_error", "could not read network data")
 	}
 }

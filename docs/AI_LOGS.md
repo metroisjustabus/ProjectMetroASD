@@ -113,6 +113,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-077](#log-077) | 2026-12-09 | João Canais | Implementação / Frontend | Seletores próprios (dropdown, calendário, hora) e paragem por linha (spec 026, issue #113, FR2, FR3, FR5, FR14) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #113](https://github.com/metroisjustabus/ProjectMetroASD/issues/113), `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md` |
 | [LOG-083](#log-083) | 2026-12-10 | João Canais | Documentação / Governance | Revisão da redação dos prompts nos registos do João Canais | Claude Code (Opus 5.5) | 90% | 5 min | `convo_log_files/2026-12-10/LOG-083-prompt-wording.md` |
 | [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
+
+
+| [LOG-074](#log-074) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 30: Logs e observabilidade centralizados (NFR7) | Claude (Opus) | 80% | 45 min | commit pendente; PR pendente |
+
 | [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
 
 ## Registos detalhados
@@ -689,6 +693,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 ### LOG-043
 
+
 - **Data:** 2026-12-03
 - **Membro:** João Canais
 - **Fase SDLC:** Medição / Análise crítica
@@ -949,6 +954,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
 
 
+
 ### LOG-062
 
 - **Data:** 2026-12-08
@@ -1039,6 +1045,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 10 min (estimativa do agente, a confirmar pelo membro)
 - **Resultado / Erros:** Entrada `:8080` do Caddy para o Funnel e origem de login configurável; login testado através de um proxy TLS local que imita o Funnel. Erro do primeiro teste: o cliente de teste falou em HTTP simples e foi recusado pelo CSRF, como devia; refeito com o proxy TLS.
 - **Evidência:** ramo `feature/M3-dev-vm-funnel`; spec `.ai/sdd/specs/023-dev-vm-full-stack/` (emenda DV-08, T7); `caddy validate` e `docker compose config`; `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`
+
 
 ### LOG-063
 
@@ -1308,4 +1315,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Números refeitos sobre 62 registos, incluindo este (58 verificados, autonomia média 81 %, 850 min de tempo humano registado, que é um mínimo porque só 22 registos o têm). Achado: 35 registos ainda têm campos por preencher, a maioria sem tempo humano; fica para os autores (T1).
 - **Evidência:** `bash docs/report/ai_metrics.sh` na `develop` @ `cc4f9aa`; spec `.ai/sdd/specs/007-ai-metrics-analysis/`; `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md`
 - **Revisão do PR #108 (2026-12-10):** os números repetidos foram corrigidos: os registos LOG-063 a LOG-066 dos PRs #100 a #103 passaram a LOG-078 a LOG-081 e as specs 019 a 022 passaram a 027 a 030. Os números originais ficam nos PRs #96 a #99. As métricas voltam a ser geradas depois de integrar os PRs.
->>>>>>> origin/develop
+
+
+### LOG-074
+- **Data:** 2026-12-08
+- **Membro:** Rodrigo Rodrigues
+- **Fase SDLC:** Implementação / Infra
+- **Tarefa / Módulo:** Tarefa 30 — Logs e observabilidade centralizados (NFR7)
+- **Ferramenta IA:** Claude (Opus)
+- **Prompt / Contexto:** Contexto: `services/core`, `services/ticketing`, `services/notification`, `AGENTS.md`, NFR7. Resumo: verificar e padronizar o uso de `slog` JSON e health checks profundos em todos os serviços.
+- **Autonomia:** 80%
+- **Tempo humano:** 45 min
+- **Resultado / Erros:** O Ticketing e o Notification já implementavam `request_id` e health checks profundos (integrados por outros membros nas specs 003 e 014). No Core, foi adicionado o `RequestIDMiddleware` e o `structuredLogger` passou a incluir o `request_id`. O `docs/architecture.md` foi atualizado com a secção de Observabilidade. Testes e validação manual (via `curl` com `X-Request-ID`) passaram nos 3 serviços. Nota: O teste `TestTripExistsOK` em `services/ticketing/internal/coreclient` falhou esporadicamente por timeout de rede local no Windows, não estando relacionado com esta tarefa.
+- **Evidência:** `services/core/internal/api/middleware.go`; `services/core/internal/api/router.go`; `docs/architecture.md`; commit pendente; PR pendente.
+

@@ -52,14 +52,14 @@ func (h *TripHandler) GetTripByID(c *gin.Context) {
 			return
 		}
 		// NFR7: log unexpected storage failures with structured context.
-		h.logger.Error("failed to retrieve trip instance", "trip_instance_id", tripInstanceID, "error", err)
+		requestLogger(c, h.logger).Error("failed to retrieve trip instance", "trip_instance_id", tripInstanceID, "error", err)
 		c.JSON(http.StatusInternalServerError, ErrorResponse{Error: "failed to retrieve trip instance"})
 		return
 	}
 
 	disruptions, err := h.store.ListActiveDisruptions(c.Request.Context())
 	if err != nil {
-		h.logger.Error("failed to retrieve active disruptions", "trip_instance_id", tripInstanceID, "error", err)
+		requestLogger(c, h.logger).Error("failed to retrieve active disruptions", "trip_instance_id", tripInstanceID, "error", err)
 		c.JSON(http.StatusInternalServerError, ErrorResponse{Error: "failed to retrieve trip disruptions"})
 		return
 	}
