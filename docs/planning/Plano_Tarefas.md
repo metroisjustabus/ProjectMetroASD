@@ -31,7 +31,7 @@
 | 27 | M3 - Notifications | FR18, FR19 | Serviço de 'subscriptions' e 'notification_preferences' | Sofia | 2026-11-24 | 2026-11-26 | Concluído | Média |
 | 28 | M3 - Notifications | FR9, FR20 | Lógica de Match & Deduplicação em 'notifications' para Passageiros Afetados | Sofia | 2026-11-27 | 2026-11-30 | Concluído | Alta |
 | 29 | M3 - Notifications | NFR1, NFR2 | Implementar fallback, tolerância a falhas e isolamento no serviço | Sofia | 2026-12-01 | 2026-12-03 | Concluído | Alta |
-| 30 | M3 - Ops & Infra | DEPLOY | Configurar Ambiente de Produção (Estratégia: Rolling, Blue/Green ou Canary) | — | 2026-12-04 | 2026-12-06 | Em Progresso | Alta |
+| 30 | M3 - Ops & Infra | DEPLOY | Configurar Ambiente de Produção (Estratégia: Rolling, Blue/Green ou Canary) | — | 2026-12-04 | 2026-12-06 | Concluído | Alta |
 | 31 | M3 - Ops & Infra | NFR7 | Implementar Logs Centralizados e Status de Health/Observabilidade | — | 2026-12-05 | 2026-12-07 | Não Iniciado | Alta |
 | 32 | M3 - Docs & IA | PROCESS | Documentar Arquitetura, Traceability e Processos CI/CD no Relatório | — | 2026-12-06 | 2026-12-08 | Não Iniciado | Alta |
 | 33 | M3 - Docs & IA | AGENTIC | Compilar e Analisar Evidências/Métricas de uso da IA (Autonomia vs. Correções) | — | 2026-12-07 | 2026-12-09 | Não Iniciado | Alta |
