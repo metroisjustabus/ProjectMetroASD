@@ -1,3 +1,4 @@
+
 # Image for the Notification service (spec 011, used by deploy/docker-compose.local.yml).
 # Minimal multi-stage build; plan task 5 (one image per service) may refine it.
 # Build context: services/notification
