@@ -158,12 +158,12 @@ func (h *Auth) authAvailable(c *gin.Context) {
 }
 
 func authFailure(c *gin.Context) {
-	slog.Error("Core authentication operation failed", "route", c.FullPath())
+	requestLogger(c, slog.Default()).Error("Core authentication operation failed", "route", c.FullPath())
 	writeError(c, http.StatusInternalServerError, "internal_error", "Could not complete the request")
 }
 
 func csrfDenied(c *gin.Context) {
-	slog.Info("Auth request rejected", "reason", "csrf_check", "route", c.FullPath())
+	requestLogger(c, slog.Default()).Info("Auth request rejected", "reason", "csrf_check", "route", c.FullPath())
 	writeError(c, http.StatusForbidden, "invalid_csrf", "Refresh the form and try again")
 }
 
@@ -375,7 +375,7 @@ func (h *Auth) signup(c *gin.Context) {
 		authFailure(c)
 		return
 	}
-	slog.Info("Registration request processed")
+	requestLogger(c, slog.Default()).Info("Registration request processed")
 	c.JSON(http.StatusOK, gin.H{"message": "Registration request processed. You can try to sign in."})
 }
 
@@ -424,13 +424,13 @@ func (h *Auth) login(c *gin.Context) {
 		authFailure(c)
 	default:
 		setSessionCookie(c, id, session.ExpiresAt, int(sessionExpiry/time.Second))
-		slog.Info("Login accepted")
+		requestLogger(c, slog.Default()).Info("Login accepted")
 		c.JSON(http.StatusOK, gin.H{"user_id": user.ID, "role": user.Role})
 	}
 }
 
 func loginDenied(c *gin.Context) {
-	slog.Info("Login rejected", "reason", "invalid_credentials")
+	requestLogger(c, slog.Default()).Info("Login rejected", "reason", "invalid_credentials")
 	writeError(c, http.StatusUnauthorized, "invalid_credentials", "Email or password is incorrect")
 }
 
@@ -451,6 +451,6 @@ func (h *Auth) logout(c *gin.Context) {
 		return
 	}
 	setSessionCookie(c, "", time.Unix(1, 0).UTC(), -1)
-	slog.Info("Logout accepted")
+	requestLogger(c, slog.Default()).Info("Logout accepted")
 	c.Status(http.StatusNoContent)
 }
