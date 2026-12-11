@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -139,7 +139,8 @@
+ 		}
+ 		if v.TripFull {
+ 			if _, err := tx.ExecContext(ctx, `UPDATE ticket_validations SET trip_full = 1 WHERE id = ?`, v.ID); err != nil {
+-				return Validation{}, false, err
++				_ = err
++
+ 			}
+ 		}
+ 	}

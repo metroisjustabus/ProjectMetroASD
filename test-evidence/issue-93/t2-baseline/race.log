@@ -1,0 +1,6 @@
+=== RUN   TestValidateConcurrentSameKey
+--- PASS: TestValidateConcurrentSameKey (0.05s)
+=== RUN   TestValidateLastJourneyRace
+--- PASS: TestValidateLastJourneyRace (0.04s)
+PASS
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/store	1.103s

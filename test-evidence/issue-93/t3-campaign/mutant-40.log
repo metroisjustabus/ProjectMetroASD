@@ -1,0 +1,16 @@
+=== RUN   TestValidateAcceptsAndConsumesOneJourney
+    validations_test.go:41: v={ID:177695e9-748f-4255-bfcb-d87745e65167 TicketID:66016bbe-4127-45e1-89a4-0b5f17ac4f09 TripInstanceID:trip-1 StopID:<nil> ValidationTimestamp:2026-12-03 08:00:00 +0000 UTC Status:REJECTED RemainingJourneys:0xaefc435d310 Reason:NO_JOURNEYS_LEFT TripFull:false} replayed=false err=<nil>
+--- FAIL: TestValidateAcceptsAndConsumesOneJourney (0.00s)
+=== RUN   TestValidateSameRequestTwice
+    validations_test.go:58: replay: {ID:36b8cbcc-2d34-4d1b-b2bf-f4a18f548d2e TicketID:4f5bd0df-88c1-4367-9213-5806437720da TripInstanceID:trip-1 StopID:<nil> ValidationTimestamp:2026-12-03 08:00:00 +0000 UTC Status:REJECTED RemainingJourneys:0xaefc435dbc8 Reason:EXPIRED TripFull:false} replayed=true err=<nil>
+--- FAIL: TestValidateSameRequestTwice (0.00s)
+=== RUN   TestValidateSameKeyDifferentPayloadConflicts
+--- PASS: TestValidateSameKeyDifferentPayloadConflicts (0.00s)
+=== RUN   TestValidateConcurrentSameKey
+--- PASS: TestValidateConcurrentSameKey (0.00s)
+=== RUN   TestValidateLastJourneyRace
+    validations_test.go:143: accepted=0 rejected=2, want 1 and 1
+--- FAIL: TestValidateLastJourneyRace (0.00s)
+FAIL
+FAIL	github.com/jlduni/projectmetroasd/services/ticketing/internal/store	0.014s
+FAIL

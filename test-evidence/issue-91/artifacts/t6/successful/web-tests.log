@@ -1,0 +1,85 @@
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+
+added 260 packages, and audited 261 packages in 2s
+
+48 packages are looking for funding
+  run `npm fund` for details
+
+8 vulnerabilities (1 low, 3 moderate, 1 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm warn install-scripts 1 package had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   esbuild@0.21.5 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm notice run metro-frontend@0.1.0 lint
+npm notice run eslint .
+npm notice run metro-frontend@0.1.0 test
+npm notice run vitest run
+
+ RUN  v2.1.9 /home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/web
+
+ ✓ src/pages/passenger/TripTrackingPage.test.jsx (7 tests) 175ms
+ ✓ src/pages/passenger/TicketStore.test.jsx (7 tests) 189ms
+ ✓ src/pages/passenger/Notifications.test.jsx (10 tests) 185ms
+ ✓ src/components/HomeSections.test.jsx (5 tests) 198ms
+ ✓ src/components/pickers/pickers.test.jsx (10 tests) 472ms
+ ✓ src/pages/passenger/LinesPage.test.jsx (6 tests) 270ms
+ ✓ src/pages/staff/StaffNetwork.test.jsx (4 tests) 667ms
+ ✓ src/pages/passenger/usePurchase.test.js (5 tests) 54ms
+ ✓ src/api/ticketing.test.js (7 tests) 78ms
+ ✓ src/pages/passenger/AlertsPage.test.jsx (7 tests) 872ms
+   ✓ Alerts page (spec 029) > lists followed targets by name, follows a stop and unfollows a trip (NP-03, NP-07) 378ms
+ ✓ src/pages/passenger/TripFinder.test.jsx (15 tests) 1135ms
+ ✓ src/pages/passenger/TicketWallet.test.jsx (6 tests) 236ms
+ ✓ src/pages/auth/AuthPanel.test.jsx (2 tests) 450ms
+   ✓ registers, signs in, restores the account after reopening and signs out 377ms
+ ✓ src/pages/staff/StaffInspection.test.jsx (6 tests) 1227ms
+   ✓ requests ticket history with one encoded filter and shows usage newest first 460ms
+ ✓ src/auth.test.js (3 tests) 47ms
+ ✓ src/components/CapacityBadge.test.jsx (6 tests) 55ms
+ ✓ src/pages/passenger/NetworkPage.test.jsx (6 tests) 1395ms
+   ✓ Network (FR2–FR4) > opens the first catalogue stop without moving focus and lets the user expand its timetable 366ms
+   ✓ Network (FR2–FR4) > recovers from a timeout and preserves the selected day 390ms
+ ✓ src/api/notification.test.js (4 tests) 12ms
+ ✓ src/pages/staff/StaffOccupancy.test.jsx (12 tests) 1590ms
+   ✓ loads an encoded trip immediately and shows the updated reading after five seconds 524ms
+ ✓ src/pages/staff/StaffValidation.test.jsx (12 tests) 1651ms
+   ✓ confirms ACCEPTED only after pressing Validate and refreshes the trip's occupancy/history 392ms
+ ✓ src/format.test.js (3 tests) 3ms
+ ✓ src/pages/staff/TicketScanner.test.jsx (3 tests) 150ms
+ ✓ src/pages/staff/StaffDisruptions.test.jsx (7 tests) 1676ms
+   ✓ Staff disruptions (spec 028) > is linked for staff and shows the trip stops, state and history 707ms
+   ✓ Staff disruptions (spec 028) > blocks the other actions and the trip choice while a change is saved (SD-09) 320ms
+ ✓ src/pages/staff/useValidation.test.js (3 tests) 32ms
+ ✓ src/routes.test.js (2 tests) 6ms
+ ✓ src/pages/staff/StaffAccess.test.jsx (2 tests) 102ms
+ ✓ src/App.test.jsx (21 tests) 1923ms
+   ✓ App (WS-05, NFR1) > keeps the rest of the app working when Ticketing is down 343ms
+   ✓ App (WS-05, NFR1) > finds a direct trip by origin, destination and date and preserves those fields on return 445ms
+ ✓ src/utils/time.test.js (3 tests) 2ms
+
+ Test Files  28 passed (28)
+      Tests  184 passed (184)
+   Start at  01:49:43
+   Duration  3.10s (transform 948ms, setup 3.65s, collect 3.98s, tests 14.85s, environment 11.09s, prepare 2.37s)
+
+npm notice run metro-frontend@0.1.0 build
+npm notice run vite build
+vite v5.4.21 building for production...
+transforming...
+✓ 91 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                  0.79 kB │ gzip:  0.39 kB
+dist/assets/index-Cz74t-iK.css                  41.58 kB │ gzip:  8.69 kB
+dist/assets/qr-scanner.min-BLvSqUly.js          15.77 kB │ gzip:  5.60 kB
+dist/assets/qr-scanner-worker.min-D85Z9gVD.js   43.95 kB │ gzip: 10.40 kB
+dist/assets/index-BMyeBL_b.js                  294.29 kB │ gzip: 92.01 kB
+✓ built in 603ms

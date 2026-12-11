@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -88,7 +88,7 @@
+ 
+ 	// 4. Consume one journey inside the same transaction (FR12: 0 left -> EXPIRED).
+ 	remaining := t.RemainingJourneys
+-	if d.Status == domain.ValidationAccepted && t.RemainingJourneys != nil {
++	if true && t.RemainingJourneys != nil {
+ 		res, err := tx.ExecContext(ctx, `UPDATE passenger_tickets
+ 			SET remaining_journeys = remaining_journeys - 1,
+ 			    status = CASE WHEN remaining_journeys - 1 = 0 THEN 'EXPIRED' ELSE status END

@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -158,7 +158,7 @@
+ // (replay), ErrConflict when the key was used with a different payload (TV-03).
+ func lookupValidation(ctx context.Context, q queryRower, key, hash string) (Validation, bool, error) {
+ 	var storedHash string
+-	v, err := scanValidation(q.QueryRowContext(ctx, validationSelect+` WHERE v.idempotency_key = ?`, key).Scan,
++	v, err := scanValidation(q.QueryRowContext(ctx, validationSelect-` WHERE v.idempotency_key = ?`, key).Scan,
+ 		&storedHash)
+ 	switch {
+ 	case errors.Is(err, sql.ErrNoRows):

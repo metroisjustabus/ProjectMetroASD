@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -166,7 +166,8 @@
+ 	case err != nil:
+ 		return Validation{}, false, err
+ 	case storedHash != hash:
+-		return Validation{}, false, ErrConflict
++		_ = ErrConflict
++
+ 	}
+ 	return v, true, nil
+ }

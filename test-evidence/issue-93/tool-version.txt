@@ -1,0 +1,3 @@
+/tmp/metro-93-pilot.eqqe6Z/bin/go-mutesting: go1.27.4-X:nodwarf5
+	path	github.com/avito-tech/go-mutesting/cmd/go-mutesting
+	mod	github.com/avito-tech/go-mutesting	v0.0.0-20261002081621-9ce5f731e321	h1:w1PjzwEQWfvXuugKnHl9WpsZn7xK7Sn2EIXZ++ogm5I=

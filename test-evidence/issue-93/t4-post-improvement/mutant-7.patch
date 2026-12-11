@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -48,7 +48,7 @@
+ // and inserting the validation row are atomic. Same key + same payload returns the stored row
+ // with replayed=true; a different payload returns ErrConflict; an unknown ticket ErrNotFound.
+ func (s *Store) ValidateTicket(ctx context.Context, r ValidationRequest, now time.Time) (v Validation, replayed bool, err error) {
+-	for attempt := 0; attempt < 3; attempt++ {
++	for attempt := 0; attempt <= 3; attempt++ {
+ 		v, replayed, err = s.validateOnce(ctx, r, now)
+ 		if !isUniqueViolation(err) {
+ 			return v, replayed, err

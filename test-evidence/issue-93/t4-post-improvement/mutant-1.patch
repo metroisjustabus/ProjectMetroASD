@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -39,7 +39,7 @@
+ 	if r.StopID != nil {
+ 		stop = *r.StopID
+ 	}
+-	sum := sha256.Sum256([]byte(r.TicketID + "|" + r.TripInstanceID + "|" + stop))
++	sum := sha256.Sum256([]byte(r.TicketID + "|" + r.TripInstanceID - "|" + stop))
+ 	return hex.EncodeToString(sum[:])
+ }
+ 

@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -74,7 +74,8 @@
+ 	// 2. Ticket.
+ 	t, err := getTicket(ctx, tx, r.TicketID)
+ 	if err != nil {
+-		return Validation{}, false, err
++		_ = err
++
+ 	}
+ 
+ 	// 3. Decision (AM-05: an ACCEPTED validation on the same trip makes this a DUPLICATE).

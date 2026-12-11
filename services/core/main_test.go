@@ -1,8 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -149,5 +151,91 @@ func TestStartupServesSeededTripTimeline(t *testing.T) {
 	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/trips/00000000-0000-4000-8000-000000000001", nil))
 	if response.Code != http.StatusNotFound {
 		t.Fatalf("unknown trip: %d %s", response.Code, response.Body)
+	}
+}
+
+func TestRequestIDInHeaderAccessLogAndErrorLog(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	// Capture all logs as JSON in a buffer, and restore the real logger afterwards.
+	var logs bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	network, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "core.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	router, err := newRouter(network)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Closing the database makes the trip lookup fail with an unexpected error,
+	// which reaches the 500 branch in GetTripByID.
+	if err := network.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	const id = "test-req-123"
+	request := httptest.NewRequest(http.MethodGet, "/api/trips/some-trip", nil)
+	request.Header.Set("X-Request-ID", id)
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+
+	if response.Code != http.StatusInternalServerError {
+		t.Fatalf("expected 500, got %d: %s", response.Code, response.Body)
+	}
+	if got := response.Header().Get("X-Request-ID"); got != id {
+		t.Fatalf("response header X-Request-ID = %q, want %q", got, id)
+	}
+
+	var access, failure bool
+	for _, line := range strings.Split(strings.TrimSpace(logs.String()), "\n") {
+		var entry map[string]any
+		if err := json.Unmarshal([]byte(line), &entry); err != nil {
+			t.Fatalf("log line is not JSON: %q", line)
+		}
+		if entry["request_id"] != id {
+			continue
+		}
+		switch entry["msg"] {
+		case "http request":
+			access = true
+		case "failed to retrieve trip instance":
+			failure = entry["level"] == "ERROR"
+		}
+	}
+	if !access || !failure {
+		t.Fatalf("request_id %q missing from access log (%v) or error log (%v):\n%s", id, access, failure, logs.String())
+	}
+}
+
+func TestHealthReturns503WhenDatabaseClosed(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	network, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "core.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	router, err := newRouter(network)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	check := func() int {
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/health", nil))
+		return response.Code
+	}
+
+	if got := check(); got != http.StatusOK {
+		t.Fatalf("with database open: expected 200, got %d", got)
+	}
+	if err := network.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if got := check(); got != http.StatusServiceUnavailable {
+		t.Fatalf("with database closed: expected 503, got %d", got)
 	}
 }
