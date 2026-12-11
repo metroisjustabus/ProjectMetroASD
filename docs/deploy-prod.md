@@ -66,6 +66,10 @@ Em **Deployment branches**, permitir só a `main`.
 
 Mudar `AUTH_STAFF_PASSWORD` depois da primeira versão não muda a password da conta já criada.
 
+O RabbitMQ só aplica `RABBITMQ_PASSWORD` quando cria o volume, na primeira versão. Mudar esse secret
+depois faz os serviços deixarem de falar com o broker: é preciso mudar também a password dentro do
+RabbitMQ (`rabbitmqctl change_password metro <nova>`).
+
 ## 3. Lançar uma versão
 
 1. Merge do PR `develop` → `main`.
