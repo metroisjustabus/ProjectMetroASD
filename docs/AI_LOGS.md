@@ -118,6 +118,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-074](#log-074) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 30: Logs e observabilidade centralizados (NFR7) | Claude (Opus) | 80% | 45 min | commit pendente; PR pendente |
 
 | [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
+| [LOG-100](#log-100) | 2026-12-08 | Rodrigo Rodrigues | Documentação / Processo | Tarefa 31: Arquitetura, Traceability e CI/CD (PROCESS) | Claude (Opus) | 90% | 30 min | commit `bb28914`; [PR #80](https://github.com/metroisjustabus/ProjectMetroASD/pull/80) |
 
 ## Registos detalhados
 
@@ -1329,3 +1330,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** O Ticketing e o Notification já implementavam `request_id` e health checks profundos (integrados por outros membros nas specs 003 e 014). No Core, foi adicionado o `RequestIDMiddleware` e o `structuredLogger` passou a incluir o `request_id`. O `docs/architecture.md` foi atualizado com a secção de Observabilidade. Testes e validação manual (via `curl` com `X-Request-ID`) passaram nos 3 serviços. Nota: O teste `TestTripExistsOK` em `services/ticketing/internal/coreclient` falhou esporadicamente por timeout de rede local no Windows, não estando relacionado com esta tarefa.
 - **Evidência:** `services/core/internal/api/middleware.go`; `services/core/internal/api/router.go`; `docs/architecture.md`; commit pendente; PR pendente.
 
+### LOG-100
+
+- **Data:** 2026-12-08
+- **Membro:** Rodrigo Rodrigues
+- **Fase SDLC:** Documentação / Processo
+- **Tarefa / Módulo:** Tarefa 31 — Arquitetura, Traceability e CI/CD (PROCESS)
+- **Ferramenta IA:** Claude (Opus)
+- **Prompt / Contexto:** Contexto: `docs/requirements.md`, `docs/architecture.md`, `.github/workflows/`, `AGENTS.md`. Resumo: criar o documento técnico do relatório final em `docs/report/architecture-and-processes.md`.
+- **Autonomia:** 90%
+- **Tempo humano:** 30 min
+- **Resultado / Erros:** Criado `docs/report/architecture-and-processes.md` com as secções de Arquitetura, Matriz de Traceability (FR/NFR -> PR) e Pipeline de CI/CD. Atualizado o estado em `docs/deliveries.md`.
+- **Evidência:** `docs/report/architecture-and-processes.md`; commit `bb28914`; PR #80.
+- **Integração (2026-12-11, João Canais, Claude Code Opus 5.5):** LOG-059 → LOG-100 e spec 017 → 033, porque os números já estavam usados na `develop` (LOG-084 a LOG-099 ficam para os PRs #117 a #120). O documento foi atualizado para o estado atual da `develop`: WebApp → Core → Notification, imagens e deploy da VM de dev, testes que mudaram de ficheiro, FR9 pendente da decisão IN-01.
