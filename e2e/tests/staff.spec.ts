@@ -17,20 +17,12 @@ test.describe('Staff Journey', () => {
     const walletRes = await api.get('/api/ticketing/tickets/me');
     expect(walletRes.status(), 'wallet').toBe(200);
     const body = await walletRes.json();
-<<<<<<< HEAD
-    console.log('WALLET STATUS:', walletRes.status());
-    const tickets = Array.isArray(body) ? body : body.tickets;
-    tickets.sort((a: any, b: any) => b.purchase_timestamp.localeCompare(a.purchase_timestamp));
-    const ticketId: string = tickets[0].id;
-    await apiCtx.dispose();
-=======
     const tickets: any[] = Array.isArray(body) ? body : body.tickets;
     const active = tickets
       .filter((t) => t.status === 'ACTIVE' && t.remaining_journeys !== 0)
       .sort((a, b) => b.purchase_timestamp.localeCompare(a.purchase_timestamp));
     expect(active.length, 'an active ticket from passenger.spec.ts').toBeGreaterThan(0);
     const ticketId: string = active[0].id;
->>>>>>> f352be5d0d982f4f912fde9d5701df78cb236a8f
 
     // 2. Staff logs in and opens the validation page
     const { email, password } = staff();
