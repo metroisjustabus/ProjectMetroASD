@@ -1,0 +1,159 @@
+=== SUMMARY: PRS AUTHORED ===
+[{"closed":3,"merged":36,"open":0,"total":39,"user":"J0aoCanais"},{"closed":1,"merged":15,"open":0,"total":16,"user":"Rafasta236"},{"closed":0,"merged":11,"open":0,"total":11,"user":"sofiass17"},{"closed":3,"merged":5,"open":1,"total":9,"user":"layonxd"},{"closed":0,"merged":7,"open":0,"total":7,"user":"JLDuni"}]
+
+=== SUMMARY: PRS ASSIGNED ===
+[{"assigned":17,"closed":1,"merged":16,"open":0,"user":"J0aoCanais"}]
+
+=== SUMMARY: ISSUES ASSIGNED ===
+[{"assigned":11,"closed":11,"open":0,"user":"J0aoCanais"},{"assigned":9,"closed":6,"open":3,"user":"JLDuni"},{"assigned":9,"closed":9,"open":0,"user":"Rafasta236"},{"assigned":9,"closed":9,"open":0,"user":"sofiass17"},{"assigned":7,"closed":4,"open":3,"user":"layonxd"}]
+
+=== DETAILS: PRS BY AUTHOR ===
+--- @J0aoCanais (39 PRs) ---
+  #132 [MERGED] fix: paragens e horários do Staff refletidos nos mapas, linhas e viagens (spec 035)
+  #130 [MERGED] docs(deploy): regista a primeira versão em produção
+  #128 [MERGED] Release: develop -> main (primeira versão em produção)
+  #127 [MERGED] docs(deploy): regista o ensaio no servidor de produção
+  #126 [MERGED] feat(deploy): ambiente de produção com estratégia Blue/Green
+  #125 [MERGED] docs(report): acrescenta a verificação de segurança na VM
+  #124 [MERGED] fix(deploy): aplica o Caddyfile novo em cada deploy na VM
+  #115 [MERGED] docs(ai-logs): revê a redação dos prompts do João Canais
+  #114 [MERGED] feat(webapp): seletores próprios e paragem por linha (#113)
+  #112 [MERGED] feat(webapp): notificações do passageiro (#62), trabalho da Sofia via Core (assigned: J0aoCanais)
+  #111 [MERGED] feat(ticketing): publica TicketPurchased e TicketExpired (#31) (assigned: J0aoCanais)
+  #110 [MERGED] ci(cd): acesso público à app de dev por Tailscale Funnel (spec 023)
+  #109 [MERGED] ci(cd): deploy de dev na VM do DEI com a app completa (spec 023)
+  #108 [MERGED] docs(report): métricas e análise do uso de IA atualizadas (#38) (assigned: J0aoCanais)
+  #107 [MERGED] docs(webapp): verificação da loja e da carteira e fecho da issue #27 (assigned: J0aoCanais)
+  #106 [MERGED] docs(ticketing): fecho da issue #33 — ocupação dinâmica das viagens (assigned: J0aoCanais)
+  #105 [MERGED] docs(ticketing): fecho da issue #29 — API de validação idempotente (assigned: J0aoCanais)
+  #104 [MERGED] docs(ticketing): fecho da issue #23 — compra e expiração de bilhetes (assigned: J0aoCanais)
+  #103 [MERGED] feat(webapp): ocupação de cada partida no planeador de viagens (#84) (assigned: J0aoCanais)
+  #102 [MERGED] feat(webapp): subscrições e preferências de notificação através do Core (#83) (assigned: J0aoCanais)
+  #101 [MERGED] feat(webapp): área do staff para gerir atrasos, cancelamentos e desvios (#82) (assigned: J0aoCanais)
+  #100 [MERGED] feat(core): atrasos registados pelo staff e eventos de perturbação publicados (#81) (assigned: J0aoCanais)
+  #79 [MERGED] feat(core): horário por paragem, script de dados de demo e planeador com próximas viagens
+  #77 [MERGED] feat(webapp): login em HTTPS, páginas Lines e Map e Home do design
+  #65 [MERGED] docs(design): design da web app em inglês
+  #64 [MERGED] docs(design): design da web app na develop e regra de frontend no AGENTS.md
+  #54 [MERGED] docs(report): métricas e análise do uso de IA (tarefa 32) (assigned: J0aoCanais)
+  #53 [MERGED] feat(web): loja e carteira de bilhetes (tarefa 17) (assigned: J0aoCanais)
+  #52 [MERGED] feat(ticketing): ocupação dinâmica das viagens (tarefa 24) (assigned: J0aoCanais)
+  #51 [MERGED] feat(ticketing): API de validação idempotente de bilhetes (tarefa 23) (assigned: J0aoCanais)
+  #50 [MERGED] feat(ticketing): compra idempotente, carteira e expiração de bilhetes (tarefa 22) (assigned: J0aoCanais)
+  #49 [CLOSED] docs(design): design visual da web app (spec 008, plan:draft) (assigned: J0aoCanais)
+  #47 [CLOSED] docs(ticketing): specs 003–007 (plan:draft) e registo de IA LOG-020–022
+  #46 [CLOSED] docs(planning): atribui responsáveis às tarefas 7–34
+  #45 [MERGED] ci(gitflow): deploy para dev a partir da develop e CI nos PRs para main
+  #44 [MERGED] chore(repo): sincroniza develop com main
+  #43 [MERGED] refactor(repo): integra a reorganização por componentes na main
+  #15 [MERGED] docs(agents): obrigar GITHUB_GUIDELINES e registo em AI_LOGS
+  #1 [MERGED] Feature/m3 governance seed data
+
+--- @Rafasta236 (16 PRs) ---
+  #121 [MERGED] docs(ai-logs): completa os registos de decisões, revisão e integração M3
+  #99 [MERGED] feat(core): gestão Staff de rede, horários e capacidade (P7, FR2–FR4, FR15–FR17)
+  #98 [MERGED] feat(webapp): validação de bilhetes por Staff (FR13, FR14, FR17)
+  #97 [MERGED] feat(webapp): QR Code na carteira de bilhetes (FR11, FR13)
+  #96 [MERGED] feat(webapp): sign in com retorno ao bilhete (FR1, FR10, FR11)
+  #76 [MERGED] feat(webapp): pesquisa viagens por origem, destino e data (#21)
+  #75 [MERGED] feat(webapp): adiciona consulta pública da rede e dos horários (#16)
+  #74 [MERGED] feat(core): aplica cancelamentos e desvios ao tracking (#22)
+  #73 [MERGED] feat(auth): adiciona login e registo na WebApp (#20)
+  #72 [MERGED] feat(core): recalcula as chegadas após um atraso (#26)
+  #66 [MERGED] fix(ci): instala em Dev a imagem validada pelo CI
+  #56 [MERGED] feat(core): implementa API de leitura da rede (#24)
+  #42 [MERGED] chore(repo): sincronizar main com develop
+  #8 [MERGED] test(core): adiciona testes iniciais e execução no CI
+  #4 [MERGED] chore(ci): adiciona quality gates obrigatórios
+  #3 [CLOSED] chore(ci): adiciona quality gates obrigatórios
+
+--- @sofiass17 (11 PRs) ---
+  #129 [MERGED] docs(ai-logs): completa LOG-018 e LOG-019
+  #118 [MERGED] test(security): acrescenta analise de seguranca e teste de carga k6
+  #117 [MERGED] Feature/m3 sdd specs review
+  #61 [MERGED] Feature/m3 notification fault tolerance
+  #60 [MERGED] Feature/m3 notification matching
+  #59 [MERGED] Feature/m3 notification subscriptions
+  #58 [MERGED] Feature/m3 rabbitmq events
+  #57 [MERGED] Feature/m3 ci all services
+  #41 [MERGED] refactor(repo): organiza o repositório por componentes
+  #40 [MERGED] Feature/m3 structuring docs
+  #6 [MERGED] ci: add self-hosted runner test workflow
+
+--- @layonxd (9 PRs) ---
+  #131 [OPEN] Feature/m3 e2e playwright
+  #122 [MERGED] test(contract): add OpenAPI and Event contract tests
+  #116 [CLOSED] docs(report): add architecture, traceability and CI/CD documentation
+  #80 [MERGED] docs(report): document architecture, traceability and ci/cd (Task 31)
+  #78 [CLOSED] fix(web): add nginx reverse proxy for core api and health
+  #69 [MERGED] feat(infra): configure local docker-compose stack and docs (Task 6)
+  #68 [MERGED] feat(infra): add request correlation and deep health checks (NFR7)
+  #67 [MERGED] Feature/m2 dockerfiles
+  #55 [CLOSED] added mutation testing (non-blocking to ci )
+
+--- @JLDuni (7 PRs) ---
+  #120 [MERGED] Test/mutation idempotent validation
+  #119 [MERGED] Test/failure validation recovery idempotency
+  #71 [MERGED] Feature/m3 back office inspection occupation
+  #63 [MERGED] Feature/create live tracking UI
+  #11 [MERGED] Feature/m3 initial tests
+  #10 [MERGED] Feature/m3 code quality
+  #9 [MERGED] Cd/m2.2 develop cd
+
+
+=== DETAILS: ISSUES BY ASSIGNEE ===
+--- @J0aoCanais (11 issues) ---
+  #113 [CLOSED] [WebApp][FR2][FR3] Seletores próprios (dropdown, calendário, hora) e paragem por linha
+  #84 [CLOSED] [WebApp][FR16] Mostrar o nível de ocupação no planeador de viagens
+  #83 [CLOSED] [WebApp][FR18][FR19] Criar UI de subscrições e preferências de notificações
+  #82 [CLOSED] [WebApp][FR6][FR7][FR8] Criar interface Staff de gestão de perturbações
+  #81 [CLOSED] [Core][FR6][NFR6] Registar atrasos por Staff e publicar TripDelayed
+  #48 [CLOSED] [Design][WebApp] Guia de design visual comum da web app
+  #38 [CLOSED] [Task 32][AGENTIC] Analisar métricas de utilização de IA
+  #33 [CLOSED] [Task 24][FR15][FR17] Calcular ocupação dinamicamente
+  #29 [CLOSED] [Task 23][FR13][NFR3] Implementar API de validação idempotente
+  #27 [CLOSED] [Task 17][FR10][FR11] Criar loja e carteira de bilhetes
+  #23 [CLOSED] [Task 22][FR10][FR12] Implementar compra e expiração de bilhetes
+
+--- @JLDuni (9 issues) ---
+  #123 [OPEN] [Bug][WebApp/Core] Alterações à rede feitas pelo Staff não aparecem nos mapas e no tracking; aviso de cancelamento omite a linha
+  #93 [CLOSED] [Tests][NFR3][NFR8] Medir testes de mutação na validação idempotente
+  #91 [CLOSED] [Tests][NFR1][NFR2][NFR3] Validar falhas, recuperação e idempotência entre serviços
+  #39 [OPEN] [Task 33][DEMO] Gravar vídeo de demonstração
+  #34 [OPEN] [Task 34][RELEASE] Realizar revisão e entrega final
+  #25 [CLOSED] [Task 18][FR14][FR15] Criar back-office de inspeção e ocupação
+  #21 [CLOSED] [Task 16][FR5][FR16] Criar UI de live tracking
+  #12 [CLOSED] [Task 08][NFR7] Validar M2 e health checks em Development
+  #7 [CLOSED] [CD] Add a CD pipeline
+
+--- @Rafasta236 (9 issues) ---
+  #88 [CLOSED] [WebApp][FR13][FR14][FR17] Validar bilhetes por QR Code na área Staff
+  #87 [CLOSED] [WebApp][FR11][FR13] Mostrar QR Code nos bilhetes da carteira
+  #86 [CLOSED] [Core][WebApp][P7] Definir e implementar gestão da rede e horários por Staff
+  #85 [CLOSED] [WebApp][FR1][FR10][FR11] Criar fluxo de Sign in com retorno à ação de bilhetes
+  #26 [CLOSED] [Task 20][FR6][FR10] Recalcular tempos de chegada por atrasos
+  #24 [CLOSED] [Task 19][FR2][NFR4] Implementar API de leitura da rede
+  #22 [CLOSED] [Task 21][FR7][FR8] Gerir cancelamentos e desvios
+  #20 [CLOSED] [Task 14][FR1][NFR6] Desenvolver login e sign-up
+  #16 [CLOSED] [Task 15][FR2][FR3][FR4] Criar UI de consulta da rede
+
+--- @sofiass17 (9 issues) ---
+  #94 [CLOSED] [SDD][RELEASE] Rever specs em implementação e fechar as concluídas com evidências
+  #92 [CLOSED] [Tests][NFR3][NFR8] Executar análise de segurança e teste de carga com k6
+  #62 [CLOSED] [WebApp][FR9][FR20] Mostrar notificações ao passageiro
+  #32 [CLOSED] [Task 28][NFR1][NFR2] Implementar tolerância a falhas nas notificações
+  #31 [CLOSED] [Task 25][NFR6] Configurar RabbitMQ e eventos assíncronos
+  #30 [CLOSED] [Task 26][FR18][FR19] Implementar subscrições e preferências
+  #28 [CLOSED] [Task 27][FR9][FR20] Implementar match e deduplicação de notificações
+  #17 [CLOSED] [Task 02][NFR8] Implementar pipeline CI (build automático)
+  #14 [CLOSED] Configurar repositório git e self-hosted runner
+
+--- @layonxd (7 issues) ---
+  #90 [OPEN] [Tests][NFR6][NFR8] Validar contratos HTTP e eventos entre serviços
+  #89 [OPEN] [Tests][NFR8] Automatizar testes E2E com Playwright no compose local
+  #37 [CLOSED] [Task 30][NFR7] Implementar logs e observabilidade
+  #36 [CLOSED] [Task 29][DEPLOY] Configurar ambiente de produção
+  #35 [OPEN] [Task 31][PROCESS] Documentar arquitetura e processos CI/CD
+  #19 [CLOSED] [Task 05][NFR5] Criar Dockerfiles para cada serviço
+  #18 [CLOSED] [Task 06][NFR5] Configurar orquestração local com Docker Compose
+

@@ -26,10 +26,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 ## Resumo
 
-> **POR COMPLETAR** — registo criado retroativamente para commits que já existem mas não
-> tinham entrada neste log. Os commits e ficheiros indicados são reais; os campos marcados
-> `POR COMPLETAR` têm de ser preenchidos pelo membro que fez o trabalho. Se a tarefa não usou IA,
-> preencher **Ferramenta IA** com `Nenhuma` e **Autonomia** com `0%`.
+> **Registos retroativos** — alguns campos continuam por confirmar pelos autores. Os tempos marcados
+> `~N min (est.)` são estimativas retroativas feitas em 2026-12-11 a partir do âmbito e da evidência
+> disponíveis; não foram medidos e devem ser interpretados separadamente dos tempos registados.
 
 | ID | Data | Membro | Fase SDLC | Tarefa / Módulo | Ferramenta IA | Autonomia | Tempo Humano | Evidência |
 |---|---|---|---|---|---|---:|---:|---|
@@ -44,49 +43,49 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-009](#log-009) | 2026-11-15 | Rafael Gomes | Governance / Planeamento | Preparação SDD das tarefas M2 de quality gates e testes | ChatGPT Work / Codex | 60% | 60 min | LOG-009 file |
 | [LOG-010](#log-010) | 2026-11-15 | Rafael Gomes | DevOps / CI | Implementação dos quality gates da Task 3 / spec 001 | ChatGPT Work / Codex | 75% | 15 min | `b2c63b5`, PR #4 |
 | [LOG-011](#log-011) | 2026-11-15 | Rafael Gomes | Testing / CI | Implementação dos testes iniciais da Task 4 / spec 002 | ChatGPT Work / Codex | 75% | 25 min | `5a20084`, PR #8 |
-| [LOG-012](#log-012) | 2026-10-06 a 2026-10-13 | JLDuni / Rodrigo R. (por confirmar) | Setup / Estrutura | Estrutura inicial do repositório e sugestão de tech stack | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `9aaeb4b`, `388ffaa`, `8223204`, `7656a97` |
-| [LOG-013](#log-013) | 2026-10-27 | João Canais | Requisitos | Secção de participação da IA e decomposição do sistema em requirements.md | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `242cf62` |
-| [LOG-014](#log-014) | 2026-11-03 a 2026-11-10 | Rodrigo R. | DevOps / CI | Port de Python para Go/Gin + React/Vite, Dockerfile e CI Docker | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `6fd5db1`, `a5bb38d`, `ce56adf`, `abc6b3f`; LOG-014 files |
-| [LOG-015](#log-015) | 2026-11-10 | Rodrigo R. | Processo / Git | CODEOWNERS e conversão do plano Excel para Markdown | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `f2e303f`, `f20691f` |
-| [LOG-016](#log-016) | 2026-11-14 a 2026-11-16 | JLD43 (por confirmar) | DevOps / CD | Pipeline CD: build/push GHCR e deploy para dev | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `8156f3d` … `710f902`, PR #9 |
-| [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | POR COMPLETAR | `b738c52`, PR #15 |
-| [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
-| [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente |
-| [LOG-020](#log-020) | 2026-11-30 | João Canais | Processo / Git / CI-CD | Integração dos ramos na `main`, sincronização da `develop` e fluxo GitFlow nos workflows | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #43, #44, #45; LOG-020 file |
-| [LOG-021](#log-021) | 2026-11-30 | João Canais | Planeamento | Divisão das tarefas 7–34 pelos 5 membros (issues + plano) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | PR #46; LOG-021 file |
-| [LOG-022](#log-022) | 2026-12-03 | João Canais | Planeamento / SDD | Specs 003–007 (até `tasks:approved`) das tarefas 17, 22, 23, 24 e 32 | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `9554681`…`e81d08a`; cada spec no ramo da sua tarefa |
-| [LOG-023](#log-023) | 2026-12-03 | João Canais | Design / WebApp | Guia de design visual comum da web app (spec 008, `plan:draft`) e pré-visualização em `design/` (raiz) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | Issue #48; `5ec14af`, PR #49 |
-| [LOG-024](#log-024) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 22: compra idempotente, carteira e expiração de bilhetes (spec 003) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `161bc13`, PR #50, `118d16b` |
-| [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `3aa4f78`, PR #51, `5c36b3f` |
-| [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `fa4ff9c`, PR #52, `d2bd0da` |
-| [LOG-027](#log-027) | 2026-12-03 | João Canais | Implementação / Frontend | Tarefa 17: loja e carteira de bilhetes na web app (spec 006) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `ff5d905`, PR #53, `3e505a1` |
-| [LOG-028](#log-028) | 2026-12-03 | JLDuni | Governance / SDD | T1 da spec 003 (`003-m3-live-tracking-ui`): inicializar `prompt-log.md` e alinhar `.status` | Antigravity (Gemini) | 90% | POR COMPLETAR | `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
-| [LOG-029](#log-029) | 2026-12-03 | JLDuni | Ticketing / Domain | T2 da spec 003 (`FR16`, `AM-07`): calculadora configurável de capacidade e testes unitários | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/domain/occupancy.go`; commit pendente |
-| [LOG-030](#log-030) | 2026-12-03 | JLDuni | Ticketing / API | T3 da spec 003 (`FR16`, `IN-02`, `NFR7`): endpoint público `GET /api/occupancy/{tripInstanceId}`, store em memória, `/health` e testes HTTP | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/ticketing/internal/api/occupancy.go`; commit pendente |
-| [LOG-031](#log-031) | 2026-12-05 | JLDuni | Core / Domain | T4 da spec 003 (`FR5`, `FR6`–`FR8`, `AM-09`–`AM-11`, `MI-04`, `MI-09`): projeção de disrupções em instâncias de viagem e testes dos 4 estados | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/domain/trip_projection.go`; commit pendente |
-| [LOG-032](#log-032) | 2026-12-05 | JLDuni | Core / API | T5 da spec 003 (`FR5`, `IN-02`, `NFR7`): endpoint público `GET /api/trips/{tripInstanceId}`, store em memória e testes de contrato | Antigravity (Gemini) | 95% | POR COMPLETAR | `services/core/internal/api/trips.go`; commit pendente |
+| [LOG-012](#log-012) | 2026-10-06 a 2026-10-13 | JLDuni / Rodrigo R. (por confirmar) | Setup / Estrutura | Estrutura inicial do repositório e sugestão de tech stack | POR COMPLETAR | POR COMPLETAR | ~60 min (est.) | `9aaeb4b`, `388ffaa`, `8223204`, `7656a97` |
+| [LOG-013](#log-013) | 2026-10-27 | João Canais | Requisitos | Secção de participação da IA e decomposição do sistema em requirements.md | POR COMPLETAR | POR COMPLETAR | ~30 min (est.) | `242cf62` |
+| [LOG-014](#log-014) | 2026-11-03 a 2026-11-10 | Rodrigo R. | DevOps / CI | Port de Python para Go/Gin + React/Vite, Dockerfile e CI Docker | POR COMPLETAR | POR COMPLETAR | ~180 min (est.) | `6fd5db1`, `a5bb38d`, `ce56adf`, `abc6b3f`; LOG-014 files |
+| [LOG-015](#log-015) | 2026-11-10 | Rodrigo R. | Processo / Git | CODEOWNERS e conversão do plano Excel para Markdown | POR COMPLETAR | POR COMPLETAR | ~30 min (est.) | `f2e303f`, `f20691f` |
+| [LOG-016](#log-016) | 2026-11-14 a 2026-11-16 | JLD43 (por confirmar) | DevOps / CD | Pipeline CD: build/push GHCR e deploy para dev | POR COMPLETAR | POR COMPLETAR | ~180 min (est.) | `8156f3d` … `710f902`, PR #9 |
+| [LOG-017](#log-017) | 2026-11-17 | João Canais | Governance / IA | Regra AGENTS.md: seguir GITHUB_GUIDELINES e registar em AI_LOGS | POR COMPLETAR | POR COMPLETAR | ~15 min (est.) | `b738c52`, PR #15 |
+| [LOG-018](#log-018) | 2026-11-24 | Sofia Saraiva | Documentação / Processo | Análise do estado do repo, registo retroativo de commits sem log e reorganização da documentação | Claude Code (Opus 5.5) | POR COMPLETAR | ~90 min (est.) | commit pendente |
+| [LOG-019](#log-019) | 2026-11-25 | Sofia Saraiva | Arquitetura / Estrutura | Reorganização do repositório por componentes (`services/`, `web/`, `contracts/`) e `docs/architecture.md` | Claude Code (Opus 5.5) | POR COMPLETAR | ~120 min (est.) | commit pendente |
+| [LOG-020](#log-020) | 2026-11-30 | João Canais | Processo / Git / CI-CD | Integração dos ramos na `main`, sincronização da `develop` e fluxo GitFlow nos workflows | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | PR #43, #44, #45; LOG-020 file |
+| [LOG-021](#log-021) | 2026-11-30 | João Canais | Planeamento | Divisão das tarefas 7–34 pelos 5 membros (issues + plano) | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | PR #46; LOG-021 file |
+| [LOG-022](#log-022) | 2026-12-03 | João Canais | Planeamento / SDD | Specs 003–007 (até `tasks:approved`) das tarefas 17, 22, 23, 24 e 32 | Claude Code (Opus 5.5) | POR COMPLETAR | ~90 min (est.) | `9554681`…`e81d08a`; cada spec no ramo da sua tarefa |
+| [LOG-023](#log-023) | 2026-12-03 | João Canais | Design / WebApp | Guia de design visual comum da web app (spec 008, `plan:draft`) e pré-visualização em `design/` (raiz) | Claude Code (Opus 5.5) | POR COMPLETAR | ~90 min (est.) | Issue #48; `5ec14af`, PR #49 |
+| [LOG-024](#log-024) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 22: compra idempotente, carteira e expiração de bilhetes (spec 003) | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | `161bc13`, PR #50, `118d16b` |
+| [LOG-025](#log-025) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 23: API de validação idempotente (spec 004) | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | `3aa4f78`, PR #51, `5c36b3f` |
+| [LOG-026](#log-026) | 2026-12-03 | João Canais | Implementação / Backend | Tarefa 24: ocupação dinâmica das viagens (spec 005) | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | `fa4ff9c`, PR #52, `d2bd0da` |
+| [LOG-027](#log-027) | 2026-12-03 | João Canais | Implementação / Frontend | Tarefa 17: loja e carteira de bilhetes na web app (spec 006) | Claude Code (Opus 5.5) | POR COMPLETAR | ~60 min (est.) | `ff5d905`, PR #53, `3e505a1` |
+| [LOG-028](#log-028) | 2026-12-03 | JLDuni | Governance / SDD | T1 da spec 003 (`003-m3-live-tracking-ui`): inicializar `prompt-log.md` e alinhar `.status` | Antigravity (Gemini) | 90% | ~10 min (est.) | `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
+| [LOG-029](#log-029) | 2026-12-03 | JLDuni | Ticketing / Domain | T2 da spec 003 (`FR16`, `AM-07`): calculadora configurável de capacidade e testes unitários | Antigravity (Gemini) | 95% | ~15 min (est.) | `services/ticketing/internal/domain/occupancy.go`; commit pendente |
+| [LOG-030](#log-030) | 2026-12-03 | JLDuni | Ticketing / API | T3 da spec 003 (`FR16`, `IN-02`, `NFR7`): endpoint público `GET /api/occupancy/{tripInstanceId}`, store em memória, `/health` e testes HTTP | Antigravity (Gemini) | 95% | ~30 min (est.) | `services/ticketing/internal/api/occupancy.go`; commit pendente |
+| [LOG-031](#log-031) | 2026-12-05 | JLDuni | Core / Domain | T4 da spec 003 (`FR5`, `FR6`–`FR8`, `AM-09`–`AM-11`, `MI-04`, `MI-09`): projeção de disrupções em instâncias de viagem e testes dos 4 estados | Antigravity (Gemini) | 95% | ~30 min (est.) | `services/core/internal/domain/trip_projection.go`; commit pendente |
+| [LOG-032](#log-032) | 2026-12-05 | JLDuni | Core / API | T5 da spec 003 (`FR5`, `IN-02`, `NFR7`): endpoint público `GET /api/trips/{tripInstanceId}`, store em memória e testes de contrato | Antigravity (Gemini) | 95% | ~25 min (est.) | `services/core/internal/api/trips.go`; commit pendente |
 | [LOG-033](#log-033) | 2026-12-03 a 2026-12-06 | Sofia Saraiva | DevOps / CI | Issue #17: CI para todos os serviços Go e build reproduzível (spec 010) | Claude Code (Opus 5.5) | 70% | 45 min | `convo_log_files/2026-12-03/LOG-033-ci-all-services.md`; commit `ceb7298` (local, sem push) |
 | [LOG-034](#log-034) | 2026-12-06 | Sofia Saraiva | Implementação / Mensageria | Issue #31: RabbitMQ, contratos dos eventos, publishers e consumer (spec 011) | Claude Code (Opus 5.5) | 70% | 60 min | `convo_log_files/2026-12-06/LOG-034-rabbitmq-events.md`; commit `1ee3426`, PR #58 |
 | [LOG-035](#log-035) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #30: subscrições e preferências no Notification (spec 012) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-035-notification-subscriptions.md`; commit `9e312da` (local, sem push) |
 | [LOG-036](#log-036) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #28: match e deduplicação de notificações (spec 013) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-036-notification-matching.md`; commit `cb428c9`, PR #60 |
 | [LOG-037](#log-037) | 2026-12-06 | Sofia Saraiva | Implementação / Backend | Issue #32: tolerância a falhas nas notificações (spec 014) | Claude Code (Opus 5.5) | 75% | 40 min | `convo_log_files/2026-12-06/LOG-037-notification-fault-tolerance.md`; commit `ab13016` (local, sem push) |
-| [LOG-038](#log-038) | 2026-12-05 | JLDuni | Frontend / UI | T6 da spec 003 (`FR5`, `FR16`, `AM-08`, `MI-09`, `NFR1`, `NFR2`): `TripTrackingPage`, `CapacityBadge`, polling de 5s, formatação `Europe/Lisbon`, degradação graciosa e testes Vitest | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/pages/passenger/TripTrackingPage.jsx`; commit pendente |
-| [LOG-039](#log-039) | 2026-12-05 | JLDuni | Verificação / Governance | T7 da spec 003 (`FR5`, `FR16`, `NFR8`): verificação final dos testes/linters (`core`, `ticketing`, `web`), confirmação de `prompt-log.md` (T1–T7) e transição de `.status` para `implementation:done` | Antigravity (Gemini) | 95% | POR COMPLETAR | `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
-| [LOG-040](#log-040) | 2026-12-07 | JLDuni | Frontend / Design System | T8 da spec 003 (`FR5`, `FR16`, `AGENTS.md §9.6`): alinhamento visual de `TripTrackingPage`, `CapacityBadge` e `App` com `design/README.md` e `design/index.html` (`Parkinsans`, `#FAC85A`, `#191428`) | Antigravity (Gemini) | 95% | POR COMPLETAR | `web/src/App.css`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/components/CapacityBadge.jsx`; commit pendente |
-| [LOG-041](#log-041) | 2026-12-08 | JLDuni | Revisão / Integração | PR #63 — arranque Core e contratos FR5/FR16 | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification) |
-| [LOG-042](#log-042) | 2026-12-08 | JLDuni | Integração / Git | Conflito do PR #63 e verificação do arranque (FR5, FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md) |
+| [LOG-038](#log-038) | 2026-12-05 | JLDuni | Frontend / UI | T6 da spec 003 (`FR5`, `FR16`, `AM-08`, `MI-09`, `NFR1`, `NFR2`): `TripTrackingPage`, `CapacityBadge`, polling de 5s, formatação `Europe/Lisbon`, degradação graciosa e testes Vitest | Antigravity (Gemini) | 95% | ~60 min (est.) | `web/src/pages/passenger/TripTrackingPage.jsx`; commit pendente |
+| [LOG-039](#log-039) | 2026-12-05 | JLDuni | Verificação / Governance | T7 da spec 003 (`FR5`, `FR16`, `NFR8`): verificação final dos testes/linters (`core`, `ticketing`, `web`), confirmação de `prompt-log.md` (T1–T7) e transição de `.status` para `implementation:done` | Antigravity (Gemini) | 95% | ~20 min (est.) | `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente |
+| [LOG-040](#log-040) | 2026-12-07 | JLDuni | Frontend / Design System | T8 da spec 003 (`FR5`, `FR16`, `AGENTS.md §9.6`): alinhamento visual de `TripTrackingPage`, `CapacityBadge` e `App` com `design/README.md` e `design/index.html` (`Parkinsans`, `#FAC85A`, `#191428`) | Antigravity (Gemini) | 95% | ~30 min (est.) | `web/src/App.css`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/components/CapacityBadge.jsx`; commit pendente |
+| [LOG-041](#log-041) | 2026-12-08 | JLDuni | Revisão / Integração | PR #63 — arranque Core e contratos FR5/FR16 | ChatGPT Work / Codex | POR COMPLETAR | ~20 min (est.) | [Evidência](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification) |
+| [LOG-042](#log-042) | 2026-12-08 | JLDuni | Integração / Git | Conflito do PR #63 e verificação do arranque (FR5, FR16) | ChatGPT Work / Codex | POR COMPLETAR | ~15 min (est.) | [Registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md) |
 
-| [LOG-043](#log-028) | 2026-12-03 | João Canais | Medição / Análise | Tarefa 32: script de métricas de IA e rascunho da análise (spec 007) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | `0890d82`, PR #54 |
+| [LOG-043](#log-028) | 2026-12-03 | João Canais | Medição / Análise | Tarefa 32: script de métricas de IA e rascunho da análise (spec 007) | Claude Code (Opus 5.5) | POR COMPLETAR | ~30 min (est.) | `0890d82`, PR #54 |
 
 | [LOG-044](#log-044) | 2026-12-08 | Rafael Gomes | DevOps / Implementação e testes | Deploy em Dev após o CI | ChatGPT Work / Codex | 60% | 15 min | [Issue #12](https://github.com/metroisjustabus/ProjectMetroASD/issues/12), [spec e evidência](../.ai/sdd/specs/015-dev-cicd/tasks.md) |
-| [LOG-045](#log-045) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T2 — acesso Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-046](#log-046) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T3 — inspeção de bilhetes (FR14) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-047](#log-047) | 2026-12-08 | JLDuni | Integração / Git | Conflitos Staff e tracking (FR5, FR14–FR16) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-048](#log-048) | 2026-12-08 | JLDuni | Implementação / Frontend | Tarefa 18, T4 — ocupação da viagem (FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-049](#log-049) | 2026-12-08 | JLDuni | Verificação / Frontend | Tarefa 18, T5 — resiliência e apresentação (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-050](#log-050) | 2026-12-08 | JLDuni | Verificação / Integração | Tarefa 18, T6 — verificação final (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Verificação T6](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t6-verification-fr14-fr15-nfr1-nfr8) |
-| [LOG-051](#log-051) | 2026-12-07 | JLDuni | SDD / Verificação | Tarefa 18, T1 — integração Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
-| [LOG-052](#log-052) | 2026-12-08 | JLDuni | Integração / Git | Conflito entre registos Staff e métricas de IA (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-045](#log-045) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T2 — acesso Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | ~25 min (est.) | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-046](#log-046) | 2026-12-07 | JLDuni | Implementação / Frontend | Tarefa 18, T3 — inspeção de bilhetes (FR14) | ChatGPT Work / Codex | POR COMPLETAR | ~40 min (est.) | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-047](#log-047) | 2026-12-08 | JLDuni | Integração / Git | Conflitos Staff e tracking (FR5, FR14–FR16) | ChatGPT Work / Codex | POR COMPLETAR | ~20 min (est.) | [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-048](#log-048) | 2026-12-08 | JLDuni | Implementação / Frontend | Tarefa 18, T4 — ocupação da viagem (FR15) | ChatGPT Work / Codex | POR COMPLETAR | ~30 min (est.) | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-049](#log-049) | 2026-12-08 | JLDuni | Verificação / Frontend | Tarefa 18, T5 — resiliência e apresentação (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | ~30 min (est.) | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-050](#log-050) | 2026-12-08 | JLDuni | Verificação / Integração | Tarefa 18, T6 — verificação final (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | ~20 min (est.) | [Verificação T6](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t6-verification-fr14-fr15-nfr1-nfr8) |
+| [LOG-051](#log-051) | 2026-12-07 | JLDuni | SDD / Verificação | Tarefa 18, T1 — integração Staff (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | ~10 min (est.) | [Prompt log da Tarefa 18](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
+| [LOG-052](#log-052) | 2026-12-08 | JLDuni | Integração / Git | Conflito entre registos Staff e métricas de IA (FR14, FR15) | ChatGPT Work / Codex | POR COMPLETAR | ~15 min (est.) | [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md) |
 | [LOG-055](#log-055) | 2026-12-04 | Rafael Gomes | Planeamento / Implementação / Testes | Login e registo na WebApp | ChatGPT Work / Codex | 85% | 60 min | [Issue #20](https://github.com/metroisjustabus/ProjectMetroASD/issues/20), [registo local](../convo_log_files/2026-12-04/LOG-055-authentication-planning.md) |
 | [LOG-056](#log-056) | 2026-12-07 | Rafael Gomes | Planeamento / SDD / Implementação e testes | Consulta pública da rede na WebApp | ChatGPT Work / Codex | 80% | 40 min | [Issue #16](https://github.com/metroisjustabus/ProjectMetroASD/issues/16), [Registo](../convo_log_files/2026-12-07/LOG-056-webapp-network-consultation-planning.md) |
 | [LOG-053](#log-053) | 2026-12-04 a 2026-12-08 | Rafael Gomes | Planeamento / Implementação / Testes | API de leitura da rede no Core | ChatGPT Work / Codex | 80% | 45–60 min | [Issue #24](https://github.com/metroisjustabus/ProjectMetroASD/issues/24), [commit `1364ce8`](https://github.com/metroisjustabus/ProjectMetroASD/commit/1364ce80d09b1368ae71386c1dc2edf2b64b041d), [PR #56](https://github.com/metroisjustabus/ProjectMetroASD/pull/56), [registo local](../convo_log_files/2026-12-04/LOG-053-core-network-read-planning.md) |
@@ -95,7 +94,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-058](#log-058) | 2026-12-08 | Rafael Gomes | Implementação e testes | Seleção de partidas no Live Tracking | ChatGPT Work / Codex | 80% | 30 min | [Issue #21](https://github.com/metroisjustabus/ProjectMetroASD/issues/21), [registo da sessão](../convo_log_files/2026-12-08/LOG-058-live-tracking-origem-destino.md) |
 | [LOG-059](#log-059) | 2026-12-08 | João Canais | Implementação / Frontend / DevOps | HTTPS para o login e estrutura da WebApp segundo o design (spec 017, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 30 min | `convo_log_files/2026-12-08/LOG-059-webapp-shell-https.md` |
 | [LOG-060](#log-060) | 2026-12-08 | João Canais | Implementação / Backend / DevOps | Horário completo por paragem no seed do Core e script de dados de demonstração (spec 018, FR4, FR5, FR7, FR8, FR10, FR15) | Claude Code (Opus 5.5) | 85% | 20 min | `convo_log_files/2026-12-08/LOG-060-demo-seed.md` |
-| [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | Por confirmar | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
+| [LOG-061](#log-061) | 2026-12-09 | Rafael Gomes | Implementação e testes | Disponibilidade do percurso no planeador em caso de desvio ou cancelamento (FR7, FR8) | ChatGPT Work / Codex | Por confirmar | ~30 min (est.) | [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79) |
 
 | [LOG-072](#log-072) | 2026-12-09 | João Canais | DevOps / CD | Ambiente de dev na VM do DEI com a app completa, acesso por Tailscale (spec 023, NFR4, NFR5, NFR7) | Claude Code (Opus 5.5) | 75% | 30 min | `convo_log_files/2026-12-09/LOG-072-dev-vm-deploy.md`, `docs/deploy-dev-vm.md` |
 | [LOG-073](#log-073) | 2026-12-09 | João Canais | DevOps / CD | Acesso público à app de dev por Tailscale Funnel, com certificado válido (spec 023, DV-08, FR1, NFR6) | Claude Code (Opus 5.5) | 80% | 10 min | `convo_log_files/2026-12-09/LOG-073-dev-vm-funnel.md`, `docs/deploy-dev-vm.md` |
@@ -117,24 +116,24 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 | [LOG-074](#log-074) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 30: Logs e observabilidade centralizados (NFR7) | Claude (Opus) | 80% | 45 min | commit pendente; PR pendente |
 
-| [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
+| [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | ~60 min (est.) | commit pendente; PR pendente |
 | [LOG-100](#log-100) | 2026-12-08 | Rodrigo Rodrigues | Documentação / Processo | Tarefa 31: Arquitetura, Traceability e CI/CD (PROCESS) | Claude (Opus) | 90% | 30 min | commit `bb28914`; [PR #80](https://github.com/metroisjustabus/ProjectMetroASD/pull/80) |
-| [LOG-089](#log-089) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-089 report](../test-evidence/issue-91/T2-notification-recovery.md) |
-| [LOG-090](#log-090) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-090 report](../test-evidence/issue-91/T3-ticketing-recovery.md) |
-| [LOG-091](#log-091) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T4 — idempotência de compra e validação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-091 report](../test-evidence/issue-91/T4-ticketing-idempotency.md) |
-| [LOG-092](#log-092) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T5 — deduplicação de notificações (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-092 report](../test-evidence/issue-91/T5-notification-deduplication.md) |
-| [LOG-093](#log-093) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T6 — repetição e evidência para #34 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-093 report](../test-evidence/issue-91/T6-handoff.md) |
-| [LOG-094](#log-094) | 2026-12-11 | JLDuni | Documentação / Verificação | Issue #91 — consolidação das evidências T1–T6 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Índice de evidências](../test-evidence/issue-91/README.md) |
-| [LOG-095](#log-095) | 2026-12-10 | JLDuni | SDD / Verificação | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-095 report](../test-evidence/issue-91/T1-baseline.md) |
-| [LOG-096](#log-096) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-096 report](../test-evidence/issue-91/T1-baseline.md) |
-| [LOG-097](#log-097) | 2026-12-10 | JLDuni | Integração / Verificação | Issue #91, T1 — baseline verificada após merge (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-097 report](../test-evidence/issue-91/T1-baseline.md) |
-| [LOG-098](#log-098) | 2026-12-11 | JLDuni | Integração / Verificação | Issue #91, revisão do PR #119 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Execução do launcher](../test-evidence/issue-91/launcher-review-run.md) |
-| [LOG-101](#log-101) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T1 — piloto de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-101-issue-93-t1-mutation-pilot.md` |
-| [LOG-102](#log-102) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T2 — baseline Ticketing (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-102-issue-93-t2-baseline.md` |
-| [LOG-103](#log-103) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T3 — campanha de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-103-issue-93-t3-campaign.md` |
-| [LOG-104](#log-104) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T4 — análise e reforço de testes (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-104-issue-93-t4-effectiveness.md` |
-| [LOG-105](#log-105) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T5 — reprodução e entrega (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-105-issue-93-t5-handoff.md` |
-| [LOG-106](#log-106) | 2026-12-11 | JLDuni | Integração / Verificação | Issue #93, revisão do PR #120 (NFR3, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../test-evidence/issue-93/pr-120-review.md) |
+| [LOG-089](#log-089) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | ~30 min (est.) | [LOG-089 report](../test-evidence/issue-91/T2-notification-recovery.md) |
+| [LOG-090](#log-090) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | ~30 min (est.) | [LOG-090 report](../test-evidence/issue-91/T3-ticketing-recovery.md) |
+| [LOG-091](#log-091) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T4 — idempotência de compra e validação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~45 min (est.) | [LOG-091 report](../test-evidence/issue-91/T4-ticketing-idempotency.md) |
+| [LOG-092](#log-092) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T5 — deduplicação de notificações (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~30 min (est.) | [LOG-092 report](../test-evidence/issue-91/T5-notification-deduplication.md) |
+| [LOG-093](#log-093) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T6 — repetição e evidência para #34 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~30 min (est.) | [LOG-093 report](../test-evidence/issue-91/T6-handoff.md) |
+| [LOG-094](#log-094) | 2026-12-11 | JLDuni | Documentação / Verificação | Issue #91 — consolidação das evidências T1–T6 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~30 min (est.) | [Índice de evidências](../test-evidence/issue-91/README.md) |
+| [LOG-095](#log-095) | 2026-12-10 | JLDuni | SDD / Verificação | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~20 min (est.) | [LOG-095 report](../test-evidence/issue-91/T1-baseline.md) |
+| [LOG-096](#log-096) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~15 min (est.) | [LOG-096 report](../test-evidence/issue-91/T1-baseline.md) |
+| [LOG-097](#log-097) | 2026-12-10 | JLDuni | Integração / Verificação | Issue #91, T1 — baseline verificada após merge (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~15 min (est.) | [LOG-097 report](../test-evidence/issue-91/T1-baseline.md) |
+| [LOG-098](#log-098) | 2026-12-11 | JLDuni | Integração / Verificação | Issue #91, revisão do PR #119 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~20 min (est.) | [Execução do launcher](../test-evidence/issue-91/launcher-review-run.md) |
+| [LOG-101](#log-101) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T1 — piloto de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~20 min (est.) | `convo_log_files/2026-12-11/LOG-101-issue-93-t1-mutation-pilot.md` |
+| [LOG-102](#log-102) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T2 — baseline Ticketing (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~20 min (est.) | `convo_log_files/2026-12-11/LOG-102-issue-93-t2-baseline.md` |
+| [LOG-103](#log-103) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T3 — campanha de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~60 min (est.) | `convo_log_files/2026-12-11/LOG-103-issue-93-t3-campaign.md` |
+| [LOG-104](#log-104) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T4 — análise e reforço de testes (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~45 min (est.) | `convo_log_files/2026-12-11/LOG-104-issue-93-t4-effectiveness.md` |
+| [LOG-105](#log-105) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T5 — reprodução e entrega (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | ~20 min (est.) | `convo_log_files/2026-12-11/LOG-105-issue-93-t5-handoff.md` |
+| [LOG-106](#log-106) | 2026-12-11 | JLDuni | Integração / Verificação | Issue #93, revisão do PR #120 (NFR3, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | ~20 min (est.) | [Evidência](../test-evidence/issue-93/pr-120-review.md) |
 | [LOG-063](#log-063) | 2026-12-09 a 2026-12-10 | Rafael Gomes | Planeamento SDD / Implementação / Integração | Sign in com retorno à ação de bilhetes (FR1, FR10, FR11) | ChatGPT Work / Codex | 85% | 20 min | [Issue #85](https://github.com/metroisjustabus/ProjectMetroASD/issues/85), [PR #96](https://github.com/metroisjustabus/ProjectMetroASD/pull/96), [registo da sessão](../convo_log_files/2026-12-10/LOG-063-sign-in-return-integration.md) |
 | [LOG-064](#log-064) | 2026-12-09 a 2026-12-10 | Rafael Gomes | Planeamento SDD / Implementação / Integração | Gestão Staff de rede, horários e capacidade (P7, FR2–FR4, FR15–FR17) | ChatGPT Work / Codex | 80% | 40 min | [Issue #86](https://github.com/metroisjustabus/ProjectMetroASD/issues/86), [PR #99](https://github.com/metroisjustabus/ProjectMetroASD/pull/99), [registo da sessão](../convo_log_files/2026-12-10/LOG-064-staff-network-management-integration.md) |
 | [LOG-065](#log-065) | 2026-12-09 a 2026-12-10 | Rafael Gomes | Planeamento SDD / Implementação / Integração | QR Code na carteira (FR11, FR13) | ChatGPT Work / Codex | 90% | 15 min | [Issue #87](https://github.com/metroisjustabus/ProjectMetroASD/issues/87), [PR #97](https://github.com/metroisjustabus/ProjectMetroASD/pull/97), [registo da sessão](../convo_log_files/2026-12-10/LOG-065-wallet-qr-integration.md) |
@@ -142,24 +141,28 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-107](#log-107) | 2026-12-10 | Rafael Gomes | Revisão | Revisão dos PRs do João Canais (NFR8) | ChatGPT Work / Codex | 75% | 30 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-107-review-joao-canais.md) |
 | [LOG-108](#log-108) | 2026-12-10 | Rafael Gomes | Integração / Operações | Merge, fecho de issues e verificação de deploy de develop (NFR5, NFR7, NFR8) | ChatGPT Work / Codex | 90% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-108-integration-merge-deploy.md) |
 | [LOG-109](#log-109) | 2026-12-10 | Rafael Gomes | Revisão | Revisão dos PRs de layonxd (NFR5, NFR7, PROCESS) | ChatGPT Work / Codex | 75% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-109-review-layonxd.md) |
-| [LOG-110](#log-110) | 2026-12-11 | Rafael Gomes | Integração / Verificação | Correção da numeração dos registos no PR #121 (NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121) |
+| [LOG-110](#log-110) | 2026-12-11 | Rafael Gomes | Integração / Verificação | Correção da numeração dos registos no PR #121 (NFR8) | ChatGPT Work / Codex | POR COMPLETAR | ~10 min (est.) | [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121) |
 | [LOG-085](#log-085) | 2026-12-10 | Sofia Saraiva | Testes / Segurança | Issue #92: gosec, npm audit e teste de carga k6 de compra e validação (spec 031) | Claude Code (Opus 5.5) | 75% | 25 min | ramo `feature/M3-security-load-tests` |
-| [LOG-111](#log-111) | 2026-12-11 | João Canais | Testes / Segurança / Implementação | Revisão de segurança, correção de oito problemas e capítulo de segurança do relatório (spec 031, issue #92, NFR1, NFR3, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #118 |
+| [LOG-111](#log-111) | 2026-12-11 | João Canais | Testes / Segurança / Implementação | Revisão de segurança, correção de oito problemas e capítulo de segurança do relatório (spec 031, issue #92, NFR1, NFR3, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | ~120 min (est.) | [seguranca.md](report/seguranca.md); PR #118 |
 | [LOG-084](#log-084) | 2026-12-10 | Sofia Saraiva | Verificação / Governance | Issue #94: revisão do estado de todas as specs e fecho das concluídas | Claude Code (Opus 5.5) | 80% | 20 min | ramo `feature/M3-sdd-specs-review` |
-| [LOG-112](#log-112) | 2026-12-11 | João Canais | SDD / Documentação | Atualização do estado das specs depois dos PRs #67, #68, #80, #119 e #120 (issue #94, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estado-specs.md](report/estado-specs.md); PR #117 |
-| [LOG-113](#log-113) | 2026-12-11 | João Canais | Deploy / Segurança | O deploy passa a aplicar o Caddyfile novo na VM (spec 031, issue #92, NFR5) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #124 |
-| [LOG-114](#log-114) | 2026-12-11 | João Canais | Deploy / Infra | Estratégia Blue/Green e ambiente de produção (spec 036, issue #36, NFR5, NFR7) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estrategia-deployment.md](report/estrategia-deployment.md); PR #126 |
-| [LOG-115](#log-115) | 2026-12-11 | JLDuni | Verificação / Diagnóstico | Spec 035, T1 — sincronização da rede Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T1-reproduction.md) |
-| [LOG-116](#log-116) | 2026-12-11 | JLDuni | Verificação | Spec 035, T2 — propagação da rede no Core (FR2–FR5, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md) |
-| [LOG-117](#log-117) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T3 — mapas de passageiro e vigência no Staff (FR2, FR4, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md) |
-| [LOG-118](#log-118) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T4 — identificação da linha no aviso de cancelamento (FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md) |
-| [LOG-119](#log-119) | 2026-12-11 | JLDuni | Verificação | Spec 035, T5 — verificação integrada (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md) |
-| [LOG-120](#log-120) | 2026-12-11 | João Canais | Implementação / Verificação | Spec 035, T5 — data de serviço no acompanhamento da viagem e integração na develop (FR5, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11) |
+| [LOG-112](#log-112) | 2026-12-11 | João Canais | SDD / Documentação | Atualização do estado das specs depois dos PRs #67, #68, #80, #119 e #120 (issue #94, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | ~30 min (est.) | [estado-specs.md](report/estado-specs.md); PR #117 |
+| [LOG-113](#log-113) | 2026-12-11 | João Canais | Deploy / Segurança | O deploy passa a aplicar o Caddyfile novo na VM (spec 031, issue #92, NFR5) | Claude Code (Opus 5.5) | POR COMPLETAR | ~30 min (est.) | [seguranca.md](report/seguranca.md); PR #124 |
+| [LOG-114](#log-114) | 2026-12-11 | João Canais | Deploy / Infra | Estratégia Blue/Green e ambiente de produção (spec 036, issue #36, NFR5, NFR7) | Claude Code (Opus 5.5) | POR COMPLETAR | ~120 min (est.) | [estrategia-deployment.md](report/estrategia-deployment.md); PR #126 |
+| [LOG-115](#log-115) | 2026-12-11 | JLDuni | Verificação / Diagnóstico | Spec 035, T1 — sincronização da rede Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | ~45 min (est.) | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T1-reproduction.md) |
+| [LOG-116](#log-116) | 2026-12-11 | JLDuni | Verificação | Spec 035, T2 — propagação da rede no Core (FR2–FR5, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | ~45 min (est.) | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md) |
+| [LOG-117](#log-117) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T3 — mapas de passageiro e vigência no Staff (FR2, FR4, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | ~60 min (est.) | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md) |
+| [LOG-118](#log-118) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T4 — identificação da linha no aviso de cancelamento (FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | ~30 min (est.) | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md) |
+| [LOG-119](#log-119) | 2026-12-11 | JLDuni | Verificação | Spec 035, T5 — verificação integrada (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | ~90 min (est.) | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md) |
+| [LOG-120](#log-120) | 2026-12-11 | João Canais | Implementação / Verificação | Spec 035, T5 — data de serviço no acompanhamento da viagem e integração na develop (FR5, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11) |
 | [LOG-121](#log-121) | 2026-12-11 | Rodrigo R | Testes | Spec 037, T1–T5 — suite E2E com Playwright (NFR8, FR10, FR11, FR16) | Claude | 60 | 180 | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
-| [LOG-122](#log-122) | 2026-12-11 | João Canais | Testes / Revisão | Spec 037 — correções da revisão do PR #131 (NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
-| [LOG-123](#log-123) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Spec 017 — ajuste visual da página inicial (SH-05, FR5) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-123-home-hero-layout.md) |
-| [LOG-124](#log-124) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Specs 017, 020, 022, 026 — refinamentos da WebApp e pré-visualização local (FR5, FR13, NFR8) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md) |
-| [LOG-126](#log-126) | 2026-12-11 | Rafael Gomes | Documentação | Disponibilização do relatório em versão incompleta (issue #35; PROCESS) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-126-report-incomplete-publication.md) |
+| [LOG-122](#log-122) | 2026-12-11 | João Canais | Testes / Revisão | Spec 037 — correções da revisão do PR #131 (NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | ~45 min (est.) | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
+| [LOG-123](#log-123) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Spec 017 — ajuste visual da página inicial (SH-05, FR5) | ChatGPT / Codex | POR COMPLETAR | ~20 min (est.) | [Registo](../convo_log_files/2026-12-11/LOG-123-home-hero-layout.md) |
+| [LOG-124](#log-124) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Specs 017, 020, 022, 026 — refinamentos da WebApp e pré-visualização local (FR5, FR13, NFR8) | ChatGPT / Codex | POR COMPLETAR | ~30 min (est.) | [Registo](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md) |
+| [LOG-126](#log-126) | 2026-12-11 | Rafael Gomes | Documentação | Disponibilização do relatório em versão incompleta (issue #35; PROCESS) | ChatGPT / Codex | POR COMPLETAR | ~15 min (est.) | [Registo](../convo_log_files/2026-12-11/LOG-126-report-incomplete-publication.md) |
+| [LOG-127](#log-127) | 2026-12-11 | JLDuni | Documentação / Edição | Tradução inglesa e condensação do relatório final | Zed coding agent (GPT-6 Luna) | 95% (estimativa) | ~60 min (est.) | [Relatório e registo](../convo_log_files/2026-12-11/LOG-127-report-english-concision.md) |
+
+| [LOG-128](#log-128) | 2026-12-11 | JLDuni | Documentação / Métricas | Estimativas retroativas de esforço humano e atualização da tabela do relatório | Zed coding agent (GPT-6 Luna) | 95% (estimativa) | ~15 min (est.) | `docs/AI_LOGS.md`; `docs/report/Relatorio_Final_MetroIsJustABus.tex`; `convo_log_files/2026-12-11/LOG-128-retroactive-effort-estimates.md` |
+| [LOG-129](#log-129) | 2026-12-11 | JLDuni | Documentação / Métricas | Consolidação de aliases de autores na tabela de esforço do relatório | Zed coding agent (GPT-6 Luna) | 95% (estimativa) | ~10 min (est.) | `docs/report/Relatorio_Final_MetroIsJustABus.tex`; `convo_log_files/2026-12-11/LOG-129-merge-effort-author-aliases.md` |
 
 ## Registos detalhados
 
@@ -317,7 +320,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** POR COMPLETAR
 - **Prompt / Contexto:** POR COMPLETAR
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 60 min (estimativa retroativa)
 - **Resultado / Erros:** POR COMPLETAR
 - **Evidência:** commits `9aaeb4b`, `388ffaa`, `8223204`, `7656a97`
 
@@ -332,7 +335,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** POR COMPLETAR
 - **Prompt / Contexto:** POR COMPLETAR
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** POR COMPLETAR
 - **Evidência:** commit `242cf62`
 
@@ -347,7 +350,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** POR COMPLETAR (as conversas guardadas indicam um assistente de chat; confirmar qual)
 - **Prompt / Contexto:** POR COMPLETAR (conversa completa em `convo_log_files/2026-11-03/`)
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 180 min (estimativa retroativa)
 - **Resultado / Erros:** POR COMPLETAR
 - **Evidência:** commits `6fd5db1`, `30d1d64`, `a5bb38d`, `ce56adf`, `9f1a0c2`, `abc6b3f`; `convo_log_files/2026-11-03/LOG-014-port-to-go.md`; `convo_log_files/2026-11-03/LOG-014-port-to-go-p2.md`
 
@@ -362,7 +365,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** POR COMPLETAR
 - **Prompt / Contexto:** POR COMPLETAR
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** POR COMPLETAR
 - **Evidência:** commits `f2e303f`, `f20691f`, `d58a82e`, `3ab4e50`
 
@@ -377,7 +380,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** POR COMPLETAR
 - **Prompt / Contexto:** POR COMPLETAR
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 180 min (estimativa retroativa)
 - **Resultado / Erros:** POR COMPLETAR (o histórico mostra ~20 commits de correção — `fix`, `testing CD`, healthcheck removido e reposto, nome da imagem GHCR alterado — descrever as falhas e o retrabalho)
 - **Evidência:** commits `8156f3d` a `710f902`; PR #9
 
@@ -392,7 +395,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** POR COMPLETAR
 - **Prompt / Contexto:** POR COMPLETAR
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 15 min (estimativa retroativa)
 - **Resultado / Erros:** POR COMPLETAR
 - **Evidência:** commit `b738c52`; PR #15
 
@@ -405,7 +408,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude
 - **Prompt / Contexto:** Contexto: enunciado do projeto (PDF), AGENTS.md, histórico git, `docs/`, `convo_log_files/`. Resumo: avaliar onde está o projeto; marcar como "por completar" os commits feitos sem log; mover as conversas de `convo_log_files/3/11/` para a convenção `AAAA-MM-DD/LOG-NNN-*.md`; não alterar LOG-003 e LOG-005 (exemplos). Depois: renomear `docs/excels/` para `docs/planning/` com extensão `.md`, mover o CODEOWNERS, apagar duplicados, preencher os ficheiros vazios e atualizar os estados do plano, confirmando cada passo com a humana antes de mover ficheiros.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 90 min (estimativa retroativa)
 - **Resultado / Erros:** Criadas entradas LOG-012 a LOG-017 (por completar) a partir do histórico git; conversas do port para Go movidas para `convo_log_files/2026-11-03/` e associadas a LOG-014. `docs/excels/` → `docs/planning/*.md` (referências atualizadas em AGENTS.md, GITHUB_GUIDELINES.md e AI_LOGS.md; registos históricos não alterados). CODEOWNERS movido para `.github/` (antes estava em `.github/workflows/`, onde o GitHub o ignora) e caminhos `/src/`, `/tests/` corrigidos para `/backend/`, `/frontend/`. Apagados `docs/teckStack.md` (duplicado), `.github/workflows/requirements.txt` e o bloco Python comentado do Dockerfile. Preenchidos `.ai/steering/*`, `docs/deliveries.md` e o template `000-feature-example` só com conteúdo já existente nos documentos do projeto. Estados de `Plano_Tarefas.md` e `Resumo_Projeto.md` atualizados com evidência.
 - **Evidência:** commit pendente
 
@@ -418,7 +421,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude
 - **Prompt / Contexto:**  Resumo: planeamento da estrutura do repo e agente pedido para reorganizar o repositório, com cada ficheiro novo contendo apenas um comentário com o seu propósito, e para documentar a estrutura.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 120 min (estimativa retroativa)
 - **Resultado / Erros:** `backend/` → `services/core/` (módulo Go renomeado) e `frontend/` → `web/`; criados placeholders para `services/ticketing/`, `services/notification/`, `contracts/` (OpenAPI e JSON Schema dos 6 eventos), `deploy/docker-compose.prod.yml` e `deploy/.env.example`; CI, Dockerfile da raiz, `.gitignore`, `.dockerignore` e CODEOWNERS atualizados; criado `docs/architecture.md` com 7 questões em aberto para a equipa (incluindo duas tabelas que não existem no modelo de dados). A imagem continua a ser única (Dockerfile da raiz); a separação das imagens fica para depois. Validação local (2026-11-25, em contentores Docker iguais ao CI): `npm run lint` e `npm run build` passaram; `gofmt` sem problemas nos 17 ficheiros Go dos 3 serviços; `go vet`, `go test` e `go build` de `services/core` passaram; imagem da raiz construída e smoke test OK (`/health`, `/api/hello` e `/` responderam).
 - **Evidência:** commit pendente
 
@@ -432,7 +435,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** 5 prompts, com a redação revista, em `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`. Contexto: repositório, `AGENTS.md`, `docs/GITHUB_GUIDELINES.md`, histórico de PRs e CI.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** Só o commit `219e0be` (reorganização por componentes) faltava na `main` → PR #43, sem conflitos, CI verde. `develop` sincronizada pelo PR #44 (7 conflitos resolvidos com a versão da `main`, após confirmar que nada se perdia) e workflows ajustados pelo PR #45 (CD para dev a partir da `develop`, CI em PRs para `main`, `test-runner` manual). O agente tentou fazer merge do próprio PR #44 e foi bloqueado pelo classificador de permissões (sem revisão humana); o merge foi feito pelo membro. Ficou por corrigir `deploy/docker-compose.local.yml` (caminhos antigos).
 - **Evidência:** PR #43 (`866c306`), PR #44 (`28b99b8`), PR #45 (`b589f71`); CI run `46440553179`; `convo_log_files/2026-11-30/LOG-020-merge-branches-gitflow.md`
 
@@ -445,7 +448,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** 3 prompts, com a redação revista, em `convo_log_files/2026-11-30/LOG-021-task-division.md`. Contexto: issues abertas, `docs/planning/Plano_Tarefas.md`.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** Issues #16–#39 atribuídas por componente e coluna "Responsável" do plano preenchida; reequilíbrio pedido pelo membro (#25 → João Dias, #35 → Rodrigo). Sem acesso aos campos do GitHub Project (falta o scope `project` no token). Assumido `JLDuni` = João Dias (por confirmar).
 - **Evidência:** PR #46; `convo_log_files/2026-11-30/LOG-021-task-division.md`
 
@@ -458,7 +461,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** 1 prompt, com a redação revista, em `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`. Contexto: `AGENTS.md`, `docs/requirements.md`, `docs/planning/Dados_Seed.md`, `docs/seed/`, `docs/architecture.md`, `.ai/steering/`, template de spec.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 90 min (estimativa retroativa)
 - **Resultado / Erros:** 5 specs criadas com `idea.md` e `plan.md`; o membro aprovou as 19 recomendações (`plan:approved`) e o agente escreveu `requirements.md` (`requirements:draft`). O agente apanhou na própria revisão uma coluna inventada (`is_active` em `ticket_types`) e removeu-a. Inicialmente 19 decisões em aberto (D1–D19) listadas com recomendação para aprovação humana, sem código de produção (`AGENTS.md` §7). Detetadas inconsistências na documentação (`price` vs `price_cents`, `code` em `ticket_types`, idempotência da compra, posse de `trip_occupancy`, formato do JWT) e dependências de tarefas de outros membros (10, 15, 20, 26).
 - **Evidência:** commits `9554681` a `e81d08a` (ramo `feature/M3-ticketing-specs`, integrado no ramo da tarefa 22 por `da56d88` e depois apagado a pedido do membro); cada spec ficou no ramo da sua tarefa; `convo_log_files/2026-12-03/LOG-022-ticketing-specs-planning.md`
 
@@ -471,7 +474,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** 11 prompts e 1 resposta, com a redação revista, em `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`. Contexto: `web/src/`, `docs/seed/01-rede-paragens-linhas.md` e `03-tarifario.md`, CSS de gocoimbra.pt (referência visual pedida pelo membro).
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 90 min (estimativa retroativa)
 - **Resultado / Erros:** Spec 008 em `plan:draft` com decisões D20–D24 (D21 e D23 atualizadas: amarelo `#FAC85A`, navy `#191428`, Parkinsans) e pré-visualização em `design/index.html` (pasta na raiz, movida de `docs/design/` a pedido do membro) (também em https://claude.ai/artifact/4otfJh6zqSH3mjqLb2aSZs). Quatro iterações; as duas primeiras rejeitadas pelo membro por parecerem genéricas. O logótipo oficial do Metrobus não foi reproduzido (marca de terceiros). A verificação de contraste mostrou que L3 e L4 não podem ter texto branco (2,58:1 e 3,36:1); passam a texto escuro.
 - **Evidência:** Issue #48; commits `5ec14af`, `62f97d9` e seguinte; PR #49; `convo_log_files/2026-12-03/LOG-023-webapp-design-system.md`
 - **Integração na develop e regra no AGENTS.md (2026-12-07):** a pedido do membro, os 3 commits do design foram aplicados num ramo novo (o ramo do PR #49 vinha de uma `develop` antiga e tinha conflitos), integrado na `develop` pelo PR #64 e o `AGENTS.md` passou a obrigar todas as tarefas de frontend a seguir `design/` (fontes de verdade e regra 9.6). Evidência: commit `d6c9248`; `convo_log_files/2026-12-07/LOG-023-design-main-agents.md`.
@@ -486,7 +489,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** 1 prompt e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`. Contexto: spec 003 aprovada, `AGENTS.md`, `docs/seed/03-tarifario.md`, `services/core`.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** Serviço Ticketing com compra idempotente (UNIQUE na mesma transação, 200 replay, 409), carteira, expiração, JWT e `/health`; `go test -race` verde (inclui 20 pedidos concorrentes → 1 bilhete). A falha deliberada mostrou que tirar só a restrição UNIQUE não faz o teste falhar (escritas já serializadas); tirar a pesquisa e a restrição faz. `go mod tidy` escolheu versões que exigem Go 1.25; fixadas versões compatíveis com Go 1.23.
 - **Evidência:** commit `161bc13`; PR #50; `convo_log_files/2026-12-03/LOG-024-ticketing-purchase-impl.md`
 - **Revisão do PR #50 (2026-12-05):** Comentário do Rafasta236 lido e corrigido: o teste do tipo desconhecido verifica também que `passenger_tickets` fica vazio. `go test -race` verde. Evidência: commit `118d16b`; `convo_log_files/2026-12-05/LOG-024-review-fixes.md`.
@@ -500,7 +503,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-025-ticketing-validation-impl.md`. Contexto: spec 004 aprovada, código da tarefa 22, `AGENTS.md` §3–§4.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** Validação idempotente numa só transação (UNIQUE na chave, DUPLICATE na mesma viagem, REJECTED com motivo) e cliente do Core com timeout, 3 tentativas, backoff e cache. `go test -race` verde (20 pedidos concorrentes → 1 linha e 1 desconto; corrida pela última viagem → 1 aceite). Falha deliberada (desconto fora da transação) fez o teste da corrida falhar em 10 de 10 execuções. Primeira versão da falha deliberada não compilava; refeita. Limitação: numa repetição, `reason` e `remaining_journeys` são recalculados (não guardados, D9).
 - **Evidência:** commit `3aa4f78`; PR #51; `convo_log_files/2026-12-03/LOG-025-ticketing-validation-impl.md`
 - **Revisão do PR #51 (2026-12-05):** 3 comentários do Rafasta236 corrigidos: chave verificada antes do Core (repetição 200 mesmo com Core 404/em baixo; outra viagem 409); `remaining_journeys_after` guardado para a repetição devolver a resposta original; validade verificada na hora da decisão (D25, proposta a aprovar). 4 testes novos; os da chave e da hora falham com o código anterior. Fica resolvida a limitação de `remaining_journeys` referida acima. Evidência: commit `5c36b3f`; `convo_log_files/2026-12-05/LOG-025-review-fixes.md`.
@@ -514,7 +517,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-026-ticketing-occupancy-impl.md`. Contexto: spec 005 aprovada, código das tarefas 22 e 23.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** Ocupação recalculada das validações ACCEPTED dentro da transação da validação, estados LOW/MEDIUM/FULL configuráveis, leitura pública e ajuste STAFF. `go test -race` verde. Erro do agente apanhado pelos testes: recálculo antes de gravar a validação (a nova não contava); corrigido.
 - **Evidência:** commit `fa4ff9c`; PR #52; `convo_log_files/2026-12-03/LOG-026-ticketing-occupancy-impl.md`
 - **Revisão do PR #52 (2026-12-05):** Comentário do Rafasta236 corrigido: `trip_full` passa a ser guardado em `ticket_validations` e a repetição devolve o valor original. Teste novo nos dois sentidos; `go test -race` verde. Inclui as correções do PR #51 (conflito resolvido à mão). Evidência: commit `d2bd0da`; `convo_log_files/2026-12-05/LOG-026-review-fixes.md`.
@@ -528,7 +531,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`. Contexto: spec 006 aprovada, contrato `ticketing.yaml` da tarefa 22, `web/`.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 60 min (estimativa retroativa)
 - **Resultado / Erros:** Loja e carteira com compra idempotente na UI e estado "indisponível"; 19 testes Vitest verdes (Node 25 e Node 20), lint e build OK; compra real pelo proxy com a mesma chave → 201 e 200. Erro do agente: `beforeEach` que devolvia o mock fazia falhar 2 testes (diagnóstico demorado). Faltam capturas de ecrã (T7), por isso fica em `implementation:in-progress`.
 - **Evidência:** commit `ff5d905`; PR #53; `convo_log_files/2026-12-03/LOG-027-webapp-ticket-store-impl.md`
 - **Revisão do PR #53 (2026-12-05):** 3 pedidos de alteração do Rafasta236 corrigidos: chave da compra pendente mantida em `sessionStorage` ao sair e voltar à loja; resposta não JSON mostra «Bilhetes temporariamente indisponíveis»; timeout cobre a leitura do corpo. 4 testes novos (falham com o código anterior); 24 verdes em Node 20; lint limpo. Evidência: commit `3e505a1`; `convo_log_files/2026-12-05/LOG-027-review-fixes.md`.
@@ -542,7 +545,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Antigravity (Gemini)
 - **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `plan.md`, `requirements.md`, `design.md`, `tasks.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T1 de `tasks.md`, com confirmação de seguir o formato `.status` de `AGENTS.md` e usar o caminho `.ai/003-m3-live-tracking-ui/prompt-log.md`.
 - **Autonomia:** 90%
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 10 min (estimativa retroativa)
 - **Resultado / Erros:** Agente detetou conflito inicial de `.status` inválido e ambiguidade no caminho de `prompt-log.md` antes de editar ficheiros; após confirmação humana, criou `.ai/003-m3-live-tracking-ui/prompt-log.md` com cabeçalho, template e entrada T1, marcou T1 como concluída em `tasks.md` e atualizou `.status` para `implementation:in-progress`.
 - **Evidência:** `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
@@ -555,7 +558,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Antigravity (Gemini)
 - **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `plan.md`, `requirements.md`, `design.md`, `tasks.md`, `.status`) e `AGENTS.md`. Prompt: executar a tarefa T2 de `tasks.md` sob `implementation:in-progress`, correr testes/linters, atualizar `tasks.md` e registar o prompt em `.ai/003-m3-live-tracking-ui/prompt-log.md`.
 - **Autonomia:** 95%
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 15 min (estimativa retroativa)
 - **Resultado / Erros:** Criados `services/ticketing/internal/domain/occupancy.go` (limiares configuráveis via `OCCUPANCY_MEDIUM_THRESHOLD=50` e `OCCUPANCY_FULL_THRESHOLD=90`, cálculo de percentagem inteira, guarda de capacidade zero/negativa devolvendo `UNAVAILABLE`) e `services/ticketing/internal/domain/occupancy_test.go` (testes de fronteira 0%, 49%, 49.5%, 50%, 89%, 89.5%, 90%, 100%, >100%, capacidade zero/negativa e configuração por variáveis de ambiente). `gofmt`, `go vet ./...` e `go test -v ./...` em `services/ticketing` passaram sem erros.
 - **Evidência:** `services/ticketing/internal/domain/occupancy.go`; `services/ticketing/internal/domain/occupancy_test.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
@@ -568,7 +571,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Antigravity (Gemini)
 - **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`.status`, `idea.md`, `requirements.md`, `plan.md`, `tasks.md`, `design.md`) e `AGENTS.md`. Prompt: executar apenas a tarefa T3 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
 - **Autonomia:** 95%
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Adicionado `github.com/gin-gonic/gin v1.10.0` em `services/ticketing/go.mod`, implementado `OccupancyReader` e `MemoryOccupancyStore` em `services/ticketing/internal/store/occupancy.go`, implementado `OccupancyHandler` e router Gin (`GET /health` e `GET /api/occupancy/:tripInstanceId` com resposta `200` conforme `design.md` e `404` quando a viagem não existe) em `services/ticketing/internal/api/occupancy.go` e `router.go`, ligado arranque com logs estruturados `slog` em `services/ticketing/main.go`, e adicionados testes unitários/handler em `internal/api/occupancy_test.go` e `internal/store/occupancy_test.go`. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/ticketing` passaram sem erros.
 - **Evidência:** `services/ticketing/internal/api/occupancy.go`; `services/ticketing/internal/api/router.go`; `services/ticketing/internal/api/occupancy_test.go`; `services/ticketing/internal/store/occupancy.go`; `services/ticketing/internal/store/occupancy_test.go`; `services/ticketing/main.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
@@ -581,7 +584,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Antigravity (Gemini)
 - **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T4 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
 - **Autonomia:** 95%
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Criados `services/core/internal/domain/trip_projection.go` (projeção de disrupções `ACTIVE` nos estados `ON_TIME`, `DELAYED`, `CANCELLED` e `DIVERTED`, normalização de timestamps para UTC, offset de atraso e override por paragem `AM-10`, marcação de paragens subsequentes `CANCELLED`, marcação `NOT_SERVED` / `DIVERTED_FROM_LINE` e `divertedToLine` `AM-11`, ignorando disrupções `RESOLVED` `MI-04` e aplicando precedência `CANCELLATION > DIVERSION > DELAY`) e `services/core/internal/domain/trip_projection_test.go` com testes unitários para os 4 estados e precedência. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/core` passaram sem erros.
 - **Evidência:** `services/core/internal/domain/trip_projection.go`; `services/core/internal/domain/trip_projection_test.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
@@ -594,7 +597,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Antigravity (Gemini)
 - **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T5 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
 - **Autonomia:** 95%
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 25 min (estimativa retroativa)
 - **Resultado / Erros:** Criados `services/core/internal/store/trip.go` e `trip_test.go` (`TripReader`, `MemoryTripStore`, `ErrTripNotFound`), `services/core/internal/api/trips.go`, `router.go` e `trips_test.go` (`GET /health` e endpoint público `GET /api/trips/:tripInstanceId` devolvendo a instância e timeline projetada em UTC conforme `design.md`, `404` quando inexistente, `400` para ID vazio e `500` em falhas de store), e ligado em `services/core/main.go` preservando `/api/hello` e rotas estáticas `TST-05`. `gofmt -l .`, `go vet ./...` e `go test -v -race ./...` em `services/core` passaram sem erros.
 - **Evidência:** `services/core/internal/api/trips.go`; `services/core/internal/api/router.go`; `services/core/internal/api/trips_test.go`; `services/core/internal/store/trip.go`; `services/core/internal/store/trip_test.go`; `services/core/main.go`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
@@ -674,7 +677,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Antigravity (Gemini)
 - **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa T6 sob `implementation:in-progress`, correr testes e linters, atualizar `tasks.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada em `.ai/003-m3-live-tracking-ui/prompt-log.md` sem commitar.
 - **Autonomia:** 95%
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 60 min (estimativa retroativa)
 - **Resultado / Erros:** Adicionados clientes REST em `web/src/api/core.js` e `web/src/api/ticketing.js` (com timeout estrito de 2s e isolamento de erros para `capacityStatus: "UNAVAILABLE"`), utilitário de formatação UTC→`Europe/Lisbon` em `web/src/utils/time.js`, hook isolado de polling a cada 5s em `web/src/hooks/useTripTracking.js`, componentes `CapacityBadge` e `TripTrackingPage` em `web/src/components/CapacityBadge.jsx` e `web/src/pages/passenger/TripTrackingPage.jsx`, ligação em `web/src/App.jsx` e `web/src/pages/passenger/index.js`, e configuração de testes unitários/UI com `vitest`, `@testing-library/react`, `@testing-library/jest-dom` e `jsdom` (15 testes a passar). Detetado inicialmente erro ESLint `react-hooks/set-state-in-effect` no hook de polling e corrigido removendo `setState` síncrono dentro de `useEffect`. `npm run lint`, `npm test` e `npm run build` em `web/` passaram sem erros nem warnings.
 - **Evidência:** `web/src/api/core.js`; `web/src/api/ticketing.js`; `web/src/utils/time.js`; `web/src/hooks/useTripTracking.js`; `web/src/components/CapacityBadge.jsx`; `web/src/pages/passenger/TripTrackingPage.jsx`; `web/src/App.jsx`; `web/src/pages/passenger/TripTrackingPage.test.jsx`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
@@ -687,7 +690,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Antigravity (Gemini)
 - **Prompt / Contexto:** Contexto: ficheiros da spec `003-m3-live-tracking-ui` (`idea.md`, `design.md`, `tasks.md`, `requirements.md`, `plan.md`, `.status`) e `AGENTS.md`. Prompt: executar apenas a tarefa final T7 sob `implementation:in-progress`, correr todos os testes e linters relevantes nos serviços/UI afetados, marcar T7 em `tasks.md`, atualizar `.status` para o estado concluído/revisão de `AGENTS.md`, atualizar `docs/AI_LOGS.md` e anexar a entrada T7 no final de `.ai/003-m3-live-tracking-ui/prompt-log.md` sem alterar entradas anteriores nem commitar.
 - **Autonomia:** 95%
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** Verificação completa sem erros nos módulos afetados: em `services/core` e `services/ticketing`, `gofmt -l .` limpo, `go vet ./...`, `go test -count=1 -race ./...` e `go build ./...` passaram (todos os pacotes com testes passaram); em `services/notification` (placeholder não afetado pela spec 003), `gofmt -l .` e `go vet ./...` passaram, enquanto `go build ./...` falha apenas por ausência da função `main` no placeholder. Em `web/`, `npm run lint`, `npm test` (3 ficheiros, 15 testes) e `npm run build` passaram. Confirmadas as entradas T1–T6 em `.ai/003-m3-live-tracking-ui/prompt-log.md` e anexada T7; T7 marcada em `tasks.md`; `.status` atualizado para `implementation:done` conforme `AGENTS.md`.
 - **Evidência:** `.ai/sdd/specs/003-m3-live-tracking-ui/tasks.md`; `.ai/sdd/specs/003-m3-live-tracking-ui/.status`; `.ai/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
@@ -700,7 +703,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Antigravity (Gemini)
 - **Prompt / Contexto:** Contexto: `design/README.md`, `design/index.html`, `AGENTS.md §9.6`, `.ai/sdd/specs/003-m3-live-tracking-ui/tasks.md` e `web/`. Prompt: executar a tarefa T8 de `tasks.md` e correr os testes e linters.
 - **Autonomia:** 95%
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Fonte `Parkinsans` adicionada em `web/index.html`; tokens visuais aprovados (`#FAC85A`, `#191428`, `#F7F6F2`, `#FFFFFF`, `#625D72`, `#E6E3EC`, estados `#137A43`/`#9A5700`/`#B3261E`, e `#1F5FAD`/`#D7262E`/`#5FA334`/`#8C8C8C` apenas nos símbolos de linha `L1`–`L4`) aplicados em `web/src/App.css`, `web/src/App.jsx`, `web/src/components/CapacityBadge.jsx` e `web/src/pages/passenger/TripTrackingPage.jsx`, preservando as abas/rotas existentes (`Início`, `Bilhetes`, `Carteira` e `/trips/:id`) e todas as asserções Vitest; adicionados testes em `App.test.jsx` e `CapacityBadge.test.jsx`. `npm run lint`, `npm test` (9 ficheiros, 40 testes) e `npm run build` em `web/`, bem como `gofmt -l .`, `go vet ./...` e `go test -count=1 -race ./...` em `services/core` e `services/ticketing`, passaram sem erros.
 - **Evidência:** `web/index.html`; `web/src/App.css`; `web/src/App.jsx`; `web/src/App.test.jsx`; `web/src/components/CapacityBadge.jsx`; `web/src/components/CapacityBadge.test.jsx`; `web/src/pages/passenger/TripTrackingPage.jsx`; `.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md`; commit pendente
 
@@ -713,7 +716,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Corrigir o arranque sem seed, alinhar os contratos e reutilizar a ocupação da spec 005. Verificar os serviços e o browser.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** O Core serviu a viagem L3 com nove paragens e devolveu 404 para um UUID desconhecido. Os dois endpoints Ticketing devolveram o formato canónico. Chromium manteve o itinerário visível depois de parar Ticketing. Passaram testes Go com race, vet, 40 testes WebApp, lint, build e verificações YAML. A sandbox inicial bloqueava sockets locais. A verificação passou com acesso a loopback. A integração SQLite fica dependente do PR #56 e dos horários por paragem.
 - **Evidência:** PR #63; [verificação HTTP e Chromium](../.ai/sdd/specs/003-m3-live-tracking-ui/implementation_summary_003_m3_live_tracking_ui.md#pr-63-review-verification); [prompt integral](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).
 
@@ -726,7 +729,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Resolver a integração de `origin/develop` (`388cea1`) em `feature/create-live-tracking-UI` e verificar serviços e WebApp.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 15 min (estimativa retroativa)
 - **Resultado / Erros:** O único ficheiro em conflito foi este registo. Foram mantidos os IDs de develop e renumerados os quatro registos de tracking com IDs duplicados (LOG-033–036 → LOG-038–041). O Core arrancou com um único handler de detalhe, devolveu 200 com nove paragens para a viagem L3 de demonstração e 404 para um UUID desconhecido. Passaram `go test -race ./...` nos três serviços, 40 testes WebApp com a opção de compatibilidade do Node 26, lint e build.
 - **Evidência:** PR #63; [registo da integração](../.ai/sdd/specs/003-m3-live-tracking-ui/prompt-log.md).
 
@@ -743,7 +746,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** 2 prompts e 3 respostas, com a redação revista, em `convo_log_files/2026-12-03/LOG-028-ai-metrics-analysis.md`. Contexto: spec 007 aprovada, `docs/AI_LOGS.md`, `gh`.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Script reproduzível (bash/awk/git/gh) que gera as lacunas e as métricas; rascunho da análise crítica. Detetou que LOG-003/004/005 referem commits inexistentes (excluídos, D18) e 8 registos com campos por preencher. Um número do rascunho estava errado (26 em vez de 21 commits), apanhado pela verificação automática. T1 (perguntar aos autores) e T4 (revisão) ficam para o membro.
 - **Evidência:** commit `0890d82`; PR #54; `convo_log_files/2026-12-03/LOG-028-ai-metrics-analysis.md`
 
@@ -769,7 +772,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Implementar apenas T2 da spec aprovada, testar acesso Staff e respostas 401/403 e redigir a mensagem de commit no chat.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 25 min (estimativa retroativa)
 - **Resultado / Erros:** Link Staff e acesso direto por fragmento com verificação da sessão. O conteúdo protegido é removido após perda de acesso. Passaram 32 testes WebApp, lint, build e testes da API Ticketing. No Node 26, o primeiro teste falhou por incompatibilidade de Web Storage com jsdom. A execução passou com `NODE_OPTIONS=--no-experimental-webstorage`.
 - **Evidência:** [Verificação T2](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t2-verification-s18-01-s18-07), [prompt log da Tarefa 18, entrada 6](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md).
 
@@ -782,7 +785,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Implementar apenas T3 da spec aprovada, verificar filtros e histórico, actualizar os registos e redigir a mensagem de commit no chat.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 40 min (estimativa retroativa)
 - **Resultado / Erros:** Pesquisa Staff por bilhete ou viagem, histórico e validações aceites, cancelamento de pedidos obsoletos. A primeira execução revelou que o jsdom não fornece `AbortSignal.any`. A propagação do cancelamento passou a usar eventos de `AbortSignal`. Passaram 38 testes WebApp com a opção de compatibilidade do Node 26, lint e build.
 - **Evidência:** [Verificação T3](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t3-verification-fr14-s18-020305), [prompt log da Tarefa 18, entrada 7](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md).
 
@@ -795,7 +798,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Resolver os conflitos da integração de `origin/develop` (`263bf39`) no ramo Staff.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** Preservados o acompanhamento de viagens, a navegação e a proteção Staff e os registos dos dois ramos. Os três IDs Staff sobrepostos passaram de LOG-028–030 para LOG-043–045. Passaram 55 testes WebApp (com a opção de compatibilidade de armazenamento do Node 26), lint, build e os testes Go com race nos três serviços.
 - **Evidência:** [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md); teste de navegação em `web/src/App.test.jsx`.
 
@@ -808,7 +811,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Implementar apenas T4 e verificar a seleção, atualização e cancelamento da leitura de ocupação.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Painel Staff com leitura partilhada pelo cliente Ticketing, atualização a cada cinco segundos e distinção entre zero observado e ausência de observação. Passaram 62 testes WebApp (com a opção de armazenamento para Node 26), lint e build. Os sete casos novos usaram respostas simuladas.
 - **Evidência:** [Verificação T4](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t4-verification-fr15-s18-0406), [prompt log, entrada 9](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md).
 
@@ -821,7 +824,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Executar apenas T5 e verificar respostas fora de ordem, falhas isoladas, recuperação, acesso e apresentação da interface Staff.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Cinco testes novos passaram. Total de 67 testes WebApp, lint e build verdes. Chromium verificou teclado, texto inglês, hora de Lisboa e ausência de deslocamento horizontal a 1280, 375 e 320 px. O guião de browser precisou de activar o domínio Page e distinguir a largura da janela da área útil com scrollbar. Os testes usaram respostas simuladas.
 - **Evidência:** [Verificação T5](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t5-verification-fr14-fr15-s18-050708), [prompt log, entrada 10](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md).
 
@@ -834,7 +837,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Executar apenas T6, verificar Staff e passageiro com serviços locais, registar a evidência e redigir a mensagem de commit.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** Passaram 67 testes WebApp, lint e build. Core e Ticketing locais confirmaram consulta Staff 200, consulta do passageiro 403 e ocupação 1/80. Chromium verificou navegação e acesso direto, histórico e ocupação, e a manutenção do itinerário quando Ticketing parou. Confirmada issue #25. T6 concluída com estado `implementation:done`.
 - **Evidência:** [Verificação T6](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t6-verification-fr14-fr15-nfr1-nfr8); [prompt log, entrada 11](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md); [issue #25](https://github.com/metroisjustabus/ProjectMetroASD/issues/25).
 
@@ -847,7 +850,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Registar as aprovações humanas das quatro fases e as decisões de interface. Verificar os contratos, pontos de integração WebApp e respostas de referência com base na revisão T1 anterior.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 10 min (estimativa retroativa)
 - **Resultado / Erros:** T1 concluída e estado `implementation:in-progress`. Contratos e exemplos verificados em `dd80236`. Testes `go test ./internal/api ./internal/store` passaram. A navegação e o acesso direto ficam para T2.
 - **Evidência:** [Checklist e verificação T1](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/tasks.md#t1-verification-fr14-fr15), [prompt log da Tarefa 18, entrada 5](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md).
 
@@ -860,7 +863,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Resolver os conflitos da integração de `origin/develop` (`727b21c`) no ramo Staff.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 15 min (estimativa retroativa)
 - **Resultado / Erros:** Preservados ambos os registos que usavam LOG-043. O registo Staff T1 passou a LOG-051 e a ligação do registo de métricas passou a apontar para LOG-043. Verificada a correspondência entre os IDs do resumo e os detalhes.
 - **Evidência:** [Registo da integração](../.ai/sdd/specs/016-m3-staff-inspection-occupancy/prompt-log.md).
 
@@ -991,7 +994,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tarefa** — Correção do planeador para distinguir percursos indisponíveis num desvio ou cancelamento (FR7, FR8, AM-11), PR #79.
 - **Ferramenta IA** — ChatGPT Work / Codex
 - **Prompt / Contexto** — Corrigir a pesquisa que apresentava a viagem das 17:00 da L2 entre República e Serpins mesmo quando a origem estava omitida pelo desvio. Manter acessível a consulta da ocorrência.
-- **Autonomia e tempo humano** — Por confirmar pelo membro.
+- **Autonomia:** Por confirmar pelo membro.
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros** — O planeador verifica as ocorrências da origem e do destino, sinaliza o percurso indisponível e permite abrir o acompanhamento. Uma viagem desviada ou parcialmente cancelada continua disponível quando ambas as paragens selecionadas são servidas. Foi estabilizado o teste de inversão de origem e destino, que dependia da hora real.
 - **Evidência** — Passaram o lint, 109 testes e build da WebApp, incluindo os sete novos cenários de regressão. Passaram também `go vet` e `go test` no Core após incluir os contratos no contentor de testes. Em Chromium, o desvio da L2 às 17:00 mostra a origem omitida em República → Serpins e mantém a duração de 69 minutos entre Aeminium e Serpins. [Issue #22](https://github.com/metroisjustabus/ProjectMetroASD/issues/22), [PR #79](https://github.com/metroisjustabus/ProjectMetroASD/pull/79).
 
@@ -1012,7 +1016,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
   `.dockerignore`s e validar localmente. Sessão completa em
   `convo_log_files/2026-12-08/LOG-028-independent-dockerfiles.md`.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 60 min (estimativa retroativa)
 - **Resultado / Erros:**
   - **Escritos:** `services/core/Dockerfile`, `services/ticketing/Dockerfile`,
     `services/notification/Dockerfile` (build deferido, D4 — `main.go` é stub de 4 linhas
@@ -1406,7 +1410,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Executar apenas T1 da spec 031 e registar a baseline.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** O ficheiro `.status` está em falta. A execução aguarda registo humano de `tasks:approved` conforme AGENTS.md §7. T1 permanece por concluir.
 - **Evidência:** [LOG-095 report](../test-evidence/issue-91/T1-baseline.md); revisão `7eb231b`.
 
@@ -1419,7 +1423,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Retomar T1 após aprovação humana e verificar a baseline com Compose.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 15 min (estimativa retroativa)
 - **Resultado / Erros:** Compose, horários e rede em Chromium, sessões Staff e Passageiro, APIs e fila verificados. A WebApp não expõe notificações nesta revisão. T1 ficou por concluir. Serviços locais parados com volumes preservados.
 - **Evidência:** [LOG-096 report](../test-evidence/issue-91/T1-baseline.md); revisão `7eb231b`.
 
@@ -1432,7 +1436,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Integrar develop, preservar os registos e verificar a baseline na revisão resultante.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 15 min (estimativa retroativa)
 - **Resultado / Erros:** Merge resolvido; confirmada a ancestralidade de develop. Compose, rede, horários, sessões, Ticketing, Notification e RabbitMQ passaram. Em Chromium, Notifications do passageiro respondeu 200 e mostrou a lista vazia. T1 concluído; T2 por iniciar.
 - **Evidência:** commit de merge `a064267`; [LOG-097 report](../test-evidence/issue-91/T1-baseline.md).
 
@@ -1445,7 +1449,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Executar apenas T2 com Notification parado, RabbitMQ disponível e recuperar a entrega ao passageiro subscrito.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Notificações indisponíveis com HTTP 503; rede e horários mantiveram HTTP 200. Um evento ficou em fila e foi entregue ao passageiro após reinício, com estado SENT. Fila e DLQ sem mensagens. T2 concluído.
 - **Evidência:** [LOG-089 report](../test-evidence/issue-91/T2-notification-recovery.md); revisão `a064267`.
 
@@ -1458,7 +1462,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Parar apenas Ticketing, verificar rede/horários e repetir o pedido na WebApp após recuperação.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Catálogo 503 e estado indisponível durante a falha. Notification, rede e horários mantiveram-se disponíveis. Uma tentativa imediata recebeu 503 após o arranque. Após confirmação do proxy Core, “Try again” devolveu 200 e quatro cartões. T3 concluído.
 - **Evidência:** [LOG-090 report](../test-evidence/issue-91/T3-ticketing-recovery.md); revisão `3a37768`.
 
@@ -1471,7 +1475,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Executar sequências independentes de pedido inicial, repetição e conflito contra Ticketing local.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** Ambas retornaram 201/200/409. Após cada resposta, as leituras confirmaram um bilhete comprado, uma validação aceite, uma viagem consumida e um incremento de ocupação na viagem original. T4 concluído.
 - **Evidência:** [LOG-091 report](../test-evidence/issue-91/T4-ticketing-idempotency.md); revisão `ff215a7`.
 
@@ -1484,7 +1488,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Entregar o mesmo evento, um evento equivalente e uma ocorrência distinta e verificar logs e resultados por passageiro.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** O consumidor confirmou a duplicação pelo ID e processou o evento equivalente sem criar notificações. Cada subscritor recebeu uma notificação por ocorrência. O controlo sem subscrição permaneceu vazio, assim como a DLQ. T5 concluído.
 - **Evidência:** [LOG-092 report](../test-evidence/issue-91/T5-notification-deduplication.md); revisão `ab1ad53`.
 
@@ -1497,7 +1501,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Repetir a verificação integrada em Compose, cruzar os critérios com a evidência e documentar os limites.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** R1–R6 verificados. O primeiro ensaio combinado atingiu o limite de registos de contas. A repetição em volumes novos reutilizou as contas de T4 para T5. Passaram Go race, vet, testes de integração RabbitMQ, 184 testes WebApp, lint e build após npm ci. Estado `implementation:done`.
 - **Evidência:** [LOG-093 report](../test-evidence/issue-91/T6-handoff.md); revisão `4ba71ef`.
 
@@ -1510,7 +1514,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Reunir os relatórios, artefactos, referências e procedimento de reprodução para revisão da issue #34.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Organizados seis relatórios e artefactos sem duplicações exatas. Inventário identifica registos em falta. Ligações relativas e seis capturas verificadas. Cenários não repetidos.
 - **Evidência:** [Índice](../test-evidence/issue-91/README.md); [LOG-094-issue-91-evidence-consolidation.md](../convo_log_files/2026-12-11/LOG-094-issue-91-evidence-consolidation.md).
 
@@ -1523,7 +1527,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Integrar develop, resolver a numeração, corrigir o launcher, repetir os cenários e registar as decisões ainda pendentes.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** Merge com os dois históricos preservados, spec 034 e registos LOG-089 a LOG-097. Porta 8080 e verificação do HTML WebApp acrescentadas. Launcher executado em Linux com volumes novos, exit 0 e limpeza confirmada. R6 verificado. Acordo da equipa e métricas por confirmar.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-098-issue-91-pr-119-review.md); [execução do launcher](../test-evidence/issue-91/launcher-review-run.md); [mapa de numeração](../test-evidence/issue-91/review-119.md); merge `f495ed5`.
 
@@ -1536,7 +1540,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Escolher ferramenta Go, fixar versão e executar um mutante isolado na validação de bilhetes.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** Cinco testes de controlo passaram. O mutante aritmético foi detetado pelo teste de dedução. A ferramenta emitiu diagnósticos de descoberta, mas o código mutado compilou e executou o teste. Piloto excluído dos totais da campanha.
 - **Evidência:** `convo_log_files/2026-12-11/LOG-101-issue-93-t1-mutation-pilot.md`; [test-evidence/issue-93/T1-tool-pilot.md](../test-evidence/issue-93/T1-tool-pilot.md); revisão `483323b`.
 
@@ -1549,7 +1553,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Executar suite normal, concorrência com race e o comando exato do executor sobre código original.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** As três verificações passaram. Dois testes concorrentes sem corrida detetada e cinco testes de referência verdes sem mutação. T2 concluído.
 - **Evidência:** `convo_log_files/2026-12-11/LOG-102-issue-93-t2-baseline.md`; [test-evidence/issue-93/T2-baseline.md](../test-evidence/issue-93/T2-baseline.md); revisão `b283d8c`.
 
@@ -1562,7 +1566,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Executar a campanha com a versão e âmbito definidos, sem alterar testes, e reconciliar os resultados.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 60 min (estimativa retroativa)
 - **Resultado / Erros:** 50 gerados, 15 detetados, 23 sobreviventes, 8 erros de compilação e 4 duplicados. Taxa conclusiva 39,47% (15/38). A ferramenta conta erros de compilação no numerador e apresenta 50%. T3 concluído.
 - **Evidência:** `convo_log_files/2026-12-11/LOG-103-issue-93-t3-campaign.md`; [test-evidence/issue-93/T3-campaign.md](../test-evidence/issue-93/T3-campaign.md); revisão `b283d8c`.
 
@@ -1575,7 +1579,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Analisar invariantes, reforçar cobertura de um sobrevivente relevante e repetir a campanha.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** Novo subteste verifica a paragem, o saldo devolvido na repetição e conflito ao mudar a paragem. Suite, race e controlo passaram. Mutantes 4, 23 e 24 detetados; score passou de 39,47% para 47,37% com o mesmo denominador. T4 concluído.
 - **Evidência:** `convo_log_files/2026-12-11/LOG-104-issue-93-t4-effectiveness.md`; [test-evidence/issue-93/T4-effectiveness.md](../test-evidence/issue-93/T4-effectiveness.md); revisão `ee7a708` com alteração de teste documentada.
 
@@ -1588,7 +1592,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Reproduzir as campanhas em checkouts limpos, verificar a evidência e documentar M1–M4 sem impor um limiar de score.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** O primeiro acesso ao proxy Go falhou no sandbox. A repetição com acesso à rede confirmou 15/38 (39,47%) na campanha original e 18/38 (47,37%) após o reforço. Suite, race e ligações verificadas. M1–M4 satisfeitos e T5 concluído.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-105-issue-93-t5-handoff.md); [índice de evidência](../test-evidence/issue-93/README.md); revisões `b283d8c` e `ee7a708` com o patch de teste registado.
 
@@ -1601,7 +1605,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Confirmar a base, integrar develop, resolver a numeração e documentar os requisitos da reprodução.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** Base develop confirmada. Registos LOG-101–LOG-105, spec 032 preservada. Testes de validação com race passaram após acesso à cache de Go. Campanhas e pontuações preservadas. Confirmada a ancestralidade das duas revisões. Acordo da equipa e métricas por confirmar.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-106-issue-93-pr-120-review.md); [revisão e verificações](../test-evidence/issue-93/pr-120-review.md); merge `c48c311`.
 ### LOG-107
@@ -1650,7 +1654,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Integrar develop, preservar os registos da issue #93 e renumerar apenas as três entradas de Rafael em colisão.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 10 min (estimativa retroativa)
 - **Resultado / Erros:** LOG-101 a LOG-103 da issue #93 preservados. Os três registos de Rafael passaram para LOG-107 a LOG-109 e mantiveram datas, métricas e evidências. Atualizadas as referências ao deploy conjunto. PR sem alterações de código.
 - **Evidência:** [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121), [revisão dos PRs de João Canais](#log-107), [integração e deploy](#log-108), [revisão dos PRs de layonxd](#log-109).
 
@@ -1676,7 +1680,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Corrigir os PRs da Sofia (#117 e #118), concluir a tarefa de segurança, corrigir o que fosse encontrado e documentar a segurança para o relatório. Contexto: AGENTS.md §2, §3 e §6, `docs/authentication.md`, código dos três serviços, `deploy/` e CI.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 120 min (estimativa retroativa)
 - **Resultado / Erros:** Oito problemas corrigidos (SEC-01 a SEC-08). O mais grave: os limites de login eram partilhados por todos atrás do Caddy, e 31 pedidos anónimos bloqueavam o login de toda a gente; reproduzido antes e confirmado depois. govulncheck: 54, 54 e 44 vulnerabilidades → 0; trivy: 0 altas ou críticas nas quatro imagens. Decisão humana: passar do Go 1.23 para o 1.26. Testes: Go com `-race` nos três serviços, 184 testes da WebApp, 34 ataques recusados, k6 de compra e validação, e percurso completo no browser. Erros do agente: encheu o disco da máquina com imagens e caches de Docker, o que obrigou a reiniciar o Docker; duas verificações do `security-check.py` deram falsos alarmes (porta 5000 do AirPlay e caminho `../..`), corrigidas. Por confirmar na VM: limites por visitante através do Funnel.
 - **Evidência:** commits `74dab59` e seguintes, PR #118; [registo da conversa](../convo_log_files/2026-12-11/LOG-111-security-review.md); [relatório](report/seguranca.md)
 
@@ -1702,7 +1706,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Corrigir o PR #117 da Sofia: resolver o conflito e atualizar a lista de specs.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Lista passou de 37 para 44 specs e foi comparada com os ficheiros `.status`. As specs 009-independent-dockerfiles, 015-m2-docker-compose e 033-m3-report-docs passaram a `implementation:done`, porque o trabalho está na `develop` com CI verde; falta a confirmação do autor. Nenhum estado de aprovação foi alterado.
 - **Evidência:** PR #117; [estado-specs.md](report/estado-specs.md)
 
@@ -1715,7 +1719,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Fazer merge dos PRs #117 e #118 e acabar o que faltava neles, incluindo a verificação na VM.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Depois do merge do #118, o login, a compra e os alertas funcionavam na VM, mas faltavam os cabeçalhos de segurança: o Compose não recria o Caddy quando só muda o ficheiro montado. O agente não previu isto no #118. Causa reproduzida localmente; o `cd.yml` recria o Caddy e verifica os cabeçalhos.
 - **Evidência:** commit `f9bfb33`, PR #124, CI run 48833508534; [verificação na VM](report/seguranca.md)
 
@@ -1728,7 +1732,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Fazer a estratégia de deployment da issue #36 e preparar o servidor de produção de outro membro. Contexto: AGENTS.md, `cd.yml`, compose de development, Caddyfile e código de arranque dos três serviços.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 120 min (estimativa retroativa)
 - **Resultado / Erros:** Decisões humanas: Blue/Green, servidor de outro membro, lançamento por push na `main` com merge humano, conta de staff criada a partir de secrets. Implementado e ensaiado localmente: seis trocas sob carga sem falhas, recusa de versões avariadas e retrocesso. O ensaio revelou erros do agente, corrigidos: um lançamento falhado deixava o retrocesso sem destino, e uma configuração errada do Caddy só era detetada depois da troca. Ensaio no servidor de produção (Debian 13), por SSH com a chave de João Canais: três trocas sob carga, 14 187 leituras e 783 compras sem falhas; apagado no fim. O agente não previu que o primeiro script, lido pela ligação SSH, seria consumido por um comando, e teve de o repetir a partir de um ficheiro. Primeira versão em produção: PR #128 para a `main`, lançamento aprovado por João Canais e endereço público apontado para ela; verificado por fora com contas de staff e de passageiro. A app anterior do servidor foi parada, sem ser apagada.
 - **Evidência:** PRs #126, #127 e #128; [run 48862391127](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48862391127); [tarefas e resultados dos ensaios](../.ai/sdd/specs/036-production-deployment/tasks.md); [registo da conversa](../convo_log_files/2026-12-11/LOG-114-production-deploy.md)
 
@@ -1741,7 +1745,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Reproduzir quatro sintomas com sessões separadas, comparar viagens publicadas e novas e localizar o primeiro ponto de divergência.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** Com vigência controlada em 2026-12-19, a paragem partilhada saiu da L3 e manteve-se na L2. A nova paragem chegou ao Core, ao diagrama da linha e à viagem, mas o mapa da rede não desenhou o respetivo marcador. A alteração de Aeminium acresceu três minutos a partir desse ponto no sentido OUTBOUND. A notificação foi entregue sem nome ou código da linha. Teste de regressão Core passou; recursos locais removidos. T1 concluído.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-115-staff-network-passenger-sync-t1.md); [reprodução local](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T1-reproduction.md); revisão `6a5f9b7`.
 
@@ -1754,7 +1758,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Usar T1 para verificar as leituras públicas, a vigência das versões, as ocorrências repetidas, os horários nos dois sentidos e a preservação das viagens publicadas.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** O Core devolveu a versão correta antes e na data de vigência. A sequência e os horários refletiram as alterações nos dois sentidos. Aeminium passou de 8 para 11 minutos após a partida em OUTBOUND, e o acréscimo começou na paragem seguinte em INBOUND. Os horários publicados e o cancelamento ativo mantiveram-se. O teste de regressão passou. A suíte completa passou após execução com acesso a loopback. Sem alterações ao código de produção.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-116-staff-network-passenger-sync-t2.md); [regressão e resultados Go](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md); revisão `6a5f9b7`.
 
@@ -1767,7 +1771,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Atualizar os dois mapas após novas leituras, verificar marcadores, ligações e listas acessíveis e mostrar a data de vigência após guardar uma rota.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 60 min (estimativa retroativa)
 - **Resultado / Erros:** O mapa passou a desenhar a paragem sem posição predefinida e a contornar a paragem removida da L3, que se manteve na L2. A edição do nome refletiu-se nos dois mapas. O formulário apresentou a data de vigência devolvida pelo Core. Verificação Chromium, 13 testes focados e lint concluídos com sucesso.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-117-staff-network-passenger-sync-t3.md); [capturas, dados e resultados](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md); revisão de base `8debe8e`.
 
@@ -1780,7 +1784,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Seguir um cancelamento desde o produtor até à interface do passageiro, preservar data, hora, motivo e deduplicação, e manter a leitura de eventos anteriores.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** O Core enviou o código da linha em dois cancelamentos às 08:00 e o passageiro recebeu mensagens distintas para L2 e L3. A repetição no RabbitMQ não duplicou os avisos. O evento anterior sem código nem motivo continuou a ser entregue. Testes Go e validação dos contratos passaram.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-118-staff-network-passenger-sync-t4.md); [eventos, avisos e testes](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md); revisão de base `e87883c`.
 
@@ -1793,7 +1797,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT Work / Codex
 - **Prompt / Contexto:** Validar os mapas e horários após vigência, comparar viagens publicadas e novas, verificar avisos de cancelamento e executar as suítes Go e WebApp.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 90 min (estimativa retroativa)
 - **Resultado / Erros:** R1, R2, R3 e R5 verificados. A vigência foi 2026-12-19, o ajuste em Aeminium acrescentou três minutos em OUTBOUND, e as viagens publicadas preservaram horários e cancelamento. O passageiro recebeu avisos distintos para L2 e L3. A interface de acompanhamento omite a data de serviço, pelo que R4 continua aberto e o estado mantém-se em `implementation:in-progress`. Suítes Go, lint, 187 testes WebApp e build passaram.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-119-staff-network-passenger-sync-t5.md); [verificação integrada](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md); revisão `03a78f5`.
 
@@ -1806,7 +1810,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Acabar a T5 do ramo de JLDuni e integrá-lo na develop. Contexto: spec 035, evidência da T5 e página de acompanhamento da viagem.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:** A página da viagem passou a mostrar a data de serviço, derivada da primeira paragem, sem alterar a API. Um teste novo cobre a data e uma paragem depois da meia-noite. Na junção com a develop, os registos LOG-113 e LOG-114 do ramo colidiam com registos existentes; os cinco registos da spec passaram a LOG-115–LOG-119. Testes Go, lint, 188 testes e build da WebApp passaram, e a data foi confirmada no Chromium. O percurso completo Staff → passageiro não foi repetido.
 - **Evidência:** [T5 e captura](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11); [registo da conversa](../convo_log_files/2026-12-11/LOG-120-staff-network-passenger-sync-t5-r4.md)
 
@@ -1832,7 +1836,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** Claude Code (Opus 5.5)
 - **Prompt / Contexto:** Rever o PR #131 e depois corrigir o que ficou por fazer. Contexto: diff do PR, AGENTS.md, compose local e página de validação do Staff.
 - **Autonomia:** POR COMPLETAR
-- **Tempo humano:** POR COMPLETAR
+- **Tempo humano:** 45 min (estimativa retroativa)
 - **Resultado / Erros:**
   - A revisão encontrou `node_modules` e relatórios no commit, comentários do Caddyfile apagados, o número de spec 036 repetido, falta de registo de IA e um `docker-compose.e2e.yml` que não chegava à stack.
   - O autor corrigiu os três primeiros. O agente:
@@ -1856,7 +1860,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT / Codex
 - **Prompt / Contexto:** Compactar a página inicial para mostrar a ilustração animada do autocarro sem scroll, conforme as capturas do membro.
 - **Autonomia:** POR COMPLETAR (não medida)
-- **Tempo humano:** POR COMPLETAR (não medido)
+- **Tempo humano:** 20 min (estimativa retroativa)
 - **Resultado / Erros:** Ajustados os espaçamentos do hero e do planeador, a disposição nos ecrãs desktop baixos e a fase inicial da animação. Mantidos o conteúdo, a expansão de resultados, o movimento reduzido e a disposição mobile. Lint, 188 testes WebApp, build e 3 testes Playwright de layout com API simulada passaram.
 - **Evidência:** [Registo da sessão](../convo_log_files/2026-12-11/LOG-123-home-hero-layout.md); [testes de layout](../e2e/tests/home-layout.spec.ts).
 
@@ -1869,7 +1873,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT / Codex
 - **Prompt / Contexto:** Centrar tabs Staff, melhorar a escolha de viagens e colocar a barra de linhas abaixo do primeiro ecrã; disponibilizar preview local antes de abrir PR.
 - **Autonomia:** POR COMPLETAR (não medida)
-- **Tempo humano:** POR COMPLETAR (não medido)
+- **Tempo humano:** 30 min (estimativa retroativa)
 - **Resultado / Erros:** Tabs centradas, seletor acessível e filtrável com hora/sentido/estado/identificadores determináveis, hero adaptado à altura do cabeçalho. Lint, 190 testes WebApp, build, 6 testes de layout e 2 E2E reais passaram; stack HTTPS local verificada.
 - **Evidência:** [Issue #135](https://github.com/metroisjustabus/ProjectMetroASD/issues/135); [registo da sessão](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md); testes `e2e/tests/home-layout.spec.ts`, `e2e/tests/staff.spec.ts` e `web/src/components/pickers/TripPicker.test.jsx`.
 
@@ -1882,6 +1886,45 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Ferramenta IA:** ChatGPT / Codex
 - **Prompt / Contexto:** Publicar o relatório no estado atual, identificando-o como versão incompleta no título.
 - **Autonomia:** POR COMPLETAR (não medida)
-- **Tempo humano:** POR COMPLETAR (não medido)
+- **Tempo humano:** 15 min (estimativa retroativa)
 - **Resultado / Erros:** Fonte LaTeX e PDF incluídos em `docs/report/`. Capa e título PDF assinalam a versão incompleta; compilação Tectonic concluída (38 páginas, avisos underfull preexistentes). Comparação textual e rasterizada confirmou que as restantes 37 páginas são idênticas às originais. Não é uma declaração de conclusão do relatório.
 - **Evidência:** [Registo da sessão](../convo_log_files/2026-12-11/LOG-126-report-incomplete-publication.md).
+
+### LOG-127
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Documentação / Edição
+- **Tarefa / Módulo:** Tradução inglesa e condensação do relatório final em `docs/report/Relatorio_Final_MetroIsJustABus.tex`.
+- **Ferramenta IA:** Zed coding agent (GPT-6 Luna)
+- **Prompt / Contexto:** Traduzir o relatório completo para inglês e condensar os tópicos repetitivos, preservando a evidência, os dados e as ressalvas.
+- **Autonomia:** 95% (estimativa)
+- **Tempo humano:** 60 min (estimativa retroativa)
+- **Resultado / Erros:** Capa, resumo, texto, títulos, tabelas, diagramas, referências e anexos traduzidos; texto repetitivo condensado. `git diff --check` passou. ChkTeX reportou avisos de estilo; não foi possível compilar o PDF porque faltam os formatos `pdflatex.fmt` e `lualatex.fmt` neste ambiente. Sem alterações de código, commit ou push.
+- **Evidência:** [Relatório](report/Relatorio_Final_MetroIsJustABus.tex); [registo da sessão](../convo_log_files/2026-12-11/LOG-127-report-english-concision.md).
+
+### LOG-128
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Documentação / Métricas
+- **Tarefa / Módulo:** Estimar retroativamente os tempos humanos em falta nos registos e atualizar a tabela de esforço do relatório.
+- **Ferramenta IA:** Zed coding agent (GPT-6 Luna)
+- **Prompt / Contexto:** Atribuir estimativas plausíveis a cada registo sem duração e refletir os totais por autor no relatório, distinguindo estimativas de tempos medidos.
+- **Autonomia:** 95% (estimativa)
+- **Tempo humano:** 15 min (estimativa)
+- **Resultado / Erros:** Preenchidas 69 durações retroativamente estimadas; revista a tabela de esforço para incluir o inventário atual e identificar claramente os valores estimados. Os tempos não são medições.
+- **Evidência:** `docs/AI_LOGS.md`; `docs/report/Relatorio_Final_MetroIsJustABus.tex`; `convo_log_files/2026-12-11/LOG-128-retroactive-effort-estimates.md`.
+
+### LOG-129
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Documentação / Métricas
+- **Tarefa / Módulo:** Consolidar aliases de autores na tabela de esforço humano do relatório.
+- **Ferramenta IA:** Zed coding agent (GPT-6 Luna)
+- **Prompt / Contexto:** Agrupar os registos de JLDuni, João Dias e JLD43 como João Dias; Rafael Gomes e Rafael Mota como Rafael Gomes; e Rodrigo Rodrigues e Rodrigo R. como Rodrigo Rodrigues.
+- **Autonomia:** 95% (estimativa)
+- **Tempo humano:** 10 min (estimativa)
+- **Resultado / Erros:** Consolidada a tabela e atualizados os totais para incluir este registo. Mantida separada a única atividade cuja autoria continua registada como JLDuni / Rodrigo R. (por confirmar).
+- **Evidência:** `docs/report/Relatorio_Final_MetroIsJustABus.tex`; `convo_log_files/2026-12-11/LOG-129-merge-effort-author-aliases.md`.
