@@ -1,4 +1,4 @@
-## 2026-12-11T02:58:23Z — T5 reproduction and handoff (LOG-088)
+## 2026-12-11T02:58:23Z — T5 reproduction and handoff (LOG-105)
 
 ### Exact prompt
 

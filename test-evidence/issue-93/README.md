@@ -24,6 +24,8 @@ The generator did not mutate SQL expressions, the database uniqueness constraint
 
 ## Reproduce
 
+The pinned mutation tool was tested on **Linux amd64**. The reviewer reproduced both scores from a clean clone in Docker using `--platform linux/amd64`. Their Linux arm64 build failed with `undefined: syscall.Dup2`. On an arm64 host, select `--platform linux/amd64` when starting the Docker container. Native macOS support is outside scope. [Independent PR #120 review](https://github.com/metroisjustabus/ProjectMetroASD/pull/120#pullrequestreview-6300066028)
+
 From the repository root, with Git, Bash, Go and the pinned module available through the module proxy, run:
 
 ```bash
@@ -42,3 +44,7 @@ On the restored improved snapshot, `go test -count=1 ./...` and `go test -count=
 | M2 · Baseline and campaign | Satisfied. [Normal and race baseline](T2-baseline.md), [original campaign](T3-campaign.md), [raw output](t3-campaign/tool.log), [ledger](t3-campaign/mutant-ledger.tsv), [upstream JSON report](t3-campaign/tool-report.json.gz). |
 | M3 · Analysis and focused improvement | Satisfied. [Invariant analysis](T4-effectiveness.md), [test patch](t4-post-improvement/test-change.patch), [post-improvement raw output](t4-post-improvement/tool.log), [comparison ledger](t4-post-improvement/mutant-ledger.tsv), [upstream JSON report](t4-post-improvement/tool-report.json.gz). |
 | M4 · Reproduction and handoff | Satisfied. [Repository-relative launcher](reproduce.sh), [original reproduced outcomes](t5-reproduction/original-outcomes.tsv), [improved reproduced outcomes](t5-reproduction/improved-outcomes.tsv), [checklist and status](../../.ai/sdd/specs/032-ticket-validation-mutation/tasks.md). Human review remains pending. |
+
+## Merge and review handoff
+
+Use **Create a merge commit** when merging PR #120 into develop so that the two revisions used by the launcher remain reachable. [Review handoff and identifier map](pr-120-review.md)

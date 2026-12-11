@@ -119,11 +119,12 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 | [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
 | [LOG-100](#log-100) | 2026-12-08 | Rodrigo Rodrigues | Documentação / Processo | Tarefa 31: Arquitetura, Traceability e CI/CD (PROCESS) | Claude (Opus) | 90% | 30 min | commit `bb28914`; [PR #80](https://github.com/metroisjustabus/ProjectMetroASD/pull/80) |
-| [LOG-084](#log-084) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T1 — piloto de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-084-issue-93-t1-mutation-pilot.md` |
-| [LOG-085](#log-085) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T2 — baseline Ticketing (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-085-issue-93-t2-baseline.md` |
-| [LOG-086](#log-086) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T3 — campanha de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-086-issue-93-t3-campaign.md` |
-| [LOG-087](#log-087) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T4 — análise e reforço de testes (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-087-issue-93-t4-effectiveness.md` |
-| [LOG-088](#log-088) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T5 — reprodução e entrega (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-088-issue-93-t5-handoff.md` |
+| [LOG-101](#log-101) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T1 — piloto de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-101-issue-93-t1-mutation-pilot.md` |
+| [LOG-102](#log-102) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T2 — baseline Ticketing (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-102-issue-93-t2-baseline.md` |
+| [LOG-103](#log-103) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T3 — campanha de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-103-issue-93-t3-campaign.md` |
+| [LOG-104](#log-104) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T4 — análise e reforço de testes (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-104-issue-93-t4-effectiveness.md` |
+| [LOG-105](#log-105) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T5 — reprodução e entrega (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-105-issue-93-t5-handoff.md` |
+| [LOG-106](#log-106) | 2026-12-11 | JLDuni | Integração / Verificação | Issue #93, revisão do PR #120 (NFR3, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../test-evidence/issue-93/pr-120-review.md) |
 
 ## Registos detalhados
 
@@ -1349,7 +1350,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência:** `docs/report/architecture-and-processes.md`; commit `bb28914`; PR #80.
 - **Integração (2026-12-11, João Canais, Claude Code Opus 5.5):** LOG-059 → LOG-100 e spec 017 → 033, porque os números já estavam usados na `develop` (LOG-084 a LOG-099 ficam para os PRs #117 a #120). O documento foi atualizado para o estado atual da `develop`: WebApp → Core → Notification, imagens e deploy da VM de dev, testes que mudaram de ficheiro, FR9 pendente da decisão IN-01.
 
-### LOG-084
+### LOG-101
 
 - **Data:** 2026-12-11
 - **Membro:** JLDuni
@@ -1360,9 +1361,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Cinco testes de controlo passaram. O mutante aritmético foi detetado pelo teste de dedução. A ferramenta emitiu diagnósticos de descoberta, mas o código mutado compilou e executou o teste. Piloto excluído dos totais da campanha.
-- **Evidência:** `convo_log_files/2026-12-11/LOG-084-issue-93-t1-mutation-pilot.md`; [test-evidence/issue-93/T1-tool-pilot.md](../test-evidence/issue-93/T1-tool-pilot.md); revisão `483323b`.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-101-issue-93-t1-mutation-pilot.md`; [test-evidence/issue-93/T1-tool-pilot.md](../test-evidence/issue-93/T1-tool-pilot.md); revisão `483323b`.
 
-### LOG-085
+### LOG-102
 
 - **Data:** 2026-12-11
 - **Membro:** JLDuni
@@ -1373,9 +1374,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** As três verificações passaram. Dois testes concorrentes sem corrida detetada e cinco testes de referência verdes sem mutação. T2 concluído.
-- **Evidência:** `convo_log_files/2026-12-11/LOG-085-issue-93-t2-baseline.md`; [test-evidence/issue-93/T2-baseline.md](../test-evidence/issue-93/T2-baseline.md); revisão `b283d8c`.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-102-issue-93-t2-baseline.md`; [test-evidence/issue-93/T2-baseline.md](../test-evidence/issue-93/T2-baseline.md); revisão `b283d8c`.
 
-### LOG-086
+### LOG-103
 
 - **Data:** 2026-12-11
 - **Membro:** JLDuni
@@ -1386,9 +1387,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** 50 gerados, 15 detetados, 23 sobreviventes, 8 erros de compilação e 4 duplicados. Taxa conclusiva 39,47% (15/38). A ferramenta conta erros de compilação no numerador e apresenta 50%. T3 concluído.
-- **Evidência:** `convo_log_files/2026-12-11/LOG-086-issue-93-t3-campaign.md`; [test-evidence/issue-93/T3-campaign.md](../test-evidence/issue-93/T3-campaign.md); revisão `b283d8c`.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-103-issue-93-t3-campaign.md`; [test-evidence/issue-93/T3-campaign.md](../test-evidence/issue-93/T3-campaign.md); revisão `b283d8c`.
 
-### LOG-087
+### LOG-104
 
 - **Data:** 2026-12-11
 - **Membro:** JLDuni
@@ -1399,9 +1400,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Novo subteste verifica a paragem, o saldo devolvido na repetição e conflito ao mudar a paragem. Suite, race e controlo passaram. Mutantes 4, 23 e 24 detetados; score passou de 39,47% para 47,37% com o mesmo denominador. T4 concluído.
-- **Evidência:** `convo_log_files/2026-12-11/LOG-087-issue-93-t4-effectiveness.md`; [test-evidence/issue-93/T4-effectiveness.md](../test-evidence/issue-93/T4-effectiveness.md); revisão `ee7a708` com alteração de teste documentada.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-104-issue-93-t4-effectiveness.md`; [test-evidence/issue-93/T4-effectiveness.md](../test-evidence/issue-93/T4-effectiveness.md); revisão `ee7a708` com alteração de teste documentada.
 
-### LOG-088
+### LOG-105
 
 - **Data:** 2026-12-11
 - **Membro:** JLDuni
@@ -1412,4 +1413,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** O primeiro acesso ao proxy Go falhou no sandbox. A repetição com acesso à rede confirmou 15/38 (39,47%) na campanha original e 18/38 (47,37%) após o reforço. Suite, race e ligações verificadas. M1–M4 satisfeitos e T5 concluído.
-- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-088-issue-93-t5-handoff.md); [índice de evidência](../test-evidence/issue-93/README.md); revisões `b283d8c` e `ee7a708` com o patch de teste registado.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-105-issue-93-t5-handoff.md); [índice de evidência](../test-evidence/issue-93/README.md); revisões `b283d8c` e `ee7a708` com o patch de teste registado.
+
+### LOG-106
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Integração / Verificação
+- **Tarefa / Módulo:** Issue #93 — correções da revisão do PR #120 (NFR3, NFR8)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Confirmar a base, integrar develop, resolver a numeração e documentar os requisitos da reprodução.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Base develop confirmada. Registos LOG-101–LOG-105, spec 032 preservada. Testes de validação com race passaram após acesso à cache de Go. Campanhas e pontuações preservadas. Confirmada a ancestralidade das duas revisões. Acordo da equipa e métricas por confirmar.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-106-issue-93-pr-120-review.md); [revisão e verificações](../test-evidence/issue-93/pr-120-review.md); merge `c48c311`.

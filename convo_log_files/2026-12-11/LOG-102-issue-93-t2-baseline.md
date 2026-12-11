@@ -1,4 +1,4 @@
-# LOG-085 — Issue #93, T2 baseline
+# LOG-102 — Issue #93, T2 baseline
 
 ## 2026-12-11T02:36:54Z — T2
 
