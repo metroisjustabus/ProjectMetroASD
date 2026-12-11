@@ -20,7 +20,7 @@ FROM alpine:3.24
 # Spec 031, SEC-07: the server runs as the unprivileged user "app". The entrypoint (shared with
 # services/core/Dockerfile) starts as root only to give it /data, because volumes created by older
 # images belong to root.
-RUN apk add --no-cache ca-certificates su-exec \
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates su-exec \
  && addgroup -S app && adduser -S -G app app \
  && mkdir -p /data && chown app:app /data
 WORKDIR /app

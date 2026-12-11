@@ -11,7 +11,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/service .
 
 FROM alpine:3.24
-RUN apk add --no-cache ca-certificates tzdata \
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata \
  && addgroup -g 10001 -S app \
  && adduser -u 10001 -S -G app -h /data app \
  && mkdir -p /data && chown -R 10001:10001 /data
