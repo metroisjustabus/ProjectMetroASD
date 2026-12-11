@@ -55,6 +55,8 @@ func NewRouter(st *store.Store, cfg Config) *gin.Engine {
 		writeError(c, http.StatusInternalServerError, "internal_error", "unexpected error")
 	}))
 
+	r.Use(limitBody)
+
 	r.GET("/health", s.health)
 	r.GET("/api/ticket-types", s.listTicketTypes)             // public (IN-02)
 	r.GET("/api/occupancy", s.listOccupancy)                  // public (FR16)
@@ -70,6 +72,15 @@ func NewRouter(st *store.Store, cfg Config) *gin.Engine {
 	staff.PUT("/occupancy/:trip_instance_id/adjustment", s.setAdjustment)
 
 	return r
+}
+
+// maxBodyBytes bounds request bodies; ours are a few hundred bytes.
+const maxBodyBytes = 16 << 10
+
+// limitBody makes reading a larger body fail, so the handler answers 400 without buffering it.
+func limitBody(c *gin.Context) {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBodyBytes)
+	c.Next()
 }
 
 // health answers 200 while the database is reachable, 503 otherwise (NFR7).

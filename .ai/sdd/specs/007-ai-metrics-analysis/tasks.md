@@ -22,3 +22,9 @@ Numbers reproducible; PR with `Closes #38` reviewed; AI log.
 ## Approval
 
 Approved by João Canais on 2026-12-03 ("Aprovo as 5").
+
+## Closure review (2026-12-10, issue #94)
+
+- PRs [#54](https://github.com/metroisjustabus/ProjectMetroASD/pull/54) (2026-12-08) and [#108](https://github.com/metroisjustabus/ProjectMetroASD/pull/108) (2026-12-10) are merged; issue #38 is closed; CI green on the #108 merge commit. AI logs LOG-043 and LOG-071.
+- **Remaining tasks:** T1 (the "POR COMPLETAR" fields listed in `docs/report/ai-log-gaps.md`, answered by their authors) and the review of `ai-metrics.md` by another member (T4).
+- Status stays `implementation:in-progress` until both are done. Owner: João Canais.

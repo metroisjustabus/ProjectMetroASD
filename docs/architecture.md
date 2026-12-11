@@ -181,7 +181,8 @@ network pages keep working.
 |---|---|
 | `docker-compose.local.yml` | Local stack built from source |
 | `docker-compose.dev.yml` | Development environment on the DEI VM: the whole app from the CI images, deployed by CD on the runner labelled `dev` (spec 023, `docs/deploy-dev-vm.md`) |
-| `docker-compose.prod.yml` | Production, with the chosen deployment strategy |
+| `docker-compose.prod.yml`, `docker-compose.prod-app.yml` | Production, blue/green: what exists once, and one colour of the application (spec 036) |
+| `release-prod.sh` | Production release, rollback and status (`docs/deploy-prod.md`) |
 | `.env.example` | Configuration names with dummy values; real secrets are never committed |
 
 ## Current state (2026-12-06)
@@ -193,7 +194,7 @@ network pages keep working.
 | `services/ticketing/` | Purchase, validation and occupancy implemented (specs 003–005, PRs #50–#52). Checked by CI |
 | `services/notification/` | `GET /health` (spec 010), the event consumer (spec 011), the subscriptions and preferences API with its own SQLite database (spec 012), matching, deduplication and `GET /api/notifications` (spec 013), and retries, resending and failure counts (spec 014). Checked by CI |
 | Events | Contracts, publishers in Core and Ticketing (not yet called by any business flow) and the Notification consumer (spec 011). Integration tests run in the CI job `integration-broker` |
-| `deploy/docker-compose.prod.yml` | Placeholder only |
+| `deploy/docker-compose.prod.yml` | Blue/green production stack and release script (spec 036, 2026-12-11) |
 | Images | CI/CD still build **one image**: the root `Dockerfile` (Core + web app). `services/ticketing/Dockerfile` and `services/notification/Dockerfile` exist (spec 011) and are used by the local compose; `services/core/Dockerfile` is still a placeholder |
 | `deploy/docker-compose.local.yml` | Rewritten in spec 011: Core (+ web), Ticketing, Notification and RabbitMQ 4.1 with the management UI |
 

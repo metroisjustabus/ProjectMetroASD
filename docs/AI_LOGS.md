@@ -143,6 +143,12 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-108](#log-108) | 2026-12-10 | Rafael Gomes | Integração / Operações | Merge, fecho de issues e verificação de deploy de develop (NFR5, NFR7, NFR8) | ChatGPT Work / Codex | 90% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-108-integration-merge-deploy.md) |
 | [LOG-109](#log-109) | 2026-12-10 | Rafael Gomes | Revisão | Revisão dos PRs de layonxd (NFR5, NFR7, PROCESS) | ChatGPT Work / Codex | 75% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-109-review-layonxd.md) |
 | [LOG-110](#log-110) | 2026-12-11 | Rafael Gomes | Integração / Verificação | Correção da numeração dos registos no PR #121 (NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121) |
+| [LOG-085](#log-085) | 2026-12-10 | Sofia Saraiva | Testes / Segurança | Issue #92: gosec, npm audit e teste de carga k6 de compra e validação (spec 031) | Claude Code (Opus 5.5) | 75% | 25 min | ramo `feature/M3-security-load-tests` |
+| [LOG-111](#log-111) | 2026-12-11 | João Canais | Testes / Segurança / Implementação | Revisão de segurança, correção de oito problemas e capítulo de segurança do relatório (spec 031, issue #92, NFR1, NFR3, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #118 |
+| [LOG-084](#log-084) | 2026-12-10 | Sofia Saraiva | Verificação / Governance | Issue #94: revisão do estado de todas as specs e fecho das concluídas | Claude Code (Opus 5.5) | 80% | 20 min | ramo `feature/M3-sdd-specs-review` |
+| [LOG-112](#log-112) | 2026-12-11 | João Canais | SDD / Documentação | Atualização do estado das specs depois dos PRs #67, #68, #80, #119 e #120 (issue #94, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estado-specs.md](report/estado-specs.md); PR #117 |
+| [LOG-113](#log-113) | 2026-12-11 | João Canais | Deploy / Segurança | O deploy passa a aplicar o Caddyfile novo na VM (spec 031, issue #92, NFR5) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #124 |
+| [LOG-114](#log-114) | 2026-12-11 | João Canais | Deploy / Infra | Estratégia Blue/Green e ambiente de produção (spec 036, issue #36, NFR5, NFR7) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estrategia-deployment.md](report/estrategia-deployment.md); PR da produção |
 
 ## Registos detalhados
 
@@ -1636,3 +1642,81 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** LOG-101 a LOG-103 da issue #93 preservados. Os três registos de Rafael passaram para LOG-107 a LOG-109 e mantiveram datas, métricas e evidências. Atualizadas as referências ao deploy conjunto. PR sem alterações de código.
 - **Evidência:** [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121), [revisão dos PRs de João Canais](#log-107), [integração e deploy](#log-108), [revisão dos PRs de layonxd](#log-109).
+
+### LOG-085
+
+- **Data:** 2026-12-10
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Testes / Segurança
+- **Tarefa / Módulo:** Issue #92 (NFR3, NFR8, MI-08): análise estática de segurança e teste de carga com k6 da compra e da validação (spec `031-security-load-tests`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #92, AGENTS.md §3, §4 e §6, contratos `core.yaml` e `ticketing.yaml`, `docs/authentication.md`, compose local. Resumo: o agente correu o gosec e o npm audit em Docker (só leitura) e escreveu a spec 031 com seis decisões (pasta `deploy/k6/`, relatório em `docs/report/`, caminho real via Caddy, aceitar os achados, 20 pedidos); a humana aprovou e pediu um `deploy/.env` com valores locais aleatórios (não versionado).
+- **Autonomia:** 75%
+- **Tempo humano:** 25 min
+- **Resultado / Erros:** gosec v2.21.4: 12 achados (11 × G104 em `Close()`, 1 × G202 falso positivo), aceites. npm audit: 0 em produção, 8 só em ferramentas de desenvolvimento (Vite/Vitest), aceites. k6 v0.57.0 pela stack local: compra com 20 pedidos simultâneos e a mesma chave → 1 bilhete (1 × 201, 19 × 200), validação → 1 validação `ACCEPTED`, viagens 10 → 9, ocupação 0 → 1; contagens confirmadas na base de dados do Ticketing; controlo negativo com chaves diferentes → 20 bilhetes. Relatório em `docs/report/testes-seguranca-carga.md`. Erros do agente: usou `Intl` no k6, que não existe nesse runtime (corrigido com a regra de hora de verão da UE, verificada contra `Intl`); caminhos do Git Bash no `run.sh` (corrigido com `pwd -W`). Uma terceira execução seguida recebeu `429` no registo: o limite de 5 registos por IP em 15 minutos do Core (spec 010) a funcionar; documentado no `run.sh` e no relatório, e o teste repetido após reiniciar o Core deu os mesmos resultados. Na verificação final dos critérios, o agente viu que os passos de reprodução usavam o projeto `deploy`, mas o compose chama-se `metroisjustabus` (`name:`); corrigido o valor por omissão do `run.sh` e o relatório. O RabbitMQ novo não arranca nesta máquina; usado o volume do compose `metro62`.
+- **Evidência:** ramo `feature/M3-security-load-tests`, commit `7c59be0`, PR #118
+
+### LOG-111
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Testes / Segurança / Implementação
+- **Tarefa / Módulo:** Revisão de segurança, correções e capítulo de segurança do relatório (spec `031-security-load-tests`, issue #92, NFR1, NFR3, NFR8)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Corrigir os PRs da Sofia (#117 e #118), concluir a tarefa de segurança, corrigir o que fosse encontrado e documentar a segurança para o relatório. Contexto: AGENTS.md §2, §3 e §6, `docs/authentication.md`, código dos três serviços, `deploy/` e CI.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Oito problemas corrigidos (SEC-01 a SEC-08). O mais grave: os limites de login eram partilhados por todos atrás do Caddy, e 31 pedidos anónimos bloqueavam o login de toda a gente; reproduzido antes e confirmado depois. govulncheck: 54, 54 e 44 vulnerabilidades → 0; trivy: 0 altas ou críticas nas quatro imagens. Decisão humana: passar do Go 1.23 para o 1.26. Testes: Go com `-race` nos três serviços, 184 testes da WebApp, 34 ataques recusados, k6 de compra e validação, e percurso completo no browser. Erros do agente: encheu o disco da máquina com imagens e caches de Docker, o que obrigou a reiniciar o Docker; duas verificações do `security-check.py` deram falsos alarmes (porta 5000 do AirPlay e caminho `../..`), corrigidas. Por confirmar na VM: limites por visitante através do Funnel.
+- **Evidência:** commits `74dab59` e seguintes, PR #118; [registo da conversa](../convo_log_files/2026-12-11/LOG-111-security-review.md); [relatório](report/seguranca.md)
+
+### LOG-084
+
+- **Data:** 2026-12-10
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Verificação / Governance
+- **Tarefa / Módulo:** Issue #94 (NFR8): rever as specs em `implementation:in-progress`, fechar as concluídas e consolidar a lista final das specs (`docs/report/estado-specs.md`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #94, AGENTS.md §7, `.status` e `tasks.md` das specs na `develop`. Resumo: a humana pediu para começar pelas suas cinco specs e correr tudo em Docker; depois, para continuar com as specs dos outros membros. O agente fez o inventário das 37 specs (11 em `implementation:in-progress`, 1 em `plan:draft`) e verificou PRs, CI, testes, documentação e registos de IA das cinco.
+- **Autonomia:** 80%
+- **Tempo humano:** 20 min
+- **Resultado / Erros:** PRs #57–#61 merged a 2026-12-08; CI da `develop` verde nos 12 jobs (run 48634048978). Em Docker, na `develop` em `72531f6`: gofmt, vet e `go test -race` passam no core, ticketing e notification; os testes de integração passam com RabbitMQ 4.1; os esquemas e exemplos dos eventos validam. As tarefas de documentação em falta (010 T6, 011 T7, 012 T8) já estavam feitas na `develop` e foram assinaladas; as cinco specs passam a `implementation:done`, com uma secção «Closure review» em cada `tasks.md`. Plano_Tarefas: tarefas 26–29 passam a «Concluído». Specs dos outros membros (só evidência, sem repetir testes): 010-authentication e 012-trip-disruptions passam a `implementation:done` (PRs #73 e #74, CI verde, issues fechadas, eventos pela spec 027); 011-trip-delay-recalculation e 013-webapp-network-consultation ficam em curso à espera de uma validação da equipa; 023-dev-vm-full-stack e 007-ai-metrics-analysis ficam em curso com as tarefas restantes indicadas; 008-webapp-design-system continua em `plan:draft` e precisa de decisão humana. Lista final em `docs/report/estado-specs.md`: 31 `done`, 4 em curso, 1 `plan:draft`, 1 modelo. Pontos para a equipa: a linha da decisão 8 no AGENTS.md §3.2 está desatualizada (a spec 029 passou a WebApp a falar com o Notification através do Core); FR9 continua à espera de IN-01; a tabela «Current state» do `architecture.md` está desatualizada; há números de spec repetidos (003, 010–013, 015). Erros do agente: a revisão das cinco specs foi feita commit e push sem avisar claramente que a issue cobria todas as specs (corrigido: `Refs #94` e continuação no mesmo ramo); o primeiro RabbitMQ de teste não arrancou (`.erlang.cookie: eacces`, problema conhecido desta máquina); os testes de integração foram repetidos com o broker do compose local.
+- **Evidência:** ramo `feature/M3-sdd-specs-review`, commit `8c3b391` (specs da Sofia) e commit seguinte (restantes specs e lista final); PR por abrir
+
+### LOG-112
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** SDD / Documentação
+- **Tarefa / Módulo:** Atualização do estado das specs no PR #117 (issue #94, NFR8)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Corrigir o PR #117 da Sofia: resolver o conflito e atualizar a lista de specs.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Lista passou de 37 para 44 specs e foi comparada com os ficheiros `.status`. As specs 009-independent-dockerfiles, 015-m2-docker-compose e 033-m3-report-docs passaram a `implementation:done`, porque o trabalho está na `develop` com CI verde; falta a confirmação do autor. Nenhum estado de aprovação foi alterado.
+- **Evidência:** PR #117; [estado-specs.md](report/estado-specs.md)
+
+### LOG-113
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Deploy / Segurança
+- **Tarefa / Módulo:** Aplicar o Caddyfile novo em cada deploy na VM (spec `031-security-load-tests`, issue #92, NFR5)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Fazer merge dos PRs #117 e #118 e acabar o que faltava neles, incluindo a verificação na VM.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Depois do merge do #118, o login, a compra e os alertas funcionavam na VM, mas faltavam os cabeçalhos de segurança: o Compose não recria o Caddy quando só muda o ficheiro montado. O agente não previu isto no #118. Causa reproduzida localmente; o `cd.yml` recria o Caddy e verifica os cabeçalhos.
+- **Evidência:** commit `f9bfb33`, PR #124, CI run 48833508534; [verificação na VM](report/seguranca.md)
+
+### LOG-114
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Deploy / Infra
+- **Tarefa / Módulo:** Estratégia de deployment e ambiente de produção (spec `036-production-deployment`, issue #36, NFR1, NFR3, NFR5, NFR7)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Fazer a estratégia de deployment da issue #36 e preparar o servidor de produção de outro membro. Contexto: AGENTS.md, `cd.yml`, compose de development, Caddyfile e código de arranque dos três serviços.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Decisões humanas: Blue/Green, servidor de outro membro, lançamento por push na `main` com merge humano, conta de staff criada a partir de secrets. Implementado e ensaiado localmente: seis trocas sob carga sem falhas, recusa de versões avariadas e retrocesso. O ensaio revelou erros do agente, corrigidos: um lançamento falhado deixava o retrocesso sem destino, e uma configuração errada do Caddy só era detetada depois da troca.
+- **Evidência:** [tarefas e resultados do ensaio](../.ai/sdd/specs/036-production-deployment/tasks.md); [registo da conversa](../convo_log_files/2026-12-11/LOG-114-production-deploy.md)

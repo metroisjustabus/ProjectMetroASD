@@ -239,3 +239,14 @@ func TestHealthReturns503WhenDatabaseClosed(t *testing.T) {
 		t.Fatalf("with database closed: expected 503, got %d", got)
 	}
 }
+
+// Spec 036, D5: production creates its staff account; a missing or mistyped profile does not.
+func TestProvisionsStaffOnlyInKnownProfiles(t *testing.T) {
+	for profile, want := range map[string]bool{
+		"development": true, "test": true, "production": true, "": false, "prod": false, "demo": false,
+	} {
+		if got := provisionsStaff(profile); got != want {
+			t.Errorf("provisionsStaff(%q) = %v, want %v", profile, got, want)
+		}
+	}
+}

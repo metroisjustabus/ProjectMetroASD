@@ -18,7 +18,7 @@ FROM nginx:alpine AS runtime
 
 # Replace Alpine's default nginx.conf entirely (spec 009). We own pid, user, events.
 # Remove the distro default server so there is no duplicate server on port 80.
-RUN rm -f /etc/nginx/conf.d/default.conf \
+RUN apk upgrade --no-cache && rm -f /etc/nginx/conf.d/default.conf \
  && chown -R nginx:nginx /var/cache/nginx /usr/share/nginx/html
 
 COPY nginx.conf /etc/nginx/nginx.conf

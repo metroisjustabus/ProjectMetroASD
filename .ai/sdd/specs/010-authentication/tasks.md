@@ -32,7 +32,7 @@ Usar uma branch de trabalho que inclua as migrações e o arranque SQLite do [PR
 - [x] **T7 — Validar Core, WebApp e Ticketing juntos** (AU-01 a AU-06)
   - Correr os testes do Core e da WebApp, fazer o build e verificar que `/health` e as consultas públicas da #24 continuam a responder.
   - Em HTTPS, testar a sequência registo → login → carteira → compra → logout. Confirmar que um pedido de compra rejeitado por CSRF não chega ao Ticketing e que o Ticketing continua a aplicar os papéis.
-- [ ] **T8 — Registar configuração e evidência** (AU-06)
+- [x] **T8 — Registar configuração e evidência** (AU-06)
   - Documentar as variáveis de configuração e o perfil HTTPS de desenvolvimento e deploy. Registar o resultado dos testes, a evidência de integração e o CI quando disponível.
   - Atualizar `docs/AI_LOGS.md` e o log da sessão e associar o PR à issue #20.
 
@@ -51,3 +51,8 @@ Usar uma branch de trabalho que inclua as migrações e o arranque SQLite do [PR
 - Os fluxos de registo, login e logout funcionam na WebApp. A compra e a carteira usam a sessão do Core.
 - Os controlos de CSRF, expiração, limitação de pedidos e papéis estão cobertos por testes.
 - Os testes e a evidência estão registados. O estado passa a `implementation:done` depois de concluídas e verificadas as tarefas.
+
+## Revisão de fecho (2026-12-10, issue #94)
+
+- T8 concluída: o [PR #73](https://github.com/metroisjustabus/ProjectMetroASD/pull/73) foi merged na `develop` a 2026-12-08 (`622b79c`) e fechou a [issue #20](https://github.com/metroisjustabus/ProjectMetroASD/issues/20). CI verde no merge commit (`quality-go`, `quality-web`, `tests`, `integration-broker`, `build-and-verify`, `deploy-dev`). Configuração em `docs/authentication.md`; registo de IA LOG-055.
+- Todas as tarefas assinaladas. O estado passa a `implementation:done`; `review:done` fica para uma revisão humana independente.
