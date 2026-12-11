@@ -9,3 +9,5 @@ UTC: 2026-12-10T21:13:49Z
 ~~~~
 
 **Outcome:** T1 blocked at HEAD `7eb231b`. Both `cat .ai/sdd/specs/031-integrated-failure-recovery/.status` and the directory listing confirmed that the status file is missing. Docker Compose version 5.8.1 is available. The stack and baseline checks await the human-recorded `tasks:approved` state. T1 remains unchecked.
+
+**Evidence:** [T1-baseline.md](../../test-evidence/issue-91/T1-baseline.md)

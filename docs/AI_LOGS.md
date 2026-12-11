@@ -110,13 +110,15 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-077](#log-077) | 2026-12-09 | João Canais | Implementação / Frontend | Seletores próprios (dropdown, calendário, hora) e paragem por linha (spec 026, issue #113, FR2, FR3, FR5, FR14) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #113](https://github.com/metroisjustabus/ProjectMetroASD/issues/113), `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md` |
 | [LOG-083](#log-083) | 2026-12-10 | João Canais | Documentação / Governance | Revisão da redação dos prompts nos registos do João Canais | Claude Code (Opus 5.5) | 90% | 5 min | `convo_log_files/2026-12-10/LOG-083-prompt-wording.md` |
 | [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
-| [LOG-084](#log-084) | 2026-12-10 | JLDuni | SDD / Verificação | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-084-issue-91-t1.md` |
-| [LOG-085](#log-085) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-085-issue-91-t1-baseline.md` |
-| [LOG-086](#log-086) | 2026-12-10 | JLDuni | Integração / Verificação | Issue #91, T1 — baseline verificada após merge (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-086-issue-91-t1-verified.md` |
-| [LOG-087](#log-087) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md` |
-| [LOG-088](#log-088) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-088-issue-91-t3-ticketing-recovery.md` |
-| [LOG-089](#log-089) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T4 — idempotência de compra e validação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-089-issue-91-t4-idempotency.md` |
-| [LOG-090](#log-090) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T5 — deduplicação de notificações (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-090-issue-91-t5-notification-dedup.md` |
+| [LOG-084](#log-084) | 2026-12-10 | JLDuni | SDD / Verificação | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-084 report](../test-evidence/issue-91/T1-baseline.md) |
+| [LOG-085](#log-085) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-085 report](../test-evidence/issue-91/T1-baseline.md) |
+| [LOG-086](#log-086) | 2026-12-10 | JLDuni | Integração / Verificação | Issue #91, T1 — baseline verificada após merge (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-086 report](../test-evidence/issue-91/T1-baseline.md) |
+| [LOG-087](#log-087) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-087 report](../test-evidence/issue-91/T2-notification-recovery.md) |
+| [LOG-088](#log-088) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-088 report](../test-evidence/issue-91/T3-ticketing-recovery.md) |
+| [LOG-089](#log-089) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T4 — idempotência de compra e validação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-089 report](../test-evidence/issue-91/T4-ticketing-idempotency.md) |
+| [LOG-090](#log-090) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T5 — deduplicação de notificações (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-090 report](../test-evidence/issue-91/T5-notification-deduplication.md) |
+| [LOG-091](#log-091) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T6 — repetição e evidência para #34 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-091 report](../test-evidence/issue-91/T6-handoff.md) |
+| [LOG-092](#log-092) | 2026-12-11 | JLDuni | Documentação / Verificação | Issue #91 — consolidação das evidências T1–T6 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Índice de evidências](../test-evidence/issue-91/README.md) |
 
 ---
 
@@ -1256,7 +1258,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** O ficheiro `.status` está em falta. A execução aguarda registo humano de `tasks:approved` conforme AGENTS.md §7. T1 permanece por concluir.
-- **Evidência:** `convo_log_files/2026-12-10/LOG-084-issue-91-t1.md`; revisão `7eb231b`.
+- **Evidência:** [LOG-084 report](../test-evidence/issue-91/T1-baseline.md); revisão `7eb231b`.
 
 ### LOG-085
 
@@ -1269,7 +1271,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Compose, horários e rede em Chromium, sessões Staff e Passageiro, APIs e fila verificados. A WebApp não expõe notificações nesta revisão. T1 ficou por concluir. Serviços locais parados com volumes preservados.
-- **Evidência:** `convo_log_files/2026-12-10/LOG-085-issue-91-t1-baseline.md`; revisão `7eb231b`.
+- **Evidência:** [LOG-085 report](../test-evidence/issue-91/T1-baseline.md); revisão `7eb231b`.
 
 ### LOG-086
 
@@ -1282,7 +1284,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Merge resolvido; confirmada a ancestralidade de develop. Compose, rede, horários, sessões, Ticketing, Notification e RabbitMQ passaram. Em Chromium, Notifications do passageiro respondeu 200 e mostrou a lista vazia. T1 concluído; T2 por iniciar.
-- **Evidência:** commit de merge `a064267`; `convo_log_files/2026-12-10/LOG-086-issue-91-t1-verified.md`.
+- **Evidência:** commit de merge `a064267`; [LOG-086 report](../test-evidence/issue-91/T1-baseline.md).
 
 ### LOG-087
 
@@ -1295,7 +1297,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Notificações indisponíveis com HTTP 503; rede e horários mantiveram HTTP 200. Um evento ficou em fila e foi entregue ao passageiro após reinício, com estado SENT. Fila e DLQ sem mensagens. T2 concluído.
-- **Evidência:** `convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md`; revisão `a064267`.
+- **Evidência:** [LOG-087 report](../test-evidence/issue-91/T2-notification-recovery.md); revisão `a064267`.
 
 ### LOG-088
 
@@ -1308,7 +1310,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Catálogo 503 e estado indisponível durante a falha. Notification, rede e horários mantiveram-se disponíveis. Uma tentativa imediata recebeu 503 após o arranque. Após confirmação do proxy Core, “Try again” devolveu 200 e quatro cartões. T3 concluído.
-- **Evidência:** `convo_log_files/2026-12-11/LOG-088-issue-91-t3-ticketing-recovery.md`; revisão `3a37768`.
+- **Evidência:** [LOG-088 report](../test-evidence/issue-91/T3-ticketing-recovery.md); revisão `3a37768`.
 
 ### LOG-089
 
@@ -1321,7 +1323,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Ambas retornaram 201/200/409. Após cada resposta, as leituras confirmaram um bilhete comprado, uma validação aceite, uma viagem consumida e um incremento de ocupação na viagem original. T4 concluído.
-- **Evidência:** `convo_log_files/2026-12-11/LOG-089-issue-91-t4-idempotency.md`; revisão `ff215a7`.
+- **Evidência:** [LOG-089 report](../test-evidence/issue-91/T4-ticketing-idempotency.md); revisão `ff215a7`.
 
 ### LOG-090
 
@@ -1334,4 +1336,30 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** POR COMPLETAR
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** O consumidor confirmou a duplicação pelo ID e processou o evento equivalente sem criar notificações. Cada subscritor recebeu uma notificação por ocorrência. O controlo sem subscrição permaneceu vazio, assim como a DLQ. T5 concluído.
-- **Evidência:** `convo_log_files/2026-12-11/LOG-090-issue-91-t5-notification-dedup.md`; revisão `ab1ad53`.
+- **Evidência:** [LOG-090 report](../test-evidence/issue-91/T5-notification-deduplication.md); revisão `ab1ad53`.
+
+### LOG-091
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T6 — repetição e evidência para #34 (NFR1–NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Repetir a verificação integrada em Compose, cruzar os critérios com a evidência e documentar os limites.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** R1–R6 verificados. O primeiro ensaio combinado atingiu o limite de registos de contas. A repetição em volumes novos reutilizou as contas de T4 para T5. Passaram Go race, vet, testes de integração RabbitMQ, 184 testes WebApp, lint e build após npm ci. Estado `implementation:done`.
+- **Evidência:** [LOG-091 report](../test-evidence/issue-91/T6-handoff.md); revisão `4ba71ef`.
+
+### LOG-092
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Documentação / Verificação
+- **Tarefa / Módulo:** Issue #91 — consolidação das evidências T1–T6 (NFR1–NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Reunir os relatórios, artefactos, referências e procedimento de reprodução para revisão da issue #34.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Organizados seis relatórios e artefactos sem duplicações exatas. Inventário identifica registos em falta. Ligações relativas e seis capturas verificadas. Cenários não repetidos.
+- **Evidência:** [Índice](../test-evidence/issue-91/README.md); [LOG-092-issue-91-evidence-consolidation.md](../convo_log_files/2026-12-11/LOG-092-issue-91-evidence-consolidation.md).

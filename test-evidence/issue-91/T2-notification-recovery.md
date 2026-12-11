@@ -1,0 +1,45 @@
+# T2 — Notification outage and recovery
+
+[Evidence index](README.md) · [Reproduction procedure](reproduce.md)
+
+Command blocks in the historical records show what was executed. Temporary paths there are provenance. The reproduction procedure uses repository-relative helpers.
+
+## Historical record LOG-087
+
+[Exact prompt and outcome](../../convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md)
+
+## Execution
+
+Revision `a064267`, branch `test/failure-validation-recovery-idempotency`, HTTPS origin `https://localhost:8443`, retained T1 project `metro-91-t1-updated`. Chromium used the T1 passenger with the real Core session and the existing trip-instance subscription. No service responses were mocked.
+
+```bash
+run=$(cat /tmp/metro-91-updated-active)
+compose=(docker compose --env-file "$run/local.env" -p metro-91-t1-updated -f deploy/docker-compose.local.yml)
+"${compose[@]}" start
+"${compose[@]}" ps
+"$HOME/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell" --no-sandbox --ignore-certificate-errors --disable-dev-shm-usage --remote-debugging-port=19237 --user-data-dir="$run/browser-t2" about:blank
+node /tmp/metro-91-t2.mjs "$run" | tee "$run/t2-checks.log"
+```
+
+The driver ran `docker compose … stop notification`, `ps -a --format '{{.Service}} {{.State}}'`, `exec -T rabbitmq rabbitmq-diagnostics -q ping`, and `start notification` with the same project arguments. It queried `GET http://127.0.0.1:15672/api/queues/%2F/notification.events` and the matching DLQ endpoint. It published with `POST http://127.0.0.1:15672/api/exchanges/%2F/metro.events/publish`, routing key `TripDelayed`, content type `application/json` and delivery mode 2. Payload was based on `contracts/events/examples/TripDelayed.json`, with fresh event and disruption UUIDs and the actual Core trip, template, line and stop IDs. RabbitMQ returned `routed: true`. Credentials are excluded from evidence.
+
+| Step | Observed result |
+|---|---|
+| Baseline | Passenger UUID `7a1c69be-44d9-4736-ad97-bcecac53cf75`, subscription UUID `bb648f04-2e9d-4b9c-a3a2-be6e8659126c`, target trip `072732c0-ff5c-5dfb-92de-add1dd832aa6`. Passenger list HTTP 200 and empty. Queue 0 ready, 0 unacknowledged, 1 consumer. |
+| Notification stopped | Core, HTTPS, RabbitMQ and Ticketing remained running. RabbitMQ ping succeeded. Fresh WebApp `GET /api/notification/notifications` returned 503. Chromium displayed “Notifications are temporarily unavailable.” and “Try again.” [Unavailable state](artifacts/t2/notification-unavailable.png) |
+| Network and timetable | Fresh WebApp stop and line-stop requests returned 200, including `GET /api/stops/ca49fd23-b99b-5e27-80b3-fff6be8b0a30/schedules`. Coimbra-B scheduled services rendered. |
+| Queued delivery | Before publish: 0 ready, 0 unacknowledged, 0 consumers. After publish: 1 ready, 0 unacknowledged, 0 consumers. Event `cbd85280-cdb6-4ff1-9d08-51cc771b9455`, disruption `eb6a9716-bbb0-4649-9f40-24621f813255`. |
+| Recovery | Notification health returned ok and broker connected. The same browser session returned HTTP 200 with exactly one notification, `d860fe41-155d-48b0-b35a-bb4202ac6cb4`, for the matching disruption with channel IN_APP and status SENT. Chromium rendered “Trip delayed” and “The 06:30 trip on 2026-12-10 is running 10 minutes late. Issue #91 T2 queued delay.” [Recovered state](artifacts/t2/notification-recovered.png) |
+| Final broker state | 0 ready, 0 unacknowledged, 1 consumer; DLQ contained 0 messages. Stack left running with Notification restored. |
+
+Local raw log and sanitized event payload: `/tmp/metro-91-updated.ThKcdy/t2-checks.log` and `/tmp/metro-91-updated.ThKcdy/t2-event.json`. This was a consumer outage with the broker up throughout. Ticketing outage and replay tests were outside T2.
+
+## Supporting artifacts
+
+- [t2-checks.log](artifacts/t2/t2-checks.log)
+- [t2-event.json](artifacts/t2/t2-event.json)
+- [t2-notification-unavailable.png](artifacts/t2/notification-unavailable.png)
+- [t2-notification-recovered.png](artifacts/t2/notification-recovered.png)
+- [metro-91-t2.mjs](helpers/historical/metro-91-t2.mjs)
+
+See the [artifact inventory](inventory.md) for all historical sources, deduplication and missing files.
