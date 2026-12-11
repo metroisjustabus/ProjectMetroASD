@@ -34,3 +34,19 @@ All tasks checked; acceptance of SL-01…SL-05 met; spec moves to `implementatio
 - T4: `docs/report/testes-seguranca-carga.md`.
 - T5: AI log LOG-085 (LOG-084 is used on `feature/M3-sdd-specs-review`, issue #94). No Plano_Tarefas
   row exists for #92. PR to open by the human (`Closes #92`).
+
+## Extension (2026-12-11, requested by João Canais)
+
+João Canais asked for the security task to be completed, fixing whatever was found and documenting it
+for the report. The approved phases above are unchanged; this extension records what was added. D5
+(no code change for the gosec findings) still holds for G104; the two G202 are now annotated in code.
+
+- [x] **E1 - Wider analysis:** code review, govulncheck, trivy, gitleaks and attacks on the running
+  stack (`deploy/security-check.py`, 34 checks).
+- [x] **E2 - Fixes SEC-01 to SEC-08**, with tests. Go 1.23 -> 1.26 approved by João Canais on
+  2026-12-11 (AGENTS.md §2).
+- [x] **E3 - CI:** `security-scan` job, informative.
+- [x] **E4 - Report:** `docs/report/seguranca.md`.
+- [ ] **E5 - Dev VM:** after the deploy, confirm sign-in through the Funnel and that visitors have
+  separate limits there.
+- [ ] **E6 - Review** by Sofia Saraiva (spec owner) or another member.

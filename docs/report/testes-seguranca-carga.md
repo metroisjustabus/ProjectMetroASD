@@ -4,6 +4,11 @@ Evidência da [issue #92](https://github.com/metroisjustabus/ProjectMetroASD/iss
 (spec `031-security-load-tests`, NFR3, NFR8, MI-08). Executado a 2026-12-10 sobre a `develop` em
 `72531f6`, numa máquina local (Windows 11, Docker Desktop 29.9.3).
 
+> **Atualização (2026-12-11):** os achados desta página foram completados com uma revisão mais funda,
+> que encontrou e corrigiu oito problemas: ver [seguranca.md](seguranca.md). Depois das correções, os
+> dois testes k6 foram repetidos por outro membro da equipa (macOS), com o mesmo resultado: 1 × `201`
+> e 19 × `200` em cada um, 1 bilhete, 1 validação e viagens 10 → 9.
+
 ## 1. Análise estática de segurança
 
 Ambas as ferramentas correm em Docker; nada é instalado na máquina.

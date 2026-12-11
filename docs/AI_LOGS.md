@@ -144,6 +144,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-109](#log-109) | 2026-12-10 | Rafael Gomes | Revisão | Revisão dos PRs de layonxd (NFR5, NFR7, PROCESS) | ChatGPT Work / Codex | 75% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-109-review-layonxd.md) |
 | [LOG-110](#log-110) | 2026-12-11 | Rafael Gomes | Integração / Verificação | Correção da numeração dos registos no PR #121 (NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121) |
 | [LOG-085](#log-085) | 2026-12-10 | Sofia Saraiva | Testes / Segurança | Issue #92: gosec, npm audit e teste de carga k6 de compra e validação (spec 031) | Claude Code (Opus 5.5) | 75% | 25 min | ramo `feature/M3-security-load-tests` |
+| [LOG-111](#log-111) | 2026-12-11 | João Canais | Testes / Segurança / Implementação | Revisão de segurança, correção de oito problemas e capítulo de segurança do relatório (spec 031, issue #92, NFR1, NFR3, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #118 |
 
 ## Registos detalhados
 
@@ -1649,4 +1650,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** 75%
 - **Tempo humano:** 25 min
 - **Resultado / Erros:** gosec v2.21.4: 12 achados (11 × G104 em `Close()`, 1 × G202 falso positivo), aceites. npm audit: 0 em produção, 8 só em ferramentas de desenvolvimento (Vite/Vitest), aceites. k6 v0.57.0 pela stack local: compra com 20 pedidos simultâneos e a mesma chave → 1 bilhete (1 × 201, 19 × 200), validação → 1 validação `ACCEPTED`, viagens 10 → 9, ocupação 0 → 1; contagens confirmadas na base de dados do Ticketing; controlo negativo com chaves diferentes → 20 bilhetes. Relatório em `docs/report/testes-seguranca-carga.md`. Erros do agente: usou `Intl` no k6, que não existe nesse runtime (corrigido com a regra de hora de verão da UE, verificada contra `Intl`); caminhos do Git Bash no `run.sh` (corrigido com `pwd -W`). Uma terceira execução seguida recebeu `429` no registo: o limite de 5 registos por IP em 15 minutos do Core (spec 010) a funcionar; documentado no `run.sh` e no relatório, e o teste repetido após reiniciar o Core deu os mesmos resultados. Na verificação final dos critérios, o agente viu que os passos de reprodução usavam o projeto `deploy`, mas o compose chama-se `metroisjustabus` (`name:`); corrigido o valor por omissão do `run.sh` e o relatório. O RabbitMQ novo não arranca nesta máquina; usado o volume do compose `metro62`.
-- **Evidência:** ramo `feature/M3-security-load-tests` (commit e PR por fazer)
+- **Evidência:** ramo `feature/M3-security-load-tests`, commit `7c59be0`, PR #118
+
+### LOG-111
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Testes / Segurança / Implementação
+- **Tarefa / Módulo:** Revisão de segurança, correções e capítulo de segurança do relatório (spec `031-security-load-tests`, issue #92, NFR1, NFR3, NFR8)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Corrigir os PRs da Sofia (#117 e #118), concluir a tarefa de segurança, corrigir o que fosse encontrado e documentar a segurança para o relatório. Contexto: AGENTS.md §2, §3 e §6, `docs/authentication.md`, código dos três serviços, `deploy/` e CI.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Oito problemas corrigidos (SEC-01 a SEC-08). O mais grave: os limites de login eram partilhados por todos atrás do Caddy, e 31 pedidos anónimos bloqueavam o login de toda a gente; reproduzido antes e confirmado depois. govulncheck: 54, 54 e 44 vulnerabilidades → 0; trivy: 0 altas ou críticas nas quatro imagens. Decisão humana: passar do Go 1.23 para o 1.26. Testes: Go com `-race` nos três serviços, 184 testes da WebApp, 34 ataques recusados, k6 de compra e validação, e percurso completo no browser. Erros do agente: encheu o disco da máquina com imagens e caches de Docker, o que obrigou a reiniciar o Docker; duas verificações do `security-check.py` deram falsos alarmes (porta 5000 do AirPlay e caminho `../..`), corrigidas. Por confirmar na VM: limites por visitante através do Funnel.
+- **Evidência:** commits `74dab59` e seguintes, PR #118; [registo da conversa](../convo_log_files/2026-12-11/LOG-111-security-review.md); [relatório](report/seguranca.md)
