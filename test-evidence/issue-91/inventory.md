@@ -10,8 +10,8 @@ Temporary paths identify historical sources. Review uses the linked repository c
 | `convo_log_files/2026-12-11/LOG-088-ticketing-recovered.png` | [ticketing-recovered.png](artifacts/t3/ticketing-recovered.png) | Retained |
 | `convo_log_files/2026-12-11/LOG-089-ticketing-responses.jsonl` | [purchase-responses.jsonl](artifacts/t4/purchase-responses.jsonl) | Retained |
 | `convo_log_files/2026-12-11/LOG-090-notification-deliveries.jsonl` | [notification-deliveries.jsonl](artifacts/t5/notification-deliveries.jsonl) | Retained |
-| `convo_log_files/2026-12-11/LOG-089-t4-driver.py` | [LOG-089-t4-driver.py](helpers/historical/LOG-089-t4-driver.py) | Retained |
-| `convo_log_files/2026-12-11/LOG-090-t5-driver.py` | [LOG-090-t5-driver.py](helpers/historical/LOG-090-t5-driver.py) | Retained |
+| `convo_log_files/2026-12-11/LOG-089-t4-driver.py` | [LOG-091-t4-driver.py](helpers/historical/LOG-091-t4-driver.py) | Retained |
+| `convo_log_files/2026-12-11/LOG-090-t5-driver.py` | [LOG-092-t5-driver.py](helpers/historical/LOG-092-t5-driver.py) | Retained |
 | `convo_log_files/2026-12-11/LOG-091-evidence/baseline-browser.log` | [baseline-browser.log](artifacts/t6/successful/baseline-browser.log) | Retained |
 | `convo_log_files/2026-12-11/LOG-091-evidence/baseline-browser.mjs` | [baseline-browser.mjs](helpers/historical/baseline-browser.mjs) | Retained |
 | `convo_log_files/2026-12-11/LOG-091-evidence/baseline.jsonl` | [baseline.jsonl](artifacts/t6/successful/baseline.jsonl) | Retained |
@@ -102,8 +102,8 @@ Temporary paths identify historical sources. Review uses the linked repository c
 | `/tmp/metro-91-updated-browser.mjs` | [metro-91-updated-browser.mjs](helpers/historical/metro-91-updated-browser.mjs) | Retained |
 | `/tmp/metro-91-t2.mjs` | [metro-91-t2.mjs](helpers/historical/metro-91-t2.mjs) | Retained |
 | `/tmp/metro-91-t3.mjs` | [metro-91-t3.mjs](helpers/historical/metro-91-t3.mjs) | Retained |
-| `/tmp/metro-91-t4.py` | [LOG-089-t4-driver.py](helpers/historical/LOG-089-t4-driver.py) | Identical to retained copy |
-| `/tmp/metro-91-t5.py` | [LOG-090-t5-driver.py](helpers/historical/LOG-090-t5-driver.py) | Identical to retained copy |
+| `/tmp/metro-91-t4.py` | [LOG-091-t4-driver.py](helpers/historical/LOG-091-t4-driver.py) | Identical to retained copy |
+| `/tmp/metro-91-t5.py` | [LOG-092-t5-driver.py](helpers/historical/LOG-092-t5-driver.py) | Identical to retained copy |
 | `/tmp/metro-91-t6-drivers/baseline-browser.mjs` | [baseline-browser.mjs](helpers/historical/baseline-browser.mjs) | Retained |
 | `/tmp/metro-91-t6-drivers/baseline.py` | [baseline.py](helpers/historical/baseline.py) | Retained |
 | `/tmp/metro-91-t6-drivers/deduplication.py` | [deduplication.py](helpers/historical/deduplication.py) | Retained |

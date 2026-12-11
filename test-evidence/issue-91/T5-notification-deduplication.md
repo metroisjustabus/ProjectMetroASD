@@ -4,9 +4,9 @@
 
 Command blocks in the historical records show what was executed. Temporary paths there are provenance. The reproduction procedure uses repository-relative helpers.
 
-## Historical record LOG-090
+## Historical record LOG-092
 
-[Exact prompt and outcome](../../convo_log_files/2026-12-11/LOG-090-issue-91-t5-notification-dedup.md)
+[Exact prompt and outcome](../../convo_log_files/2026-12-11/LOG-092-issue-91-t5-notification-dedup.md)
 
 ## Execution
 
@@ -18,7 +18,7 @@ docker compose --env-file "$run/local.env" -p metro-91-t1-updated -f deploy/dock
 PYTHONDONTWRITEBYTECODE=1 python3 /tmp/metro-91-t5.py "$run/local.env" | tee "$run/t5-checks.jsonl"
 ```
 
-[Verification driver](helpers/historical/LOG-090-t5-driver.py) and [full published envelopes, consumer log lines, queue readings, and persisted inbox snapshots](artifacts/t5/notification-deliveries.jsonl). To repeat from the repository root, use the evidence driver in place of the temporary driver. It creates fresh test passengers and subscription records on the local stack. The original, exact replay, equivalent event, and positive control are persistent AMQP deliveries published to `metro.events` using the RabbitMQ management API. The exact replay republishes the same serialized envelope deliberately, exercising consumer deduplication by identity. The broker was not forced to redeliver an unacknowledged message.
+[Verification driver](helpers/historical/LOG-092-t5-driver.py) and [full published envelopes, consumer log lines, queue readings, and persisted inbox snapshots](artifacts/t5/notification-deliveries.jsonl). To repeat from the repository root, use the evidence driver in place of the temporary driver. It creates fresh test passengers and subscription records on the local stack. The original, exact replay, equivalent event, and positive control are persistent AMQP deliveries published to `metro.events` using the RabbitMQ management API. The exact replay republishes the same serialized envelope deliberately, exercising consumer deduplication by identity. The broker was not forced to redeliver an unacknowledged message.
 
 The driver reads `docker compose … logs --no-log-prefix notification` and waits for the expected event-specific log before checking queue drain and authenticated passenger results via Core's `GET /api/notification/notifications`. Credentials, session tokens and broker authentication are excluded.
 

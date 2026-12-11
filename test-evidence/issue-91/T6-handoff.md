@@ -4,9 +4,9 @@
 
 Command blocks in the historical records show what was executed. Temporary paths there are provenance. The reproduction procedure uses repository-relative helpers.
 
-## Historical record LOG-091
+## Historical record LOG-093
 
-[Exact prompt and outcome](../../.ai/sdd/specs/031-integrated-failure-recovery/prompt-log.md)
+[Exact prompt and outcome](../../.ai/sdd/specs/034-integrated-failure-recovery/prompt-log.md)
 
 Verified 2026-12-11 on `test/failure-validation-recovery-idempotency` at revision `4ba71ef`. The run used fresh Compose volumes in `metro-91-t6-repeat`, with Caddy serving the production WebApp at `https://localhost:8443`. All runtime checks used live services and real Core sessions.
 
@@ -24,7 +24,7 @@ Verified 2026-12-11 on `test/failure-validation-recovery-idempotency` at revisio
 Run from the repository root with Docker Compose, Python 3, Node, OpenSSL and headless Chromium. The [runner](helpers/historical/run.sh) records the exact sequence used here. It assumes the retained T1 project's env-file location is recorded in `/tmp/metro-91-updated-active` (see [T1](T1-baseline.md)). On a host without that project, omit its stop/start and status commands. The repeat project name must be unused or have clean volumes. For a different project name, change it consistently in the runner, the two outage drivers and the deduplication driver. Use a fresh Chromium profile for each browser scenario.
 
 ```bash
-bash convo_log_files/2026-12-11/LOG-091-evidence/run.sh
+bash convo_log_files/2026-12-11/LOG-093-evidence/run.sh
 ```
 
 The runner stops the earlier project to free the published ports and restores it on exit. It generates short-lived local test identities, writes credentials into a private temporary directory and omits credentials and tokens from the evidence. The first combined run hit Core's signup rate limit during the deduplication setup. The successful clean repeat reused the two now-existing idempotency passengers as subscribers, created one unsubscribed control, and selected a different dated trip from the Notification outage scenario.

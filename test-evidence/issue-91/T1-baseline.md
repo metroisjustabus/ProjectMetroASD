@@ -4,15 +4,15 @@
 
 Command blocks in the historical records show what was executed. Temporary paths there are provenance. The reproduction procedure uses repository-relative helpers.
 
-## Historical record LOG-084
+## Historical record LOG-095
 
-[Exact prompt and outcome](../../convo_log_files/2026-12-10/LOG-084-issue-91-t1.md)
+[Exact prompt and outcome](../../convo_log_files/2026-12-10/LOG-095-issue-91-t1.md)
 
-Revision `7eb231b`. The initial `cat .ai/sdd/specs/031-integrated-failure-recovery/.status` and directory listing showed the status file was missing. `docker compose version` returned 5.8.1. Approval was pending and the stack had not started.
+Revision `7eb231b`. The initial `cat .ai/sdd/specs/034-integrated-failure-recovery/.status` and directory listing showed the status file was missing. `docker compose version` returned 5.8.1. Approval was pending and the stack had not started.
 
-## Historical record LOG-085
+## Historical record LOG-096
 
-[Exact prompt and outcome](../../convo_log_files/2026-12-10/LOG-085-issue-91-t1-baseline.md)
+[Exact prompt and outcome](../../convo_log_files/2026-12-10/LOG-096-issue-91-t1-baseline.md)
 
 ## Setup and commands
 
@@ -55,9 +55,9 @@ Fixtures: L1 ID `3af8344c-2177-5ba0-9f1f-e0f0086db37c`, trip `072732c0-ff5c-5dfb
 
 Existing coverage inspected: Core `internal/api/network_test.go`, `trips_test.go` and `auth_test.go` cover trip queries, tracking and Staff history. Ticketing `internal/api/api_test.go`, `validations_test.go` and `occupancy_test.go` cover purchase replay, validation and occupancy. Notification `internal/api/api_test.go` and `internal/matcher/matcher_test.go` cover subscriptions, privacy, notification reads and deduplication. The Staff WebApp tests cover inspection and occupancy. The local Compose and `docs/failure-simulation.md` provide the broker fixture. Existing test suites were inventoried, not rerun for this baseline.
 
-## Historical record LOG-086
+## Historical record LOG-097
 
-[Exact prompt and outcome](../../convo_log_files/2026-12-10/LOG-086-issue-91-t1-verified.md)
+[Exact prompt and outcome](../../convo_log_files/2026-12-10/LOG-097-issue-91-t1-verified.md)
 
 ## Commands and evidence
 
@@ -81,7 +81,7 @@ node /tmp/metro-91-updated-browser.mjs "$run/browser-fixture.json"
 "${compose[@]}" ps -a --format '{{.Service}} {{.State}}'
 ```
 
-The Python driver repeated the HTTPS and API checks described in LOG-085 on a new database and created a fresh subscription. Chromium used the real Core session, clicked Notifications, checked for an HTTP 200 JSON response and the passenger's empty state, then verified the Network timetable. Credentials, session tokens and the generated environment are excluded from evidence. Local run output: `/tmp/metro-91-updated.ThKcdy/{compose-up,checks,cleanup}.log`. The temporary Python and Chromium driver paths above are local to this run.
+The Python driver repeated the HTTPS and API checks described in LOG-096 on a new database and created a fresh subscription. Chromium used the real Core session, clicked Notifications, checked for an HTTP 200 JSON response and the passenger's empty state, then verified the Network timetable. Credentials, session tokens and the generated environment are excluded from evidence. Local run output: `/tmp/metro-91-updated.ThKcdy/{compose-up,checks,cleanup}.log`. The temporary Python and Chromium driver paths above are local to this run.
 
 | Check | Actual observation |
 |---|---|
@@ -91,7 +91,7 @@ The Python driver repeated the HTTPS and API checks described in LOG-085 on a ne
 | Notification and RabbitMQ | Subscription created; passenger list empty at baseline. `notification.events` had 0 ready, 0 unacknowledged, 1 consumer; DLQ empty. Chromium rendered “You have no notifications yet.” from a real HTTP 200 API response. |
 | Cleanup | All five containers exited after the isolated project was stopped; volumes retained. |
 
-Fixtures: L1 ID `3af8344c-2177-5ba0-9f1f-e0f0086db37c`, dated trip `072732c0-ff5c-5dfb-92de-add1dd832aa6`, Coimbra-B `ca49fd23-b99b-5e27-80b3-fff6be8b0a30`, subscription `bb648f04-2e9d-4b9c-a3a2-be6e8659126c`. Existing coverage is inventoried in LOG-085. Neither outage nor replay scenarios were run during T1.
+Fixtures: L1 ID `3af8344c-2177-5ba0-9f1f-e0f0086db37c`, dated trip `072732c0-ff5c-5dfb-92de-add1dd832aa6`, Coimbra-B `ca49fd23-b99b-5e27-80b3-fff6be8b0a30`, subscription `bb648f04-2e9d-4b9c-a3a2-be6e8659126c`. Existing coverage is inventoried in LOG-096. Neither outage nor replay scenarios were run during T1.
 
 ## Supporting artifacts
 

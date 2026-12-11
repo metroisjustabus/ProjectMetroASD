@@ -4,9 +4,9 @@
 
 Command blocks in the historical records show what was executed. Temporary paths there are provenance. The reproduction procedure uses repository-relative helpers.
 
-## Historical record LOG-088
+## Historical record LOG-090
 
-[Exact prompt and outcome](../../convo_log_files/2026-12-11/LOG-088-issue-91-t3-ticketing-recovery.md)
+[Exact prompt and outcome](../../convo_log_files/2026-12-11/LOG-090-issue-91-t3-ticketing-recovery.md)
 
 ## Execution
 

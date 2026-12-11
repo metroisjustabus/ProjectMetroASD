@@ -4,9 +4,9 @@
 
 Command blocks in the historical records show what was executed. Temporary paths there are provenance. The reproduction procedure uses repository-relative helpers.
 
-## Historical record LOG-089
+## Historical record LOG-091
 
-[Exact prompt and outcome](../../convo_log_files/2026-12-11/LOG-089-issue-91-t4-idempotency.md)
+[Exact prompt and outcome](../../convo_log_files/2026-12-11/LOG-091-issue-91-t4-idempotency.md)
 
 ## Execution
 
@@ -18,7 +18,7 @@ docker compose --env-file "$run/local.env" -p metro-91-t1-updated -f deploy/dock
 PYTHONDONTWRITEBYTECODE=1 python3 /tmp/metro-91-t4.py "$run/local.env" | tee "$run/t4-checks.jsonl"
 ```
 
-[Driver](helpers/historical/LOG-089-t4-driver.py) and [full request bodies, response bodies and state snapshots](artifacts/t4/purchase-responses.jsonl). To reproduce from the repository root, substitute the checked-in evidence driver path for `/tmp/metro-91-t4.py` and supply the isolated project's local env file. The driver uses fresh users and idempotency keys and compares trip occupancy against its observed starting value. Credentials and JWTs are excluded from evidence.
+[Driver](helpers/historical/LOG-091-t4-driver.py) and [full request bodies, response bodies and state snapshots](artifacts/t4/purchase-responses.jsonl). To reproduce from the repository root, substitute the checked-in evidence driver path for `/tmp/metro-91-t4.py` and supply the isolated project's local env file. The driver uses fresh users and idempotency keys and compares trip occupancy against its observed starting value. Credentials and JWTs are excluded from evidence.
 
 ## Purchase — `POST /api/tickets`
 
