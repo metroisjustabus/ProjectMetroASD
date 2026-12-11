@@ -1,3 +1,7 @@
+# Spec 017 (FR1, NFR6): HTTPS origin for the WebApp. The Core only accepts an https://
+# AUTH_WEB_ORIGIN and sets Secure session cookies, so the browser must reach it over TLS.
+# Caddy's internal CA issues the certificate (works for a hostname or an IP address);
+# no certificate or key is stored in the repository.
 {
 	skip_install_trust
 	auto_https disable_redirects
@@ -9,6 +13,7 @@
 	}
 }
 
+# Routes shared by both entry points below.
 (app) {
 	# Spec 031, SEC-03: browser protections for every response. Inline styles are needed by React;
 	# scripts only load from the app itself. blob: is the QR scanner's worker and camera image.
@@ -38,6 +43,7 @@
 		respond 404
 	}
 
+	# Everything the Core exposes is under /api/... (see services/core/main.go), plus /health.
 	@core {
 		path /api/* /health
 	}
@@ -45,6 +51,9 @@
 		reverse_proxy {$CORE_UPSTREAM:core:5000}
 	}
 
+	# Spec 009 (Task 5): the WebApp UI and its assets are served by `web:8080` (nginx) on
+	# local, and by `core:5000` on dev (the combined image). The UI handler is a catch-all
+	# *after* the API handlers, so it never shadows /api/*, /health or /ticketing/*.
 	handle {
 		reverse_proxy {$UI_UPSTREAM:core:5000}
 	}
