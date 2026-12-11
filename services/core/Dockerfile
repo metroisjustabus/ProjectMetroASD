@@ -5,7 +5,7 @@
 # Port 5000 is the default of services/core/main.go (PORT env, default "5000").
 # This Dockerfile does not set ENV PORT; the code's default is the contract.
 
-FROM golang:1.23-alpine AS builder
+FROM golang:1.26-alpine AS builder
 WORKDIR /src
 
 # Dependencies first so they cache across source changes.
