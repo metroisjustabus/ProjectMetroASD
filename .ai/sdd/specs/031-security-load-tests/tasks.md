@@ -49,4 +49,6 @@ for the report. The approved phases above are unchanged; this extension records 
 - [x] **E4 - Report:** `docs/report/seguranca.md`.
 - [ ] **E5 - Dev VM:** after the deploy, confirm sign-in through the Funnel and that visitors have
   separate limits there.
+- [x] **E7 - Deploy reloads Caddy:** found while checking E5 on 2026-12-11. The VM kept the old
+  Caddyfile; `cd.yml` now recreates Caddy and checks the security headers.
 - [ ] **E6 - Review** by Sofia Saraiva (spec owner) or another member.
