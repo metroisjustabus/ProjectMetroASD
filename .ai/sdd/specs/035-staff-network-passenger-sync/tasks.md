@@ -24,3 +24,4 @@ before the next task. Do not commit or push.
 - [x] **T4 — Identify the line in cancellation messages (R5).** Add a passenger-facing line label using authoritative data. Cover two lines cancelled at the same time, a reason when supplied, older event payloads and deduplication. Verify the message actually received by the passenger.
   - [Verified cancellation events, replay and received passenger notices](evidence/T4-cancellation-line.md).
 - [ ] **T5 — Verify the integrated behaviour (R6).** Run the applicable Go tests and the WebApp lint, tests and build. Exercise the real Staff-to-passenger flow locally and map each requirement to observed evidence. Record limitations. Set implementation:done when all requirements are verified and leave final review to the human.
+  - [Integrated walkthrough and acceptance results](evidence/T5-integrated-verification.md). R4 remains open because the passenger timeline omits the service date.

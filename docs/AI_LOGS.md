@@ -147,6 +147,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-114](#log-114) | 2026-12-11 | JLDuni | Verificação | Spec 035, T2 — propagação da rede no Core (FR2–FR5, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md) |
 | [LOG-115](#log-115) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T3 — mapas de passageiro e vigência no Staff (FR2, FR4, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md) |
 | [LOG-116](#log-116) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T4 — identificação da linha no aviso de cancelamento (FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md) |
+| [LOG-117](#log-117) | 2026-12-11 | JLDuni | Verificação | Spec 035, T5 — verificação integrada (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md) |
 
 ## Registos detalhados
 
@@ -1692,3 +1693,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** O Core enviou o código da linha em dois cancelamentos às 08:00 e o passageiro recebeu mensagens distintas para L2 e L3. A repetição no RabbitMQ não duplicou os avisos. O evento anterior sem código nem motivo continuou a ser entregue. Testes Go e validação dos contratos passaram.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-116-staff-network-passenger-sync-t4.md); [eventos, avisos e testes](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md); revisão de base `e87883c`.
+
+### LOG-117
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação
+- **Tarefa / Módulo:** Spec 035, T5 — verificação integrada Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Validar os mapas e horários após vigência, comparar viagens publicadas e novas, verificar avisos de cancelamento e executar as suítes Go e WebApp.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** R1, R2, R3 e R5 verificados. A vigência foi 2026-12-19, o ajuste em Aeminium acrescentou três minutos em OUTBOUND, e as viagens publicadas preservaram horários e cancelamento. O passageiro recebeu avisos distintos para L2 e L3. A interface de acompanhamento omite a data de serviço, pelo que R4 continua aberto e o estado mantém-se em `implementation:in-progress`. Suítes Go, lint, 187 testes WebApp e build passaram.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-117-staff-network-passenger-sync-t5.md); [verificação integrada](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md); revisão `03a78f5`.

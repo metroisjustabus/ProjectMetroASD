@@ -53,3 +53,17 @@ Both passenger views and their accessible lists reflected the effective route af
 Core includes the authoritative line code on new TripCancelled events. A fresh local stack delivered distinct L2 and L3 notices for the same 08:00 departure and kept the date and reason. Broker replay produced no duplicate notices. Legacy payloads remained consumable and a labeled fixture without a reason passed. Notification formats without a Core lookup. Contract validation and relevant Go tests passed. T4 complete and status implementation:in-progress.
 
 [Evidence](evidence/T4-cancellation-line.md)
+
+## 2026-12-11T19:12:28Z — T5 integrated verification (LOG-117)
+
+### Exact prompt
+
+```text
+[@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/requirements.md)Execute only T5. On an isolated local stack, use one Staff session and one passenger session. Save a route edit, record its effective date, and verify the resulting network map, line map and newly generated trip timeline. Compare against a previously published trip. Trigger a cancellation and capture the message received by the subscribed passenger. Run the relevant Go tests and the WebApp lint, tests and build. Put sanitized before/after evidence under the spec's evidence/ directory and link each requirement to an observed result. Mark implementation:done only when R1–R6 are verified. Report remaining limitations and a suggested commit message. Do not commit or push.
+```
+
+### Outcome
+
+The isolated Staff and passenger walkthrough confirmed the effective network, stop membership, generated timings, preservation of published trips and delivery of distinct cancellation notices. The passenger tracking timeline omitted the service date, so R4 remains open and the T5 checklist and implementation:in-progress status remain pending. The Core, Notification and Ticketing suites and WebApp lint, 187 tests and build passed.
+
+[Evidence](evidence/T5-integrated-verification.md)
