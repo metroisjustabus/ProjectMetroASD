@@ -115,6 +115,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-086](#log-086) | 2026-12-10 | JLDuni | Integração / Verificação | Issue #91, T1 — baseline verificada após merge (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-086-issue-91-t1-verified.md` |
 | [LOG-087](#log-087) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-10/LOG-087-issue-91-t2-notification-recovery.md` |
 | [LOG-088](#log-088) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-088-issue-91-t3-ticketing-recovery.md` |
+| [LOG-089](#log-089) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T4 — idempotência de compra e validação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-089-issue-91-t4-idempotency.md` |
 
 ---
 
@@ -1307,3 +1308,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Catálogo 503 e estado indisponível durante a falha. Notification, rede e horários mantiveram-se disponíveis. Uma tentativa imediata recebeu 503 após o arranque. Após confirmação do proxy Core, “Try again” devolveu 200 e quatro cartões. T3 concluído.
 - **Evidência:** `convo_log_files/2026-12-11/LOG-088-issue-91-t3-ticketing-recovery.md`; revisão `3a37768`.
+
+### LOG-089
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T4 — idempotência de compra e validação (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar sequências independentes de pedido inicial, repetição e conflito contra Ticketing local.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Ambas retornaram 201/200/409. Após cada resposta, as leituras confirmaram um bilhete comprado, uma validação aceite, uma viagem consumida e um incremento de ocupação na viagem original. T4 concluído.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-089-issue-91-t4-idempotency.md`; revisão `ff215a7`.
