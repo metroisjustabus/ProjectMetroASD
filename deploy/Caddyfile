@@ -23,7 +23,20 @@
 		respond 404
 	}
 
-	reverse_proxy core:5000
+	# Everything the Core exposes is under /api/... (see services/core/main.go), plus /health.
+	@core {
+		path /api/* /health
+	}
+	handle @core {
+		reverse_proxy core:5000
+	}
+
+	# Spec 009 (Task 5): the WebApp UI and its assets are served by `web:8080` (nginx) on
+	# local, and by `core:5000` on dev (the combined image). The UI handler is a catch-all
+	# *after* the API handlers, so it never shadows /api/*, /health or /ticketing/*.
+	handle {
+		reverse_proxy {$UI_UPSTREAM:core:5000}
+	}
 }
 
 {$PUBLIC_HOST:localhost}:8443 {

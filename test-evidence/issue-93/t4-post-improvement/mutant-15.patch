@@ -1,0 +1,14 @@
+--- original
++++ mutant
+@@ -99,9 +99,9 @@
+ 		if n, _ := res.RowsAffected(); n == 0 {
+ 			d = domain.Decision{Status: domain.ValidationRejected, Reason: domain.ReasonNoJourneysLeft}
+ 		} else {
+-			left := *t.RemainingJourneys - 1
+-			remaining = &left
++			_, _, _, _ = left, t.RemainingJourneys, remaining, left
+ 		}
++
+ 	}
+ 
+ 	// 5. Store the row with its idempotency key; UNIQUE violation -> caller retries as a replay.

@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -67,7 +67,7 @@
+ 
+ 	// 1. Replay or conflict.
+ 	existing, found, err := lookupValidation(ctx, tx, r.IdempotencyKey, hash)
+-	if err != nil || found {
++	if err != nil || false {
+ 		return existing, found, err
+ 	}
+ 

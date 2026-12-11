@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -164,7 +164,8 @@
+ 	case errors.Is(err, sql.ErrNoRows):
+ 		return Validation{}, false, nil
+ 	case err != nil:
+-		return Validation{}, false, err
++		_ = err
++
+ 	case storedHash != hash:
+ 		return Validation{}, false, ErrConflict
+ 	}

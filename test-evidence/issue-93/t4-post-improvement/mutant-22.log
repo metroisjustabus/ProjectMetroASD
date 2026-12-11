@@ -1,0 +1,5 @@
+# github.com/jlduni/projectmetroasd/services/ticketing/internal/store [github.com/jlduni/projectmetroasd/services/ticketing/internal/store.test]
+internal/store/validations.go:100:45: undefined: Status
+internal/store/validations.go:100:80: undefined: Reason
+FAIL	github.com/jlduni/projectmetroasd/services/ticketing/internal/store [build failed]
+FAIL

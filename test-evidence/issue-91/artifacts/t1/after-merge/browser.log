@@ -1,0 +1,3 @@
+
+DevTools listening on ws://127.0.0.1:19237/devtools/browser/ce353921-fcd6-4397-bec5-b007462a96b0
+[1210/213226.166474:WARNING:components/dbus/xdg/portal.cc:166] Failed to register with org.freedesktop.host.portal.Registry

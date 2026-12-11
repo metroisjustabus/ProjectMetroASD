@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -120,7 +120,8 @@
+ 		stop = *r.StopID
+ 	}
+ 	if remaining != nil {
+-		left = *remaining
++		_, _ = left, remaining
++
+ 	}
+ 	if _, err := tx.ExecContext(ctx, `INSERT INTO ticket_validations
+ 		(id, ticket_id, trip_instance_id, stop_id, validation_timestamp, idempotency_key, request_hash,

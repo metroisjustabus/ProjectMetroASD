@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -96,7 +96,7 @@
+ 		if err != nil {
+ 			return Validation{}, false, err
+ 		}
+-		if n, _ := res.RowsAffected(); n == 0 {
++		if n, _ := res.RowsAffected(); n == 1 {
+ 			d = domain.Decision{Status: domain.ValidationRejected, Reason: domain.ReasonNoJourneysLeft}
+ 		} else {
+ 			left := *t.RemainingJourneys - 1

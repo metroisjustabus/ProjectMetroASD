@@ -1,0 +1,22 @@
+=== RUN   TestValidateAcceptsAndConsumesOneJourney
+--- PASS: TestValidateAcceptsAndConsumesOneJourney (0.04s)
+=== RUN   TestValidateSameRequestTwice
+=== RUN   TestValidateSameRequestTwice/with_a_stop
+--- PASS: TestValidateSameRequestTwice (0.08s)
+    --- PASS: TestValidateSameRequestTwice/with_a_stop (0.05s)
+=== RUN   TestValidateSameKeyDifferentPayloadConflicts
+--- PASS: TestValidateSameKeyDifferentPayloadConflicts (0.06s)
+=== RUN   TestValidateConcurrentSameKey
+--- PASS: TestValidateConcurrentSameKey (0.03s)
+=== RUN   TestValidateLastJourneyRace
+--- PASS: TestValidateLastJourneyRace (0.05s)
+=== RUN   TestValidateDuplicateOnSameTrip
+--- PASS: TestValidateDuplicateOnSameTrip (0.04s)
+=== RUN   TestValidateSingleTicketAgainOnSameTripIsDuplicate
+--- PASS: TestValidateSingleTicketAgainOnSameTripIsDuplicate (0.04s)
+=== RUN   TestValidateRejectsExpiredAndUnknown
+--- PASS: TestValidateRejectsExpiredAndUnknown (0.03s)
+=== RUN   TestValidateReplayReturnsOriginalRemaining
+--- PASS: TestValidateReplayReturnsOriginalRemaining (0.03s)
+PASS
+ok  	github.com/jlduni/projectmetroasd/services/ticketing/internal/store	1.403s
