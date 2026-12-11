@@ -1,7 +1,7 @@
 # Design - End-to-End Testing with Playwright
 
 ## Traceability
-Task 35 · M3 (Testing & Validation) · NFR8 · Issue #35 ·
+Task 35 · M3 (Testing & Validation) · NFR8 · Issue #89 ·
 Branch `feature/M3-e2e-playwright` · Owner Rodrigo Rodrigues.
 
 ## Design Summary
