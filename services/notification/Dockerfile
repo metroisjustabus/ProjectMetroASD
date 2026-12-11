@@ -11,8 +11,8 @@ COPY . .
 # Pure-Go build (the SQLite driver is modernc.org/sqlite), so no C toolchain is needed.
 RUN CGO_ENABLED=0 GOOS=linux go build -o /out/service .
 
-FROM alpine:3.20
-RUN apk add --no-cache ca-certificates && adduser -D -u 10001 app && mkdir /data && chown app /data
+FROM alpine:3.24
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates && adduser -D -u 10001 app && mkdir /data && chown app /data
 USER app
 WORKDIR /app
 COPY --from=build /out/service ./service

@@ -113,11 +113,12 @@ func run() error {
 			return err
 		}
 	}
-	if profile := os.Getenv("APP_ENV"); profile == "development" || profile == "test" {
+	// MI-05: staff accounts come only from server configuration, never from public sign-up.
+	if provisionsStaff(os.Getenv("APP_ENV")) {
 		email, password := os.Getenv("AUTH_STAFF_EMAIL"), os.Getenv("AUTH_STAFF_PASSWORD")
 		if email != "" || password != "" {
-			if err := auth.ProvisionTestStaff(ctx, email, password); err != nil {
-				return fmt.Errorf("provision development staff: %w", err)
+			if err := auth.ProvisionStaff(ctx, email, password); err != nil {
+				return fmt.Errorf("provision staff: %w", err)
 			}
 		}
 	}
@@ -163,6 +164,12 @@ func run() error {
 	}
 	slog.Info("starting core service", "port", port)
 	return server.ListenAndServe()
+}
+
+// provisionsStaff tells whether this profile creates the account in AUTH_STAFF_*. Production does since
+// spec 036 (D5), from its own secrets. An unknown or missing profile creates none.
+func provisionsStaff(profile string) bool {
+	return profile == "development" || profile == "test" || profile == "production"
 }
 
 func main() {

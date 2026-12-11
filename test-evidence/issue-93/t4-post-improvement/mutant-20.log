@@ -1,0 +1,10 @@
+# github.com/jlduni/projectmetroasd/services/ticketing/internal/store [github.com/jlduni/projectmetroasd/services/ticketing/internal/store.test]
+internal/store/validations.go:92:64: undefined: res
+internal/store/validations.go:92:111: undefined: n
+internal/store/validations.go:92:114: undefined: res
+internal/store/validations.go:92:132: undefined: n
+internal/store/validations.go:92:157: undefined: Status
+internal/store/validations.go:92:192: undefined: Reason
+internal/store/validations.go:92:229: undefined: left
+FAIL	github.com/jlduni/projectmetroasd/services/ticketing/internal/store [build failed]
+FAIL

@@ -6,11 +6,14 @@ import (
 	"log/slog"
 )
 
+// maxRequestID bounds a caller-supplied ID, so it cannot inflate logs and responses.
+const maxRequestID = 128
+
 // RequestIDMiddleware ensures every request has an X-Request-ID header (NFR7).
 func RequestIDMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		reqID := c.GetHeader("X-Request-ID")
-		if reqID == "" {
+		if reqID == "" || len(reqID) > maxRequestID {
 			reqID = uuid.NewString()
 		}
 		c.Set("request_id", reqID)

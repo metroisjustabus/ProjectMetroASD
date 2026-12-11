@@ -1,0 +1,6 @@
+ok  	github.com/jlduni/projectmetroasd/services/core	7.635s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/api	76.668s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/domain	1.009s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/events	1.014s
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/store	210.554s
+?   	github.com/jlduni/projectmetroasd/services/core/migrations	[no test files]

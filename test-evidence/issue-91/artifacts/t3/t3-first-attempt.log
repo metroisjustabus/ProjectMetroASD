@@ -1,0 +1,10 @@
+Baseline: Notification {"broker":"connected","dlq_messages":0,"failed_deliveries":0,"pending_notifications":0,"status":"ok"} passenger Notification HTTP 200; four ticket cards.
+docker compose … stop ticketing
+docker compose … ps -a --format {{.Service}} {{.State}}
+core running
+https running
+notification running
+rabbitmq running
+ticketing exited
+docker compose … start ticketing
+

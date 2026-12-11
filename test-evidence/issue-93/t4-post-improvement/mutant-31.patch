@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -84,7 +84,7 @@
+ 		r.TicketID, r.TripInstanceID).Scan(&accepted); err != nil {
+ 		return Validation{}, false, err
+ 	}
+-	d := domain.Validate(t, accepted > 0, now)
++	d := domain.Validate(t, accepted >= 0, now)
+ 
+ 	// 4. Consume one journey inside the same transaction (FR12: 0 left -> EXPIRED).
+ 	remaining := t.RemainingJourneys

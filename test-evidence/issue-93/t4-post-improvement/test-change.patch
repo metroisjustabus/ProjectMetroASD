@@ -1,0 +1,47 @@
+diff --git a/services/ticketing/internal/store/validations_test.go b/services/ticketing/internal/store/validations_test.go
+index 6714e11..ff44298 100644
+--- a/services/ticketing/internal/store/validations_test.go
++++ b/services/ticketing/internal/store/validations_test.go
+@@ -63,6 +63,42 @@ func TestValidateSameRequestTwice(t *testing.T) {
+ 	if r, _ := remainingOf(t, s, tk.ID); *r != 9 {
+ 		t.Fatalf("replay consumed another journey: remaining = %d", *r)
+ 	}
++
++	t.Run("with a stop", func(t *testing.T) {
++		s := newTestStore(t)
++		tk := buy(t, s, "T2")
++		ctx := context.Background()
++		stop := "stop-a"
++		request := ValidationRequest{TicketID: tk.ID, TripInstanceID: "trip-1", StopID: &stop, IdempotencyKey: "with-stop"}
++		first, replayed, err := s.ValidateTicket(ctx, request, now)
++		if err != nil || replayed || first.Status != domain.ValidationAccepted {
++			t.Fatalf("first validation: %+v replayed=%v err=%v", first, replayed, err)
++		}
++
++		// NFR3 / FR13: a replay preserves the stored stop and post-validation journey count.
++		again, replayed, err := s.ValidateTicket(ctx, request, now.Add(time.Second))
++		if err != nil || !replayed || again.ID != first.ID || again.Status != first.Status {
++			t.Fatalf("replay: %+v replayed=%v err=%v", again, replayed, err)
++		}
++		if again.StopID == nil || *again.StopID != stop {
++			t.Fatalf("replay stop = %v, want %q", again.StopID, stop)
++		}
++		if again.RemainingJourneys == nil || *again.RemainingJourneys != 9 {
++			t.Fatalf("replay journeys = %v, want 9", again.RemainingJourneys)
++		}
++
++		otherStop := "stop-b"
++		request.StopID = &otherStop
++		if _, _, err := s.ValidateTicket(ctx, request, now.Add(2*time.Second)); !errors.Is(err, ErrConflict) {
++			t.Fatalf("same key with a different stop: want ErrConflict, got %v", err)
++		}
++		if n := countRows(t, s, "ticket_validations"); n != 1 {
++			t.Fatalf("rows after replay and conflict = %d, want 1", n)
++		}
++		if left, _ := remainingOf(t, s, tk.ID); left == nil || *left != 9 {
++			t.Fatalf("wallet journeys after replay and conflict = %v, want 9", left)
++		}
++	})
+ }
+ 
+ func TestValidateSameKeyDifferentPayloadConflicts(t *testing.T) {

@@ -1,0 +1,21 @@
+{
+  "event_id": "cbd85280-cdb6-4ff1-9d08-51cc771b9455",
+  "event_type": "TripDelayed",
+  "schema_version": 1,
+  "occurred_at": "2026-12-10T21:42:43.392Z",
+  "producer": "core",
+  "payload": {
+    "disruption_type": "DELAY",
+    "disruption_id": "eb6a9716-bbb0-4649-9f40-24621f813255",
+    "trip_instance_id": "072732c0-ff5c-5dfb-92de-add1dd832aa6",
+    "trip_template_id": "5260ac72-bd6c-5c31-89d4-9152f0751100",
+    "line_id": "3af8344c-2177-5ba0-9f1f-e0f0086db37c",
+    "service_date": "2026-12-10",
+    "departure_time": "06:30",
+    "stop_ids": [
+      "ca49fd23-b99b-5e27-80b3-fff6be8b0a30"
+    ],
+    "description": "Issue #91 T2 queued delay",
+    "delay_minutes": 10
+  }
+}

@@ -1,0 +1,19 @@
+--- original
++++ mutant
+@@ -134,14 +134,8 @@
+ 	// 6. Occupancy is recomputed after the row exists, in the same transaction (spec 005, TO-03);
+ 	// trip_full is stored so a replay returns the original value (TV-03, PR #52 review).
+ 	if d.Status == domain.ValidationAccepted {
+-		if v.TripFull, err = s.onAccepted(ctx, tx, r.TripInstanceID, now); err != nil {
+-			return Validation{}, false, err
+-		}
+-		if v.TripFull {
+-			if _, err := tx.ExecContext(ctx, `UPDATE ticket_validations SET trip_full = 1 WHERE id = ?`, v.ID); err != nil {
+-				return Validation{}, false, err
+-			}
+-		}
++		_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ = v.TripFull, err, s.onAccepted, ctx, tx, r.TripInstanceID, now, err, err, v.TripFull, err, tx.ExecContext, ctx, v.ID, err, err
++
+ 	}
+ 	if err := tx.Commit(); err != nil {
+ 		return Validation{}, false, err

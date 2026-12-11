@@ -1,0 +1,7 @@
+Reproduction output: /tmp/metro-93-reproduce.5iY8KW
+Remove "/tmp/go-mutesting-2642200050"
+The mutation score is 0.500000 (15 passed, 23 failed, 4 duplicated, 8 skipped, total is 46)
+Save report into "report.json"
+Remove "/tmp/go-mutesting-2565207956"
+The mutation score is 0.565217 (18 passed, 20 failed, 4 duplicated, 8 skipped, total is 46)
+Save report into "report.json"

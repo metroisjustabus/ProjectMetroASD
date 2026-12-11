@@ -15,11 +15,11 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/core .
 
-FROM alpine:3.20 AS runtime
+FROM alpine:3.24 AS runtime
 
 # ca-certificates for outbound HTTPS; tzdata so Europe/Lisbon (MI-09) works.
 # su-exec lets the entrypoint drop from root to `app` after repairing /data ownership.
-RUN apk add --no-cache ca-certificates tzdata su-exec \
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata su-exec \
  && addgroup -S app && adduser -S -G app app \
  && mkdir -p /data && chown app:app /data
 

@@ -19,7 +19,7 @@ merge onto `develop` once spec 010's PR is merged.
 - [x] **T6 - Manual check:** compose up → publish a sample event → see it logged by Notification
   and in the management UI → stop RabbitMQ → Notification stays healthy → start RabbitMQ →
   reconnects.
-- [ ] **T7 - Docs and evidence:** architecture.md state rows, AI log entry, Plano_Tarefas.
+- [x] **T7 - Docs and evidence:** architecture.md state rows, AI log entry, Plano_Tarefas.
   No commit or push until the human asks.
 
 ## Deviations From The Design (2026-12-06)
@@ -59,3 +59,14 @@ merge onto `develop` once spec 010's PR is merged.
 ## Completion Criteria
 
 All tasks checked; local and CI validation recorded; spec moves to `implementation:done`.
+
+## Closure review (2026-12-10, issue #94)
+
+- All tasks checked. PR #58 merged into `develop` on 2026-12-08 (merge commit `01156ca`). AI log LOG-034.
+- CI on `develop`: run [48634048978](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48634048978) (2026-12-10) green in all 12 jobs: `quality-go`, `tests` and `integration-broker` for core, ticketing and notification; `quality-web`; `build-and-verify`; `deploy-dev`.
+- Re-run on `develop` at `72531f6`, in Docker (`golang:1.23`): `gofmt`, `go vet` (with and without `-tags=integration`) and `go test -race -count=1 ./...` pass in core, ticketing and notification. Integration tests (`-tags=integration -p 1`) pass against RabbitMQ 4.1 (`rabbitmq:4.1-management`).
+- Integration tests passed: `TestIntegrationPublishReachesExchange` (core, ticketing), `TestIntegrationPublishedEventIsConsumed` and `TestIntegrationInvalidEventGoesToDLQ` (notification), and `TestIntegrationStaffDelayPublishesTripDelayed` (core, spec 027).
+- Contracts re-validated in Docker (`python:3.12-slim`, `jsonschema`): all schemas pass `check_schema`, the 6 examples validate and the 5 broken variants are rejected.
+- T7: architecture.md rows, LOG-034 and Plano_Tarefas task 26 are on `develop`; task 26 marked `Concluído` in this review.
+- Note: the "Current state" row "Events" in `docs/architecture.md` still says the publishers are not called by any business flow; specs 024 and 027 now publish. That table (dated 2026-12-06) is shared and left for the team's final docs pass.
+- Status moved to `implementation:done`. `review:done` waits for an independent human review.

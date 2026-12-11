@@ -1,0 +1,28 @@
+2026-12-11T14:13:40Z
+d4e7d1edf2e676bec6cf703c1d68c8116bbd07d1
+?? test-evidence/
+Linux x86_64
+29.10.1
+Docker Compose version 5.8.1
+v26.14.0
+Python 3.14.10
+curl 8.23.0 (x86_64-pc-linux-gnu) libcurl/8.23.0 OpenSSL/4.1.1 zlib/1.4 brotli/1.2.1 zstd/1.6.0 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 nghttp2/1.71.0 ngtcp2/1.26.0 nghttp3/1.19.0 mit-krb5/1.22.2
+OpenSSL 4.1.1 1 Dec 2026 (Library: OpenSSL 4.1.1 1 Dec 2026)
+ss utility, iproute2-7.3.0
+Google Chrome for Testing 159.0.8154.6
+b95138e13b96be978dbab006acf40c6474685f7f7ac9209c6673fe7c732656d4  test-evidence/issue-91/helpers/historical/LOG-091-t4-driver.py
+3a345e5d305f0191ab3a1377332715edf1b3b91fda8f78e2ae177c42b4b35162  test-evidence/issue-91/helpers/historical/LOG-092-t5-driver.py
+4a82e2459ad66e0d240676b4d785b08003a232b648530b1201f724d4cc4ecf6a  test-evidence/issue-91/helpers/historical/baseline-browser.mjs
+c22755786eb0b3b2c30d601cb2d71c22dcd668b70cdd2c414c5e60ff1679e6a5  test-evidence/issue-91/helpers/historical/baseline.py
+962910717991518cca7e2e1ce002023331c4a9be56fad590734f8714712c5b29  test-evidence/issue-91/helpers/historical/deduplication.py
+686cdf8d8fe450922e8ba9558ae557fad27a156c5c50a4840e7eabaef1f2040b  test-evidence/issue-91/helpers/historical/idempotency.py
+88bf27c1013f6e4bf9e4d95182571a954d7da83c3e265f8bbc178cba656c0132  test-evidence/issue-91/helpers/historical/metro-91-t1-browser.mjs
+6139df7407022c8ca64e5c508386f89d38a3db77d90a50f9527fe6fd5f662677  test-evidence/issue-91/helpers/historical/metro-91-t1-cdp.mjs
+87c9f33b12840fb30ceeabb808118d51e9892a3cc0ea8b34a2353e148987cde1  test-evidence/issue-91/helpers/historical/metro-91-t1-check.py
+3f6aedacbd891f36cc9b28ab3d43d804d7ef3651eb6e1df28d488e3eff087821  test-evidence/issue-91/helpers/historical/metro-91-t2.mjs
+ca0436b56d757c79b1ed63853e62d885a5963d910dcbe89d13c1a7d453f94faf  test-evidence/issue-91/helpers/historical/metro-91-t3.mjs
+59ced059b7f48266cfb99d8eb1f9c56e520bfc79dadee7e982908125692343c3  test-evidence/issue-91/helpers/historical/metro-91-updated-browser.mjs
+08c64c66e6ff2e110042b6d333b0d06992c2f4191dfe8d869119de22f6b73b01  test-evidence/issue-91/helpers/historical/notification-outage.mjs
+e1aefbeed3c303be9fc3bf9efc4ba3c799b1f5d40ff532ce297a645b99ec44f5  test-evidence/issue-91/helpers/historical/run.sh
+f43699ee8adff0f123a24a1079c97677610e58c659a87346e50ab99cb6cc67a9  test-evidence/issue-91/helpers/historical/ticketing-outage.mjs
+0a921996ddaac8eb86e938bd26ca1b891f6f46683665c8bfcf9b050744f522e2  test-evidence/issue-91/helpers/reproduce.sh

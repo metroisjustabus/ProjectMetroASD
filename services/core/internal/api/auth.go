@@ -130,11 +130,12 @@ func (h *Auth) CleanupSessions(ctx context.Context) {
 	}
 }
 
-// ProvisionTestStaff is called only by the explicit development or test profile.
-func (h *Auth) ProvisionTestStaff(ctx context.Context, email, password string) error {
+// ProvisionStaff creates the staff account from server configuration (MI-05). It is called at startup
+// by the development, test and production profiles. An existing account keeps its password.
+func (h *Auth) ProvisionStaff(ctx context.Context, email, password string) error {
 	email = normalizeEmail(email)
 	if !validEmail(email) || !validNewPassword(password) {
-		return errors.New("invalid staff test setup")
+		return errors.New("invalid staff account settings")
 	}
 	return h.createUser(ctx, email, password, store.RoleStaff)
 }
@@ -240,7 +241,7 @@ func (h *Auth) csrf(c *gin.Context) {
 		authFailure(c)
 		return
 	}
-	if !h.withinLimit(c, "csrf-ip", c.ClientIP(), 30) {
+	if !h.withinLimit(c, "csrf-ip", clientNetwork(c), 30) {
 		return
 	}
 	now := h.now()
@@ -359,7 +360,7 @@ func (h *Auth) createUser(ctx context.Context, email, password, role string) err
 }
 
 func (h *Auth) signup(c *gin.Context) {
-	if _, ok := h.preSession(c); !ok || !h.withinLimit(c, "signup-ip", c.ClientIP(), 5) {
+	if _, ok := h.preSession(c); !ok || !h.withinLimit(c, "signup-ip", clientNetwork(c), 5) {
 		return
 	}
 	var input credentials
@@ -381,7 +382,7 @@ func (h *Auth) signup(c *gin.Context) {
 
 func (h *Auth) login(c *gin.Context) {
 	pre, ok := h.preSession(c)
-	if !ok || !h.withinLimit(c, "login-ip", c.ClientIP(), 30) {
+	if !ok || !h.withinLimit(c, "login-ip", clientNetwork(c), 30) {
 		return
 	}
 	var input credentials
