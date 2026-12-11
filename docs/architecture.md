@@ -27,6 +27,12 @@ Web App ──REST──► Core ────────────── publ
    └──REST──► Notification ◄──────────── consumes ──────────── RabbitMQ
 ```
 
+## Running Locally (Task 6)
+
+To start the entire stack (Core, Web, Ticketing, Notification, RabbitMQ):
+```bash
+docker compose -f deploy/docker-compose.local.yml up -d --build
+
 ## Why one folder and one Go module per service
 
 - **Boundaries are enforced by the compiler.** Each service has its own `go.mod`, so it cannot
