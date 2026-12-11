@@ -26,7 +26,7 @@ Branch `feature/M3-ci-all-services` from `origin/develop` at `b589f71`.
 - [x] **T5 - Failure path** (CI-03, CI-04)
   - Temporarily break one assertion; confirm non-zero exit; revert before staging.
 
-- [ ] **T6 - Docs and evidence** (CI-06, NFR8)
+- [x] **T6 - Docs and evidence** (CI-06, NFR8)
   - Update the "Current state" table in `docs/architecture.md`.
   - Add the `LOG-NNN` entry in `docs/AI_LOGS.md`.
   - Prepare the PR description with the required check names for branch protection.
@@ -62,3 +62,11 @@ specs 003–005). Changes to this spec:
   and `go test -race ./...` passed for core, ticketing (all 6 packages) and notification; workflow
   YAML parsed with the expected job graph; root image built and `/health`, `/api/hello` and `/`
   responded.
+
+## Closure review (2026-12-10, issue #94)
+
+- All tasks checked. PR #57 merged into `develop` on 2026-12-08 (merge commit `09ea7c5`). AI log LOG-033.
+- CI on `develop`: run [48634048978](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48634048978) (2026-12-10) green in all 12 jobs: `quality-go`, `tests` and `integration-broker` for core, ticketing and notification; `quality-web`; `build-and-verify`; `deploy-dev`.
+- Re-run on `develop` at `72531f6`, in Docker (`golang:1.23`): `gofmt`, `go vet` (with and without `-tags=integration`) and `go test -race -count=1 ./...` pass in core, ticketing and notification. Integration tests (`-tags=integration -p 1`) pass against RabbitMQ 4.1 (`rabbitmq:4.1-management`).
+- T6: the "Current state" table in `docs/architecture.md` and LOG-033 were updated in the PR. Branch protection needs repository admin rights and is still not set (team item).
+- Status moved to `implementation:done`. `review:done` waits for an independent human review.

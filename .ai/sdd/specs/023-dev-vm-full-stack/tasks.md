@@ -46,3 +46,9 @@ CI green on the PR; T5 done after merge; PR to `develop` with the AI log.
 
 Approved by João Canais on 2026-12-09.
 Amendment DV-08 requested by João Canais on 2026-12-09 ("este link so da no meu pc!!! corrige … funnel do tailscale").
+
+## Closure review (2026-12-10, issue #94)
+
+- PRs [#109](https://github.com/metroisjustabus/ProjectMetroASD/pull/109) (2026-12-09, `3c60366`) and [#110](https://github.com/metroisjustabus/ProjectMetroASD/pull/110) (DV-08, 2026-12-09, `7eb231b`) are merged into `develop`, with CI green on both merge commits. Since then the `deploy-dev` job has passed on every push to `develop` (for example run [48634048978](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48634048978), 2026-12-10). AI logs LOG-072 and LOG-073.
+- **Remaining tasks:** T5 and T7 need the manual check on the VM to be recorded here: the app reachable over HTTPS (sign-in, tickets, alerts) and the public Funnel origin.
+- Status stays `implementation:in-progress` until that evidence is recorded. Owner: João Canais.

@@ -145,6 +145,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-110](#log-110) | 2026-12-11 | Rafael Gomes | Integração / Verificação | Correção da numeração dos registos no PR #121 (NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121) |
 | [LOG-085](#log-085) | 2026-12-10 | Sofia Saraiva | Testes / Segurança | Issue #92: gosec, npm audit e teste de carga k6 de compra e validação (spec 031) | Claude Code (Opus 5.5) | 75% | 25 min | ramo `feature/M3-security-load-tests` |
 | [LOG-111](#log-111) | 2026-12-11 | João Canais | Testes / Segurança / Implementação | Revisão de segurança, correção de oito problemas e capítulo de segurança do relatório (spec 031, issue #92, NFR1, NFR3, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #118 |
+| [LOG-084](#log-084) | 2026-12-10 | Sofia Saraiva | Verificação / Governance | Issue #94: revisão do estado de todas as specs e fecho das concluídas | Claude Code (Opus 5.5) | 80% | 20 min | ramo `feature/M3-sdd-specs-review` |
+| [LOG-112](#log-112) | 2026-12-11 | João Canais | SDD / Documentação | Atualização do estado das specs depois dos PRs #67, #68, #80, #119 e #120 (issue #94, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estado-specs.md](report/estado-specs.md); PR #117 |
 
 ## Registos detalhados
 
@@ -1664,3 +1666,29 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Oito problemas corrigidos (SEC-01 a SEC-08). O mais grave: os limites de login eram partilhados por todos atrás do Caddy, e 31 pedidos anónimos bloqueavam o login de toda a gente; reproduzido antes e confirmado depois. govulncheck: 54, 54 e 44 vulnerabilidades → 0; trivy: 0 altas ou críticas nas quatro imagens. Decisão humana: passar do Go 1.23 para o 1.26. Testes: Go com `-race` nos três serviços, 184 testes da WebApp, 34 ataques recusados, k6 de compra e validação, e percurso completo no browser. Erros do agente: encheu o disco da máquina com imagens e caches de Docker, o que obrigou a reiniciar o Docker; duas verificações do `security-check.py` deram falsos alarmes (porta 5000 do AirPlay e caminho `../..`), corrigidas. Por confirmar na VM: limites por visitante através do Funnel.
 - **Evidência:** commits `74dab59` e seguintes, PR #118; [registo da conversa](../convo_log_files/2026-12-11/LOG-111-security-review.md); [relatório](report/seguranca.md)
+
+### LOG-084
+
+- **Data:** 2026-12-10
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Verificação / Governance
+- **Tarefa / Módulo:** Issue #94 (NFR8): rever as specs em `implementation:in-progress`, fechar as concluídas e consolidar a lista final das specs (`docs/report/estado-specs.md`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #94, AGENTS.md §7, `.status` e `tasks.md` das specs na `develop`. Resumo: a humana pediu para começar pelas suas cinco specs e correr tudo em Docker; depois, para continuar com as specs dos outros membros. O agente fez o inventário das 37 specs (11 em `implementation:in-progress`, 1 em `plan:draft`) e verificou PRs, CI, testes, documentação e registos de IA das cinco.
+- **Autonomia:** 80%
+- **Tempo humano:** 20 min
+- **Resultado / Erros:** PRs #57–#61 merged a 2026-12-08; CI da `develop` verde nos 12 jobs (run 48634048978). Em Docker, na `develop` em `72531f6`: gofmt, vet e `go test -race` passam no core, ticketing e notification; os testes de integração passam com RabbitMQ 4.1; os esquemas e exemplos dos eventos validam. As tarefas de documentação em falta (010 T6, 011 T7, 012 T8) já estavam feitas na `develop` e foram assinaladas; as cinco specs passam a `implementation:done`, com uma secção «Closure review» em cada `tasks.md`. Plano_Tarefas: tarefas 26–29 passam a «Concluído». Specs dos outros membros (só evidência, sem repetir testes): 010-authentication e 012-trip-disruptions passam a `implementation:done` (PRs #73 e #74, CI verde, issues fechadas, eventos pela spec 027); 011-trip-delay-recalculation e 013-webapp-network-consultation ficam em curso à espera de uma validação da equipa; 023-dev-vm-full-stack e 007-ai-metrics-analysis ficam em curso com as tarefas restantes indicadas; 008-webapp-design-system continua em `plan:draft` e precisa de decisão humana. Lista final em `docs/report/estado-specs.md`: 31 `done`, 4 em curso, 1 `plan:draft`, 1 modelo. Pontos para a equipa: a linha da decisão 8 no AGENTS.md §3.2 está desatualizada (a spec 029 passou a WebApp a falar com o Notification através do Core); FR9 continua à espera de IN-01; a tabela «Current state» do `architecture.md` está desatualizada; há números de spec repetidos (003, 010–013, 015). Erros do agente: a revisão das cinco specs foi feita commit e push sem avisar claramente que a issue cobria todas as specs (corrigido: `Refs #94` e continuação no mesmo ramo); o primeiro RabbitMQ de teste não arrancou (`.erlang.cookie: eacces`, problema conhecido desta máquina); os testes de integração foram repetidos com o broker do compose local.
+- **Evidência:** ramo `feature/M3-sdd-specs-review`, commit `8c3b391` (specs da Sofia) e commit seguinte (restantes specs e lista final); PR por abrir
+
+### LOG-112
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** SDD / Documentação
+- **Tarefa / Módulo:** Atualização do estado das specs no PR #117 (issue #94, NFR8)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Corrigir o PR #117 da Sofia: resolver o conflito e atualizar a lista de specs.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Lista passou de 37 para 44 specs e foi comparada com os ficheiros `.status`. As specs 009-independent-dockerfiles, 015-m2-docker-compose e 033-m3-report-docs passaram a `implementation:done`, porque o trabalho está na `develop` com CI verde; falta a confirmação do autor. Nenhum estado de aprovação foi alterado.
+- **Evidência:** PR #117; [estado-specs.md](report/estado-specs.md)

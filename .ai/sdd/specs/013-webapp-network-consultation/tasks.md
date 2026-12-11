@@ -24,10 +24,10 @@ A branch `feature/M3-webapp-network-consultation` parte da `develop` com o guia 
 - [x] **T5 — Ligar o seletor e o painel de horários** (FR4, MI-09, NFR2)
   - Integrar a consulta no cliente do Core, coordenando o transporte HTTP com a #20. Mostrar dia e data no seletor e os horários planeados em hora de Lisboa. Assinalar a mudança de dia.
   - Cobrir carregamento, vazio, erro e nova tentativa. Testar timeout e a chegada de uma resposta antiga depois da resposta da seleção atual.
-- [ ] **T6 — Validar o percurso completo e registar a evidência** (FR2–FR4, NFR8)
+- [x] **T6 — Validar o percurso completo e registar a evidência** (FR2–FR4, NFR8)
   - [x] Correr vet e testes do Core. Correr lint, testes e build na WebApp. Demonstrar pesquisa por paragem → dia e navegação pela vista Linhas com WebApp e Core.
   - [x] Registar os resultados locais no `LOG-056` e no índice de IA.
-  - [ ] Associar o PR à #16 e acrescentar a evidência do CI quando estiver disponível.
+  - [x] Associar o PR à #16 e acrescentar a evidência do CI quando estiver disponível.
 
 ## Evidência e execução local
 
@@ -44,3 +44,9 @@ A branch `feature/M3-webapp-network-consultation` parte da `develop` com o guia 
 ## Critérios de conclusão
 
 O utilizador consegue consultar a rede e os horários planeados sem sessão. Os testes cobrem a ordenação, o calendário, a mudança de dia e a recuperação de falhas. A evidência identifica a origem dos horários de demonstração e o estado das dependências.
+
+## Revisão de fecho (2026-12-10, issue #94)
+
+- T6 concluída: o [PR #75](https://github.com/metroisjustabus/ProjectMetroASD/pull/75) foi merged na `develop` a 2026-12-08 (`51ca0cf`) e fechou a [issue #16](https://github.com/metroisjustabus/ProjectMetroASD/issues/16). CI verde no merge commit (`quality-go`, `quality-web`, `tests`, `integration-broker`, `build-and-verify`, `deploy-dev`). Registo de IA LOG-056.
+- **Tarefa restante (T3):** validar os valores de demonstração com a equipa antes da apresentação.
+- O estado fica em `implementation:in-progress` até essa validação. Dono: Rafael.

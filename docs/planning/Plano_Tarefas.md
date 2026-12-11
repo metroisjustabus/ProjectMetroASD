@@ -27,10 +27,10 @@
 | 23 | M3 - Ticketing | FR10, FR12 | Lógica de Compra em 'passenger_tickets' e Revogação por Expiração | — | 2026-11-21 | 2026-11-24 | Não Iniciado | Alta |
 | 24 | M3 - Ticketing | FR13, NFR3 | API de Validação (Idempotência) em 'ticket_validations' | — | 2026-11-24 | 2026-11-27 | Não Iniciado | Crítica |
 | 25 | M3 - Ticketing | FR15, FR17 | Cálculo Dinâmico de Ocupação em 'trip_occupancy' baseado nas Validações | — | 2026-11-27 | 2026-11-29 | Não Iniciado | Alta |
-| 26 | M3 - Notifications | NFR6 | Configurar Message Broker (RabbitMQ) e envio assíncrono de Eventos | Sofia | 2026-11-21 | 2026-11-23 | Em Progresso | Alta |
-| 27 | M3 - Notifications | FR18, FR19 | Serviço de 'subscriptions' e 'notification_preferences' | Sofia | 2026-11-24 | 2026-11-26 | Em Progresso | Média |
-| 28 | M3 - Notifications | FR9, FR20 | Lógica de Match & Deduplicação em 'notifications' para Passageiros Afetados | Sofia | 2026-11-27 | 2026-11-30 | Em Progresso | Alta |
-| 29 | M3 - Notifications | NFR1, NFR2 | Implementar fallback, tolerância a falhas e isolamento no serviço | Sofia | 2026-12-01 | 2026-12-03 | Em Progresso | Alta |
+| 26 | M3 - Notifications | NFR6 | Configurar Message Broker (RabbitMQ) e envio assíncrono de Eventos | Sofia | 2026-11-21 | 2026-11-23 | Concluído | Alta |
+| 27 | M3 - Notifications | FR18, FR19 | Serviço de 'subscriptions' e 'notification_preferences' | Sofia | 2026-11-24 | 2026-11-26 | Concluído | Média |
+| 28 | M3 - Notifications | FR9, FR20 | Lógica de Match & Deduplicação em 'notifications' para Passageiros Afetados | Sofia | 2026-11-27 | 2026-11-30 | Concluído | Alta |
+| 29 | M3 - Notifications | NFR1, NFR2 | Implementar fallback, tolerância a falhas e isolamento no serviço | Sofia | 2026-12-01 | 2026-12-03 | Concluído | Alta |
 | 30 | M3 - Ops & Infra | DEPLOY | Configurar Ambiente de Produção (Estratégia: Rolling, Blue/Green ou Canary) | — | 2026-12-04 | 2026-12-06 | Não Iniciado | Alta |
 | 31 | M3 - Ops & Infra | NFR7 | Implementar Logs Centralizados e Status de Health/Observabilidade | — | 2026-12-05 | 2026-12-07 | Não Iniciado | Alta |
 | 32 | M3 - Docs & IA | PROCESS | Documentar Arquitetura, Traceability e Processos CI/CD no Relatório | — | 2026-12-06 | 2026-12-08 | Não Iniciado | Alta |
@@ -58,7 +58,7 @@
 | 13 | Concluído | `docs/seed/03-tarifario.md` (alterações ao Dados_Seed ainda por decidir, ver `docs/seed/README.md`) |
 | 14 | Concluído | `docs/seed/04-ocupacao.md` |
 | 15–34 | Não Iniciado | Ainda não há código de serviços, base de dados, broker nem UI |
-| 26 | Em Progresso | Issue #31, spec 011: contratos dos eventos, RabbitMQ no compose local, publishers no Core e Ticketing, consumer no Notification, testes de integração no CI. Implementado e validado localmente; falta PR e CI no GitHub |
-| 27 | Em Progresso | Issue #30, spec 012: base de dados do Notification, API de subscrições e preferências (JWT PASSENGER), contrato OpenAPI. Implementado e validado localmente; falta PR e CI no GitHub |
-| 28 | Em Progresso | Issue #28, spec 013: match de eventos de perturbação com subscrições e preferências, deduplicação por `event_id` e `deduplication_key`, `GET /api/notifications`. FR9 (bilhetes) fica para depois da decisão IN-01. Implementado e validado localmente; falta PR e CI no GitHub |
-| 29 | Em Progresso | Issue #32, spec 014: retries no consumer antes da DLQ, reenvio de notificações `PENDING` (in-app como fallback), contagens no `/health`, simulações de falha em `docs/failure-simulation.md`. Implementado e validado localmente; falta PR e CI no GitHub |
+| 26 | Concluído | Issue #31, spec 011: contratos dos eventos, RabbitMQ no compose local, publishers no Core e Ticketing, consumer no Notification, testes de integração no CI. PR #58 merged na develop em 2026-12-08; CI verde (revisão das specs, issue #94) |
+| 27 | Concluído | Issue #30, spec 012: base de dados do Notification, API de subscrições e preferências (JWT PASSENGER), contrato OpenAPI. PR #59 merged na develop em 2026-12-08; CI verde (revisão das specs, issue #94) |
+| 28 | Concluído | Issue #28, spec 013: match de eventos de perturbação com subscrições e preferências, deduplicação por `event_id` e `deduplication_key`, `GET /api/notifications`. FR9 (bilhetes) fica para depois da decisão IN-01. PR #60 merged na develop em 2026-12-08; CI verde (revisão das specs, issue #94) |
+| 29 | Concluído | Issue #32, spec 014: retries no consumer antes da DLQ, reenvio de notificações `PENDING` (in-app como fallback), contagens no `/health`, simulações de falha em `docs/failure-simulation.md`. PR #61 merged na develop em 2026-12-08; CI verde (revisão das specs, issue #94) |

@@ -39,3 +39,12 @@ Branch `feature/M3-notification-fault-tolerance`, stacked on `feature/M3-notific
 ## Completion Criteria
 
 All tasks checked; tests pass locally and in CI; spec moves to `implementation:done`.
+
+## Closure review (2026-12-10, issue #94)
+
+- All tasks checked. PR #61 merged into `develop` on 2026-12-08 (merge commit `388cea1`). AI log LOG-037.
+- CI on `develop`: run [48634048978](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48634048978) (2026-12-10) green in all 12 jobs: `quality-go`, `tests` and `integration-broker` for core, ticketing and notification; `quality-web`; `build-and-verify`; `deploy-dev`.
+- Re-run on `develop` at `72531f6`, in Docker (`golang:1.23`): `gofmt`, `go vet` (with and without `-tags=integration`) and `go test -race -count=1 ./...` pass in core, ticketing and notification. Integration tests (`-tags=integration -p 1`) pass against RabbitMQ 4.1 (`rabbitmq:4.1-management`).
+- Integration test passed: `TestIntegrationRetryAfterPartialFailureNotifiesOnce`.
+- A fresh `rabbitmq:4.1-management` container still fails to start on this machine (`.erlang.cookie: eacces`); the run used the existing local compose broker, as on 2026-12-06.
+- Status moved to `implementation:done`. `review:done` waits for an independent human review.

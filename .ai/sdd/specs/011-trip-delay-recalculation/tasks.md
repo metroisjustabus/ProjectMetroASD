@@ -26,7 +26,7 @@ Usar uma branch de trabalho que inclua a base SQLite e as instâncias datadas do
 - [ ] **T5 — Verificar o cenário do passageiro** (AT-02, AT-04)
   - Executar o percurso local com horários de teste explícitos. Alinhar com a #21 o consumo da rota, apresentação em Europe/Lisbon e atualização periódica enquanto a viagem estiver visível.
   - Quando a vista estiver disponível, medir o tempo desde a alteração no Core até à apresentação das novas chegadas. Registar o resultado ou a dependência pendente de forma explícita. A equipa valida a fonte dos horários de demonstração e a origem da indicação de paragem restante.
-- [ ] **T6 — Registar configuração e evidência** (AT-05)
+- [x] **T6 — Registar configuração e evidência** (AT-05)
   - Registar migração, testes e exemplo de leitura, com o resultado do CI quando publicado. Atualizar o log da sessão e o índice de IA.
   - Associar o futuro PR à #26 e referenciar o estado das integrações com #21 e #22. Coordenar a publicação do evento `TripDelayed` através de #31 e #28.
 
@@ -45,3 +45,9 @@ Usar uma branch de trabalho que inclua a base SQLite e as instâncias datadas do
 - A operação calcula as estimativas para a instância e o segmento certos. Repetir um atraso mantém o resultado e uma atualização rejeitada preserva os valores anteriores.
 - O Core expõe chegadas planeadas e estimadas pela ordem da viagem. A migração e os testes confirmam a compatibilidade com as viagens do #56.
 - A evidência local, a verificação com a WebApp e o resultado do CI ficam registados à medida que cada verificação for executada.
+
+## Revisão de fecho (2026-12-10, issue #94)
+
+- T6 concluída: o [PR #72](https://github.com/metroisjustabus/ProjectMetroASD/pull/72) foi merged na `develop` a 2026-12-08 (`0d3da4c`) e fechou a [issue #26](https://github.com/metroisjustabus/ProjectMetroASD/issues/26). No merge commit passaram `quality-go`, `quality-web`, `tests`, `integration-broker` e `build-and-verify`; o `deploy-dev` falhou nesse commit e passou nos merges seguintes (#73–#75). Registo de IA LOG-054. A publicação de `TripDelayed` ficou feita pela spec 027 (`implementation:done`).
+- **Tarefa restante (T5):** a equipa ainda tem de validar a fonte dos horários de demonstração e a origem da indicação de paragem restante. O ensaio do passageiro com dados de teste está registado acima.
+- O estado fica em `implementation:in-progress` até essa validação. Dono: Rafael.
