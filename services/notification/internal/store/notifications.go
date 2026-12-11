@@ -27,6 +27,7 @@ func (s *Store) FindSubscribers(ctx context.Context, t Targets) ([]string, error
 		(target_type = 'TRIP_INSTANCE' AND target_id = ?)`
 	args := []any{t.LineID, t.TripTemplateID, t.TripInstanceID}
 	if len(t.StopIDs) > 0 {
+		// #nosec G202 -- only "?" placeholders are concatenated; every value is bound (spec 031).
 		query += ` OR (target_type = 'STOP' AND target_id IN (?` + strings.Repeat(", ?", len(t.StopIDs)-1) + `))`
 		for _, id := range t.StopIDs {
 			args = append(args, id)
@@ -109,6 +110,7 @@ func (s *Store) MarkSent(ctx context.Context, ids []string) error {
 	for i, id := range ids {
 		args[i] = id
 	}
+	// #nosec G202 -- only "?" placeholders are concatenated; every value is bound (spec 031).
 	_, err := s.db.ExecContext(ctx, `UPDATE notifications SET status = 'SENT'
 		WHERE status = 'PENDING' AND id IN (?`+strings.Repeat(", ?", len(ids)-1)+`)`, args...)
 	return err

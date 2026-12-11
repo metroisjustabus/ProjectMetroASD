@@ -4,8 +4,8 @@
 # repository: PUBLIC_HOST (variable), JWT_SECRET, AUTH_STAFF_EMAIL, AUTH_STAFF_PASSWORD and
 # RABBITMQ_PASSWORD (secrets). See docs/deploy-dev-vm.md.
 #
-# DV-06: only HTTPS (8443), the Core HTTP port (5000: /health and public reads) and, on 127.0.0.1
-# only, the Funnel entry (8080, DV-08) are published;
+# DV-06: only HTTPS (8443) is published. On 127.0.0.1 only: the Core HTTP port (5000, /health; since
+# spec 031, SEC-02) and the Funnel entry (8080, DV-08);
 # RabbitMQ, Ticketing and Notification are reachable only on the internal network.
 # DV-05 / NFR1: no service waits for the broker or for another service to boot.
 
@@ -28,7 +28,8 @@ services:
   app:
     image: "ghcr.io/metroisjustabus/projectmetroasd:${IMAGE_TAG:?Set IMAGE_TAG to the SHA published by CI}"
     ports:
-      - "5000:5000"
+      # Loopback only (SEC-02): plain HTTP, and it would bypass Caddy and its security headers.
+      - "127.0.0.1:5000:5000"
     environment:
       - PORT=5000
       - DB_PATH=/data/core.db
@@ -36,6 +37,9 @@ services:
       # dev VM it is the Tailscale Funnel address (PUBLIC_ORIGIN); without it, Caddy's :8443.
       - AUTH_WEB_ORIGIN=${PUBLIC_ORIGIN:-https://${PUBLIC_HOST:-localhost}:8443}
       - JWT_SECRET=${JWT_SECRET:-}
+      # Login limits are per client IP (spec 010). The Core only believes the X-Forwarded-For of Caddy,
+      # which sits on the Docker networks; without this, every visitor shares one bucket (spec 031, SEC-01).
+      - AUTH_TRUSTED_PROXIES=172.16.0.0/12,192.168.0.0/16
       - APP_ENV=development
       - AUTH_STAFF_EMAIL=${AUTH_STAFF_EMAIL:-}
       - AUTH_STAFF_PASSWORD=${AUTH_STAFF_PASSWORD:-}

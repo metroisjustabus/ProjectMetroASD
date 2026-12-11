@@ -2,7 +2,7 @@
 # Multi-stage Alpine per .ai/steering/tech-stack.md.
 # Build context: services/ticketing
 
-FROM golang:1.23-alpine AS build
+FROM golang:1.26-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -10,7 +10,7 @@ COPY . .
 # Pure-Go build (modernc.org/sqlite), so no C toolchain is needed.
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/service .
 
-FROM alpine:3.20
+FROM alpine:3.24
 RUN apk add --no-cache ca-certificates tzdata \
  && addgroup -g 10001 -S app \
  && adduser -u 10001 -S -G app -h /data app \

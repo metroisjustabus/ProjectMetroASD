@@ -27,6 +27,25 @@ import (
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/store"
 )
 
+// minJWTSecret is the shortest HS256 key accepted, in bytes (AGENTS.md section 6).
+const minJWTSecret = 32
+
+// jwtSecret returns the key that verifies the Core's tokens, or nil when it cannot be trusted.
+// A short HS256 key can be guessed, and then anyone could sign a STAFF token, so it is refused
+// with the same minimum as the Core. Without a key protected endpoints answer 401, while /health
+// and public reads keep working (NFR1).
+func jwtSecret(raw string, logger *slog.Logger) []byte {
+	switch {
+	case raw == "":
+		logger.Warn("JWT_SECRET is not set: protected endpoints will answer 401")
+	case len(raw) < minJWTSecret:
+		logger.Error("JWT_SECRET is shorter than 32 bytes: protected endpoints will answer 401")
+	default:
+		return []byte(raw)
+	}
+	return nil
+}
+
 func getenv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
@@ -100,11 +119,7 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	secret := os.Getenv("JWT_SECRET")
-	if secret == "" {
-		// Public endpoints keep working; protected ones answer 401 until a secret is set.
-		logger.Warn("JWT_SECRET is not set: protected endpoints will answer 401")
-	}
+	secret := jwtSecret(os.Getenv("JWT_SECRET"), logger)
 
 	coreURL := os.Getenv("CORE_URL")
 	if coreURL == "" {
@@ -146,12 +161,15 @@ func run(logger *slog.Logger) error {
 	srv := &http.Server{
 		Addr: ":" + port,
 		Handler: api.NewRouter(st, api.Config{
-			JWTSecret: []byte(secret),
+			JWTSecret: secret,
 			Logger:    logger,
 			Trips:     coreclient.New(coreURL),
 			Events:    apiEvents,
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       time.Minute,
 	}
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()

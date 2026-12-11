@@ -3,7 +3,7 @@
 # Minimal multi-stage build; plan task 5 (one image per service) may refine it.
 # Build context: services/notification
 
-FROM golang:1.23-alpine AS build
+FROM golang:1.26-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -11,7 +11,7 @@ COPY . .
 # Pure-Go build (the SQLite driver is modernc.org/sqlite), so no C toolchain is needed.
 RUN CGO_ENABLED=0 GOOS=linux go build -o /out/service .
 
-FROM alpine:3.20
+FROM alpine:3.24
 RUN apk add --no-cache ca-certificates && adduser -D -u 10001 app && mkdir /data && chown app /data
 USER app
 WORKDIR /app

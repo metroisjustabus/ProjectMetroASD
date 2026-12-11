@@ -1,6 +1,9 @@
 package main
 
 import (
+	"io"
+	"log/slog"
+	"strings"
 	"testing"
 	"time"
 )
@@ -52,5 +55,19 @@ func TestOccupancyConfig(t *testing.T) {
 	t.Setenv("OCCUPANCY_FULL_THRESHOLD", "85")
 	if c, err = occupancyConfig(); err != nil || c.Thresholds.MediumPct != 35 || c.Thresholds.FullPct != 85 {
 		t.Fatalf("threshold env vars: %+v %v", c, err)
+	}
+}
+
+// Spec 031, SEC-04: a short key is refused, so forged tokens cannot pass as the Core's.
+func TestJWTSecretRefusesShortKeys(t *testing.T) {
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	for _, raw := range []string{"", "change-me-local-only", strings.Repeat("k", minJWTSecret-1)} {
+		if got := jwtSecret(raw, logger); got != nil {
+			t.Errorf("jwtSecret with %d bytes = %d bytes, want nil", len(raw), len(got))
+		}
+	}
+	valid := strings.Repeat("k", minJWTSecret)
+	if got := jwtSecret(valid, logger); string(got) != valid {
+		t.Errorf("a %d byte key must be accepted", minJWTSecret)
 	}
 }
