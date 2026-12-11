@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestRejectInvalidEventToDLQ(t *testing.T) {
+func TestIntegrationRejectInvalidEventToDLQ(t *testing.T) {
 	url := brokerURL(t)
 	ch := setup(t, url)
 
