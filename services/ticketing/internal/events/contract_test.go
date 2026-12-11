@@ -49,7 +49,7 @@ func TestEventEnvelopeContract(t *testing.T) {
 		t.Fatalf("failed to compile schema: %v", err)
 	}
 
-		// Use the exact payload required by the TicketPurchased contract
+	// Use the exact payload required by the TicketPurchased contract
 	payload := map[string]any{
 		"ticket_id":           "00000000-0000-0000-0000-000000000001",
 		"user_id":             "00000000-0000-0000-0000-000000000002",

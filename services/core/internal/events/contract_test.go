@@ -50,18 +50,18 @@ func TestEventEnvelopeContract(t *testing.T) {
 	}
 
 	// Use the exact payload required by the contract
-		// Use the exact payload required by the contract
+	// Use the exact payload required by the contract
 	payload := map[string]any{
-		"delay_minutes":     5, // <--- O campo que faltava
-		"description":       "Test delay",
-		"trip_instance_id":  "00000000-0000-0000-0000-000000000002", // <--- Necessário no payload
-		"disruption_id":     "00000000-0000-0000-0000-000000000001",
-		"disruption_type":   "DELAY",
-		"trip_template_id":  "00000000-0000-0000-0000-000000000002",
-		"line_id":           "00000000-0000-0000-0000-000000000003",
-		"service_date":      "2026-12-11",
-		"departure_time":    "08:00:00",
-		"stop_ids":          []string{"00000000-0000-0000-0000-000000000004"},
+		"delay_minutes":    5, // <--- O campo que faltava
+		"description":      "Test delay",
+		"trip_instance_id": "00000000-0000-0000-0000-000000000002", // <--- Necessário no payload
+		"disruption_id":    "00000000-0000-0000-0000-000000000001",
+		"disruption_type":  "DELAY",
+		"trip_template_id": "00000000-0000-0000-0000-000000000002",
+		"line_id":          "00000000-0000-0000-0000-000000000003",
+		"service_date":     "2026-12-11",
+		"departure_time":   "08:00:00",
+		"stop_ids":         []string{"00000000-0000-0000-0000-000000000004"},
 	}
 
 	env, err := NewEnvelope(TripDelayed, payload, time.Now())
