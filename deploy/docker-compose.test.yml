@@ -1,0 +1,23 @@
+# Run Go tests in a Linux environment (matching CI) against the local RabbitMQ.
+# Usage:
+#   docker compose -f deploy/docker-compose.local.yml -f deploy/docker-compose.test.yml run --rm test ./services/core
+#   docker compose -f deploy/docker-compose.local.yml -f deploy/docker-compose.test.yml run --rm test ./services/ticketing
+#   docker compose -f deploy/docker-compose.local.yml -f deploy/docker-compose.test.yml run --rm test ./...
+
+services:
+  test:
+    image: golang:1.26-bookworm
+    working_dir: /src
+    volumes:
+      - ..:/src
+      - go-mod-cache:/go/pkg/mod
+    environment:
+      - CGO_ENABLED=1
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD:-metro}@rabbitmq:5672/
+    networks:
+      - default
+    # The command is passed dynamically when you run it
+    command: ["go", "test", "-v", "./..."]
+
+volumes:
+  go-mod-cache:
