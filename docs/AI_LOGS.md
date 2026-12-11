@@ -145,6 +145,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-110](#log-110) | 2026-12-11 | Rafael Gomes | Integração / Verificação | Correção da numeração dos registos no PR #121 (NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121) |
 | [LOG-113](#log-113) | 2026-12-11 | JLDuni | Verificação / Diagnóstico | Spec 035, T1 — sincronização da rede Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T1-reproduction.md) |
 | [LOG-114](#log-114) | 2026-12-11 | JLDuni | Verificação | Spec 035, T2 — propagação da rede no Core (FR2–FR5, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md) |
+| [LOG-115](#log-115) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T3 — mapas de passageiro e vigência no Staff (FR2, FR4, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md) |
 
 ## Registos detalhados
 
@@ -1664,3 +1665,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** O Core devolveu a versão correta antes e na data de vigência. A sequência e os horários refletiram as alterações nos dois sentidos. Aeminium passou de 8 para 11 minutos após a partida em OUTBOUND, e o acréscimo começou na paragem seguinte em INBOUND. Os horários publicados e o cancelamento ativo mantiveram-se. O teste de regressão passou. A suíte completa passou após execução com acesso a loopback. Sem alterações ao código de produção.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-114-staff-network-passenger-sync-t2.md); [regressão e resultados Go](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md); revisão `6a5f9b7`.
+
+### LOG-115
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Implementação / Verificação
+- **Tarefa / Módulo:** Spec 035, T3 — mapas de passageiro e confirmação de vigência no Staff (FR2, FR4, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Atualizar os dois mapas após novas leituras, verificar marcadores, ligações e listas acessíveis e mostrar a data de vigência após guardar uma rota.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O mapa passou a desenhar a paragem sem posição predefinida e a contornar a paragem removida da L3, que se manteve na L2. A edição do nome refletiu-se nos dois mapas. O formulário apresentou a data de vigência devolvida pelo Core. Verificação Chromium, 13 testes focados e lint concluídos com sucesso.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-115-staff-network-passenger-sync-t3.md); [capturas, dados e resultados](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md); revisão de base `8debe8e`.

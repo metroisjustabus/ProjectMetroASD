@@ -81,14 +81,14 @@ function LineDiagram({ line, interchanges }) {
           <text x={band.x1 + 10} y={y + 44} className="diag-zone">{zoneLabel(band.zone)}</text>
         </g>
       ))}
-      <line x1={x(0)} y1={y} x2={x(n - 1)} y2={y} stroke={colour} strokeLinecap="round"
+      <line data-line={line.code} x1={x(0)} y1={y} x2={x(n - 1)} y2={y} stroke={colour} strokeLinecap="round"
         strokeWidth={line.is_active ? 14 : 10} strokeDasharray={line.is_active ? undefined : "2 22"} />
       {line.stops.map((stop, i) => {
         const terminal = i === 0 || i === n - 1;
         const interchange = others[i].length > 0;
         const cx = x(i);
         return (
-          <g key={stop.id + ":" + i}>
+          <g key={stop.id + ":" + i} data-stop={stop.code}>
             {interchange ? (
               <rect x={cx - 14} y={y - 14} width="28" height="28" rx="14" fill="#FFFFFF" stroke="var(--k)" strokeWidth="4" />
             ) : (

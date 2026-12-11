@@ -25,3 +25,17 @@ T1 verified in fresh local Compose using separate Staff and passenger sessions. 
 Public route responses and dated trips matched R1–R4 for Core. L3 switched versions at the Lisbon date boundary and preserved shared-stop membership on L2. Both trip directions used the final occurrence order and timings. L2 outbound shifted by three minutes from Aeminium, and inbound shifted after it. Published schedules and the active cancellation were unchanged. Focused and full Core tests passed. No production changes. T2 complete and status implementation:in-progress.
 
 [Evidence](evidence/T2-core-propagation.md)
+
+## 2026-12-11T17:19:43Z — T3 passenger maps and Staff feedback (LOG-115)
+
+### Exact prompt
+
+```text
+[@idea.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/idea.md)[@prompt-log.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/prompt-log.md)[@design.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/design.md)[@tasks.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/tasks.md)[@requirements.md](file:///home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/.ai/sdd/specs/035-staff-network-passenger-sync/requirements.md)Execute only T3. Make the network map and the line detail/map independently reflect the effective public route after a fresh read. Cover a newly created stop with no predefined schematic position, removal from one of two lines serving a shared stop, and an edited stop label. Verify actual markers, labels and connecting segments as well as the accessible list. Preserve the existing schematic for known stops. Make the effective date clear after a Staff save. Run focused WebApp tests and lint, collect visual evidence and stop. Do not commit or push but write commit message.
+```
+
+### Outcome
+
+Both passenger views and their accessible lists reflected the effective route after fresh reads. Mondego Gate gained a marker, label and route connections. L3 visibly bypassed Loja do Cidadão while L2 retained it. Casa do Sal Norte appeared in both views, and Staff saw the date returned by the saved route. The isolated Chromium walkthrough passed, as did 13 focused tests and WebApp lint. T3 complete and status implementation:in-progress.
+
+[Evidence](evidence/T3-passenger-maps.md)
