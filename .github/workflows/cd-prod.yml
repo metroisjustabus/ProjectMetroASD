@@ -1,0 +1,63 @@
+name: CD Production - MetroIsJustABus
+
+# Spec 036: blue/green release on the production server (docs/deploy-prod.md). CI calls it for each push
+# to `main`; a member can also run it by hand to roll back, to release an older commit again or to see what is live.
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        options: [status, rollback, release]
+        default: status
+      sha:
+        description: "Only for release: full SHA of a commit already released to main"
+        type: string
+
+# One release at a time, and never stop one halfway.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  production:
+    runs-on: [self-hosted, prod]
+    # Own secrets and variables; its required reviewers approve each run (PD-02).
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_ORIGIN }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout deployment configs
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push' || inputs.action == 'release'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Release
+        if: github.event_name == 'push' || inputs.action == 'release'
+        env:
+          RELEASE_SHA: ${{ inputs.sha || github.sha }}
+          PUBLIC_ORIGIN: ${{ vars.PUBLIC_ORIGIN }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          RABBITMQ_PASSWORD: ${{ secrets.RABBITMQ_PASSWORD }}
+          AUTH_STAFF_EMAIL: ${{ secrets.AUTH_STAFF_EMAIL }}
+          AUTH_STAFF_PASSWORD: ${{ secrets.AUTH_STAFF_PASSWORD }}
+        run: deploy/release-prod.sh "$RELEASE_SHA"
+
+      - name: Roll back to the previous release
+        if: github.event_name == 'workflow_dispatch' && inputs.action == 'rollback'
+        run: deploy/release-prod.sh --rollback
+
+      - name: Show what is live
+        run: deploy/release-prod.sh --status

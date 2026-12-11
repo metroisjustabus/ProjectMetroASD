@@ -1,0 +1,74 @@
+# Production, part 2 of 2 (spec 036): one colour of the application. deploy/release-prod.sh runs it as
+# the Compose project metro-prod-blue or metro-prod-green. Both colours use the same volumes.
+#
+# Compose also gives each container its service name on the shared network, the same for both colours.
+# Always call a service by its `-${COLOUR}` alias.
+
+services:
+  app:
+    image: "${IMAGE_PREFIX:?}:${IMAGE_TAG:?Set IMAGE_TAG to the SHA published by CI}"
+    environment:
+      - PORT=5000
+      - DB_PATH=/data/core.db
+      - APP_ENV=production
+      - AUTH_WEB_ORIGIN=${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN in the production environment}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in the production environment}
+      # Same rule as dev: believe X-Forwarded-For only from the Docker networks (spec 031, SEC-01).
+      - AUTH_TRUSTED_PROXIES=172.16.0.0/12,192.168.0.0/16
+      - AUTH_STAFF_EMAIL=${AUTH_STAFF_EMAIL:?Set AUTH_STAFF_EMAIL in the production environment}
+      - AUTH_STAFF_PASSWORD=${AUTH_STAFF_PASSWORD:?Set AUTH_STAFF_PASSWORD in the production environment}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD:?}@rabbitmq:5672/
+      - TICKETING_URL=http://ticketing-${COLOUR:?}:5001
+      - NOTIFICATION_URL=http://notification-${COLOUR}:8082
+    volumes:
+      - core-data:/data
+    networks:
+      default:
+        aliases: ["core-${COLOUR}"]
+    restart: unless-stopped
+
+  ticketing:
+    image: "${IMAGE_PREFIX}-ticketing:${IMAGE_TAG}"
+    environment:
+      - PORT=5001
+      - DB_PATH=/data/ticketing.db
+      - JWT_SECRET=${JWT_SECRET}
+      - CORE_URL=http://core-${COLOUR}:5000
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    volumes:
+      - ticketing-data:/data
+    networks:
+      default:
+        aliases: ["ticketing-${COLOUR}"]
+    restart: unless-stopped
+
+  notification:
+    image: "${IMAGE_PREFIX}-notification:${IMAGE_TAG}"
+    environment:
+      - PORT=8082
+      - DB_PATH=/data/notification.db
+      - JWT_SECRET=${JWT_SECRET}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+      - EMAIL_FAILURE_RATE=0
+    volumes:
+      - notification-data:/data
+    networks:
+      default:
+        aliases: ["notification-${COLOUR}"]
+    restart: unless-stopped
+
+networks:
+  default:
+    name: metro-prod
+    external: true
+
+volumes:
+  core-data:
+    name: metro-prod-core-data
+    external: true
+  ticketing-data:
+    name: metro-prod-ticketing-data
+    external: true
+  notification-data:
+    name: metro-prod-notification-data
+    external: true

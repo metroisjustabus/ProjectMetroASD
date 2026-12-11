@@ -31,7 +31,7 @@ section 5), and where the evidence is in this repository. Status as of 2026-11-2
 | Required | Status |
 |---|---|
 | Source code, scripts, configuration, models, documentation | In progress: only the skeleton backend/frontend exists |
-| Complete CI/CDE/CD and deployment configuration | In progress: production deploy is commented out in `cd.yml` |
+| Complete CI/CDE/CD and deployment configuration | Blue/green production release (`docs/report/estrategia-deployment.md`, `docs/deploy-prod.md`) |
 | Final version deployed and running in production | Not started |
 
 The system itself must also cover the technical description: web app, core backend,

@@ -58,7 +58,7 @@ sessão num token de curta duração, que só circula na rede interna.
 |---|---|---|
 | Passwords | BCrypt com custo 10; entre 15 caracteres e 72 bytes | `services/core/internal/api/auth.go` |
 | Contas | O login e o registo não revelam se um email existe: a resposta é igual e o BCrypt corre sempre | `login`, `signup` |
-| Staff | Só criado no arranque a partir de variáveis de ambiente; nunca pelo registo público (MI-05) | `ProvisionTestStaff` |
+| Staff | Só criado no arranque a partir de variáveis de ambiente; nunca pelo registo público (MI-05) | `ProvisionStaff` |
 | Sessão | 256 bits aleatórios; a base de dados só guarda o SHA-256; expira após 30 min sem uso ou 8 h | `createSession`, `loadSession` |
 | Cookie | `__Host-`, `Secure`, `HttpOnly`, `SameSite=Lax`; o identificador muda no login | `setSessionCookie` |
 | CSRF | Token por sessão e verificação exata do `Origin` em todas as escritas | `checkCSRF` |

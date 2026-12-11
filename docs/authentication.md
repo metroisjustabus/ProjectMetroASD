@@ -10,7 +10,7 @@ The WebApp sends authentication and ticket requests to the Core on the same orig
 | `JWT_SECRET` | Deployment secret shared by the Core, Ticketing and Notification. Supply at least 32 bytes through server-side configuration; a shorter one is refused by the three services. |
 | `TICKETING_URL` | Base origin of the Ticketing service as reachable from the Core. |
 | `AUTH_TRUSTED_PROXIES` | Comma-separated proxy IPs or CIDRs whose `X-Forwarded-For` the Core believes. Supply only addresses belonging to your deployment proxies. Needed behind a proxy: without it every visitor shares the same sign-in limits. The compose files set the Docker networks. |
-| `APP_ENV` | Use `development` or `test` to enable optional staff provisioning. |
+| `APP_ENV` | `development`, `test` or `production` create the staff account in `AUTH_STAFF_*` at startup. Any other value creates none. |
 | `AUTH_STAFF_EMAIL`, `AUTH_STAFF_PASSWORD` | Provide both values to provision a staff account in the development or test profile. The password follows the signup password limits. |
 | `DB_PATH` | Core SQLite file. The Core applies the account and session migration at startup. |
 
