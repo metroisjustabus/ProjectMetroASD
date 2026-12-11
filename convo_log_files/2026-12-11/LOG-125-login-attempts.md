@@ -1,4 +1,4 @@
-# LOG-123 — Tentativas de login e contagem do bloqueio (spec 038)
+# LOG-125 — Tentativas de login e contagem do bloqueio (spec 038)
 
 - **Data:** 2026-12-11
 - **Membro:** João Canais

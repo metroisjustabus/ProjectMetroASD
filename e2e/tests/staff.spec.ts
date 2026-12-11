@@ -33,10 +33,14 @@ test.describe('Staff Journey', () => {
     // 3. Pick line + trip, and read the trip's occupancy before validating
     await expect(page.getByLabel('Line').locator('option')).not.toHaveCount(1);
     await page.getByLabel('Line').selectOption({ index: 1 });
-    await expect(page.getByLabel('Trip')).toBeEnabled();
-    await expect(page.getByLabel('Trip').locator('option')).not.toHaveCount(1);
-    await page.getByLabel('Trip').selectOption({ index: 1 });
-    const tripId = await page.getByLabel('Trip').inputValue();
+    const tripPicker = page.getByRole('button', { name: /^Trip / });
+    await expect(tripPicker).toBeEnabled();
+    await tripPicker.click();
+    const tripOptions = page.getByRole('listbox', { name: 'Trip' }).getByRole('option');
+    await expect(tripOptions.first()).toBeVisible();
+    await tripOptions.first().click();
+    const tripId = await tripPicker.getAttribute('data-value');
+    expect(tripId, 'selected trip identity').toBeTruthy();
     const before = await api.get(`/ticketing/api/occupancy/${tripId}`);
     expect(before.status(), 'occupancy before').toBe(200);
     const occupancyBefore: number = (await before.json()).current_occupancy;
