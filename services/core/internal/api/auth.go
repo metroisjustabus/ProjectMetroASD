@@ -240,7 +240,7 @@ func (h *Auth) csrf(c *gin.Context) {
 		authFailure(c)
 		return
 	}
-	if !h.withinLimit(c, "csrf-ip", c.ClientIP(), 30) {
+	if !h.withinLimit(c, "csrf-ip", clientNetwork(c), 30) {
 		return
 	}
 	now := h.now()
@@ -359,7 +359,7 @@ func (h *Auth) createUser(ctx context.Context, email, password, role string) err
 }
 
 func (h *Auth) signup(c *gin.Context) {
-	if _, ok := h.preSession(c); !ok || !h.withinLimit(c, "signup-ip", c.ClientIP(), 5) {
+	if _, ok := h.preSession(c); !ok || !h.withinLimit(c, "signup-ip", clientNetwork(c), 5) {
 		return
 	}
 	var input credentials
@@ -381,7 +381,7 @@ func (h *Auth) signup(c *gin.Context) {
 
 func (h *Auth) login(c *gin.Context) {
 	pre, ok := h.preSession(c)
-	if !ok || !h.withinLimit(c, "login-ip", c.ClientIP(), 30) {
+	if !ok || !h.withinLimit(c, "login-ip", clientNetwork(c), 30) {
 		return
 	}
 	var input credentials

@@ -52,7 +52,8 @@ Must cover: problem analysis and requirements; system design (domain/data models
 architecture, interfaces, communication); traceability; AI-assisted and agentic process;
 testing and verification strategy; CI/CDE/CD process; deployment and operation; evidence,
 metrics and critical analysis; team contributions. Status: in progress. Architecture, traceability
-and CI/CD are documented in `docs/report/architecture-and-processes.md`.
+and CI/CD are documented in `docs/report/architecture-and-processes.md`, security in
+`docs/report/seguranca.md` and the load test in `docs/report/testes-seguranca-carga.md`.
 
 ### Video (10 min)
 

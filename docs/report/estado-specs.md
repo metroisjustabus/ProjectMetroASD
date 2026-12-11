@@ -2,7 +2,7 @@
 
 Lista final das specs em `.ai/sdd/specs/`, com o estado do `.status` e as ligações às evidências.
 Revisão da [issue #94](https://github.com/metroisjustabus/ProjectMetroASD/issues/94), feita sobre a
-`develop` em `72531f6` (2026-12-10) e atualizada em `6a5f9b7` (2026-12-11). O autor é quem criou a spec. Os PRs são os merges na `develop`
+`develop` em `72531f6` (2026-12-10) e atualizada em `8ccf315` (2026-12-11). O autor é quem criou a spec. Os PRs são os merges na `develop`
 que alteraram a spec.
 
 ## Resumo
@@ -61,7 +61,7 @@ Nenhuma spec está em `review:done`. Esse estado fica para uma revisão humana i
 | 028-webapp-staff-disruptions | João Canais | `implementation:done` | #101 | |
 | 029-webapp-notification-preferences | João Canais | `implementation:done` | #102 | |
 | 030-webapp-planner-occupancy | João Canais | `implementation:done` | #103 | |
-| 031-security-load-tests | Sofia Saraiva | `implementation:done` | #118 | Entra na `develop` com o PR #118. Falta confirmar na VM os limites por visitante |
+| 031-security-load-tests | Sofia Saraiva | `implementation:done` | #118 | Falta confirmar na VM os limites por visitante |
 | 032-ticket-validation-mutation | JLDuni | `implementation:done` | #120 | |
 | 033-m3-report-docs | Rodrigo R | `implementation:done` | #80 | Fechada na atualização de 2026-12-11. A matriz ainda não liga requisitos a issues e PRs (issue #35) |
 | 034-integrated-failure-recovery | JLDuni | `implementation:done` | #119 | |

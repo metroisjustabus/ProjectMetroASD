@@ -194,3 +194,13 @@ func TestMyTicketsOwnershipAndExpiry(t *testing.T) {
 		t.Fatalf("FR12: want EXPIRED on read, got %s", w.Body)
 	}
 }
+
+// Spec 031, SEC-05: an oversized body is refused instead of being read into memory.
+func TestRequestBodyIsBounded(t *testing.T) {
+	e := newEnv(t)
+	body := `{"ticket_type_id":"` + strings.Repeat("a", maxBodyBytes) + `"}`
+	w := e.do(http.MethodPost, "/api/tickets", passenger(t, "user-1"), "big-body", body)
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400", w.Code)
+	}
+}
