@@ -33,3 +33,7 @@ The system has unit and contract tests, but no automated verification of the ful
 - Scenario 2: Staff validates a ticket, and the occupancy for that trip increases.
 - Isolated test data, reset between runs.
 - Documentation on how to run the suite locally and in CI.
+
+### Known Limitations
+
+- **CI Integration:** The E2E test suite is not currently integrated into the CI pipeline. Tests must be executed locally against the Docker Compose stack. This is a known, non-blocking limitation and does not prevent the E2E tests from being executed manually.

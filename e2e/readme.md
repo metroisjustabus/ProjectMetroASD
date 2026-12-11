@@ -12,8 +12,16 @@ End-to-end tests against the local Docker Compose stack (Core, WebApp, Ticketing
 
 From the repository root:
 
+**PowerShell:**
+
 ```powershell
 copy deploy\.env.example deploy\.env
+```
+
+**Bash (macOS/Linux):**
+
+```bash
+cp deploy/.env.example deploy/.env
 ```
 
 Edit `deploy/.env` and set:
@@ -23,9 +31,18 @@ Edit `deploy/.env` and set:
 
 `deploy/.env` is not committed. Then start the stack:
 
+**PowerShell:**
+
 ```powershell
 docker compose -f deploy/docker-compose.local.yml up --build -d
 curl.exe http://localhost:5000/health
+```
+
+**Bash (macOS/Linux):**
+
+```bash
+docker compose -f deploy/docker-compose.local.yml up --build -d
+curl http://localhost:5000/health
 ```
 
 Wait for the health check to return 200.
@@ -34,18 +51,32 @@ Wait for the health check to return 200.
 
 The Staff values must match `AUTH_STAFF_*` in `deploy/.env`. The passenger account is created by `global-setup.ts` on each run, so any valid values work. None of these are committed.
 
-```powershell
+```bash
 cd e2e
 npm install
+```
+
+**PowerShell:**
+
+```powershell
 $env:E2E_STAFF_EMAIL="<same as AUTH_STAFF_EMAIL>"
 $env:E2E_STAFF_PASSWORD="<same as AUTH_STAFF_PASSWORD>"
 $env:E2E_PASSENGER_EMAIL="passenger@e2e.test"
 $env:E2E_PASSENGER_PASSWORD="E2e-Passenger-Pass-1"
 ```
 
+**Bash (macOS/Linux):**
+
+```bash
+export E2E_STAFF_EMAIL="<same as AUTH_STAFF_EMAIL>"
+export E2E_STAFF_PASSWORD="<same as AUTH_STAFF_PASSWORD>"
+export E2E_PASSENGER_EMAIL="passenger@e2e.test"
+export E2E_PASSENGER_PASSWORD="E2e-Passenger-Pass-1"
+```
+
 ## 3. Run
 
-```powershell
+```bash
 npx playwright test
 npx playwright show-report
 ```
@@ -61,8 +92,9 @@ npx playwright show-report
 
 - **Login rate limit (HTTP 429):** Core limits login attempts per client IP. Running the suite several times in a row can return `429` / "Too many attempts". Wait a few minutes, or restart Core.
 - **Test order:** the staff test uses the ticket bought by the passenger test, so run the whole suite, not only `staff.spec.ts`.
-- **Shared passenger:** the passenger account is reused between runs, so tickets accumulate. The staff test picks an active ticket with journeys left.
+- **Shared passenger:** the passenger account is reused between runs, so tickets accumulate. The staff test currently selects the most recent ticket from the wallet; the test does not explicitly filter by `ACTIVE` status or remaining journeys.
 - **Ticket validation through the WebApp** depends on issue #88. The staff scenario uses the WebApp form (Line, Trip, Ticket ID).
+- **CI integration:** the E2E suite is currently not executed in the CI pipeline. Tests must be run locally against the Docker Compose stack. This is a known, non-blocking limitation.
 
 ## Results
 
@@ -78,3 +110,7 @@ npx playwright show-report
 - HTML report: `e2e/playwright-report/` (`npx playwright show-report`)
 - Screenshots of failures: `e2e/test-results/`
 - Traces: enabled on first retry (`trace: 'on-first-retry'`)
+
+## Pull Request
+
+Closes #35

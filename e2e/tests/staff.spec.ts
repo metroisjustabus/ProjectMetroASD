@@ -14,7 +14,7 @@ test.describe('Staff Journey', () => {
 
     const walletRes = await apiCtx.get('/api/ticketing/tickets/me');
     const body = await walletRes.json();
-    console.log('WALLET STATUS:', walletRes.status(), JSON.stringify(body));
+    console.log('WALLET STATUS:', walletRes.status());
     const tickets = Array.isArray(body) ? body : body.tickets;
     tickets.sort((a: any, b: any) => b.purchase_timestamp.localeCompare(a.purchase_timestamp));
     const ticketId: string = tickets[0].id;

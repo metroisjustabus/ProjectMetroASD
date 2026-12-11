@@ -149,7 +149,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-112](#log-112) | 2026-12-11 | João Canais | SDD / Documentação | Atualização do estado das specs depois dos PRs #67, #68, #80, #119 e #120 (issue #94, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estado-specs.md](report/estado-specs.md); PR #117 |
 | [LOG-113](#log-113) | 2026-12-11 | João Canais | Deploy / Segurança | O deploy passa a aplicar o Caddyfile novo na VM (spec 031, issue #92, NFR5) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #124 |
 | [LOG-114](#log-114) | 2026-12-11 | João Canais | Deploy / Infra | Estratégia Blue/Green e ambiente de produção (spec 036, issue #36, NFR5, NFR7) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estrategia-deployment.md](report/estrategia-deployment.md); PR #126 |
-
+| LOG-115 | 2026-12-11 | Rodrigo R. | Testes E2E | Suite E2E com Playwright para os fluxos de compra e validação de bilhetes (spec 017, issue #35, FR10, FR11, FR16) | Claude | 60% | 180 min | Testes E2E: 2 passaram localmente; e2e/README.md |
 ## Registos detalhados
 
 ### LOG-001
@@ -1720,3 +1720,15 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Decisões humanas: Blue/Green, servidor de outro membro, lançamento por push na `main` com merge humano, conta de staff criada a partir de secrets. Implementado e ensaiado localmente: seis trocas sob carga sem falhas, recusa de versões avariadas e retrocesso. O ensaio revelou erros do agente, corrigidos: um lançamento falhado deixava o retrocesso sem destino, e uma configuração errada do Caddy só era detetada depois da troca. Ensaio no servidor de produção (Debian 13), por SSH com a chave de João Canais: três trocas sob carga, 14 187 leituras e 783 compras sem falhas; apagado no fim. O agente não previu que o primeiro script, lido pela ligação SSH, seria consumido por um comando, e teve de o repetir a partir de um ficheiro. Primeira versão em produção: PR #128 para a `main`, lançamento aprovado por João Canais e endereço público apontado para ela; verificado por fora com contas de staff e de passageiro. A app anterior do servidor foi parada, sem ser apagada.
 - **Evidência:** PRs #126, #127 e #128; [run 48862391127](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48862391127); [tarefas e resultados dos ensaios](../.ai/sdd/specs/036-production-deployment/tasks.md); [registo da conversa](../convo_log_files/2026-12-11/LOG-114-production-deploy.md)
+### LOG-115
+
+- **Data:** 2026-12-11
+- **Membro:** Rodrigo R.
+- **Fase SDLC:** Testes / Validação
+- **Tarefa / Módulo:** Implementação de suite E2E com Playwright para os fluxos de passageiro e Staff (spec 017, issue #35, FR10, FR11, FR16).
+- **Ferramenta IA:** Claude
+- **Prompt / Contexto:** Diagnóstico de problemas de Docker Compose e RabbitMQ; implementação e correção dos testes Playwright, criação de `helpers.ts` sem credenciais no código e documentação de execução e limitações em `e2e/README.md`.
+- **Autonomia:** 60%
+- **Tempo humano:** 180 min
+- **Resultado / Erros:** Suite E2E implementada com 2 testes aprovados localmente. Corrigidos problemas de credenciais Staff incompatíveis com `AUTH_STAFF_*`, seletores ambíguos na WebApp, identificação incorreta do campo de validação ("Trip instance ID" em vez de "Ticket ID"), duplicação do ID no cartão de resultado e interpretação incorreta de respostas HTTP 429 do limitador de login como erros de seletores.
+- **Evidência:** issue #35; `e2e/README.md`; execução local (2 testes aprovados).
