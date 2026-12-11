@@ -1,16 +1,131 @@
-services:
-  backend:
-    build: ../backend
-    image: test-backend:latest
-    environment:
-      PORT: "8080"
-    ports:
-      - "8080:8080"
+# Local stack: Core, Web, Ticketing, Notification and RabbitMQ (spec 011, task 6).
+#   cp deploy/.env.example deploy/.env      # optional: defaults below work for local use
+#   docker compose -f deploy/docker-compose.local.yml up --build
+#
 
-  frontend:
-    build: ../frontend
-    image: test-frontend:latest
+# Ports: web over HTTPS 8443 (needed for sign-in, spec 017), web + Core over HTTP 5000
+# (public consultation and /health), Ticketing 5001, Notification 8082, RabbitMQ 5672 (AMQP) and
+
+# 15672 (management UI, user/password from RABBITMQ_USER / RABBITMQ_PASSWORD).
+#
+# Every port except 8443 listens on 127.0.0.1 only (spec 031, SEC-02).
+#
+# NFR1: no service waits for the broker (no depends_on on rabbitmq): each one starts on its own
+# and Notification reconnects when the broker comes up.
+
+name: metroisjustabus
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-metro}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-metro}
     ports:
-      - "3000:80"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  core:
+    build:
+      context: ../services/core
+    environment:
+      PORT: "5000"
+      DB_PATH: /data/core.db
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD:-metro}@rabbitmq:5672/
+      # Spec 017 / docs/authentication.md: login only works through the HTTPS origin below.
+      AUTH_WEB_ORIGIN: https://${PUBLIC_HOST:-localhost}:8443
+      JWT_SECRET: ${JWT_SECRET:-}
+      TICKETING_URL: http://ticketing:5001
+      # Spec 029: the WebApp reaches Notification through the Core (FR18, FR19).
+      NOTIFICATION_URL: http://notification:8082
+      # Login limits are per client IP (spec 010). The Core only believes the X-Forwarded-For of Caddy,
+      # which sits on the Docker networks; without this, every visitor shares one bucket (spec 031, SEC-01).
+      AUTH_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16
+      APP_ENV: ${APP_ENV:-development}
+      AUTH_STAFF_EMAIL: ${AUTH_STAFF_EMAIL:-}
+      AUTH_STAFF_PASSWORD: ${AUTH_STAFF_PASSWORD:-}
+    volumes:
+      - core-data:/data
+    ports:
+      - "127.0.0.1:5000:5000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  web:
+    build:
+      context: ../web
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - VITE_CORE_URL=http://localhost:5000
+      - VITE_TICKETING_URL=http://localhost:5001
+      - VITE_NOTIFICATION_URL=http://localhost:8082
     depends_on:
-      - backend
+      core:
+        condition: service_healthy
+
+  https:
+    # Spec 017: TLS in front of the Core (FR1, NFR6). Certificate from Caddy's internal CA.
+    image: caddy:2-alpine
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-localhost}
+      UI_UPSTREAM: web:8080
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    ports:
+      - "8443:8443"
+
+  ticketing:
+    build: ../services/ticketing
+    environment:
+      PORT: "5001"
+      DB_PATH: /data/ticketing.db
+      JWT_SECRET: ${JWT_SECRET:-}
+      CORE_URL: http://core:5000
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD:-metro}@rabbitmq:5672/
+    volumes:
+      - ticketing-data:/data
+    ports:
+      - "127.0.0.1:5001:5001"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  notification:
+    build: ../services/notification
+    environment:
+      PORT: "8082"
+      DB_PATH: /data/notification.db
+      JWT_SECRET: ${JWT_SECRET:-}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-metro}:${RABBITMQ_PASSWORD:-metro}@rabbitmq:5672/
+      EMAIL_FAILURE_RATE: ${EMAIL_FAILURE_RATE:-0}
+    volumes:
+      - notification-data:/data
+    ports:
+      - "127.0.0.1:8082:8082"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8082/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  core-data:
+  caddy-data:
+  rabbitmq-data:
+  ticketing-data:
+  notification-data:

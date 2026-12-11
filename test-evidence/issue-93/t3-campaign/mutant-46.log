@@ -1,0 +1,4 @@
+# github.com/jlduni/projectmetroasd/services/ticketing/internal/store [github.com/jlduni/projectmetroasd/services/ticketing/internal/store.test]
+internal/store/validations.go:161:50: invalid operation: operator - not defined on validationSelect (untyped string constant "SELECT v.id, v.ticket_id, v.trip_instance_id, v.stop_id,\n\tv.valida...)
+FAIL	github.com/jlduni/projectmetroasd/services/ticketing/internal/store [build failed]
+FAIL

@@ -1,0 +1,75 @@
+# Spec 017 (FR1, NFR6): HTTPS origin for the WebApp. The Core only accepts an https://
+# AUTH_WEB_ORIGIN and sets Secure session cookies, so the browser must reach it over TLS.
+# Caddy's internal CA issues the certificate (works for a hostname or an IP address);
+# no certificate or key is stored in the repository.
+{
+	skip_install_trust
+	auto_https disable_redirects
+	# Spec 031, SEC-01: :8080 is only reachable from Tailscale Funnel on the VM itself, which sets
+	# X-Forwarded-For to the visitor's address. Caddy keeps it, so login limits are per visitor. On
+	# :8443 Caddy ignores that header from clients and writes the real address.
+	servers :8080 {
+		trusted_proxies static private_ranges
+	}
+}
+
+# Routes shared by both entry points below.
+(app) {
+	# Spec 031, SEC-03: browser protections for every response. Inline styles are needed by React;
+	# scripts only load from the app itself. blob: is the QR scanner's worker and camera image.
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
+		# Spec 036: which commit is live in production. Dev and local say "unversioned".
+		X-Release "{$RELEASE:unversioned}"
+		-Server
+		-Via
+	}
+
+	# Spec 018: the WebApp reads public occupancy at /ticketing/api/occupancy (as the Vite dev
+	# proxy does). Only that public read is routed; when Ticketing is absent the WebApp shows
+	# "Unavailable" and the rest keeps working (NFR1).
+	handle_path /ticketing/* {
+		@occupancy {
+			method GET
+			path /api/occupancy /api/occupancy/*
+		}
+		handle @occupancy {
+			reverse_proxy {$TICKETING_UPSTREAM:ticketing:5001}
+		}
+		respond 404
+	}
+
+	# Everything the Core exposes is under /api/... (see services/core/main.go), plus /health.
+	@core {
+		path /api/* /health
+	}
+	handle @core {
+		reverse_proxy {$CORE_UPSTREAM:core:5000}
+	}
+
+	# Spec 009 (Task 5): the WebApp UI and its assets are served by `web:8080` (nginx) on
+	# local, and by `core:5000` on dev (the combined image). The UI handler is a catch-all
+	# *after* the API handlers, so it never shadows /api/*, /health or /ticketing/*.
+	handle {
+		reverse_proxy {$UI_UPSTREAM:core:5000}
+	}
+}
+
+{$PUBLIC_HOST:localhost}:8443 {
+	tls internal
+	import app
+}
+
+# Spec 023 (DV-08): plain HTTP entry for Tailscale Funnel on the dev VM. Funnel terminates TLS
+# with a publicly trusted certificate and forwards to this port, which the dev compose publishes
+# on 127.0.0.1 only. Production (spec 036) uses the same entry and sets the upstreams to the live colour.
+:8080 {
+	# HSTS only here: this is the public address with a trusted certificate. On localhost it would
+	# force HTTPS on every other local port.
+	header Strict-Transport-Security "max-age=31536000"
+	import app
+}

@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -37,7 +37,7 @@
+ func validationHash(r ValidationRequest) string {
+ 	stop := "\x00"
+ 	if r.StopID != nil {
+-		stop = *r.StopID
++		_, _ = stop, r.StopID
+ 	}
+ 	sum := sha256.Sum256([]byte(r.TicketID + "|" + r.TripInstanceID + "|" + stop))
+ 	return hex.EncodeToString(sum[:])

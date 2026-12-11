@@ -4,15 +4,22 @@ on:
   push:
     branches: [ develop, main ]
   pull_request:
-    branches: [ develop ]
+    branches: [ develop, main ]
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  quality:
+  # CI-03 (spec 010): gofmt and go vet for every Go service in services/.
+  quality-go:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [core, ticketing, notification]
+    defaults:
+      run:
+        working-directory: services/${{ matrix.service }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -20,11 +27,10 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.23.x"
-          cache-dependency-path: services/core/go.sum
+          go-version: "1.26.x"
+          cache-dependency-path: services/${{ matrix.service }}/go.sum
 
       - name: Check Go formatting
-        working-directory: services/core
         run: |
           unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then
@@ -33,9 +39,18 @@ jobs:
             exit 1
           fi
 
-      - name: Vet core service
-        working-directory: services/core
+      - name: Vet ${{ matrix.service }} service
         run: go vet ./...
+
+      # Spec 011: integration test files are behind the "integration" build tag.
+      - name: Vet ${{ matrix.service }} integration tests
+        run: go vet -tags=integration ./...
+
+  quality-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -52,8 +67,16 @@ jobs:
         working-directory: web
         run: npm run lint
 
-  tests:
+      # NFR8 / spec 006: Vitest + Testing Library (key reuse on retry, unavailable state).
+      - name: Test web
+        working-directory: web
+        run: npm test
+
+  # Spec 031 (NFR8): known vulnerabilities and static security analysis. It reports and does not
+  # block: a vulnerability published overnight must not stop an unrelated change or a deploy.
+  security-scan:
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,16 +84,104 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.23.x"
-          cache-dependency-path: services/core/go.sum
+          go-version: "1.26.x"
+          # The runner may cache an older patch release; the images always use the newest one.
+          check-latest: true
+          cache-dependency-path: services/*/go.sum
 
-      - name: Test core service
-        working-directory: services/core
-        run: go test ./...
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Known vulnerabilities in Go code (govulncheck)
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+          for s in core ticketing notification; do (cd "services/$s" && govulncheck ./...) || failed=1; done
+          exit "${failed:-0}"
+
+      # G104 is excluded: ignored Close() errors, reviewed and accepted in docs/report/seguranca.md.
+      - name: Static security analysis (gosec)
+        if: always()
+        run: |
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
+          for s in core ticketing notification; do (cd "services/$s" && gosec -quiet -exclude=G104 ./...) || failed=1; done
+          exit "${failed:-0}"
+
+      - name: Vulnerabilities in the dependencies shipped to the browser (npm audit)
+        if: always()
+        working-directory: web
+        run: npm audit --omit=dev
+
+  # CI-04 (spec 010): go test for every Go service in services/.
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [core, ticketing, notification]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache-dependency-path: services/${{ matrix.service }}/go.sum
+
+      # NFR3/NFR8: -race checks the concurrent paths (e.g. the duplicate and 20-concurrent
+      # purchase tests in ticketing) and applies to every service.
+      - name: Test ${{ matrix.service }} service
+        working-directory: services/${{ matrix.service }}
+        run: go test -race ./...
+
+  # EV-06 (spec 011): integration tests (build tag "integration") against a real RabbitMQ.
+  integration-broker:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [core, ticketing, notification]
+    services:
+      rabbitmq:
+        image: rabbitmq:4.1-management
+        env:
+          # CI-only throwaway account: "guest" only accepts connections from localhost inside
+          # the container, and the runner connects through the Docker port mapping.
+          RABBITMQ_DEFAULT_USER: ci
+          RABBITMQ_DEFAULT_PASS: ci
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RABBITMQ_URL: amqp://ci:ci@localhost:5672/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache-dependency-path: services/${{ matrix.service }}/go.sum
+
+      - name: Integration tests ${{ matrix.service }} service
+        working-directory: services/${{ matrix.service }}
+        # -p 1: test packages share the real broker queues and must not consume each other's
+        # messages (spec 013).
+        run: go test -p 1 -race -count=1 -tags=integration -run Integration -v ./...
 
   build-and-verify:
-    needs: [quality, tests]
+    needs: [quality-go, quality-web, tests, integration-broker]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -106,8 +217,33 @@ jobs:
           curl --fail http://localhost:5000/api/hello
           curl --fail http://localhost:5000/ | head -c 200
 
+      # Spec 023 (DV-01): the dev VM runs the whole app, so Ticketing and Notification are built,
+      # smoke-tested without a broker (NFR1) and published with the same SHA as the Core image.
+      - name: Build and smoke-test the Ticketing and Notification images
+        run: |
+          for svc in ticketing:5001 notification:8082; do
+            name="${svc%%:*}"; port="${svc##*:}"
+            docker build -t "$IMAGE_NAME-$name:$GITHUB_SHA" -t "$IMAGE_NAME-$name:latest" "services/$name"
+            docker run -d --name "smoke-$name" -p "$port:$port" -e JWT_SECRET=ci-smoke-only -e DB_PATH="/tmp/$name.db" "$IMAGE_NAME-$name:$GITHUB_SHA"
+          done
+          cleanup() {
+            for name in ticketing notification; do
+              docker logs "smoke-$name" || true
+              docker stop "smoke-$name" || true
+            done
+          }
+          trap cleanup EXIT
+          for port in 5001 8082; do
+            for i in $(seq 1 15); do
+              curl --fail --silent "http://localhost:$port/health" && break
+              echo "waiting for :$port..."
+              sleep 1
+            done
+            curl --fail "http://localhost:$port/health"
+          done
+
       - name: Log in to GHCR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -115,7 +251,31 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push deployable image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
         run: |
-          docker push ${{ env.IMAGE_NAME }}:${{ github.sha }}
-          docker push ${{ env.IMAGE_NAME }}:latest
+          for image in "$IMAGE_NAME" "$IMAGE_NAME-ticketing" "$IMAGE_NAME-notification"; do
+            docker push "$image:$GITHUB_SHA"
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              docker push "$image:latest"
+            fi
+          done
+
+  # NFR5 / NFR8: deploy the image that passed the CI smoke test and was published.
+  deploy-dev:
+    needs: build-and-verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/cd.yml
+    secrets: inherit
+
+  # Spec 036: blue/green release in production, after a reviewer of the `production` environment approves.
+  deploy-prod:
+    needs: build-and-verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/cd-prod.yml
+    secrets: inherit

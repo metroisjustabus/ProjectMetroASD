@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -135,7 +135,8 @@
+ 	// trip_full is stored so a replay returns the original value (TV-03, PR #52 review).
+ 	if d.Status == domain.ValidationAccepted {
+ 		if v.TripFull, err = s.onAccepted(ctx, tx, r.TripInstanceID, now); err != nil {
+-			return Validation{}, false, err
++			_ = err
++
+ 		}
+ 		if v.TripFull {
+ 			if _, err := tx.ExecContext(ctx, `UPDATE ticket_validations SET trip_full = 1 WHERE id = ?`, v.ID); err != nil {

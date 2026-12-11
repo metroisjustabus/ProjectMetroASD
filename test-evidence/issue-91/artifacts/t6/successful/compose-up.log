@@ -1,0 +1,206 @@
+time="2026-12-11T01:51:17Z" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
+ Image metro-91-t6-repeat-core Building 
+ Image metro-91-t6-repeat-notification Building 
+ Image metro-91-t6-repeat-ticketing Building 
+ Image metro-91-t6-repeat-ticketing Building 
+ Image metro-91-t6-repeat-notification Building 
+Sending build context to Docker daemon  47.75kB
+Step 1/16 : FROM golang:1.23-alpine AS build
+Sending build context to Docker daemon  53.01kB
+Step 1/16 : FROM golang:1.23-alpine AS build
+ Image metro-91-t6-repeat-core Building 
+ ---> 383395b794df
+Step 2/16 : WORKDIR /src
+ ---> 383395b794df
+Step 2/16 : WORKDIR /src
+Sending build context to Docker daemon  524.4kB ---> Using cache
+ ---> d22d9837700e
+Step 3/16 : COPY go.mod go.sum ./
+ ---> Using cache
+ ---> d22d9837700e
+Step 3/16 : COPY go.mod go.sum ./
+ ---> Using cache
+ ---> fc5f418e2377
+Step 4/16 : RUN go mod download
+ ---> Using cache
+ ---> b03f581082f9
+Step 5/16 : COPY . .
+ ---> Using cache
+ ---> 143c77974141
+Step 4/16 : RUN go mod download
+ ---> Using cache
+ ---> c4d66d2dfbae
+Step 5/16 : COPY . .
+ ---> Using cache
+ ---> 5917c998cf15
+Step 6/16 : RUN CGO_ENABLED=0 GOOS=linux go build -o /out/service .
+ ---> Using cache
+ ---> 1c02200021ca
+Step 7/16 : FROM alpine:3.20
+ ---> Using cache
+ ---> 3f49839c10f0
+Step 6/16 : RUN CGO_ENABLED=0 GOOS=linux go build -o /out/service .
+ ---> Using cache
+ ---> 35339eed5113
+Step 7/16 : FROM alpine:3.20
+ ---> d9e853e87e55
+Step 8/16 : RUN apk add --no-cache ca-certificates  && adduser -D -u 10001 app  && mkdir /data && chown app /data
+ ---> d9e853e87e55
+Step 8/16 : RUN apk add --no-cache ca-certificates && adduser -D -u 10001 app && mkdir /data && chown app /data
+ ---> Using cache
+ ---> e86f42256b94
+Step 9/16 : USER app
+ ---> Using cache
+ ---> 4d7e544fd3e3
+Step 9/16 : USER app
+ ---> Using cache
+ ---> 71e3da7a2be3
+Step 10/16 : WORKDIR /app
+ ---> Using cache
+ ---> c51a63ac5710
+Step 10/16 : WORKDIR /app
+ ---> Using cache
+ ---> ec77a7adde0d
+Step 11/16 : COPY --from=build /out/service ./service
+ ---> Using cache
+ ---> 3d9e7626cbf8
+Step 11/16 : COPY --from=build /out/service ./service
+Sending build context to Docker daemon  3.185MB
+Step 1/21 : FROM node:20-alpine AS frontend
+ ---> Using cache
+ ---> Using cache
+ ---> fb4cd12c85ee
+Step 2/21 : WORKDIR /frontend
+ ---> Using cache
+ ---> b837cbf8a13e
+Step 3/21 : COPY web/package.json web/package-lock.json ./
+ ---> ea65d2de9ea8
+Step 12/16 : ENV PORT=5001
+ ---> f55d3cf93537
+Step 12/16 : ENV PORT=8082
+ ---> Using cache
+ ---> 976d1769a238
+Step 13/16 : EXPOSE 5001
+ ---> Using cache
+ ---> 7c36ab3e6942
+Step 13/16 : EXPOSE 8082
+ ---> Using cache
+ ---> 277c059c38f5
+Step 4/21 : RUN npm ci
+ ---> Using cache
+ ---> a93b9d9384dc
+Step 14/16 : HEALTHCHECK --interval=30s --timeout=3s --start-period=5s   CMD wget -qO- http://localhost:8082/health || exit 1
+ ---> Using cache
+ ---> a2a6b76e1423
+Step 14/16 : HEALTHCHECK --interval=30s --timeout=3s --start-period=5s   CMD wget -qO- http://localhost:5001/health || exit 1
+ ---> Using cache
+ ---> ec1d9a426b31
+Step 5/21 : COPY web/ ./
+ ---> Using cache
+ ---> 0f5b8d2c2cdd
+Step 15/16 : CMD ["./service"]
+ ---> Using cache
+ ---> d0ff531f8057
+Step 15/16 : CMD ["./service"]
+ ---> Using cache
+ ---> 2133edc44648
+Step 6/21 : RUN npm run build
+ ---> Using cache
+ ---> ab59812ae3cb
+Step 16/16 : LABEL com.docker.compose.image.builder=classic
+ ---> Using cache
+ ---> ac932624242e
+Step 16/16 : LABEL com.docker.compose.image.builder=classic
+ ---> Using cache
+ ---> 5799fdc74612
+Step 7/21 : FROM golang:1.23-alpine AS backend
+ ---> Using cache
+ ---> 07d697ead062
+ ---> Using cache
+ ---> 88dda7f1f67e
+Successfully built 07d697ead062
+ ---> 383395b794df
+Step 8/21 : WORKDIR /backend
+Successfully built 88dda7f1f67e
+Successfully tagged metro-91-t6-repeat-notification:latest
+ Image metro-91-t6-repeat-notification Built 
+ Image metro-91-t6-repeat-notification Built 
+Successfully tagged metro-91-t6-repeat-ticketing:latest
+ Image metro-91-t6-repeat-ticketing Built 
+ Image metro-91-t6-repeat-ticketing Built 
+ ---> Using cache
+ ---> 8f50be26fb9c
+Step 9/21 : COPY services/core/go.mod services/core/go.sum* ./
+ ---> Using cache
+ ---> c78098a3d3a5
+Step 10/21 : RUN go mod download
+ ---> Using cache
+ ---> be840a947fe5
+Step 11/21 : COPY services/core/ ./
+ ---> Using cache
+ ---> ff907ff9bfc1
+Step 12/21 : RUN CGO_ENABLED=0 GOOS=linux go build -o /out/metro .
+ ---> Using cache
+ ---> c290bc8d4c55
+Step 13/21 : FROM alpine:3.20
+ ---> d9e853e87e55
+Step 14/21 : RUN apk add --no-cache ca-certificates
+ ---> Using cache
+ ---> 92f02f606e65
+Step 15/21 : WORKDIR /app
+ ---> Using cache
+ ---> 902f6f43adfd
+Step 16/21 : COPY --from=backend /out/metro ./metro
+ ---> Using cache
+ ---> f48ec23564d7
+Step 17/21 : COPY --from=frontend /frontend/dist ./static
+ ---> Using cache
+ ---> 718ae6d97ce3
+Step 18/21 : EXPOSE 5000
+ ---> Using cache
+ ---> dc36ed66e823
+Step 19/21 : HEALTHCHECK --interval=30s --timeout=3s --start-period=5s   CMD wget -qO- http://localhost:5000/health || exit 1
+ ---> Using cache
+ ---> 6798f6a48373
+Step 20/21 : CMD ["./metro"]
+ ---> Using cache
+ ---> 48bba4c1894f
+Step 21/21 : LABEL com.docker.compose.image.builder=classic
+ ---> Using cache
+ ---> 8ff6ad4fc6cd
+Successfully built 8ff6ad4fc6cd
+Successfully tagged metro-91-t6-repeat-core:latest
+ Image metro-91-t6-repeat-core Built 
+ Image metro-91-t6-repeat-core Built 
+ Network metro-91-t6-repeat_default Creating 
+ Volume metro-91-t6-repeat_ticketing-data Creating 
+ Volume metro-91-t6-repeat_core-data Creating 
+ Volume metro-91-t6-repeat_notification-data Creating 
+ Volume metro-91-t6-repeat_rabbitmq-data Creating 
+ Volume metro-91-t6-repeat_caddy-data Creating 
+ Volume metro-91-t6-repeat_rabbitmq-data Created 
+ Volume metro-91-t6-repeat_core-data Created 
+ Volume metro-91-t6-repeat_notification-data Created 
+ Volume metro-91-t6-repeat_ticketing-data Created 
+ Volume metro-91-t6-repeat_caddy-data Created 
+ Network metro-91-t6-repeat_default Created 
+ Container metro-91-t6-repeat-ticketing-1 Creating 
+ Container metro-91-t6-repeat-notification-1 Creating 
+ Container metro-91-t6-repeat-core-1 Creating 
+ Container metro-91-t6-repeat-rabbitmq-1 Creating 
+ Container metro-91-t6-repeat-https-1 Creating 
+ Container metro-91-t6-repeat-notification-1 Created 
+ Container metro-91-t6-repeat-ticketing-1 Created 
+ Container metro-91-t6-repeat-core-1 Created 
+ Container metro-91-t6-repeat-https-1 Created 
+ Container metro-91-t6-repeat-rabbitmq-1 Created 
+ Container metro-91-t6-repeat-ticketing-1 Starting 
+ Container metro-91-t6-repeat-https-1 Starting 
+ Container metro-91-t6-repeat-notification-1 Starting 
+ Container metro-91-t6-repeat-core-1 Starting 
+ Container metro-91-t6-repeat-rabbitmq-1 Starting 
+ Container metro-91-t6-repeat-ticketing-1 Started 
+ Container metro-91-t6-repeat-https-1 Started 
+ Container metro-91-t6-repeat-core-1 Started 
+ Container metro-91-t6-repeat-notification-1 Started 
+ Container metro-91-t6-repeat-rabbitmq-1 Started 
