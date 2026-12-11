@@ -85,6 +85,8 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.26.x"
+          # The runner may cache an older patch release; the images always use the newest one.
+          check-latest: true
           cache-dependency-path: services/*/go.sum
 
       - name: Set up Node.js
