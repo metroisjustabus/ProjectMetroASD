@@ -33,3 +33,7 @@ All PK requirements met, checks green, PR open to develop with "Issue/requiremen
 ## Approval
 
 Approved by João Canais on 2026-12-09. Issue #113.
+
+## Ajuste visual (2026-12-11)
+
+- PK-01: o seletor partilhado suporta opcionalmente uma pesquisa num popover com altura limitada, para as listas longas de viagens Staff (SV-02). O seletor original mantém-se nos restantes ecrãs. Testes de filtragem, teclado, referências de viagens repetidas e testes anteriores passaram.

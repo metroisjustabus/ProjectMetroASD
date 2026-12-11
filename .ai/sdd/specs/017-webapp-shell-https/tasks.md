@@ -71,6 +71,19 @@
   read the options as part of the field name. Lint, 95 WebApp tests and build pass; full home
   checked in Chrome.
 
+- T4/T12 (2026-12-11): compacted the home hero and planner at the member's request so the
+  animated bus is visible on opening the page without scrolling. On short desktop viewports
+  the illustration sits under the headline; the mobile stacking, original artwork, all controls,
+  departure expansion and reduced-motion preference are retained. Layout regression tests
+  (`e2e/tests/home-layout.spec.ts`) passed in Chromium against Vite with mocked API data
+  at 1909 × 953, 1366 × 768 and 390 × 844; lint, 188 WebApp tests and build passed.
+
+- T4/T12 follow-up (2026-12-11): the header height is measured as it changes with roles, font
+  and viewport, so the hero fills the first desktop viewport and the line status ribbon begins
+  below it. Three initial departures remain visible and the results can expand. Browser regression
+  checks passed at 1909 × 953, 1440 × 900, 1366 × 768 and for the public home; mobile stacking
+  retained. Real local Staff preview verified with the line ribbon starting at y=953.
+
 ## Completion Criteria
 
 - All tasks checked, tests passing (NFR8), entry in `docs/AI_LOGS.md`, `.status` updated.

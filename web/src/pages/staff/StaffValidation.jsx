@@ -6,6 +6,7 @@ import { STAFF_ROUTE } from "../../routes.js";
 import StaffOccupancy from "./StaffOccupancy.jsx";
 import { ValidationList } from "./StaffInspection.jsx";
 import TicketScanner from "./TicketScanner.jsx";
+import TripPicker from "../../components/pickers/TripPicker.jsx";
 import { isTicketId, useValidation, validationLabel } from "./useValidation.js";
 
 function useOptions(load, dependencies) {
@@ -98,14 +99,9 @@ export default function StaffValidation({ onAccessError }) {
       <label>Service date
         <input type="date" required value={date} disabled={pending} onChange={event => { setDate(event.target.value); setTrip(""); clear(); }} />
       </label>
-      <label>Trip
-        <select aria-label="Trip" required value={tripId} disabled={pending || !lineId || trips.status !== "ready"} onChange={event => { setTrip(event.target.value); clear(); }}>
-          <option value="">Choose a dated trip</option>
-          {trips.data.map(trip => <option key={trip.id} value={trip.id}>
-            {trip.departure_time} · {trip.direction} · {trip.id}
-          </option>)}
-        </select>
-      </label>
+      <TripPicker key={`${lineId}|${date}`} id="staff-trip" value={tripId} trips={trips.data}
+        disabled={pending || !lineId || trips.status !== "ready"}
+        onChange={value => { setTrip(value); clear(); }} />
       {lineId && <OptionsStatus options={trips} label="trips" />}
       <label>Ticket ID
         <input required autoComplete="off" value={ticket} disabled={pending} onChange={event => changeTicket(event.target.value)} placeholder="Ticket UUID" />
