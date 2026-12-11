@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -117,7 +117,7 @@
+ 	}
+ 	var stop, left any
+ 	if r.StopID != nil {
+-		stop = *r.StopID
++		_, _ = stop, r.StopID
+ 	}
+ 	if remaining != nil {
+ 		left = *remaining

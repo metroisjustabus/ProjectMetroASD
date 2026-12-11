@@ -35,6 +35,6 @@ Em 2026-12-09, Rafael definiu que a autenticação devia preservar a ação de c
 - [Commit de integração](https://github.com/metroisjustabus/ProjectMetroASD/commit/c0dd9cf5)
 - [Merge](https://github.com/metroisjustabus/ProjectMetroASD/commit/e876dd36)
 - [Spec 019](../../.ai/sdd/specs/019-sign-in-return/)
-- Registo LOG-063 em [AI_LOGS.md](../../docs/AI_LOGS.md); ver LOG-102 para os testes e deploy conjuntos.
+- Registo LOG-063 em [AI_LOGS.md](../../docs/AI_LOGS.md); ver [LOG-108](../../docs/AI_LOGS.md#log-108) para os testes e deploy conjuntos.
 
 Este ficheiro complementa o LOG-063 existente; não representa uma segunda sessão de implementação.

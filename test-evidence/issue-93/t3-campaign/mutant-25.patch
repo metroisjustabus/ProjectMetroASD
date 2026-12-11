@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -128,7 +128,8 @@
+ 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+ 		v.ID, v.TicketID, v.TripInstanceID, stop, formatTime(v.ValidationTimestamp),
+ 		r.IdempotencyKey, hash, left, v.Status); err != nil {
+-		return Validation{}, false, err
++		_ = err
++
+ 	}
+ 
+ 	// 6. Occupancy is recomputed after the row exists, in the same transaction (spec 005, TO-03);

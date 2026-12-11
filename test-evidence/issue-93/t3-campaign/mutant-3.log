@@ -1,0 +1,4 @@
+# github.com/jlduni/projectmetroasd/services/ticketing/internal/store [github.com/jlduni/projectmetroasd/services/ticketing/internal/store.test]
+internal/store/validations.go:42:30: invalid operation: operator - not defined on r.TicketID (variable of type string)
+FAIL	github.com/jlduni/projectmetroasd/services/ticketing/internal/store [build failed]
+FAIL

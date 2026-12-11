@@ -36,6 +36,6 @@ Em 2026-12-09, Rafael escolheu implementar gestão Staff em vez de depender excl
 - [Commit de integração](https://github.com/metroisjustabus/ProjectMetroASD/commit/546391d8)
 - [Merge final](https://github.com/metroisjustabus/ProjectMetroASD/commit/72531f65)
 - [Spec 020](../../.ai/sdd/specs/020-staff-network-management/)
-- Registo LOG-064 em [AI_LOGS.md](../../docs/AI_LOGS.md); ver LOG-102 para os testes e deploy conjuntos.
+- Registo LOG-064 em [AI_LOGS.md](../../docs/AI_LOGS.md); ver [LOG-108](../../docs/AI_LOGS.md#log-108) para os testes e deploy conjuntos.
 
 Este ficheiro complementa o LOG-064 existente; não duplica o registo de implementação.

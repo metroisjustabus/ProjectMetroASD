@@ -4,6 +4,8 @@ How to reproduce the failure scenarios of NFR1 and NFR2 with the local compose s
 recover messages parked in the dead-letter queue (DLQ). Results observed on 2026-12-06 are at the
 end.
 
+The [issue #91 evidence index](../test-evidence/issue-91/README.md) is the handoff for issue #34. See the [repository-relative reproduction procedure](../test-evidence/issue-91/reproduce.md) for the combined baseline, outage and replay checks.
+
 ## Setup
 
 ```bash

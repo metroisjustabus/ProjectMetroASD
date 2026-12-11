@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -94,7 +94,8 @@
+ 			    status = CASE WHEN remaining_journeys - 1 = 0 THEN 'EXPIRED' ELSE status END
+ 			WHERE id = ? AND remaining_journeys > 0`, t.ID)
+ 		if err != nil {
+-			return Validation{}, false, err
++			_ = err
++
+ 		}
+ 		if n, _ := res.RowsAffected(); n == 0 {
+ 			d = domain.Decision{Status: domain.ValidationRejected, Reason: domain.ReasonNoJourneysLeft}

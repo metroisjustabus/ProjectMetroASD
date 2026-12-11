@@ -119,13 +119,30 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 
 | [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
 | [LOG-100](#log-100) | 2026-12-08 | Rodrigo Rodrigues | Documentação / Processo | Tarefa 31: Arquitetura, Traceability e CI/CD (PROCESS) | Claude (Opus) | 90% | 30 min | commit `bb28914`; [PR #80](https://github.com/metroisjustabus/ProjectMetroASD/pull/80) |
+| [LOG-089](#log-089) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-089 report](../test-evidence/issue-91/T2-notification-recovery.md) |
+| [LOG-090](#log-090) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-090 report](../test-evidence/issue-91/T3-ticketing-recovery.md) |
+| [LOG-091](#log-091) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T4 — idempotência de compra e validação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-091 report](../test-evidence/issue-91/T4-ticketing-idempotency.md) |
+| [LOG-092](#log-092) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T5 — deduplicação de notificações (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-092 report](../test-evidence/issue-91/T5-notification-deduplication.md) |
+| [LOG-093](#log-093) | 2026-12-11 | JLDuni | Verificação / Integração | Issue #91, T6 — repetição e evidência para #34 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-093 report](../test-evidence/issue-91/T6-handoff.md) |
+| [LOG-094](#log-094) | 2026-12-11 | JLDuni | Documentação / Verificação | Issue #91 — consolidação das evidências T1–T6 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Índice de evidências](../test-evidence/issue-91/README.md) |
+| [LOG-095](#log-095) | 2026-12-10 | JLDuni | SDD / Verificação | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-095 report](../test-evidence/issue-91/T1-baseline.md) |
+| [LOG-096](#log-096) | 2026-12-10 | JLDuni | Verificação / Integração | Issue #91, T1 — baseline local (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-096 report](../test-evidence/issue-91/T1-baseline.md) |
+| [LOG-097](#log-097) | 2026-12-10 | JLDuni | Integração / Verificação | Issue #91, T1 — baseline verificada após merge (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [LOG-097 report](../test-evidence/issue-91/T1-baseline.md) |
+| [LOG-098](#log-098) | 2026-12-11 | JLDuni | Integração / Verificação | Issue #91, revisão do PR #119 (NFR1–NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Execução do launcher](../test-evidence/issue-91/launcher-review-run.md) |
+| [LOG-101](#log-101) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T1 — piloto de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-101-issue-93-t1-mutation-pilot.md` |
+| [LOG-102](#log-102) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T2 — baseline Ticketing (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-102-issue-93-t2-baseline.md` |
+| [LOG-103](#log-103) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T3 — campanha de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-103-issue-93-t3-campaign.md` |
+| [LOG-104](#log-104) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T4 — análise e reforço de testes (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-104-issue-93-t4-effectiveness.md` |
+| [LOG-105](#log-105) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T5 — reprodução e entrega (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-105-issue-93-t5-handoff.md` |
+| [LOG-106](#log-106) | 2026-12-11 | JLDuni | Integração / Verificação | Issue #93, revisão do PR #120 (NFR3, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../test-evidence/issue-93/pr-120-review.md) |
 | [LOG-063](#log-063) | 2026-12-09 a 2026-12-10 | Rafael Gomes | Planeamento SDD / Implementação / Integração | Sign in com retorno à ação de bilhetes (FR1, FR10, FR11) | ChatGPT Work / Codex | 85% | 20 min | [Issue #85](https://github.com/metroisjustabus/ProjectMetroASD/issues/85), [PR #96](https://github.com/metroisjustabus/ProjectMetroASD/pull/96), [registo da sessão](../convo_log_files/2026-12-10/LOG-063-sign-in-return-integration.md) |
 | [LOG-064](#log-064) | 2026-12-09 a 2026-12-10 | Rafael Gomes | Planeamento SDD / Implementação / Integração | Gestão Staff de rede, horários e capacidade (P7, FR2–FR4, FR15–FR17) | ChatGPT Work / Codex | 80% | 40 min | [Issue #86](https://github.com/metroisjustabus/ProjectMetroASD/issues/86), [PR #99](https://github.com/metroisjustabus/ProjectMetroASD/pull/99), [registo da sessão](../convo_log_files/2026-12-10/LOG-064-staff-network-management-integration.md) |
 | [LOG-065](#log-065) | 2026-12-09 a 2026-12-10 | Rafael Gomes | Planeamento SDD / Implementação / Integração | QR Code na carteira (FR11, FR13) | ChatGPT Work / Codex | 90% | 15 min | [Issue #87](https://github.com/metroisjustabus/ProjectMetroASD/issues/87), [PR #97](https://github.com/metroisjustabus/ProjectMetroASD/pull/97), [registo da sessão](../convo_log_files/2026-12-10/LOG-065-wallet-qr-integration.md) |
 | [LOG-066](#log-066) | 2026-12-09 a 2026-12-10 | Rafael Gomes | Planeamento SDD / Implementação / Integração | Validação Staff por QR (FR13, FR14, FR17) | ChatGPT Work / Codex | 85% | 30 min | [Issue #88](https://github.com/metroisjustabus/ProjectMetroASD/issues/88), [PR #98](https://github.com/metroisjustabus/ProjectMetroASD/pull/98), [registo da sessão](../convo_log_files/2026-12-10/LOG-066-staff-ticket-validation-integration.md) |
-| [LOG-101](#log-101) | 2026-12-10 | Rafael Gomes | Revisão | Revisão dos PRs do João Canais (NFR8) | ChatGPT Work / Codex | 75% | 30 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-101-review-joao-canais.md) |
-| [LOG-102](#log-102) | 2026-12-10 | Rafael Gomes | Integração / Operações | Merge, fecho de issues e verificação de deploy de develop (NFR5, NFR7, NFR8) | ChatGPT Work / Codex | 90% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-102-integration-merge-deploy.md) |
-| [LOG-103](#log-103) | 2026-12-10 | Rafael Gomes | Revisão | Revisão dos PRs de layonxd (NFR5, NFR7, PROCESS) | ChatGPT Work / Codex | 75% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-103-review-layonxd.md) |
+| [LOG-107](#log-107) | 2026-12-10 | Rafael Gomes | Revisão | Revisão dos PRs do João Canais (NFR8) | ChatGPT Work / Codex | 75% | 30 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-107-review-joao-canais.md) |
+| [LOG-108](#log-108) | 2026-12-10 | Rafael Gomes | Integração / Operações | Merge, fecho de issues e verificação de deploy de develop (NFR5, NFR7, NFR8) | ChatGPT Work / Codex | 90% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-108-integration-merge-deploy.md) |
+| [LOG-109](#log-109) | 2026-12-10 | Rafael Gomes | Revisão | Revisão dos PRs de layonxd (NFR5, NFR7, PROCESS) | ChatGPT Work / Codex | 75% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-109-review-layonxd.md) |
+| [LOG-110](#log-110) | 2026-12-11 | Rafael Gomes | Integração / Verificação | Correção da numeração dos registos no PR #121 (NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121) |
 
 ## Registos detalhados
 
@@ -1075,7 +1092,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Seguimento 6 (2026-12-09)** — Rafael autorizou explicitamente commit, push e abertura de PR separado para `develop`. Autonomia de execução (código/testes): 100% pelo agente; supervisão/decisões pelo membro, minutos humanos não medidos. Ensaio HTTPS conjunto numa cópia temporária: intenção de compra, QR, gestão e validação Staff, ocupação e 142 testes WebApp passaram. Sem merge automático.
 - **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Rotas URL do sign in preservadas com Staff Disruptions, Alerts e Notifications, sem alargar a allowlist de retorno de compra. Testes de compatibilidade de rotas acrescentados. Lint, 158 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
 - **Contributo humano** — Rafael reviu e aprovou o plano, os requisitos, o design e as tarefas; decidiu o retorno de My tickets para Wallet e orientou a preservação da intenção de compra. Acompanhou a revisão dos PRs e aprovou a integração com base nos resultados apresentados.
-- **Conclusão (2026-12-10)** — [PR #96](https://github.com/metroisjustabus/ProjectMetroASD/pull/96) integrado em develop após CI verde, autorização e confirmação de revisão humana pelo membro; issue #85 fechada. [Registo da integração](../convo_log_files/2026-12-10/LOG-063-sign-in-return-integration.md); deploy conjunto no LOG-102.
+- **Conclusão (2026-12-10)** — [PR #96](https://github.com/metroisjustabus/ProjectMetroASD/pull/96) integrado em develop após CI verde, autorização e confirmação de revisão humana pelo membro; issue #85 fechada. [Registo da integração](../convo_log_files/2026-12-10/LOG-063-sign-in-return-integration.md); deploy conjunto no [LOG-108](#log-108).
 
 ### LOG-078
 
@@ -1114,7 +1131,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Seguimento 6 (2026-12-09)** — Core e Ticketing passaram `go test -race ./...` (store Core 459,5 s no local, nenhuma corrida). Ensaio de integração dos quatro ramos passou 142 testes Vitest e Chromium: sign in com retorno, compra QR, ambos menus de Staff, validação e ocupação. Estado `implementation:done`. Rafael autorizou explicitamente commit, push e PR separado para develop; nenhum merge automático. Autonomia de execução 100% pelo agente, tempo humano não medido.
 - **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Mantidas as rotas e eventos de perturbações do João, os contratos Notification, e o cliente CSRF generalizado. Novo teste confirma EventFacts sobre a vista real instance_templates e preserva hora/linha histórica após alteração. Go vet/test Core, Ticketing e Notification passaram, assim como Core na composição conjunta. Lint, 154 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
 - **Contributo humano** — Rafael escolheu a gestão Staff em vez de seed/admin, aprovou a preservação de viagens materializadas e tomou a decisão de integrar a capacidade Core/Ticketing. Reviu e aprovou as fases SDD e autorizou a integração após acompanhamento dos testes.
-- **Conclusão (2026-12-10)** — [PR #99](https://github.com/metroisjustabus/ProjectMetroASD/pull/99) integrado em develop após CI verde, autorização e confirmação de revisão humana pelo membro; issue #86 fechada. [Registo da integração](../convo_log_files/2026-12-10/LOG-064-staff-network-management-integration.md); deploy conjunto no LOG-102.
+- **Conclusão (2026-12-10)** — [PR #99](https://github.com/metroisjustabus/ProjectMetroASD/pull/99) integrado em develop após CI verde, autorização e confirmação de revisão humana pelo membro; issue #86 fechada. [Registo da integração](../convo_log_files/2026-12-10/LOG-064-staff-network-management-integration.md); deploy conjunto no [LOG-108](#log-108).
 
 ### LOG-079
 
@@ -1151,7 +1168,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Seguimento 6 (2026-12-09)** — Rafael autorizou explicitamente commit, push e abertura de PR separado para `develop`. Autonomia de execução (código/testes): 100% pelo agente; supervisão/decisões pelo membro, minutos humanos não medidos. Ensaio HTTPS conjunto numa cópia temporária: intenção de compra, QR, gestão e validação Staff, ocupação e 142 testes WebApp passaram. Sem merge automático.
 - **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Mantida a dependência QR aprovada e combinadas as folhas de estilos. A posição das entradas de dependência no JSON foi ajustada sem alterar valores, evitando colisão com o scanner da #88; npm ci passou no ramo e na composição conjunta. Lint, 152 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
 - **Contributo humano** — Rafael reviu e aprovou as fases SDD, os critérios de aceitação e o design da representação QR. Acompanhou a revisão dos PRs e autorizou a integração com base nas evidências.
-- **Conclusão (2026-12-10)** — [PR #97](https://github.com/metroisjustabus/ProjectMetroASD/pull/97) integrado em develop após CI verde, autorização e confirmação de revisão humana pelo membro; issue #87 fechada. [Registo da integração](../convo_log_files/2026-12-10/LOG-065-wallet-qr-integration.md); deploy conjunto no LOG-102.
+- **Conclusão (2026-12-10)** — [PR #97](https://github.com/metroisjustabus/ProjectMetroASD/pull/97) integrado em develop após CI verde, autorização e confirmação de revisão humana pelo membro; issue #87 fechada. [Registo da integração](../convo_log_files/2026-12-10/LOG-065-wallet-qr-integration.md); deploy conjunto no [LOG-108](#log-108).
 
 ### LOG-080
 
@@ -1214,7 +1231,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Seguimento 6 (2026-12-09)** — Rafael autorizou explicitamente commit, push e abertura de PR separado para `develop`. Autonomia de execução (código/testes): 100% pelo agente; supervisão/decisões pelo membro, minutos humanos não medidos. Ensaio HTTPS conjunto numa cópia temporária: intenção de compra, QR, gestão e validação Staff, ocupação e 142 testes WebApp passaram. Sem merge automático.
 - **Seguimento (2026-12-10)** — Rafael pediu resolução de conflitos nos quatro PRs e execução dos testes. Integração 2026-12-10 com develop e93093d: Mantidos os endpoints e o cliente partilhado do Core→Notification e Ticketing, e os menus Staff de perturbações. Corrigido teste com data fixa que coincidia com o dia atual. Go vet/test Core passaram. Lint, 167 testes Vitest e build passaram. As 24 ordens de merge dos quatro ramos produziram a mesma árvore, sem conflitos. Na composição conjunta: npm ci, lint, 184 testes Vitest, build, OpenAPI e gofmt/vet/test Core passaram. Os PRs mantêm-se separados e não foram integrados em develop. Autonomia de execução: 100%; tempo humano não medido.
 - **Contributo humano** — Rafael reviu e aprovou as fases SDD, incluindo confirmação explícita e idempotência em retries. Acompanhou a revisão dos PRs e autorizou a integração após os resultados dos testes.
-- **Conclusão (2026-12-10)** — [PR #98](https://github.com/metroisjustabus/ProjectMetroASD/pull/98) integrado em develop após CI verde, autorização e confirmação de revisão humana pelo membro; issue #88 fechada. [Registo da integração](../convo_log_files/2026-12-10/LOG-066-staff-ticket-validation-integration.md); deploy conjunto no LOG-102.
+- **Conclusão (2026-12-10)** — [PR #98](https://github.com/metroisjustabus/ProjectMetroASD/pull/98) integrado em develop após CI verde, autorização e confirmação de revisão humana pelo membro; issue #88 fechada. [Registo da integração](../convo_log_files/2026-12-10/LOG-066-staff-ticket-validation-integration.md); deploy conjunto no [LOG-108](#log-108).
 
 ### LOG-081
 
@@ -1363,7 +1380,214 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência:** `docs/report/architecture-and-processes.md`; commit `bb28914`; PR #80.
 - **Integração (2026-12-11, João Canais, Claude Code Opus 5.5):** LOG-059 → LOG-100 e spec 017 → 033, porque os números já estavam usados na `develop` (LOG-084 a LOG-099 ficam para os PRs #117 a #120). O documento foi atualizado para o estado atual da `develop`: WebApp → Core → Notification, imagens e deploy da VM de dev, testes que mudaram de ficheiro, FR9 pendente da decisão IN-01.
 
+### LOG-095
+
+- **Data:** 2026-12-10
+- **Membro:** JLDuni
+- **Fase SDLC:** SDD / Verificação
+- **Tarefa / Módulo:** Issue #91, T1 — baseline local (NFR1–NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar apenas T1 da spec 031 e registar a baseline.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O ficheiro `.status` está em falta. A execução aguarda registo humano de `tasks:approved` conforme AGENTS.md §7. T1 permanece por concluir.
+- **Evidência:** [LOG-095 report](../test-evidence/issue-91/T1-baseline.md); revisão `7eb231b`.
+
+### LOG-096
+
+- **Data:** 2026-12-10
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T1 — baseline local (NFR1–NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Retomar T1 após aprovação humana e verificar a baseline com Compose.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Compose, horários e rede em Chromium, sessões Staff e Passageiro, APIs e fila verificados. A WebApp não expõe notificações nesta revisão. T1 ficou por concluir. Serviços locais parados com volumes preservados.
+- **Evidência:** [LOG-096 report](../test-evidence/issue-91/T1-baseline.md); revisão `7eb231b`.
+
+### LOG-097
+
+- **Data:** 2026-12-10
+- **Membro:** JLDuni
+- **Fase SDLC:** Integração / Verificação
+- **Tarefa / Módulo:** Issue #91, T1 — baseline local após merge (NFR1–NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Integrar develop, preservar os registos e verificar a baseline na revisão resultante.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Merge resolvido; confirmada a ancestralidade de develop. Compose, rede, horários, sessões, Ticketing, Notification e RabbitMQ passaram. Em Chromium, Notifications do passageiro respondeu 200 e mostrou a lista vazia. T1 concluído; T2 por iniciar.
+- **Evidência:** commit de merge `a064267`; [LOG-097 report](../test-evidence/issue-91/T1-baseline.md).
+
+### LOG-089
+
+- **Data:** 2026-12-10
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T2 — falha e recuperação de Notification (NFR1, NFR2)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar apenas T2 com Notification parado, RabbitMQ disponível e recuperar a entrega ao passageiro subscrito.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Notificações indisponíveis com HTTP 503; rede e horários mantiveram HTTP 200. Um evento ficou em fila e foi entregue ao passageiro após reinício, com estado SENT. Fila e DLQ sem mensagens. T2 concluído.
+- **Evidência:** [LOG-089 report](../test-evidence/issue-91/T2-notification-recovery.md); revisão `a064267`.
+
+### LOG-090
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T3 — falha e recuperação de Ticketing (NFR1, NFR2)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Parar apenas Ticketing, verificar rede/horários e repetir o pedido na WebApp após recuperação.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Catálogo 503 e estado indisponível durante a falha. Notification, rede e horários mantiveram-se disponíveis. Uma tentativa imediata recebeu 503 após o arranque. Após confirmação do proxy Core, “Try again” devolveu 200 e quatro cartões. T3 concluído.
+- **Evidência:** [LOG-090 report](../test-evidence/issue-91/T3-ticketing-recovery.md); revisão `3a37768`.
+
+### LOG-091
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T4 — idempotência de compra e validação (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar sequências independentes de pedido inicial, repetição e conflito contra Ticketing local.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Ambas retornaram 201/200/409. Após cada resposta, as leituras confirmaram um bilhete comprado, uma validação aceite, uma viagem consumida e um incremento de ocupação na viagem original. T4 concluído.
+- **Evidência:** [LOG-091 report](../test-evidence/issue-91/T4-ticketing-idempotency.md); revisão `ff215a7`.
+
+### LOG-092
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T5 — deduplicação de notificações (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Entregar o mesmo evento, um evento equivalente e uma ocorrência distinta e verificar logs e resultados por passageiro.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O consumidor confirmou a duplicação pelo ID e processou o evento equivalente sem criar notificações. Cada subscritor recebeu uma notificação por ocorrência. O controlo sem subscrição permaneceu vazio, assim como a DLQ. T5 concluído.
+- **Evidência:** [LOG-092 report](../test-evidence/issue-91/T5-notification-deduplication.md); revisão `ab1ad53`.
+
+### LOG-093
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Integração
+- **Tarefa / Módulo:** Issue #91, T6 — repetição e evidência para #34 (NFR1–NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Repetir a verificação integrada em Compose, cruzar os critérios com a evidência e documentar os limites.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** R1–R6 verificados. O primeiro ensaio combinado atingiu o limite de registos de contas. A repetição em volumes novos reutilizou as contas de T4 para T5. Passaram Go race, vet, testes de integração RabbitMQ, 184 testes WebApp, lint e build após npm ci. Estado `implementation:done`.
+- **Evidência:** [LOG-093 report](../test-evidence/issue-91/T6-handoff.md); revisão `4ba71ef`.
+
+### LOG-094
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Documentação / Verificação
+- **Tarefa / Módulo:** Issue #91 — consolidação das evidências T1–T6 (NFR1–NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Reunir os relatórios, artefactos, referências e procedimento de reprodução para revisão da issue #34.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Organizados seis relatórios e artefactos sem duplicações exatas. Inventário identifica registos em falta. Ligações relativas e seis capturas verificadas. Cenários não repetidos.
+- **Evidência:** [Índice](../test-evidence/issue-91/README.md); [LOG-094-issue-91-evidence-consolidation.md](../convo_log_files/2026-12-11/LOG-094-issue-91-evidence-consolidation.md).
+
+### LOG-098
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Integração / Verificação
+- **Tarefa / Módulo:** Issue #91 — correções da revisão do PR #119 (NFR1–NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Integrar develop, resolver a numeração, corrigir o launcher, repetir os cenários e registar as decisões ainda pendentes.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Merge com os dois históricos preservados, spec 034 e registos LOG-089 a LOG-097. Porta 8080 e verificação do HTML WebApp acrescentadas. Launcher executado em Linux com volumes novos, exit 0 e limpeza confirmada. R6 verificado. Acordo da equipa e métricas por confirmar.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-098-issue-91-pr-119-review.md); [execução do launcher](../test-evidence/issue-91/launcher-review-run.md); [mapa de numeração](../test-evidence/issue-91/review-119.md); merge `f495ed5`.
+
 ### LOG-101
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T1 — piloto de mutação (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Escolher ferramenta Go, fixar versão e executar um mutante isolado na validação de bilhetes.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Cinco testes de controlo passaram. O mutante aritmético foi detetado pelo teste de dedução. A ferramenta emitiu diagnósticos de descoberta, mas o código mutado compilou e executou o teste. Piloto excluído dos totais da campanha.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-101-issue-93-t1-mutation-pilot.md`; [test-evidence/issue-93/T1-tool-pilot.md](../test-evidence/issue-93/T1-tool-pilot.md); revisão `483323b`.
+
+### LOG-102
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T2 — baseline Ticketing (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar suite normal, concorrência com race e o comando exato do executor sobre código original.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** As três verificações passaram. Dois testes concorrentes sem corrida detetada e cinco testes de referência verdes sem mutação. T2 concluído.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-102-issue-93-t2-baseline.md`; [test-evidence/issue-93/T2-baseline.md](../test-evidence/issue-93/T2-baseline.md); revisão `b283d8c`.
+
+### LOG-103
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T3 — campanha de mutação (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar a campanha com a versão e âmbito definidos, sem alterar testes, e reconciliar os resultados.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** 50 gerados, 15 detetados, 23 sobreviventes, 8 erros de compilação e 4 duplicados. Taxa conclusiva 39,47% (15/38). A ferramenta conta erros de compilação no numerador e apresenta 50%. T3 concluído.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-103-issue-93-t3-campaign.md`; [test-evidence/issue-93/T3-campaign.md](../test-evidence/issue-93/T3-campaign.md); revisão `b283d8c`.
+
+### LOG-104
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T4 — eficácia dos testes de validação (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Analisar invariantes, reforçar cobertura de um sobrevivente relevante e repetir a campanha.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Novo subteste verifica a paragem, o saldo devolvido na repetição e conflito ao mudar a paragem. Suite, race e controlo passaram. Mutantes 4, 23 e 24 detetados; score passou de 39,47% para 47,37% com o mesmo denominador. T4 concluído.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-104-issue-93-t4-effectiveness.md`; [test-evidence/issue-93/T4-effectiveness.md](../test-evidence/issue-93/T4-effectiveness.md); revisão `ee7a708` com alteração de teste documentada.
+
+### LOG-105
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T5 — reprodução e entrega para issue #34 (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Reproduzir as campanhas em checkouts limpos, verificar a evidência e documentar M1–M4 sem impor um limiar de score.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O primeiro acesso ao proxy Go falhou no sandbox. A repetição com acesso à rede confirmou 15/38 (39,47%) na campanha original e 18/38 (47,37%) após o reforço. Suite, race e ligações verificadas. M1–M4 satisfeitos e T5 concluído.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-105-issue-93-t5-handoff.md); [índice de evidência](../test-evidence/issue-93/README.md); revisões `b283d8c` e `ee7a708` com o patch de teste registado.
+
+### LOG-106
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Integração / Verificação
+- **Tarefa / Módulo:** Issue #93 — correções da revisão do PR #120 (NFR3, NFR8)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Confirmar a base, integrar develop, resolver a numeração e documentar os requisitos da reprodução.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Base develop confirmada. Registos LOG-101–LOG-105, spec 032 preservada. Testes de validação com race passaram após acesso à cache de Go. Campanhas e pontuações preservadas. Confirmada a ancestralidade das duas revisões. Acordo da equipa e métricas por confirmar.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-106-issue-93-pr-120-review.md); [revisão e verificações](../test-evidence/issue-93/pr-120-review.md); merge `c48c311`.
+### LOG-107
 
 - **Data:** 2026-12-10
 - **Membro:** Rafael Gomes
@@ -1373,9 +1597,9 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** 75% (estimativa global validada pelo membro). Rafael conduziu a revisão, incluindo a leitura própria dos PRs que reportou, e reviu e aprovou o feedback antes da publicação. O agente apoiou a análise técnica e a redação dos comentários.
 - **Tempo humano:** 30 min (estimativa de trabalho humano ativo validada pelo membro; não cronometrado).
 - **Resultado / Erros:** Quatro comentários revistos e aprovados por Rafael antes de serem publicados nos PRs #100, #101, #102 e #108: ciclo de vida de atrasos e dados históricos, operações concorrentes na UI, código de linha e repetição de DELETE, colisão de numeração de specs e logs. Correções revistas e PRs integrados.
-- **Evidência:** [Registo da sessão](../convo_log_files/2026-12-10/LOG-101-review-joao-canais.md).
+- **Evidência:** [Registo da sessão](../convo_log_files/2026-12-10/LOG-107-review-joao-canais.md).
 
-### LOG-102
+### LOG-108
 
 - **Data:** 2026-12-10
 - **Membro:** Rafael Gomes
@@ -1385,10 +1609,10 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** 90% (estimativa global validada pelo membro). 100% na execução técnica; Rafael coordenou a integração, acompanhou as revisões e os resultados dos testes, tomou as decisões de merge e encerramento e confirmou a revisão por outro membro.
 - **Tempo humano:** 20 min (estimativa de trabalho humano ativo validada pelo membro; não cronometrado).
 - **Resultado / Erros:** 24 ordens de merge produziram a mesma árvore; 184 testes Vitest, lint, build, OpenAPI e Go vet/test passaram. PRs #96–99 integrados, issues #85–88 fechadas. Workflow final 48634048978 bem-sucedido e verificações HTTP do ambiente público confirmadas. Não foram efetuadas compras ou validações reais no deploy.
-- **Evidência:** [Registo da sessão](../convo_log_files/2026-12-10/LOG-102-integration-merge-deploy.md), [CI/CD](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48634048978).
+- **Evidência:** [Registo da sessão](../convo_log_files/2026-12-10/LOG-108-integration-merge-deploy.md), [CI/CD](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48634048978).
 - **Nota:** Os LOG-063–066 descrevem a implementação e os seguimentos individuais; evitar dupla contagem dos testes conjuntos e tempo humano.
 
-### LOG-103
+### LOG-109
 
 - **Data:** 2026-12-10
 - **Membro:** Rafael Gomes
@@ -1398,4 +1622,17 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Autonomia:** 75% (estimativa global validada pelo membro). Rafael conduziu a revisão, incluindo a leitura própria dos PRs que reportou, com análise técnica e propostas de feedback apoiadas pelo agente. A publicação ficou dependente da autorização de Rafael.
 - **Tempo humano:** 20 min (estimativa de trabalho humano ativo validada pelo membro; não cronometrado).
 - **Resultado / Erros:** PR #67 arrisca interromper a UI no Funnel; PR #68 ainda tem conflito; PR #80 parece substituído pelo #116; PR #116 tem mapeamento de rastreabilidade incorreto. Corrigida a identificação das issues associadas nas propostas de comentários. Nenhum comentário publicado.
-- **Evidência:** [Registo da sessão](../convo_log_files/2026-12-10/LOG-103-review-layonxd.md).
+- **Evidência:** [Registo da sessão](../convo_log_files/2026-12-10/LOG-109-review-layonxd.md).
+
+### LOG-110
+
+- **Data:** 2026-12-11
+- **Membro:** Rafael Gomes
+- **Fase SDLC:** Integração / Verificação
+- **Tarefa / Módulo:** Resolução da colisão de numeração no PR #121 (NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Integrar develop, preservar os registos da issue #93 e renumerar apenas as três entradas de Rafael em colisão.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** LOG-101 a LOG-103 da issue #93 preservados. Os três registos de Rafael passaram para LOG-107 a LOG-109 e mantiveram datas, métricas e evidências. Atualizadas as referências ao deploy conjunto. PR sem alterações de código.
+- **Evidência:** [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121), [revisão dos PRs de João Canais](#log-107), [integração e deploy](#log-108), [revisão dos PRs de layonxd](#log-109).

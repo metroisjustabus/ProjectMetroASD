@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -61,7 +61,8 @@
+ 	hash := validationHash(r)
+ 	tx, err := s.db.BeginTx(ctx, nil)
+ 	if err != nil {
+-		return Validation{}, false, err
++		_ = err
++
+ 	}
+ 	defer tx.Rollback()
+ 

@@ -1,0 +1,11 @@
+--- original
++++ mutant
+@@ -162,7 +162,7 @@
+ 		&storedHash)
+ 	switch {
+ 	case errors.Is(err, sql.ErrNoRows):
+-		return Validation{}, false, nil
++
+ 	case err != nil:
+ 		return Validation{}, false, err
+ 	case storedHash != hash:

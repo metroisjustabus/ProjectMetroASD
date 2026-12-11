@@ -35,6 +35,6 @@ A solução aprovada por Rafael prevê uma escolha explícita da viagem, leitura
 - [Commit de integração](https://github.com/metroisjustabus/ProjectMetroASD/commit/9146bd57)
 - [Merge](https://github.com/metroisjustabus/ProjectMetroASD/commit/b2e351dc)
 - [Spec 022](../../.ai/sdd/specs/022-staff-ticket-validation/)
-- Registo LOG-066 em [AI_LOGS.md](../../docs/AI_LOGS.md); ver LOG-102 para os testes e deploy conjuntos.
+- Registo LOG-066 em [AI_LOGS.md](../../docs/AI_LOGS.md); ver [LOG-108](../../docs/AI_LOGS.md#log-108) para os testes e deploy conjuntos.
 
 Este ficheiro complementa o LOG-066 existente; não duplica o registo de implementação.

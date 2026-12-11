@@ -35,6 +35,6 @@ A spec 021, aprovada por Rafael antes da implementação em 2026-12-09, estabele
 - [Commit de integração](https://github.com/metroisjustabus/ProjectMetroASD/commit/0a9f5f39)
 - [Merge](https://github.com/metroisjustabus/ProjectMetroASD/commit/617d6ba2)
 - [Spec 021](../../.ai/sdd/specs/021-wallet-qr/)
-- Registo LOG-065 em [AI_LOGS.md](../../docs/AI_LOGS.md); ver LOG-102 para os testes e deploy conjuntos.
+- Registo LOG-065 em [AI_LOGS.md](../../docs/AI_LOGS.md); ver [LOG-108](../../docs/AI_LOGS.md#log-108) para os testes e deploy conjuntos.
 
 Este ficheiro complementa o LOG-065 existente; não duplica o registo de implementação.
