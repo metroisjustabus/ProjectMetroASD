@@ -110,6 +110,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-077](#log-077) | 2026-12-09 | João Canais | Implementação / Frontend | Seletores próprios (dropdown, calendário, hora) e paragem por linha (spec 026, issue #113, FR2, FR3, FR5, FR14) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #113](https://github.com/metroisjustabus/ProjectMetroASD/issues/113), `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md` |
 | [LOG-083](#log-083) | 2026-12-10 | João Canais | Documentação / Governance | Revisão da redação dos prompts nos registos do João Canais | Claude Code (Opus 5.5) | 90% | 5 min | `convo_log_files/2026-12-10/LOG-083-prompt-wording.md` |
 | [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
+| [LOG-085](#log-085) | 2026-12-10 | Sofia Saraiva | Testes / Segurança | Issue #92: gosec, npm audit e teste de carga k6 de compra e validação (spec 031) | Claude Code (Opus 5.5) | 75% | 25 min | ramo `feature/M3-security-load-tests` |
 
 ---
 
@@ -1237,3 +1238,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Resultado / Erros:** Números refeitos sobre 62 registos, incluindo este (58 verificados, autonomia média 81 %, 850 min de tempo humano registado, que é um mínimo porque só 22 registos o têm). Achado: 35 registos ainda têm campos por preencher, a maioria sem tempo humano; fica para os autores (T1).
 - **Evidência:** `bash docs/report/ai_metrics.sh` na `develop` @ `cc4f9aa`; spec `.ai/sdd/specs/007-ai-metrics-analysis/`; `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md`
 - **Revisão do PR #108 (2026-12-10):** os números repetidos foram corrigidos: os registos LOG-063 a LOG-066 dos PRs #100 a #103 passaram a LOG-078 a LOG-081 e as specs 019 a 022 passaram a 027 a 030. Os números originais ficam nos PRs #96 a #99. As métricas voltam a ser geradas depois de integrar os PRs.
+
+### LOG-085
+
+- **Data:** 2026-12-10
+- **Membro:** Sofia Saraiva
+- **Fase SDLC:** Testes / Segurança
+- **Tarefa / Módulo:** Issue #92 (NFR3, NFR8, MI-08): análise estática de segurança e teste de carga com k6 da compra e da validação (spec `031-security-load-tests`)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Contexto: issue #92, AGENTS.md §3, §4 e §6, contratos `core.yaml` e `ticketing.yaml`, `docs/authentication.md`, compose local. Resumo: o agente correu o gosec e o npm audit em Docker (só leitura) e escreveu a spec 031 com seis decisões (pasta `deploy/k6/`, relatório em `docs/report/`, caminho real via Caddy, aceitar os achados, 20 pedidos); a humana aprovou e pediu um `deploy/.env` com valores locais aleatórios (não versionado).
+- **Autonomia:** 75%
+- **Tempo humano:** 25 min
+- **Resultado / Erros:** gosec v2.21.4: 12 achados (11 × G104 em `Close()`, 1 × G202 falso positivo), aceites. npm audit: 0 em produção, 8 só em ferramentas de desenvolvimento (Vite/Vitest), aceites. k6 v0.57.0 pela stack local: compra com 20 pedidos simultâneos e a mesma chave → 1 bilhete (1 × 201, 19 × 200), validação → 1 validação `ACCEPTED`, viagens 10 → 9, ocupação 0 → 1; contagens confirmadas na base de dados do Ticketing; controlo negativo com chaves diferentes → 20 bilhetes. Relatório em `docs/report/testes-seguranca-carga.md`. Erros do agente: usou `Intl` no k6, que não existe nesse runtime (corrigido com a regra de hora de verão da UE, verificada contra `Intl`); caminhos do Git Bash no `run.sh` (corrigido com `pwd -W`). Uma terceira execução seguida recebeu `429` no registo: o limite de 5 registos por IP em 15 minutos do Core (spec 010) a funcionar; documentado no `run.sh` e no relatório, e o teste repetido após reiniciar o Core deu os mesmos resultados. Na verificação final dos critérios, o agente viu que os passos de reprodução usavam o projeto `deploy`, mas o compose chama-se `metroisjustabus` (`name:`); corrigido o valor por omissão do `run.sh` e o relatório. O RabbitMQ novo não arranca nesta máquina; usado o volume do compose `metro62`.
+- **Evidência:** ramo `feature/M3-security-load-tests` (commit e PR por fazer)
