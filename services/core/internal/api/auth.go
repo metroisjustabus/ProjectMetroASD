@@ -16,6 +16,7 @@ import (
 	"net/mail"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -39,20 +40,26 @@ const (
 type AuthSettings struct {
 	WebOrigin    string
 	TicketingURL string
-	JWTSecret    string
+	// NotificationURL is the Notification service origin (spec 029); empty answers 503.
+	NotificationURL string
+	JWTSecret       string
 }
 
 type Auth struct {
-	store     *store.Store
-	clock     func() time.Time
-	origin    string
-	dummyHash []byte
-	limits    authLimiter
-	ticketing ticketingClient
+	store        *store.Store
+	clock        func() time.Time
+	origin       string
+	dummyHash    []byte
+	limits       authLimiter
+	ticketing    ticketingClient
+	notification ticketingClient
+	publisher    EventPublisher
+	pending      sync.WaitGroup
 }
 
 func NewAuth(db *store.Store, settings AuthSettings, clock func() time.Time) (*Auth, error) {
 	auth := &Auth{store: db, clock: clock}
+	auth.ticketing = newTicketingClient(nil, []byte(settings.JWTSecret))
 	if settings.TicketingURL != "" {
 		u, err := url.Parse(settings.TicketingURL)
 		if err != nil || u.Hostname() == "" || (u.Scheme != "https" && u.Scheme != "http") ||
@@ -60,6 +67,15 @@ func NewAuth(db *store.Store, settings AuthSettings, clock func() time.Time) (*A
 			return nil, errors.New("TICKETING_URL must be an HTTP service origin")
 		}
 		auth.ticketing = newTicketingClient(u, []byte(settings.JWTSecret))
+	}
+	auth.notification = newServiceClient(nil, []byte(settings.JWTSecret), notificationUnavailable)
+	if settings.NotificationURL != "" {
+		u, err := url.Parse(settings.NotificationURL)
+		if err != nil || u.Hostname() == "" || (u.Scheme != "https" && u.Scheme != "http") ||
+			u.User != nil || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
+			return nil, errors.New("NOTIFICATION_URL must be an HTTP service origin")
+		}
+		auth.notification = newServiceClient(u, []byte(settings.JWTSecret), notificationUnavailable)
 	}
 	if settings.WebOrigin == "" && settings.JWTSecret == "" {
 		return auth, nil
@@ -88,12 +104,15 @@ func (h *Auth) Register(router *gin.RouterGroup) {
 	group.GET("/session", h.session)
 	group.POST("/logout", h.logout)
 	h.registerDisruptionWrites(router)
+	h.registerNetworkManagement(router)
 
 	ticketing := router.Group("/ticketing")
 	ticketing.GET("/ticket-types", h.catalog)
 	ticketing.GET("/validations", noStore, h.authAvailable, h.validationHistory)
+	ticketing.POST("/validations", noStore, h.authAvailable, h.validateTicket)
 	ticketing.GET("/tickets/me", noStore, h.authAvailable, h.wallet)
 	ticketing.POST("/tickets", noStore, h.authAvailable, h.purchase)
+	h.registerNotification(router)
 }
 
 func (h *Auth) CleanupSessions(ctx context.Context) {
@@ -139,12 +158,12 @@ func (h *Auth) authAvailable(c *gin.Context) {
 }
 
 func authFailure(c *gin.Context) {
-	slog.Error("Core authentication operation failed", "route", c.FullPath())
+	requestLogger(c, slog.Default()).Error("Core authentication operation failed", "route", c.FullPath())
 	writeError(c, http.StatusInternalServerError, "internal_error", "Could not complete the request")
 }
 
 func csrfDenied(c *gin.Context) {
-	slog.Info("Auth request rejected", "reason", "csrf_check", "route", c.FullPath())
+	requestLogger(c, slog.Default()).Info("Auth request rejected", "reason", "csrf_check", "route", c.FullPath())
 	writeError(c, http.StatusForbidden, "invalid_csrf", "Refresh the form and try again")
 }
 
@@ -356,7 +375,7 @@ func (h *Auth) signup(c *gin.Context) {
 		authFailure(c)
 		return
 	}
-	slog.Info("Registration request processed")
+	requestLogger(c, slog.Default()).Info("Registration request processed")
 	c.JSON(http.StatusOK, gin.H{"message": "Registration request processed. You can try to sign in."})
 }
 
@@ -405,13 +424,13 @@ func (h *Auth) login(c *gin.Context) {
 		authFailure(c)
 	default:
 		setSessionCookie(c, id, session.ExpiresAt, int(sessionExpiry/time.Second))
-		slog.Info("Login accepted")
+		requestLogger(c, slog.Default()).Info("Login accepted")
 		c.JSON(http.StatusOK, gin.H{"user_id": user.ID, "role": user.Role})
 	}
 }
 
 func loginDenied(c *gin.Context) {
-	slog.Info("Login rejected", "reason", "invalid_credentials")
+	requestLogger(c, slog.Default()).Info("Login rejected", "reason", "invalid_credentials")
 	writeError(c, http.StatusUnauthorized, "invalid_credentials", "Email or password is incorrect")
 }
 
@@ -432,6 +451,6 @@ func (h *Auth) logout(c *gin.Context) {
 		return
 	}
 	setSessionCookie(c, "", time.Unix(1, 0).UTC(), -1)
-	slog.Info("Logout accepted")
+	requestLogger(c, slog.Default()).Info("Logout accepted")
 	c.Status(http.StatusNoContent)
 }

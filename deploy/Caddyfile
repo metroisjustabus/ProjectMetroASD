@@ -1,0 +1,52 @@
+# Spec 017 (FR1, NFR6): HTTPS origin for the WebApp. The Core only accepts an https://
+# AUTH_WEB_ORIGIN and sets Secure session cookies, so the browser must reach it over TLS.
+# Caddy's internal CA issues the certificate (works for a hostname or an IP address);
+# no certificate or key is stored in the repository.
+{
+	skip_install_trust
+	auto_https disable_redirects
+}
+
+# Routes shared by both entry points below.
+(app) {
+	# Spec 018: the WebApp reads public occupancy at /ticketing/api/occupancy (as the Vite dev
+	# proxy does). Only that public read is routed; when Ticketing is absent the WebApp shows
+	# "Unavailable" and the rest keeps working (NFR1).
+	handle_path /ticketing/* {
+		@occupancy {
+			method GET
+			path /api/occupancy /api/occupancy/*
+		}
+		handle @occupancy {
+			reverse_proxy ticketing:5001
+		}
+		respond 404
+	}
+
+	# Everything the Core exposes is under /api/... (see services/core/main.go), plus /health.
+	@core {
+		path /api/* /health
+	}
+	handle @core {
+		reverse_proxy core:5000
+	}
+
+	# Spec 009 (Task 5): the WebApp UI and its assets are served by `web:8080` (nginx) on
+	# local, and by `core:5000` on dev (the combined image). The UI handler is a catch-all
+	# *after* the API handlers, so it never shadows /api/*, /health or /ticketing/*.
+	handle {
+		reverse_proxy {$UI_UPSTREAM:core:5000}
+	}
+}
+
+{$PUBLIC_HOST:localhost}:8443 {
+	tls internal
+	import app
+}
+
+# Spec 023 (DV-08): plain HTTP entry for Tailscale Funnel on the dev VM. Funnel terminates TLS
+# with a publicly trusted certificate and forwards to this port, which the dev compose publishes
+# on 127.0.0.1 only. The local compose does not publish it.
+:8080 {
+	import app
+}

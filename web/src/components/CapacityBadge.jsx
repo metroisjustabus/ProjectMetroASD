@@ -27,13 +27,14 @@ const SEGMENT_COUNT = 5;
  * Displays live trip occupancy status (FR16) using approved design tokens (AGENTS.md §9.6)
  * and degrades cleanly to "Capacity: Unavailable" when Ticketing fails or times out (NFR1, NFR2).
  */
-export default function CapacityBadge({ occupancy, loading = false }) {
+// compact (spec 030): label and segments only, for the rows of the trip planner.
+export default function CapacityBadge({ occupancy, loading = false, compact = false }) {
   if (loading && !occupancy) {
     return (
       <span
         data-testid="capacity-badge"
         data-status="LOADING"
-        className="capacity-badge capacity-badge--loading"
+        className={`capacity-badge capacity-badge--loading${compact ? " capacity-badge--compact" : ""}`}
       >
         Capacity: Checking...
       </span>
@@ -67,7 +68,7 @@ export default function CapacityBadge({ occupancy, loading = false }) {
       data-testid="capacity-badge"
       data-status={status}
       aria-label={`Capacity: ${meta.label}`}
-      className={`capacity-badge ${meta.className}`}
+      className={`capacity-badge ${meta.className}${compact ? " capacity-badge--compact" : ""}`}
     >
       <span>Capacity: {meta.label}</span>
       {hasMetrics ? (
@@ -80,10 +81,10 @@ export default function CapacityBadge({ occupancy, loading = false }) {
               />
             ))}
           </span>
-          <span className="capacity-metrics num">
+          {!compact && <span className="capacity-metrics num">
             ({occupancy.currentOccupancy}/{occupancy.maxCapacity} ·{" "}
             {occupancy.occupancyPercentage}%)
-          </span>
+          </span>}
         </>
       ) : null}
     </span>

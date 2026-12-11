@@ -84,6 +84,17 @@ export function formatServiceDay(date) {
   return serviceDayLabel.format(new Date(`${date}T00:00:00Z`));
 }
 
+// SH-16: current Lisbon clock time ("HH:MM"), the planner's default "Leave at".
+export function lisbonClock(instant = new Date()) {
+  return lisbonTime.format(new Date(instant));
+}
+
+// SH-16: minutes since midnight of the service date in Lisbon (after midnight counts as 24:00+).
+export function serviceMinutes(instant, date) {
+  const [hours, minutes] = lisbonTime.format(new Date(instant)).split(":").map(Number);
+  return hours * 60 + minutes + (lisbonServiceDate(instant) > date ? 24 * 60 : 0);
+}
+
 export function formatPassageTime(instant, date) {
   const time = lisbonTime.format(new Date(instant));
   const passageDay = lisbonServiceDate(instant);

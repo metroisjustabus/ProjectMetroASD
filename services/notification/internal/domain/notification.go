@@ -37,6 +37,15 @@ type Notification struct {
 	DeliveryAttempts int    // failed deliveries so far (spec 014)
 }
 
+// Type is the notification type (DELAY, CANCELLATION, DIVERSION or RESOLVED): the last part of
+// DeduplicationKey, so it needs no column of its own (spec 015, WN-01).
+func (n Notification) Type() string {
+	if i := strings.LastIndexByte(n.DeduplicationKey, ':'); i >= 0 {
+		return n.DeduplicationKey[i+1:]
+	}
+	return ""
+}
+
 // DeduplicationKey is <user_id>:<disruption_id>:<type> (AM-12, AGENTS.md section 4.5).
 func DeduplicationKey(userID, disruptionID, notificationType string) string {
 	return userID + ":" + disruptionID + ":" + notificationType

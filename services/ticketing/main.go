@@ -22,6 +22,7 @@ import (
 
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/api"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/coreclient"
+	"github.com/jlduni/projectmetroasd/services/ticketing/internal/events"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/expiry"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/store"
 )
@@ -128,7 +129,18 @@ func run(logger *slog.Logger) error {
 	}
 	st.SetOccupancyConfig(occ)
 
-	go expiry.Run(ctx, st, interval, time.Now, logger)
+	// Spec 024 (TE-04, NFR1): publishing is optional; without a broker the service still works.
+	var apiEvents api.EventPublisher
+	var jobEvents expiry.Publisher
+	if url := os.Getenv("RABBITMQ_URL"); url != "" {
+		publisher := events.NewPublisher(url, logger)
+		defer publisher.Close()
+		apiEvents, jobEvents = publisher, publisher
+	} else {
+		logger.Warn("RABBITMQ_URL is not set: TicketPurchased and TicketExpired are not published")
+	}
+
+	go expiry.Run(ctx, st, interval, time.Now, logger, jobEvents)
 
 	gin.SetMode(gin.ReleaseMode)
 	srv := &http.Server{
@@ -137,6 +149,7 @@ func run(logger *slog.Logger) error {
 			JWTSecret: []byte(secret),
 			Logger:    logger,
 			Trips:     coreclient.New(coreURL),
+			Events:    apiEvents,
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}

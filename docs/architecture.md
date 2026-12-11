@@ -27,6 +27,12 @@ Web App ──REST──► Core ────────────── publ
    └──REST──► Notification ◄──────────── consumes ──────────── RabbitMQ
 ```
 
+## Running Locally (Task 6)
+
+To start the entire stack (Core, Web, Ticketing, Notification, RabbitMQ):
+```bash
+docker compose -f deploy/docker-compose.local.yml up -d --build
+
 ## Why one folder and one Go module per service
 
 - **Boundaries are enforced by the compiler.** Each service has its own `go.mod`, so it cannot
@@ -69,6 +75,7 @@ Every service follows the same layout:
 | Owns | `users`, `stops`, `lines`, `line_stops`, `day_types`, `day_type_exceptions`, `trip_templates`, `trip_instances`, `stop_schedules`, `disruptions` |
 | Requirements | FR1–FR8; staff maintenance of network, schedules and disruptions |
 | Publishes | `TripDelayed`, `TripCancelled`, `TripDiverted`, `DisruptionResolved` |
+| Event flow (spec 027) | Staff delay (`POST /api/trips/{id}/delays`) → `TripDelayed` (0 ends it → `DisruptionResolved`); cancellation → `TripCancelled`; diversion → `TripDiverted`; resolution → `DisruptionResolved`. Sent in the background after the commit, best effort; without `RABBITMQ_URL` nothing is published |
 
 ### `services/ticketing/`
 
@@ -77,7 +84,7 @@ Every service follows the same layout:
 | Owns | `ticket_types`, `passenger_tickets`, `ticket_validations`, `trip_occupancy` |
 | Requirements | FR10–FR17 |
 | Calls | Core (trip existence and capacity), with timeout, retries and cached fallback (NFR2) |
-| Publishes | `TicketPurchased`, `TicketExpired` |
+| Publishes | `TicketPurchased` (after a new purchase commits) and `TicketExpired` (from the expiry job), best effort without outbox (spec 024) |
 
 ### `services/notification/`
 
@@ -86,6 +93,7 @@ Every service follows the same layout:
 | Owns | `subscriptions`, `notification_preferences`, `notifications` |
 | Requirements | FR9, FR18–FR20 |
 | Consumes | All six events, deduplicated by `event_id` |
+| Called by | The Core only, for the WebApp's subscriptions and preferences (`/api/notification/*`, spec 029): the Core checks the passenger session and CSRF and forwards with a service token; Notification down → 503 for those routes only |
 
 If Notification is down, events wait in RabbitMQ and the rest of the system keeps working (NFR1).
 
@@ -172,7 +180,7 @@ network pages keep working.
 | File | Use |
 |---|---|
 | `docker-compose.local.yml` | Local stack built from source |
-| `docker-compose.dev.yml` | Development environment, deployed by CD on the self-hosted runner |
+| `docker-compose.dev.yml` | Development environment on the DEI VM: the whole app from the CI images, deployed by CD on the runner labelled `dev` (spec 023, `docs/deploy-dev-vm.md`) |
 | `docker-compose.prod.yml` | Production, with the chosen deployment strategy |
 | `.env.example` | Configuration names with dummy values; real secrets are never committed |
 
@@ -188,6 +196,16 @@ network pages keep working.
 | `deploy/docker-compose.prod.yml` | Placeholder only |
 | Images | CI/CD still build **one image**: the root `Dockerfile` (Core + web app). `services/ticketing/Dockerfile` and `services/notification/Dockerfile` exist (spec 011) and are used by the local compose; `services/core/Dockerfile` is still a placeholder |
 | `deploy/docker-compose.local.yml` | Rewritten in spec 011: Core (+ web), Ticketing, Notification and RabbitMQ 4.1 with the management UI |
+
+## Observability (NFR7)
+
+All three backend services follow a unified observability strategy:
+
+- **Structured Logging:** The services use Go's standard `log/slog` package to output JSON lines to `stdout`.
+- **Request Correlation:** Every incoming HTTP request passes through a middleware that reads the `X-Request-ID` header. If the header is missing, it generates a new UUIDv4. The ID is included in the response headers and in every log line for that request, allowing cross-service tracing.
+- **Deep Health Checks:** The `GET /health` endpoints do not blindly return `200 OK`. They ping the database (SQLite). The Notification service also reports its RabbitMQ broker state, pending notifications, and DLQ (Dead Letter Queue) depth. If a critical dependency is down, the service returns `503 Service Unavailable`.
+
+To query logs locally, run `docker compose logs -f <service>` and filter by the `request_id`.
 
 ## Next steps
 

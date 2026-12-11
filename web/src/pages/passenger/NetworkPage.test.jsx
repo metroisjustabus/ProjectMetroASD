@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App.jsx";
+import { pick } from "../../test/pickers.js";
 
 const today = "2026-07-14";
 const tomorrow = "2026-07-15";
@@ -125,13 +126,14 @@ describe("Network (FR2–FR4)", () => {
     const stops = within(expanded).getByRole("list", { name: "Next stops" });
     expect(within(stops).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Aeminium", "Serpins"]);
     expect(within(routes).queryByText("Coimbra-B", { selector: "summary strong" })).toBeNull();
-    expect(await screen.findByLabelText("Service date")).toHaveValue(today);
+    expect(await screen.findByLabelText("Service date")).toHaveAttribute("data-value", today);
   });
 
   it("shows other active lines on shared stops and opens a stop with the previously chosen date", async () => {
     const fetch = demoFetch((date) => schedule(date));
     openNetwork(fetch);
-    fireEvent.click(screen.getByRole("button", { name: "Lines", exact: true }));
+    // Spec 017: the main navigation also has a "Lines" page, so look inside the page content.
+    fireEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Lines", exact: true }));
     const line = await screen.findByRole("region", { name: "Blue Line stops" });
     const orderedStops = await within(line).findAllByRole("button");
     expect(orderedStops.map((item) => item.firstElementChild.textContent)).toEqual(["Coimbra-B", "Aeminium", "Serpins"]);
@@ -141,10 +143,10 @@ describe("Network (FR2–FR4)", () => {
     expect(fetch.mock.calls.some(([url]) => url === "/api/lines/hospital/stops")).toBe(false);
     fireEvent.click(orderedStops[0]);
     expect(screen.getByRole("button", { name: "Stops", exact: true })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.change(await screen.findByLabelText("Service date"), { target: { value: tomorrow } });
+    pick(await screen.findByLabelText("Service date"), tomorrow);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "aemin" } });
     fireEvent.click(screen.getByRole("button", { name: "Aeminium" }));
-    expect(await screen.findByLabelText("Service date")).toHaveValue(tomorrow);
+    expect(await screen.findByLabelText("Service date")).toHaveAttribute("data-value", tomorrow);
   });
 
   it("opens a public stop with connections and formats after-midnight passages in Lisbon", async () => {
@@ -162,8 +164,10 @@ describe("Network (FR2–FR4)", () => {
     expect(screen.getByRole("rowheader", { name: "L1 Towards Serpins" })).toBeVisible();
     expect(screen.getByText("23:59")).toBeInTheDocument();
     expect(screen.getByText(/00:04 .*15 July/)).toBeInTheDocument();
-    expect(screen.getByLabelText("Service date")).toHaveValue(today);
-    expect(fetch.mock.calls.some(([url]) => String(url).startsWith("/api/ticketing/"))).toBe(false);
+    expect(screen.getByLabelText("Service date")).toHaveAttribute("data-value", today);
+    // Spec 017: the home page asks for the public fares; the Network page itself never calls Ticketing.
+    expect(fetch.mock.calls.some(([url]) =>
+      String(url).startsWith("/api/ticketing/") && url !== "/api/ticketing/ticket-types")).toBe(false);
   });
 
   it("ignores an earlier date that returns after the current date", async () => {
@@ -182,9 +186,9 @@ describe("Network (FR2–FR4)", () => {
     await openStop(fetch);
     expect(await screen.findByText("No demo services at this stop on the selected day.")).toBeInTheDocument();
     const selector = screen.getByLabelText("Service date");
-    fireEvent.change(selector, { target: { value: tomorrow } });
+    pick(selector, tomorrow);
     expect(screen.getByRole("status")).toHaveTextContent("Loading the timetable");
-    fireEvent.change(selector, { target: { value: nextDay } });
+    pick(selector, nextDay);
     expect(await screen.findByText("10:05")).toBeInTheDocument();
     expect(olderSignal.aborted).toBe(true);
     await act(async () => resolveOlder(schedule(tomorrow, [
@@ -192,7 +196,7 @@ describe("Network (FR2–FR4)", () => {
     ])));
     expect(screen.getByText("10:05")).toBeInTheDocument();
     expect(screen.queryByText("07:05")).toBeNull();
-    expect(selector).toHaveValue(nextDay);
+    expect(selector).toHaveAttribute("data-value", nextDay);
   });
 
   it("recovers from a timeout and preserves the selected day", async () => {
@@ -203,12 +207,12 @@ describe("Network (FR2–FR4)", () => {
     });
     await openStop(fetch);
     const selector = await screen.findByLabelText("Service date");
-    fireEvent.change(selector, { target: { value: tomorrow } });
+    pick(selector, tomorrow);
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the timetable");
-    expect(selector).toHaveValue(tomorrow);
+    expect(selector).toHaveAttribute("data-value", tomorrow);
     available = true;
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("No demo services at this stop on the selected day.")).toBeInTheDocument();
-    expect(selector).toHaveValue(tomorrow);
+    expect(selector).toHaveAttribute("data-value", tomorrow);
   });
 });

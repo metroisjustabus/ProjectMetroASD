@@ -34,6 +34,21 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9
   - CI job for `services/ticketing` (gofmt, vet, test); `Dados_Seed.md` updated (`price_cents`, `code`).
   - Deliberate failure: drop the key constraint locally, show the concurrency test failing, restore.
 
+## Issue #23 acceptance evidence (2026-12-09)
+
+Implemented in PR #50 (merged into `develop`). The issue stayed open because a merge into `develop`
+does not close issues. Re-checked on `develop` @ `cc4f9aa`: `gofmt`, `go vet` and `go test ./...` for
+`services/ticketing` pass (58 tests).
+
+| Acceptance criterion | Tests |
+|---|---|
+| Uma compra válida cria o passenger_ticket correto. | `store` TestPurchaseCreatesTicket, TestSeedIsIdempotentWithExactValues; `domain` TestNewTicket (validade, viagens ilimitadas = NULL); `api` TestPurchaseIdempotentOverHTTP (201) |
+| Compras inválidas não criam bilhetes inconsistentes. | `api` TestPurchaseValidation (sem chave 400, corpo inválido 400, tipo desconhecido 404), TestAuthentication (401/403); `store` TestPurchaseUnknownType, TestPurchaseSameKeyDifferentPayloadConflicts (409, nenhum bilhete novo) |
+| Bilhetes expirados são identificados e revogados segundo as regras. | `domain` TestEffectiveStatus (limite `now == valid_until`, 0 viagens), TestRemainingSeconds; `store` TestExpireTicketsIsIdempotent (persiste EXPIRED); `expiry` TestRunRunsImmediatelyAndOnTicks; `api` TestMyTicketsOwnershipAndExpiry |
+| Existem testes para compra, validade e expiração. | Os anteriores, mais TestPurchaseSameRequestTwice e TestPurchaseConcurrentSameKey (20 pedidos concorrentes → 1 bilhete, NFR3) |
+
+A publicação do evento `TicketExpired` no RabbitMQ não faz parte desta issue: o tipo e o payload existem em `internal/events`, mas a ligação ao job de expiração pertence à #31.
+
 ## Completion Criteria
 
 - All tasks checked; tests passing locally and in CI (NFR8), including duplicate and concurrent purchase.

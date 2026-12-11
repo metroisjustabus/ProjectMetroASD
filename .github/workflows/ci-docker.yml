@@ -176,6 +176,31 @@ jobs:
           curl --fail http://localhost:5000/api/hello
           curl --fail http://localhost:5000/ | head -c 200
 
+      # Spec 023 (DV-01): the dev VM runs the whole app, so Ticketing and Notification are built,
+      # smoke-tested without a broker (NFR1) and published with the same SHA as the Core image.
+      - name: Build and smoke-test the Ticketing and Notification images
+        run: |
+          for svc in ticketing:5001 notification:8082; do
+            name="${svc%%:*}"; port="${svc##*:}"
+            docker build -t "$IMAGE_NAME-$name:$GITHUB_SHA" -t "$IMAGE_NAME-$name:latest" "services/$name"
+            docker run -d --name "smoke-$name" -p "$port:$port" -e JWT_SECRET=ci-smoke-only -e DB_PATH="/tmp/$name.db" "$IMAGE_NAME-$name:$GITHUB_SHA"
+          done
+          cleanup() {
+            for name in ticketing notification; do
+              docker logs "smoke-$name" || true
+              docker stop "smoke-$name" || true
+            done
+          }
+          trap cleanup EXIT
+          for port in 5001 8082; do
+            for i in $(seq 1 15); do
+              curl --fail --silent "http://localhost:$port/health" && break
+              echo "waiting for :$port..."
+              sleep 1
+            done
+            curl --fail "http://localhost:$port/health"
+          done
+
       - name: Log in to GHCR
         if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
         uses: docker/login-action@v3
@@ -187,10 +212,12 @@ jobs:
       - name: Push deployable image
         if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
         run: |
-          docker push "$IMAGE_NAME:$GITHUB_SHA"
-          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            docker push "$IMAGE_NAME:latest"
-          fi
+          for image in "$IMAGE_NAME" "$IMAGE_NAME-ticketing" "$IMAGE_NAME-notification"; do
+            docker push "$image:$GITHUB_SHA"
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              docker push "$image:latest"
+            fi
+          done
 
   # NFR5 / NFR8: deploy the image that passed the CI smoke test and was published.
   deploy-dev:
@@ -200,3 +227,4 @@ jobs:
       contents: read
       packages: read
     uses: ./.github/workflows/cd.yml
+    secrets: inherit

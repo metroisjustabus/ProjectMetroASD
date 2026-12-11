@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/domain"
+	"github.com/jlduni/projectmetroasd/services/ticketing/internal/events"
 	"github.com/jlduni/projectmetroasd/services/ticketing/internal/store"
 )
 
@@ -102,8 +104,39 @@ func (s *Server) purchaseTicket(c *gin.Context) {
 	status := http.StatusCreated
 	if replayed {
 		status = http.StatusOK
+	} else {
+		s.publishPurchased(c.Request.Context(), t)
 	}
 	c.JSON(status, toTicketJSON(t, now))
+}
+
+// publishPurchased publishes TicketPurchased for a ticket that was just committed, in the
+// background: the answer never waits for the broker nor fails because of it (spec 024 TE-01,
+// TE-03, NFR1). A replay does not get here, so the same purchase is published once (NFR3).
+func (s *Server) publishPurchased(ctx context.Context, t domain.Ticket) {
+	if s.cfg.Events == nil {
+		return
+	}
+	ctx = context.WithoutCancel(ctx)
+	go func() {
+		if s.cfg.Published != nil {
+			defer s.cfg.Published()
+		}
+		payload := events.TicketPurchasedPayload{
+			TicketID:          t.ID,
+			UserID:            t.UserID,
+			TicketTypeID:      t.TicketTypeID,
+			PurchaseTimestamp: t.PurchaseTimestamp.UTC(),
+			ValidUntil:        t.ValidUntil.UTC(),
+			RemainingJourneys: t.RemainingJourneys,
+		}
+		if tt, err := s.store.TicketType(ctx, t.TicketTypeID); err == nil {
+			payload.LineRestrictionID = tt.LineRestrictionID
+		}
+		if _, err := s.cfg.Events.Publish(ctx, events.TicketPurchased, payload); err != nil {
+			s.cfg.Logger.Warn("event not published", "event_type", events.TicketPurchased, "ticket_id", t.ID, "error", err)
+		}
+	}()
 }
 
 // listMyTickets implements GET /api/tickets/me (FR11): only the caller's tickets.

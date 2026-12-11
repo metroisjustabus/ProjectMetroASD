@@ -1,0 +1,126 @@
+/* Notifications page (spec 015, WN-06). Only the tokens of design/README.md: Parkinsans, navy
+   #191428, yellow #FAC85A, page #F7F6F2, surface #FFFFFF, secondary text #625D72, outlines #E6E3EC,
+   states ok #137A43 / aviso #9A5700 / erro #B3261E (always with text). Scoped to .notifications so
+   the other pages are not restyled (D4). */
+
+.notifications {
+  --n-navy: #191428;
+  --n-yellow: #fac85a;
+  --n-page: #f7f6f2;
+  --n-paper: #ffffff;
+  --n-muted: #625d72;
+  --n-rule: #e6e3ec;
+  --n-ok: #137a43;
+  --n-warn: #9a5700;
+  --n-bad: #b3261e;
+
+  font-family: Parkinsans, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--n-navy);
+  background: var(--n-page);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.notifications h2 {
+  font-weight: 600;
+  font-size: 32px;
+  margin: 0;
+}
+
+.notifications h3 {
+  font-weight: 600;
+  font-size: 18px;
+  margin: 0;
+}
+
+.notifications p {
+  margin: 0;
+}
+
+.notif-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.notifications .notif-btn {
+  font: 500 15px Parkinsans, sans-serif;
+  min-height: 42px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--n-navy);
+  background: transparent;
+  color: var(--n-navy);
+  cursor: pointer;
+}
+
+.notifications .notif-btn--main {
+  background: var(--n-yellow);
+}
+
+.notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.notif-card {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  background: var(--n-paper);
+  border: 1px solid var(--n-rule);
+  border-radius: 16px;
+}
+
+.notif-card time {
+  color: var(--n-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Type label: coloured text with a bar in the same colour, on white (contrast per design). */
+.notif-type {
+  justify-self: start;
+  font-weight: 500;
+  font-size: 14px;
+  padding-left: 10px;
+  border-left: 4px solid currentColor;
+}
+
+.notif-type--ok {
+  color: var(--n-ok);
+}
+
+.notif-type--warn {
+  color: var(--n-warn);
+}
+
+.notif-type--bad {
+  color: var(--n-bad);
+}
+
+.notif-type--neutral {
+  color: var(--n-navy);
+}
+
+.notif-empty {
+  color: var(--n-muted);
+}
+
+.notif-notice {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 18px 20px;
+  background: var(--n-paper);
+  border: 1px solid var(--n-rule);
+  border-radius: 16px;
+}

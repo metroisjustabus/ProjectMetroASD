@@ -145,3 +145,14 @@ export function listValidations(filter, id, options) {
   const query = new URLSearchParams({ [filter]: id });
   return withSession(() => requestCore("/api/ticketing/validations?" + query, options));
 }
+
+// FR13/NFR3: the Core session authorizes the write; the same key survives retries.
+export function validateTicket(ticketId, tripId, idempotencyKey, options) {
+  return withSession(() => protectedWrite("/api/ticketing/validations", {
+    ticket_id: ticketId, trip_instance_id: tripId,
+  }, {
+    timeoutMs: 11000,
+    ...options,
+    headers: { ...options?.headers, "Idempotency-Key": idempotencyKey },
+  }));
+}
