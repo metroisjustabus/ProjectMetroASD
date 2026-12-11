@@ -29,6 +29,25 @@ import (
 // brokerDisabled is reported by /health when RABBITMQ_URL is not set.
 const brokerDisabled = "disabled"
 
+// minJWTSecret is the shortest HS256 key accepted, in bytes (AGENTS.md section 6).
+const minJWTSecret = 32
+
+// jwtSecret returns the key that verifies the Core's tokens, or nil when it cannot be trusted.
+// A short HS256 key can be guessed, and then anyone could sign a STAFF token, so it is refused
+// with the same minimum as the Core. Without a key protected endpoints answer 401, while /health
+// and public reads keep working (NFR1).
+func jwtSecret(raw string, logger *slog.Logger) []byte {
+	switch {
+	case raw == "":
+		logger.Warn("JWT_SECRET is not set: protected endpoints will answer 401")
+	case len(raw) < minJWTSecret:
+		logger.Error("JWT_SECRET is shorter than 32 bytes: protected endpoints will answer 401")
+	default:
+		return []byte(raw)
+	}
+	return nil
+}
+
 func getenv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
@@ -48,15 +67,11 @@ func main() {
 func run(logger *slog.Logger) error {
 	port := getenv("PORT", "8082")
 	dbPath := getenv("DB_PATH", "notification.db")
-	secret := os.Getenv("JWT_SECRET")
+	secret := jwtSecret(os.Getenv("JWT_SECRET"), logger)
 	// Spec 014, decision 4: simulated email failures, to demonstrate retries. Default 0.
 	failureRate, err := delivery.ParseFailureRate(os.Getenv("EMAIL_FAILURE_RATE"))
 	if err != nil {
 		return err
-	}
-	if secret == "" {
-		// Same behaviour as Ticketing: /health works, protected endpoints answer 401.
-		logger.Warn("JWT_SECRET is not set: protected endpoints will answer 401")
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -97,12 +112,15 @@ func run(logger *slog.Logger) error {
 	srv := &http.Server{
 		Addr: ":" + port,
 		Handler: api.NewRouter(st, api.Config{
-			JWTSecret:       []byte(secret),
+			JWTSecret:       secret,
 			Logger:          logger,
 			BrokerState:     brokerState,
 			DeadLetterCount: deadLetterCount,
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       time.Minute,
 	}
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()

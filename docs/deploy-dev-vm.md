@@ -22,7 +22,8 @@ warning) still serves the pages.
    `docker compose up -d --wait --wait-timeout 120`; the job fails if a container is not healthy
    in time (DV-04).
 3. Each service keeps its own SQLite volume; RabbitMQ, Ticketing and Notification are not
-   published on the VM, only 8443 (HTTPS) and 5000 (Core `/health`, public reads) are (DV-06).
+   published on the VM, only 8443 (HTTPS) is (DV-06). The Core's port 5000 answers `/health` on the VM
+   itself (`127.0.0.1`), not from outside (spec 031, SEC-02).
 
 ## Configuration (GitHub → Settings → Environments → `development`)
 

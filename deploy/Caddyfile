@@ -5,10 +5,28 @@
 {
 	skip_install_trust
 	auto_https disable_redirects
+	# Spec 031, SEC-01: :8080 is only reachable from Tailscale Funnel on the VM itself, which sets
+	# X-Forwarded-For to the visitor's address. Caddy keeps it, so login limits are per visitor. On
+	# :8443 Caddy ignores that header from clients and writes the real address.
+	servers :8080 {
+		trusted_proxies static private_ranges
+	}
 }
 
 # Routes shared by both entry points below.
 (app) {
+	# Spec 031, SEC-03: browser protections for every response. Inline styles are needed by React;
+	# scripts only load from the app itself. blob: is the QR scanner's worker and camera image.
+	header {
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
+		-Server
+		-Via
+	}
+
 	# Spec 018: the WebApp reads public occupancy at /ticketing/api/occupancy (as the Vite dev
 	# proxy does). Only that public read is routed; when Ticketing is absent the WebApp shows
 	# "Unavailable" and the rest keeps working (NFR1).
@@ -48,5 +66,8 @@
 # with a publicly trusted certificate and forwards to this port, which the dev compose publishes
 # on 127.0.0.1 only. The local compose does not publish it.
 :8080 {
+	# HSTS only here: this is the public address with a trusted certificate. On localhost it would
+	# force HTTPS on every other local port.
+	header Strict-Transport-Security "max-age=31536000"
 	import app
 }
