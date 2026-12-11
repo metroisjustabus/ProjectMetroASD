@@ -143,6 +143,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-108](#log-108) | 2026-12-10 | Rafael Gomes | Integração / Operações | Merge, fecho de issues e verificação de deploy de develop (NFR5, NFR7, NFR8) | ChatGPT Work / Codex | 90% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-108-integration-merge-deploy.md) |
 | [LOG-109](#log-109) | 2026-12-10 | Rafael Gomes | Revisão | Revisão dos PRs de layonxd (NFR5, NFR7, PROCESS) | ChatGPT Work / Codex | 75% | 20 min | [registo da sessão](../convo_log_files/2026-12-10/LOG-109-review-layonxd.md) |
 | [LOG-110](#log-110) | 2026-12-11 | Rafael Gomes | Integração / Verificação | Correção da numeração dos registos no PR #121 (NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121) |
+| [LOG-113](#log-113) | 2026-12-11 | JLDuni | Verificação / Diagnóstico | Spec 035, T1 — sincronização da rede Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T1-reproduction.md) |
+| [LOG-114](#log-114) | 2026-12-11 | JLDuni | Verificação | Spec 035, T2 — propagação da rede no Core (FR2–FR5, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md) |
 
 ## Registos detalhados
 
@@ -1636,3 +1638,29 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** LOG-101 a LOG-103 da issue #93 preservados. Os três registos de Rafael passaram para LOG-107 a LOG-109 e mantiveram datas, métricas e evidências. Atualizadas as referências ao deploy conjunto. PR sem alterações de código.
 - **Evidência:** [PR #121](https://github.com/metroisjustabus/ProjectMetroASD/pull/121), [revisão dos PRs de João Canais](#log-107), [integração e deploy](#log-108), [revisão dos PRs de layonxd](#log-109).
+
+### LOG-113
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Diagnóstico
+- **Tarefa / Módulo:** Spec 035, T1 — sincronização da rede Staff e Passageiro (FR2–FR5, FR7, FR9, FR20, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Reproduzir quatro sintomas com sessões separadas, comparar viagens publicadas e novas e localizar o primeiro ponto de divergência.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Com vigência controlada em 2026-12-19, a paragem partilhada saiu da L3 e manteve-se na L2. A nova paragem chegou ao Core, ao diagrama da linha e à viagem, mas o mapa da rede não desenhou o respetivo marcador. A alteração de Aeminium acresceu três minutos a partir desse ponto no sentido OUTBOUND. A notificação foi entregue sem nome ou código da linha. Teste de regressão Core passou; recursos locais removidos. T1 concluído.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-113-staff-network-passenger-sync-t1.md); [reprodução local](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T1-reproduction.md); revisão `6a5f9b7`.
+
+### LOG-114
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação
+- **Tarefa / Módulo:** Spec 035, T2 — propagação da rede no Core (FR2–FR5, NFR8).
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Usar T1 para verificar as leituras públicas, a vigência das versões, as ocorrências repetidas, os horários nos dois sentidos e a preservação das viagens publicadas.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** O Core devolveu a versão correta antes e na data de vigência. A sequência e os horários refletiram as alterações nos dois sentidos. Aeminium passou de 8 para 11 minutos após a partida em OUTBOUND, e o acréscimo começou na paragem seguinte em INBOUND. Os horários publicados e o cancelamento ativo mantiveram-se. O teste de regressão passou. A suíte completa passou após execução com acesso a loopback. Sem alterações ao código de produção.
+- **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-114-staff-network-passenger-sync-t2.md); [regressão e resultados Go](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T2-core-propagation.md); revisão `6a5f9b7`.

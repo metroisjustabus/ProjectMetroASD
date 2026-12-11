@@ -1,0 +1,4 @@
+=== RUN   TestStaffNetworkVersionsAndMaterializesWithoutChangingPublishedTrips
+--- PASS: TestStaffNetworkVersionsAndMaterializesWithoutChangingPublishedTrips (2.86s)
+PASS
+ok  	github.com/jlduni/projectmetroasd/services/core/internal/store	2.866s
