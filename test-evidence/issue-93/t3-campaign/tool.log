@@ -1,0 +1,333 @@
+Enable mutator "arithmetic/assign_invert"
+Enable mutator "arithmetic/assignment"
+Enable mutator "arithmetic/base"
+Enable mutator "arithmetic/bitwise"
+Enable mutator "branch/case"
+Enable mutator "branch/else"
+Enable mutator "branch/if"
+Enable mutator "expression/comparison"
+Enable mutator "expression/remove"
+Enable mutator "loop/break"
+Enable mutator "loop/condition"
+Enable mutator "loop/range_break"
+Enable mutator "numbers/decrementer"
+Enable mutator "numbers/incrementer"
+Enable mutator "statement/remove"
+Save mutations into "/tmp/go-mutesting-3404518232"
+Mutate "internal/store/validations.go"
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:50:10: undefined: Store
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:60:10: undefined: Store
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:177:10: undefined: Store
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:183:10: undefined: Store
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:218:10: undefined: Store
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:241:10: undefined: Store
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:246:10: undefined: Store
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:281:43: undefined: queryer
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:289:10: undefined: Store
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:294:10: undefined: Store
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:53:7: undefined: isUniqueViolation
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:75:12: undefined: getTicket
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:129:45: undefined: formatTime
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:169:31: undefined: ErrConflict
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:203:34: undefined: parseTime
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:206:34: undefined: strPtr
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:206:48: undefined: intPtr
+/tmp/metro-93-t3.m3xgrR/source/services/ticketing/internal/store/validations.go:258:80: undefined: formatTime
+Save original into "/tmp/go-mutesting-3404518232/internal/store/validations.go.original"
+Mutator arithmetic/assign_invert
+Mutator arithmetic/assignment
+Mutator arithmetic/base
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.0" with checksum 644363c9507e2bd33a86695fb49ff30f
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 2
+SKIP "/tmp/go-mutesting-3404518232/internal/store/validations.go.0" with checksum 644363c9507e2bd33a86695fb49ff30f
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.1" with checksum 5191cc03fe421a84ee2918859842ed80
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 2
+SKIP "/tmp/go-mutesting-3404518232/internal/store/validations.go.1" with checksum 5191cc03fe421a84ee2918859842ed80
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.2" with checksum a1f6c8d46f793e9d35c133edbe384500
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 2
+SKIP "/tmp/go-mutesting-3404518232/internal/store/validations.go.2" with checksum a1f6c8d46f793e9d35c133edbe384500
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.3" with checksum d7648f3d4d886dd146694ded0734db98
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 2
+SKIP "/tmp/go-mutesting-3404518232/internal/store/validations.go.3" with checksum d7648f3d4d886dd146694ded0734db98
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator arithmetic/bitwise
+Mutator branch/case
+Mutator branch/else
+Mutator branch/if
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.4" with checksum 1055b5a38dbe0e2460edabb942185a40
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.4" with checksum 1055b5a38dbe0e2460edabb942185a40
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator expression/comparison
+Mutator expression/remove
+Mutator loop/break
+Mutator loop/condition
+Mutator loop/range_break
+Mutator numbers/decrementer
+Mutator numbers/incrementer
+Mutator statement/remove
+"/tmp/go-mutesting-3404518232/internal/store/validations.go.5" is a duplicate, we ignore it
+Mutator arithmetic/assign_invert
+Mutator arithmetic/assignment
+Mutator arithmetic/base
+Mutator arithmetic/bitwise
+Mutator branch/case
+Mutator branch/else
+Mutator branch/if
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.6" with checksum 78c0c853394f7e41e168428a6dab97d2
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.6" with checksum 78c0c853394f7e41e168428a6dab97d2
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator expression/comparison
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.7" with checksum 30d0c76160423c4afa3579a61467bd4c
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.7" with checksum 30d0c76160423c4afa3579a61467bd4c
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator expression/remove
+Mutator loop/break
+Mutator loop/condition
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.8" with checksum 3aab60989a7b7f5f4c14cda053528f13
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.8" with checksum 3aab60989a7b7f5f4c14cda053528f13
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator loop/range_break
+Mutator numbers/decrementer
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.9" with checksum 25d503cb63fe783974734289b749efc9
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.9" with checksum 25d503cb63fe783974734289b749efc9
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.10" with checksum d6a73294916f986aaaad703ac306c684
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.10" with checksum d6a73294916f986aaaad703ac306c684
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator numbers/incrementer
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.11" with checksum a35e8a5e3fd593f8a054afb4d4738241
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.11" with checksum a35e8a5e3fd593f8a054afb4d4738241
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.12" with checksum 0a29811e8a058c4402126175bdc235ba
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.12" with checksum 0a29811e8a058c4402126175bdc235ba
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator statement/remove
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.13" with checksum 878275cdd898b87d260acf3b73137dab
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.13" with checksum 878275cdd898b87d260acf3b73137dab
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator arithmetic/assign_invert
+Mutator arithmetic/assignment
+Mutator arithmetic/base
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.14" with checksum 203fdb044eb248441816b420ab8262cc
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.14" with checksum 203fdb044eb248441816b420ab8262cc
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator arithmetic/bitwise
+Mutator branch/case
+Mutator branch/else
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.15" with checksum 2c5bb33c8063e066ec58552142c8dd26
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 2
+SKIP "/tmp/go-mutesting-3404518232/internal/store/validations.go.15" with checksum 2c5bb33c8063e066ec58552142c8dd26
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator branch/if
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.16" with checksum 8274b7f32aa686afd9088f2de2c5556c
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.16" with checksum 8274b7f32aa686afd9088f2de2c5556c
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.17" with checksum 9603442975c2786f7d8d709f78866eb3
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.17" with checksum 9603442975c2786f7d8d709f78866eb3
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.18" with checksum 922952ea1fe6d75512315dde0584c662
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.18" with checksum 922952ea1fe6d75512315dde0584c662
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.19" with checksum 2578fa3413e3f946a9b9fc937cc8528a
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.19" with checksum 2578fa3413e3f946a9b9fc937cc8528a
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.20" with checksum 502031730a340dba75cc9817720a3205
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 2
+SKIP "/tmp/go-mutesting-3404518232/internal/store/validations.go.20" with checksum 502031730a340dba75cc9817720a3205
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.21" with checksum f43469afd6d0abff5ac8eef618c1c8ca
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.21" with checksum f43469afd6d0abff5ac8eef618c1c8ca
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.22" with checksum 22caef962d76c47ebdd33590155a9791
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 2
+SKIP "/tmp/go-mutesting-3404518232/internal/store/validations.go.22" with checksum 22caef962d76c47ebdd33590155a9791
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.23" with checksum 49b6f6d71c07262d9dfc6621030f3096
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.23" with checksum 49b6f6d71c07262d9dfc6621030f3096
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.24" with checksum e030b653f6f0bdfd32d7d04d7dbee55b
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.24" with checksum e030b653f6f0bdfd32d7d04d7dbee55b
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.25" with checksum f80185c1ca522d2f00d6eafbec168bf4
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.25" with checksum f80185c1ca522d2f00d6eafbec168bf4
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.26" with checksum 0c722fb4636bc38cc45ab875348502d7
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.26" with checksum 0c722fb4636bc38cc45ab875348502d7
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.27" with checksum c3eb4b508bc2c9c5870c6865b670b6e5
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.27" with checksum c3eb4b508bc2c9c5870c6865b670b6e5
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.28" with checksum fe31e9e8e29142a388a0c716f78fd4ba
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.28" with checksum fe31e9e8e29142a388a0c716f78fd4ba
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.29" with checksum 9c99ac971e1044cf76eb4f53dd90af1c
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.29" with checksum 9c99ac971e1044cf76eb4f53dd90af1c
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.30" with checksum af35b4c61d87132c7e8a6d02f0785483
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.30" with checksum af35b4c61d87132c7e8a6d02f0785483
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator expression/comparison
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.31" with checksum 41b805faa2f6b7783dd2d7d87625391a
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.31" with checksum 41b805faa2f6b7783dd2d7d87625391a
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator expression/remove
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.32" with checksum e4305c103a011f5cfb7826c99cff97f0
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.32" with checksum e4305c103a011f5cfb7826c99cff97f0
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.33" with checksum 78c5e38c3f76f939031f3eee409dc837
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.33" with checksum 78c5e38c3f76f939031f3eee409dc837
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.34" with checksum 1f407165e9c71fb2e524ce6bcbd7d98b
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.34" with checksum 1f407165e9c71fb2e524ce6bcbd7d98b
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.35" with checksum ff8a2a8bad62eaac03a9e7d40932f3e7
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.35" with checksum ff8a2a8bad62eaac03a9e7d40932f3e7
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator loop/break
+Mutator loop/condition
+Mutator loop/range_break
+Mutator numbers/decrementer
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.36" with checksum 3b189f9a0d7f31f08c92feb6fdb9a121
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.36" with checksum 3b189f9a0d7f31f08c92feb6fdb9a121
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.37" with checksum ce9fce047b5c62591c782adeb3eff370
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.37" with checksum ce9fce047b5c62591c782adeb3eff370
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.38" with checksum 82bce7493c4ace2fa108d400a8c90bec
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.38" with checksum 82bce7493c4ace2fa108d400a8c90bec
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator numbers/incrementer
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.39" with checksum c04b9e84d28c674d357d7f037cb16ac8
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.39" with checksum c04b9e84d28c674d357d7f037cb16ac8
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.40" with checksum 920e9dfc6ef88093cb8e1494f7bce397
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.40" with checksum 920e9dfc6ef88093cb8e1494f7bce397
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.41" with checksum 4afbfbce47b0aefe8c8b48198da43ccd
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.41" with checksum 4afbfbce47b0aefe8c8b48198da43ccd
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator statement/remove
+"/tmp/go-mutesting-3404518232/internal/store/validations.go.42" is a duplicate, we ignore it
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.43" with checksum ad21ec044f3eaf13215093f6bfd32664
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.43" with checksum ad21ec044f3eaf13215093f6bfd32664
+------------------------------------------------------------------------------------------------------------------------------------------------------
+"/tmp/go-mutesting-3404518232/internal/store/validations.go.44" is a duplicate, we ignore it
+"/tmp/go-mutesting-3404518232/internal/store/validations.go.45" is a duplicate, we ignore it
+Mutator arithmetic/assign_invert
+Mutator arithmetic/assignment
+Mutator arithmetic/base
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.46" with checksum f71bb3d0aba8cef999ed7906062a4608
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 2
+SKIP "/tmp/go-mutesting-3404518232/internal/store/validations.go.46" with checksum f71bb3d0aba8cef999ed7906062a4608
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator arithmetic/bitwise
+Mutator branch/case
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.47" with checksum fc75b4aa758ab26cef4d26ee56b277b7
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.47" with checksum fc75b4aa758ab26cef4d26ee56b277b7
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.48" with checksum 2eddcbc12f10588f11a37e5e3739ab1b
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 1
+FAIL "/tmp/go-mutesting-3404518232/internal/store/validations.go.48" with checksum 2eddcbc12f10588f11a37e5e3739ab1b
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Save mutation into "/tmp/go-mutesting-3404518232/internal/store/validations.go.49" with checksum cbbbba4a7060cdb5bd94f75c205fb1b8
+Execute "/tmp/metro-93-t3.m3xgrR/campaign-exec.sh" for mutation
+Exited with 0
+PASS "/tmp/go-mutesting-3404518232/internal/store/validations.go.49" with checksum cbbbba4a7060cdb5bd94f75c205fb1b8
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Mutator branch/else
+Mutator branch/if
+Mutator expression/comparison
+Mutator expression/remove
+Mutator loop/break
+Mutator loop/condition
+Mutator loop/range_break
+Mutator numbers/decrementer
+Mutator numbers/incrementer
+Mutator statement/remove
+Remove "/tmp/go-mutesting-3404518232"
+The mutation score is 0.500000 (15 passed, 23 failed, 4 duplicated, 8 skipped, total is 46)
+Save report into "report.json"

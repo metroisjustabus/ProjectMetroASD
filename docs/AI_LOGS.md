@@ -113,6 +113,8 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-077](#log-077) | 2026-12-09 | João Canais | Implementação / Frontend | Seletores próprios (dropdown, calendário, hora) e paragem por linha (spec 026, issue #113, FR2, FR3, FR5, FR14) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #113](https://github.com/metroisjustabus/ProjectMetroASD/issues/113), `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md` |
 | [LOG-083](#log-083) | 2026-12-10 | João Canais | Documentação / Governance | Revisão da redação dos prompts nos registos do João Canais | Claude Code (Opus 5.5) | 90% | 5 min | `convo_log_files/2026-12-10/LOG-083-prompt-wording.md` |
 | [LOG-084](#log-084) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T1 — piloto de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-084-issue-93-t1-mutation-pilot.md` |
+| [LOG-085](#log-085) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T2 — baseline Ticketing (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-085-issue-93-t2-baseline.md` |
+| [LOG-086](#log-086) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T3 — campanha de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-086-issue-93-t3-campaign.md` |
 | [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
 | [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
 
@@ -1323,3 +1325,29 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Cinco testes de controlo passaram. O mutante aritmético foi detetado pelo teste de dedução. A ferramenta emitiu diagnósticos de descoberta, mas o código mutado compilou e executou o teste. Piloto excluído dos totais da campanha.
 - **Evidência:** `convo_log_files/2026-12-11/LOG-084-issue-93-t1-mutation-pilot.md`; [test-evidence/issue-93/T1-tool-pilot.md](../test-evidence/issue-93/T1-tool-pilot.md); revisão `483323b`.
+
+### LOG-085
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T2 — baseline Ticketing (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar suite normal, concorrência com race e o comando exato do executor sobre código original.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** As três verificações passaram. Dois testes concorrentes sem corrida detetada e cinco testes de referência verdes sem mutação. T2 concluído.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-085-issue-93-t2-baseline.md`; [test-evidence/issue-93/T2-baseline.md](../test-evidence/issue-93/T2-baseline.md); revisão `b283d8c`.
+
+### LOG-086
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T3 — campanha de mutação (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Executar a campanha com a versão e âmbito definidos, sem alterar testes, e reconciliar os resultados.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** 50 gerados, 15 detetados, 23 sobreviventes, 8 erros de compilação e 4 duplicados. Taxa conclusiva 39,47% (15/38). A ferramenta conta erros de compilação no numerador e apresenta 50%. T3 concluído.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-086-issue-93-t3-campaign.md`; [test-evidence/issue-93/T3-campaign.md](../test-evidence/issue-93/T3-campaign.md); revisão `b283d8c`.

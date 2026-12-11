@@ -1,0 +1,12 @@
+--- original
++++ mutant
+@@ -51,7 +51,8 @@
+ 	for attempt := 0; attempt < 3; attempt++ {
+ 		v, replayed, err = s.validateOnce(ctx, r, now)
+ 		if !isUniqueViolation(err) {
+-			return v, replayed, err
++			_, _, _ = v, replayed, err
++
+ 		}
+ 	}
+ 	return v, replayed, err

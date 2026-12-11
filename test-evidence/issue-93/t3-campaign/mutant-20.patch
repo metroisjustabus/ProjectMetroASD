@@ -1,0 +1,24 @@
+--- original
++++ mutant
+@@ -89,19 +89,8 @@
+ 	// 4. Consume one journey inside the same transaction (FR12: 0 left -> EXPIRED).
+ 	remaining := t.RemainingJourneys
+ 	if d.Status == domain.ValidationAccepted && t.RemainingJourneys != nil {
+-		res, err := tx.ExecContext(ctx, `UPDATE passenger_tickets
+-			SET remaining_journeys = remaining_journeys - 1,
+-			    status = CASE WHEN remaining_journeys - 1 = 0 THEN 'EXPIRED' ELSE status END
+-			WHERE id = ? AND remaining_journeys > 0`, t.ID)
+-		if err != nil {
+-			return Validation{}, false, err
+-		}
+-		if n, _ := res.RowsAffected(); n == 0 {
+-			d = domain.Decision{Status: domain.ValidationRejected, Reason: domain.ReasonNoJourneysLeft}
+-		} else {
+-			left := *t.RemainingJourneys - 1
+-			remaining = &left
+-		}
++		_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ = res, err, tx.ExecContext, ctx, t.ID, err, err, n, res.RowsAffected, n, d, domain.Decision{}, Status, domain.ValidationRejected, Reason, domain.ReasonNoJourneysLeft, left, t.RemainingJourneys, remaining, left
++
+ 	}
+ 
+ 	// 5. Store the row with its idempotency key; UNIQUE violation -> caller retries as a replay.

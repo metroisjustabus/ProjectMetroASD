@@ -1,0 +1,12 @@
+b283d8c5e19ea86637144c646ed49a2429885632
+/home/jld/Documents/uc/MEI/1ano/ASD/ProjectMetroASD/services/ticketing
+Linux x86_64
+go version go1.27.4-X:nodwarf5 linux/amd64
+{
+	"CGO_ENABLED": "1",
+	"GOARCH": "amd64",
+	"GOCACHE": "/tmp/metro-t1-go-cache",
+	"GOFLAGS": "",
+	"GOOS": "linux",
+	"GOTOOLCHAIN": "auto"
+}
