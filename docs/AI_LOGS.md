@@ -154,6 +154,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-117](#log-117) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T3 — mapas de passageiro e vigência no Staff (FR2, FR4, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T3-passenger-maps.md) |
 | [LOG-118](#log-118) | 2026-12-11 | JLDuni | Implementação / Verificação | Spec 035, T4 — identificação da linha no aviso de cancelamento (FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T4-cancellation-line.md) |
 | [LOG-119](#log-119) | 2026-12-11 | JLDuni | Verificação | Spec 035, T5 — verificação integrada (FR2–FR5, FR7, FR9, FR20, NFR8) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md) |
+| [LOG-120](#log-120) | 2026-12-11 | João Canais | Implementação / Verificação | Spec 035, T5 — data de serviço no acompanhamento da viagem e integração na develop (FR5, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Evidência](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11) |
 
 ## Registos detalhados
 
@@ -1790,3 +1791,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** R1, R2, R3 e R5 verificados. A vigência foi 2026-12-19, o ajuste em Aeminium acrescentou três minutos em OUTBOUND, e as viagens publicadas preservaram horários e cancelamento. O passageiro recebeu avisos distintos para L2 e L3. A interface de acompanhamento omite a data de serviço, pelo que R4 continua aberto e o estado mantém-se em `implementation:in-progress`. Suítes Go, lint, 187 testes WebApp e build passaram.
 - **Evidência:** [Registo da conversa](../convo_log_files/2026-12-11/LOG-119-staff-network-passenger-sync-t5.md); [verificação integrada](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md); revisão `03a78f5`.
+
+### LOG-120
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Implementação / Verificação
+- **Tarefa / Módulo:** Spec `035-staff-network-passenger-sync`, T5: falha da R4 e integração do ramo `fix/stops-not-updating-maps-tracking` na develop (FR5, NFR8)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Acabar a T5 do ramo de JLDuni e integrá-lo na develop. Contexto: spec 035, evidência da T5 e página de acompanhamento da viagem.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** A página da viagem passou a mostrar a data de serviço, derivada da primeira paragem, sem alterar a API. Um teste novo cobre a data e uma paragem depois da meia-noite. Na junção com a develop, os registos LOG-113 e LOG-114 do ramo colidiam com registos existentes; os cinco registos da spec passaram a LOG-115–LOG-119. Testes Go, lint, 188 testes e build da WebApp passaram, e a data foi confirmada no Chromium. O percurso completo Staff → passageiro não foi repetido.
+- **Evidência:** [T5 e captura](../.ai/sdd/specs/035-staff-network-passenger-sync/evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11); [registo da conversa](../convo_log_files/2026-12-11/LOG-120-staff-network-passenger-sync-t5-r4.md)

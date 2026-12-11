@@ -2,7 +2,7 @@
 
 On 2026-12-11, revision `03a78f55755c377584b91bbe5c7e4b05128856ac` ran in the isolated `metro035-t5` Compose project with fresh volumes for Core, Ticketing, Notification and RabbitMQ and with the WebApp behind HTTPS. The final walkthrough used one authenticated Staff profile and one authenticated passenger profile in Chromium. The Staff saved routes through the WebApp and used the Staff API for cancellations and the rejected deactivation. The passenger followed both lines through the Notification API and read the actual messages in the WebApp.
 
-**Result:** R1, R2, R3 and R5 passed. T5 exercised R4 and reproduced an acceptance failure. The passenger's dated trip can be identified in the API and in machine-readable timestamps, but the timeline shows no service date. R6 evidence and checks are recorded below. Full acceptance remains open and the spec stays at `implementation:in-progress`.
+**Result:** R1, R2, R3 and R5 passed. T5 exercised R4 and reproduced an acceptance failure: the passenger timeline showed no service date. That gap was fixed afterwards (see [R4 follow-up](#r4-follow-up-2026-12-11)), so R1–R6 now pass and the spec is `implementation:done`.
 
 ## Requirement results
 
@@ -11,7 +11,7 @@ On 2026-12-11, revision `03a78f55755c377584b91bbe5c7e4b05128856ac` ran in the is
 | R1 | The new stop `T5NEW035` (Mondego Gate), created without coordinates, was absent from the pending public route. At effectiveness, both passenger views showed its label and marker between Casa do Sal Norte and Açude. The L3 SVG path connected the three markers in order. The line diagram, accessible lists and effective public stop IDs agreed with the Staff route. | Network [before](t5-before-map.png), [pending](t5-pending-map.png), [effective](t5-effective-map.png). L3 [before](t5-before-l3.png) and [effective](t5-effective-l3.png). [Public API and DOM](t5-observations.jsonl). |
 | R2 | Loja do Cidadão (`STOP_34`) left the L3 path and membership while L2 retained it. The network marker became an L2-only circle and L3 bent around it. The edited display name Casa do Sal Norte appeared on fresh reads even while the route change was pending. Core returned 409 when Staff tried to deactivate the stop L2 still serves, and published L3 schedules retained its historical occurrence. | [Network SVG and Staff API](t5-observations.jsonl), [L2 diagram](t5-effective-l2.png), [Core boundary and deactivation regression](T2-core-propagation.md). |
 | R3 | New L2 and L3 trips matched each saved route's ordered stop IDs and cumulative segment times in both directions. On L2 outbound, the segment ending at Aeminium went from 2 to 5 minutes. Its offset changed from 8 to 11 minutes, with upstream offsets fixed and every downstream offset up by 3. Inbound, Aeminium stayed at +69 minutes and the +3 shift began at the next stop, Loja do Cidadão. On L3 the new timeline included Mondego Gate and excluded Loja do Cidadão. | [Timing arrays and stop schedules](t5-observations.jsonl), [published L2 timeline](t5-published-l2.png), [new L2 timeline](t5-generated-l2.png), [published L3 timeline](t5-published-l3.png), [new L3 timeline](t5-generated-l3.png). |
-| R4 | Both Staff confirmations displayed Lisbon service date **2026-12-19**. Fresh reads changed at that boundary with Core and SQLite running continuously. All four sampled published trips kept their IDs, stop occurrence IDs, order, scheduled and estimated times and disruption state. A cancellation on the published L2 inbound trip and its public history stayed identical. Stop names are live catalogue metadata, so the comparison excludes the name field changed by the explicit rename. **Failure:** neither the published nor the new passenger timeline visibly identifies its service date. For example, the new L2 timeline shows Aeminium at 08:11, with the full timestamp available only in the `time[datetime]` attribute. | [L3 Staff confirmation](t5-staff-date.png), [L2 Staff confirmation](t5-staff-timing-date.png), [unchanged published timeline](t5-published-l2-reread.png), [new timeline showing the gap](t5-generated-l2.png), [published API snapshots and disruption history](t5-observations.jsonl). |
+| R4 | **Passed after the follow-up below.** Both Staff confirmations displayed Lisbon service date **2026-12-19**. Fresh reads changed at that boundary with Core and SQLite running continuously. All four sampled published trips kept their IDs, stop occurrence IDs, order, scheduled and estimated times and disruption state. A cancellation on the published L2 inbound trip and its public history stayed identical. Stop names are live catalogue metadata, so the comparison excludes the name field changed by the explicit rename. **Failure:** neither the published nor the new passenger timeline visibly identifies its service date. For example, the new L2 timeline shows Aeminium at 08:11, with the full timestamp available only in the `time[datetime]` attribute. | [L3 Staff confirmation](t5-staff-date.png), [L2 Staff confirmation](t5-staff-timing-date.png), [unchanged published timeline](t5-published-l2-reread.png), [new timeline showing the gap](t5-generated-l2.png), [published API snapshots and disruption history](t5-observations.jsonl). |
 | R5 | Core published real L2 and L3 cancellations at the same 08:00 departure for 2026-12-19. Notification returned one `SENT` notice per cancellation with line, time, date and reason. Replaying both events and then sending a fresh envelope for the same disruption added zero notices. A legacy v1 event omitting line code and reason added one notice. The signed-in passenger saw exactly three cards. | [Broker envelopes and passenger API](t5-observations.jsonl), [passenger screenshot](t5-notifications.png), [T4 contract and reason coverage](T4-cancellation-line.md). |
 | R6 | The real Staff-to-passenger walkthrough ran and recorded R1–R5, including the R4 failure. The Core, Notification and Ticketing Go suites passed. WebApp lint, 187 tests in 28 files, and the production build passed. | [Walkthrough driver](t5-browser.mjs), [Go results](t5-go-tests.log), [WebApp results](t5-web-checks.log), [cleanup](t5-cleanup.log). |
 
@@ -39,3 +39,23 @@ L2 `140b35d5-9fa5-5e50-a94e-c2791a65659e` saved route version `dc135281-a718-4f6
 5. Tear down only the isolated project with Compose `down --volumes`. The cleanup query found no remaining T5 containers, volumes or networks.
 
 The controlled run covers a single Lisbon effective-date transition on a seeded local network, live in-app notifications and rejection of deactivation for a still-served stop. It did not exercise external email delivery, a successful deactivation of a historical-only stop, or an unmodified wall-clock rollover. Early driver attempts encountered a date-file permission issue and a browser startup race. The accepted run used a readable test clock file and fresh profiles with the map fully loaded before login. Evidence contains synthetic fixtures, no credentials or session material, and no production code changes.
+
+## R4 follow-up (2026-12-11)
+
+Requested by João Canais to finish T5 and integrate the branch into `develop`.
+
+**Change:** the trip tracking page shows **Service date: <weekday> <day> <month> <year>** under its title,
+inside a `time` element with the ISO date. The trip API has no date field, so the page uses the Lisbon
+day of the first stop, which is the trip's service date (MI-09). A stop reached after midnight shows
+its own day, for example `00:11 (Sunday 20 December)`, so it is not read as the service date's. No API
+or contract change. Files: `web/src/pages/passenger/TripTrackingPage.jsx`, `web/src/App.css`.
+
+| Check | Result |
+|---|---|
+| New unit test (`TripTrackingPage.test.jsx`): date shown, ISO `dateTime`, a stop after midnight with its day | Pass |
+| WebApp lint, tests and build (Node 20) | Lint clean; 188 tests in 28 files; build ok |
+| Go `-race` tests of Core, Notification and Ticketing, after merging `develop` | Pass |
+| Local stack, trip L2 20:00 of 2026-12-12 (`5a441617-3cc7-57f9-ba22-db656c7f921d`) in Chromium | "Service date: Saturday 12 December 2026"; 32 stops, 20:00 to 21:17. [Screenshot](t5-service-date.png) |
+
+The full Staff-to-passenger walkthrough above was not repeated: the change only adds the date to the
+page and leaves the data flow unchanged.

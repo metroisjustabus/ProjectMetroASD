@@ -67,3 +67,22 @@ Core includes the authoritative line code on new TripCancelled events. A fresh l
 The isolated Staff and passenger walkthrough confirmed the effective network, stop membership, generated timings, preservation of published trips and delivery of distinct cancellation notices. The passenger tracking timeline omitted the service date, so R4 remains open and the T5 checklist and implementation:in-progress status remain pending. The Core, Notification and Ticketing suites and WebApp lint, 187 tests and build passed.
 
 [Evidence](evidence/T5-integrated-verification.md)
+
+## 2026-12-11T20:30:00Z — T5 R4 follow-up and integration (LOG-120)
+
+### Exact prompt
+
+```text
+podes ir ao branch fix/stops-not-updating-maps-tracking e acabar a T5 mete agora para develop, esse branch da fix aquele bug que eu mandei dos stops nao atualizarem no mapa, nas linhas e no live tracking de viagem quando sao removidos ou a hora de chegada muda e assim. mas isto agora para a develop
+```
+
+### Outcome
+
+The trip tracking page now shows the trip's service date, and a stop after midnight carries its own
+day. Merged `develop` into the branch and renumbered this spec's AI logs to LOG-115–LOG-119, because
+LOG-113 and LOG-114 were already used there. Go tests, WebApp lint, 188 tests and build passed, and the
+date was checked in Chromium on the local stack. R1–R6 pass; status `implementation:done`. Final review
+is left to a human.
+
+[Evidence](evidence/T5-integrated-verification.md#r4-follow-up-2026-12-11)
+
