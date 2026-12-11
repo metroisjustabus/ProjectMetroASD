@@ -159,6 +159,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-122](#log-122) | 2026-12-11 | João Canais | Testes / Revisão | Spec 037 — correções da revisão do PR #131 (NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
 | [LOG-123](#log-123) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Spec 017 — ajuste visual da página inicial (SH-05, FR5) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-123-home-hero-layout.md) |
 | [LOG-124](#log-124) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Specs 017, 020, 022, 026 — refinamentos da WebApp e pré-visualização local (FR5, FR13, NFR8) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md) |
+| [LOG-125](#log-125) | 2026-12-11 | João Canais | Implementação | Spec 038 — tentativas de login restantes e contagem do bloqueio (FR1, NFR6) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Spec 038](../.ai/sdd/specs/038-login-attempts-feedback/tasks.md) |
 
 ## Registos detalhados
 
@@ -1871,3 +1872,21 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR (não medido)
 - **Resultado / Erros:** Tabs centradas, seletor acessível e filtrável com hora/sentido/estado/identificadores determináveis, hero adaptado à altura do cabeçalho. Lint, 190 testes WebApp, build, 6 testes de layout e 2 E2E reais passaram; stack HTTPS local verificada.
 - **Evidência:** [Issue #135](https://github.com/metroisjustabus/ProjectMetroASD/issues/135); [registo da sessão](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md); testes `e2e/tests/home-layout.spec.ts`, `e2e/tests/staff.spec.ts` e `web/src/components/pickers/TripPicker.test.jsx`.
+
+### LOG-125
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Especificação / Implementação
+- **Tarefa / Módulo:** Spec `038-login-attempts-feedback`: mostrar as tentativas de login que faltam e uma contagem decrescente quando o login fica bloqueado (FR1, NFR6)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Mostrar quantas tentativas faltam para o bloqueio e, se bloquear, um temporizador de 15 min visível. Contexto: limitador do Core (`auth_limits.go`), `AuthPanel.jsx`, contrato OpenAPI.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:**
+  - O agente escreveu a spec e João Canais aprovou-a, mantendo a janela fixa de 15 min.
+  - O Core devolve `attempts_left` e `retry_after_seconds`, e o contrato foi atualizado.
+  - A WebApp mostra as tentativas que faltam, a contagem `mm:ss` e o botão desativado.
+  - Um teste novo falhou primeiro, porque o texto da contagem está partido em dois elementos; foi corrigido.
+  - Testes Go, 191 testes da WebApp, lint e build passam; verificado no browser.
+- **Evidência:** [spec 038 e capturas](../.ai/sdd/specs/038-login-attempts-feedback/tasks.md); [registo da conversa](../convo_log_files/2026-12-11/LOG-125-login-attempts.md)
