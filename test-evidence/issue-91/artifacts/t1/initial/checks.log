@@ -1,0 +1,23 @@
+NAME                         IMAGE                      COMMAND                  SERVICE        CREATED          STATUS                    PORTS
+metro-91-t1-core-1           metro-91-t1-core           "./metro"                core           19 seconds ago   Up 18 seconds (healthy)   0.0.0.0:5000->5000/tcp, [::]:5000->5000/tcp
+metro-91-t1-https-1          caddy:2-alpine             "caddy run --config …"   https          19 seconds ago   Up 18 seconds             80/tcp, 443/tcp, 2019/tcp, 443/udp, 0.0.0.0:8443->8443/tcp, [::]:8443->8443/tcp
+metro-91-t1-notification-1   metro-91-t1-notification   "./service"              notification   19 seconds ago   Up 18 seconds (healthy)   0.0.0.0:8082->8082/tcp, [::]:8082->8082/tcp
+metro-91-t1-rabbitmq-1       rabbitmq:4.1-management    "docker-entrypoint.s…"   rabbitmq       19 seconds ago   Up 18 seconds (healthy)   4369/tcp, 5671/tcp, 0.0.0.0:5672->5672/tcp, [::]:5672->5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+metro-91-t1-ticketing-1      metro-91-t1-ticketing      "./service"              ticketing      19 seconds ago   Up 18 seconds (healthy)   0.0.0.0:5001->5001/tcp, [::]:5001->5001/tcp
+
+https://localhost:8443/health
+{"status":"ok"}
+http://localhost:5001/health
+{"status":"ok"}
+http://localhost:8082/health
+{"broker":"connected","dlq_messages":0,"failed_deliveries":0,"pending_notifications":0,"status":"ok"}<title>MetroIsJustABus</title>
+Ping succeeded
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+notification.events	0	0	1
+notification.events.dlq	0	0	0
+{"date": "2026-12-10", "line_id": "3af8344c-2177-5ba0-9f1f-e0f0086db37c", "trip_id": "072732c0-ff5c-5dfb-92de-add1dd832aa6", "stop_id": "ca49fd23-b99b-5e27-80b3-fff6be8b0a30", "lines": 4, "line_stops": 32, "dated_trips": 66, "trip_stops": 32, "timetable_rows": 178}
+{"roles": ["STAFF", "PASSENGER"], "ticket_types": 4, "wallet": 0, "validation_history": 0, "occupancy": {"trip_instance_id": "072732c0-ff5c-5dfb-92de-add1dd832aa6", "current_occupancy": 0, "max_capacity": 80, "remaining": 80, "status": "LOW", "manual_adjustment": 0, "updated_at": null}}
+{"subscription_id": "110bef5e-0f2f-42bc-b0d4-4a3fdf0d6192", "target_id": "072732c0-ff5c-5dfb-92de-add1dd832aa6", "notifications": 0}
+Chromium HTTPS: Network → Coimbra-B → Scheduled services; timetable rows visible

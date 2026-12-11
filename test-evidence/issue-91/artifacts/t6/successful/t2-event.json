@@ -1,0 +1,21 @@
+{
+  "event_id": "f3cee908-6148-46fb-8736-5394cd6a263a",
+  "event_type": "TripDelayed",
+  "schema_version": 1,
+  "occurred_at": "2026-12-11T01:51:30.764Z",
+  "producer": "core",
+  "payload": {
+    "disruption_type": "DELAY",
+    "disruption_id": "f983d7d1-8676-4b6a-9711-23baf9057d9e",
+    "trip_instance_id": "087d7e5a-1df7-5265-ac0a-ddf02d44b493",
+    "trip_template_id": "5260ac72-bd6c-5c31-89d4-9152f0751100",
+    "line_id": "3af8344c-2177-5ba0-9f1f-e0f0086db37c",
+    "service_date": "2026-12-11",
+    "departure_time": "06:30",
+    "stop_ids": [
+      "ca49fd23-b99b-5e27-80b3-fff6be8b0a30"
+    ],
+    "description": "Issue #91 T6 consumer-outage repeat",
+    "delay_minutes": 10
+  }
+}
