@@ -21,17 +21,7 @@ From the repository root, create `deploy/.env` from `deploy/.env.example` and se
 docker compose --env-file deploy/.env -f deploy/docker-compose.local.yml up --build -d --wait
 ```
 
-## 2a. Run in a container (recommended)
-
-No local Node or browsers needed. The container shares the network of the `https` service, so
-`https://localhost:8443` is the stack's HTTPS entry point.
-
-```bash
-docker compose --env-file deploy/.env -f deploy/docker-compose.local.yml \
-  -f deploy/docker-compose.e2e.yml run --rm e2e
-```
-
-## 2b. Run on your machine
+## 2. Run
 
 Needs Node.js 20+. The Staff values must match `AUTH_STAFF_*` in `deploy/.env`.
 
