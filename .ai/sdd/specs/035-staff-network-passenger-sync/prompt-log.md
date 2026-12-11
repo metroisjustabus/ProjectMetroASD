@@ -1,4 +1,4 @@
-## 2026-12-11T17:04:08Z — T1 reproduction (LOG-113)
+## 2026-12-11T17:04:08Z — T1 reproduction (LOG-115)
 
 ### Exact prompt
 
@@ -12,7 +12,7 @@ T1 verified in fresh local Compose using separate Staff and passenger sessions. 
 
 [Evidence](evidence/T1-reproduction.md)
 
-## 2026-12-11T17:09:10Z — T2 Core regression (LOG-114)
+## 2026-12-11T17:09:10Z — T2 Core regression (LOG-116)
 
 ### Exact prompt
 
@@ -26,7 +26,7 @@ Public route responses and dated trips matched R1–R4 for Core. L3 switched ver
 
 [Evidence](evidence/T2-core-propagation.md)
 
-## 2026-12-11T17:19:43Z — T3 passenger maps and Staff feedback (LOG-115)
+## 2026-12-11T17:19:43Z — T3 passenger maps and Staff feedback (LOG-117)
 
 ### Exact prompt
 
@@ -40,7 +40,7 @@ Both passenger views and their accessible lists reflected the effective route af
 
 [Evidence](evidence/T3-passenger-maps.md)
 
-## 2026-12-11T17:26:44Z — T4 cancellation notifications (LOG-116)
+## 2026-12-11T17:26:44Z — T4 cancellation notifications (LOG-118)
 
 ### Exact prompt
 
@@ -54,7 +54,7 @@ Core includes the authoritative line code on new TripCancelled events. A fresh l
 
 [Evidence](evidence/T4-cancellation-line.md)
 
-## 2026-12-11T19:12:28Z — T5 integrated verification (LOG-117)
+## 2026-12-11T19:12:28Z — T5 integrated verification (LOG-119)
 
 ### Exact prompt
 

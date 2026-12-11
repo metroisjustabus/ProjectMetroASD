@@ -69,7 +69,7 @@ Implemented by: Rodrigo Rodrigues
     docker run --rm metro-web sh -c 'env | grep -iE "SECRET|PASSWORD|TOKEN" || echo "no env secrets (expected)"'
   - **Sizes:** `docker images --format 'table {{.Repository}}\t{{.Size}}' | grep -E 'metro-(core|ticketing|web)'` -- expected roughly 15-25 MB for Go services and 40-55 MB for web; any image above 100 MB flags a leak from the builder stage.
 
-- [ ] **T6 - `docs/AI_LOGS.md` entry**
+- [x] **T6 - `docs/AI_LOGS.md` entry** (LOG-062, PR #67)
   - Next `LOG-NNN`; summary table + detailed section per `Guia_Reg_IA.md`.
   - **Evidence** = commit SHA + local build/run/curl output + `convo_log_files/2026-12-08/LOG-NNN-independent-dockerfiles.md`.
   - **PR field / CI field:** `N/A -- CI out of scope (D3); PR opened by human`. Do not reference commits/PRs/CI runs that do not exist (`AGENTS.md` section 9.5).

@@ -31,8 +31,8 @@ section 5), and where the evidence is in this repository. Status as of 2026-11-2
 | Required | Status |
 |---|---|
 | Source code, scripts, configuration, models, documentation | In progress: only the skeleton backend/frontend exists |
-| Complete CI/CDE/CD and deployment configuration | In progress: production deploy is commented out in `cd.yml` |
-| Final version deployed and running in production | Not started |
+| Complete CI/CDE/CD and deployment configuration | Blue/green production release (`docs/report/estrategia-deployment.md`, `docs/deploy-prod.md`) |
+| Final version deployed and running in production | Done: https://debian.tail19f1b3.ts.net, release `656b445` (spec 036) |
 
 The system itself must also cover the technical description: web app, core backend,
 independently deployable supporting service(s), notification across its own boundary,
@@ -52,7 +52,8 @@ Must cover: problem analysis and requirements; system design (domain/data models
 architecture, interfaces, communication); traceability; AI-assisted and agentic process;
 testing and verification strategy; CI/CDE/CD process; deployment and operation; evidence,
 metrics and critical analysis; team contributions. Status: in progress. Architecture, traceability
-and CI/CD are documented in `docs/report/architecture-and-processes.md`.
+and CI/CD are documented in `docs/report/architecture-and-processes.md`, security in
+`docs/report/seguranca.md` and the load test in `docs/report/testes-seguranca-carga.md`.
 
 ### Video (10 min)
 

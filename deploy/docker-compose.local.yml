@@ -8,6 +8,8 @@
 
 # 15672 (management UI, user/password from RABBITMQ_USER / RABBITMQ_PASSWORD).
 #
+# Every port except 8443 listens on 127.0.0.1 only (spec 031, SEC-02).
+#
 # NFR1: no service waits for the broker (no depends_on on rabbitmq): each one starts on its own
 # and Notification reconnects when the broker comes up.
 
@@ -20,8 +22,8 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-metro}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-metro}
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
@@ -44,13 +46,16 @@ services:
       TICKETING_URL: http://ticketing:5001
       # Spec 029: the WebApp reaches Notification through the Core (FR18, FR19).
       NOTIFICATION_URL: http://notification:8082
+      # Login limits are per client IP (spec 010). The Core only believes the X-Forwarded-For of Caddy,
+      # which sits on the Docker networks; without this, every visitor shares one bucket (spec 031, SEC-01).
+      AUTH_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16
       APP_ENV: ${APP_ENV:-development}
       AUTH_STAFF_EMAIL: ${AUTH_STAFF_EMAIL:-}
       AUTH_STAFF_PASSWORD: ${AUTH_STAFF_PASSWORD:-}
     volumes:
       - core-data:/data
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
       interval: 10s
@@ -61,7 +66,7 @@ services:
     build:
       context: ../web
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       - VITE_CORE_URL=http://localhost:5000
       - VITE_TICKETING_URL=http://localhost:5001
@@ -93,7 +98,7 @@ services:
     volumes:
       - ticketing-data:/data
     ports:
-      - "5001:5001"
+      - "127.0.0.1:5001:5001"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:5001/health"]
       interval: 10s
@@ -111,7 +116,7 @@ services:
     volumes:
       - notification-data:/data
     ports:
-      - "8082:8082"
+      - "127.0.0.1:8082:8082"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8082/health"]
       interval: 10s

@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"net/netip"
 	"strconv"
 	"sync"
 	"time"
@@ -34,6 +35,21 @@ func (l *authLimiter) allow(now time.Time, key string, max int) (bool, time.Dura
 	}
 	l.count[key] = attempts + 1
 	return true, 0
+}
+
+// clientNetwork identifies a client for the per-IP limits. An IPv6 client normally owns a whole /64,
+// so its addresses share one bucket; otherwise changing address would bypass the limit.
+func clientNetwork(c *gin.Context) string {
+	ip, err := netip.ParseAddr(c.ClientIP())
+	if err != nil {
+		return c.ClientIP()
+	}
+	if ip = ip.Unmap(); ip.Is6() {
+		if prefix, err := ip.WithZone("").Prefix(64); err == nil {
+			return prefix.String()
+		}
+	}
+	return ip.String()
 }
 
 func (h *Auth) withinLimit(c *gin.Context, group, id string, max int) bool {

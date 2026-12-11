@@ -53,7 +53,8 @@ Every requirement is mapped directly to its implementation file and test file ba
 | **NFR5** | Containerization | `services/core/Dockerfile`, `services/ticketing/Dockerfile`, `services/notification/Dockerfile`, `web/Dockerfile`, `Dockerfile` (Core + Web App image used by CD), `deploy/docker-compose.local.yml`, `deploy/docker-compose.dev.yml` | `build-and-verify` CI job (PR #67, #69, #109) |
 | **NFR6** | Sync + Async Comm | `services/core/internal/events/publisher.go` (async), `services/notification/internal/consumer/consumer.go` (RabbitMQ consumer) | `services/core/internal/events/publisher_test.go`, `services/notification/internal/consumer/integration_test.go` |
 | **NFR7** | Observability | `services/core/internal/api/middleware.go` (`RequestIDMiddleware`), `services/core/internal/api/router.go` (`structuredLogger`), `services/ticketing/internal/api/middleware.go`, `services/notification/internal/api/middleware.go`; `/health` pings the database and answers 503 when it is unavailable | `services/core/main_test.go` (`TestRequestIDInHeaderAccessLogAndErrorLog`, `TestHealthReturns503WhenDatabaseClosed`), `services/notification/internal/api/api_test.go` |
-| **NFR8** | Code-Base Changes | `.github/workflows/ci-docker.yml` (runs `go test -race`, `gofmt`, `ESLint`) | CI Runs |
+| **NFR8** | Code-Base Changes | `.github/workflows/ci-docker.yml` (runs `go test -race`, `gofmt`, `ESLint`, and reports `govulncheck`, `gosec` and `npm audit`) | CI Runs |
+| **Security** (AGENTS.md §6) | Authentication, authorisation, isolation, hardening | `services/core/internal/api/auth.go`, `services/core/internal/api/auth_limits.go`, `services/ticketing/internal/api/auth.go`, `services/notification/internal/api/auth.go`, `deploy/Caddyfile` | `docs/report/seguranca.md`, `deploy/security-check.py`, `services/core/internal/api/auth_test.go`, `services/core/internal/api/auth_limits_test.go` |
 
 
 ## 3. CI/CD Pipelines
@@ -73,6 +74,9 @@ The CI pipeline (`.github/workflows/ci-docker.yml`) runs on every push and pull 
 3. **Build Gates:**
    - `build-and-verify` job: builds the Core + Web App image, runs it and checks `/health`, `/api/hello` and `/`; then builds the Ticketing and Notification images and checks their `/health` without a broker (NFR1).
 
+4. **Security report (does not block):**
+   - `security-scan` job: runs `govulncheck` and `gosec` on the three Go services and `npm audit --omit=dev` on the Web App. Findings, fixes and accepted risks: `docs/report/seguranca.md`.
+
 *Team rule (`docs/GITHUB_GUIDELINES.md`): a PR needs green CI and at least one human review. GitHub does not enforce it, because branch protection is not configured on `develop`.*
 
 ### 3.2 Continuous Deployment (CD) Flow
@@ -80,4 +84,4 @@ The CD pipeline (`.github/workflows/cd.yml`) is triggered by the `deploy-dev` jo
 
 1. **Build & Push:** On a push to `develop` or `main`, the `build-and-verify` job pushes the three tested images (Core + Web App, Ticketing, Notification) to the GitHub Container Registry (GHCR), tagged with the commit SHA (`$GITHUB_SHA`). If the branch is `main`, it also pushes the `latest` tags.
 2. **Deploy to Dev:** The `deploy-and-verify-dev` job in `cd.yml` runs on the self-hosted runner of the DEI VM (label `dev`, `docs/deploy-dev-vm.md`). It pulls the `IMAGE_TAG` (the commit SHA) and runs `docker compose -f deploy/docker-compose.dev.yml up -d --wait --wait-timeout 120 --remove-orphans`, which starts RabbitMQ, the three services and Caddy. The `--wait` flag makes the deployment fail if the health checks do not pass within 120 seconds (NFR7).
-3. **Production (not active):** The production deployment (`deploy-prod` job) is currently commented out in `cd.yml` and `deploy/docker-compose.prod.yml` is still a placeholder (issue #36). It is designed to use an SSH action with a rollback mechanism (rolling restart, `curl /health`, and revert to the previous tag if the health check fails).
+3. **Production:** on a push to `main`, the `deploy-prod` job calls `cd-prod.yml`, which waits for a reviewer of the `production` environment and runs `deploy/release-prod.sh <SHA>` on the runner labelled `prod`. It is a blue/green release: the new version starts next to the live one, is tested, and only then Caddy moves the visitors. The same workflow rolls back by hand. Strategy: `docs/report/estrategia-deployment.md`; server setup: `docs/deploy-prod.md` (issue #36).
