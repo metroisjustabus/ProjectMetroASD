@@ -112,6 +112,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-082](#log-082) | 2026-12-09 | João Canais | Implementação / Mensageria | A Ticketing publica TicketPurchased e TicketExpired (spec 024, issue #31, FR10, FR12, NFR1, NFR6) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #31](https://github.com/metroisjustabus/ProjectMetroASD/issues/31), `convo_log_files/2026-12-09/LOG-082-ticketing-events.md` |
 | [LOG-077](#log-077) | 2026-12-09 | João Canais | Implementação / Frontend | Seletores próprios (dropdown, calendário, hora) e paragem por linha (spec 026, issue #113, FR2, FR3, FR5, FR14) | Claude Code (Opus 5.5) | 85% | 5 min | [Issue #113](https://github.com/metroisjustabus/ProjectMetroASD/issues/113), `convo_log_files/2026-12-09/LOG-077-webapp-pickers.md` |
 | [LOG-083](#log-083) | 2026-12-10 | João Canais | Documentação / Governance | Revisão da redação dos prompts nos registos do João Canais | Claude Code (Opus 5.5) | 90% | 5 min | `convo_log_files/2026-12-10/LOG-083-prompt-wording.md` |
+| [LOG-084](#log-084) | 2026-12-11 | JLDuni | Verificação / Testes | Issue #93, T1 — piloto de mutação (NFR3) | ChatGPT Work / Codex | POR COMPLETAR | POR COMPLETAR | `convo_log_files/2026-12-11/LOG-084-issue-93-t1-mutation-pilot.md` |
 | [LOG-071](#log-071) | 2026-12-09 | João Canais | Medição / Análise | Atualização das métricas e da análise do uso de IA (spec 007, AGENTIC) | Claude Code (Opus 5.5) | 85% | 10 min | [Issue #38](https://github.com/metroisjustabus/ProjectMetroASD/issues/38), `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md` |
 | [LOG-062](#log-062) | 2026-12-08 | Rodrigo Rodrigues | Implementação / Infra | Tarefa 5: Dockerfiles independentes por serviço (spec 009) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | commit pendente; PR pendente |
 
@@ -1309,3 +1310,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Evidência:** `bash docs/report/ai_metrics.sh` na `develop` @ `cc4f9aa`; spec `.ai/sdd/specs/007-ai-metrics-analysis/`; `convo_log_files/2026-12-09/LOG-071-ai-metrics-update.md`
 - **Revisão do PR #108 (2026-12-10):** os números repetidos foram corrigidos: os registos LOG-063 a LOG-066 dos PRs #100 a #103 passaram a LOG-078 a LOG-081 e as specs 019 a 022 passaram a 027 a 030. Os números originais ficam nos PRs #96 a #99. As métricas voltam a ser geradas depois de integrar os PRs.
 >>>>>>> origin/develop
+
+### LOG-084
+
+- **Data:** 2026-12-11
+- **Membro:** JLDuni
+- **Fase SDLC:** Verificação / Testes
+- **Tarefa / Módulo:** Issue #93, T1 — piloto de mutação (NFR3)
+- **Ferramenta IA:** ChatGPT Work / Codex
+- **Prompt / Contexto:** Escolher ferramenta Go, fixar versão e executar um mutante isolado na validação de bilhetes.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Cinco testes de controlo passaram. O mutante aritmético foi detetado pelo teste de dedução. A ferramenta emitiu diagnósticos de descoberta, mas o código mutado compilou e executou o teste. Piloto excluído dos totais da campanha.
+- **Evidência:** `convo_log_files/2026-12-11/LOG-084-issue-93-t1-mutation-pilot.md`; [test-evidence/issue-93/T1-tool-pilot.md](../test-evidence/issue-93/T1-tool-pilot.md); revisão `483323b`.
