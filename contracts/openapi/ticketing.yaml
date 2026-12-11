@@ -66,7 +66,7 @@ components:
         validation_timestamp: { type: string, format: date-time, description: UTC }
         status: { type: string, enum: [ACCEPTED, REJECTED, DUPLICATE] }
         remaining_journeys: { type: integer, nullable: true, description: "Ticket journeys left (null = unlimited)" }
-        reason: { type: string, enum: [EXPIRED, NO_JOURNEYS_LEFT], nullable: true, description: Only for REJECTED (not stored, D9) }
+        reason: { type: string, enum: [EXPIRED, NO_JOURNEYS_LEFT], nullable: true, description: "Only for REJECTED (not stored, D9)" }
         trip_full: { type: boolean, description: True when the trip occupancy is FULL (AM-06) }
     Occupancy:
       type: object
@@ -81,7 +81,7 @@ components:
         updated_at: { type: string, format: date-time, nullable: true, description: null for a trip with no data yet }
   responses:
     BadRequest: { description: Invalid body or missing Idempotency-Key, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
-    Unauthorized: { description: Missing, invalid or expired token, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Unauthorized: { description: "Missing, invalid or expired token", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Forbidden: { description: Wrong role, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 paths:
   /health:
@@ -147,7 +147,7 @@ paths:
                 trip_instance_id: { type: string }
                 stop_id: { type: string, nullable: true }
       responses:
-        "201": { description: Validation stored (ACCEPTED, REJECTED or DUPLICATE), content: { application/json: { schema: { $ref: "#/components/schemas/Validation" } } } }
+        "201": { description: "Validation stored (ACCEPTED, REJECTED or DUPLICATE)", content: { application/json: { schema: { $ref: "#/components/schemas/Validation" } } } }
         "200": { description: Replay of a request already processed with this key, content: { application/json: { schema: { $ref: "#/components/schemas/Validation" } } } }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
