@@ -10,6 +10,7 @@ em [estrategia-deployment.md](report/estrategia-deployment.md).
 | Máquina | `debian` (Debian 13, 4 CPUs, 8 GB), de outro membro da equipa |
 | Endereço público | https://debian.tail19f1b3.ts.net (Tailscale Funnel → `127.0.0.1:8080`) |
 | Runner | `runner-ASD`, utilizador `jld`, etiqueta `prod` |
+| Ambiente GitHub | `production`, aprovado por João Canais; só a `main` lança |
 
 ## 1. Preparar o servidor (uma vez, por quem o administra)
 
