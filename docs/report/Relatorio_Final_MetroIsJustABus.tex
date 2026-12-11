@@ -1,0 +1,1223 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+\definecolor{metroblue}{HTML}{1F5FAD}
+\definecolor{metrodark}{HTML}{233344}
+\newcommand{\repo}[2]{\href{https://github.com/metroisjustabus/ProjectMetroASD/blob/3a57a07/#1}{#2}}
+\newcommand{\sourcechange}[2]{\href{https://github.com/metroisjustabus/ProjectMetroASD/pull/#1}{#2}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small MetroIsJustABus}
+\fancyhead[R]{\small Automated Software Engineering}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\hypersetup{pdftitle={MetroIsJustABus -- Final Report (incomplete version)},pdfauthor={MetroIsJustABus Team},colorlinks=true,linkcolor=metroblue,urlcolor=metroblue,citecolor=metroblue}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+\begin{titlepage}
+  \centering
+  {\large University of Coimbra\\
+  Department of Informatics Engineering\par}
+  \vspace{1.1cm}
+  {
+  Automated Software Engineering -- 2026/2027\par}
+  \vfill
+  {\color{metroblue}\rule{\textwidth}{1.5pt}}\par
+  \vspace{0.55cm}
+  {\Huge\bfseries MetroIsJustABus\par}
+  \vspace{0.35cm}
+  {\LARGE Final Software Engineering Report\par}
+  \vspace{0.3cm}
+  {\large AI-assisted software engineering, verification, and continuous delivery\par}
+  \vspace{0.55cm}
+  {\color{metroblue}\rule{\textwidth}{1.5pt}}\par
+  \vfill
+  {\large\textbf{Project team}\par}
+  \vspace{0.2cm}
+  Rafael Gomes (Rafasta236)\\
+  João André Pinheiro Canais (J0aoCanais)\\
+  Sofia Saraiva (sofiass17)\\
+  Rodrigo Rodrigues (layonxd)\\
+  João Dias (JLDuni)\par
+  \vfill
+  {\large December 11, 2026\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\begin{abstract}
+MetroIsJustABus is a distributed platform for managing an urban bus network and providing services for network consultation, ticket purchase and validation, occupancy, and notifications. A web application and specialised services communicate through REST APIs and asynchronous events. Data ownership, idempotency, and fault isolation support consistency and maintainability.
+
+The project combined language models and software-engineering agents with requirements-driven specifications, human approval, code review, and automated verification. This report describes the architecture, traceability, testing strategy, CI/CDE/CD process, and Blue/Green production deployment. It also assesses security and AI's contribution using collected evidence. The main lesson is that agent autonomy does not guarantee effective human oversight: quality depends on the team's ability to understand, verify, and critically assess generated artefacts.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\section{Introduction and scope}
+
+Urban transport management combines relatively stable data, such as lines and stops, with changing events such as delays, diversions, validations, and occupancy. MetroIsJustABus integrates these needs in a distributed system for passengers and staff. It must coordinate independent components, persistent state, concurrent operations, and communication failures \cite{enunciado}.
+
+The project also evaluated AI-assisted software development across the lifecycle. Agents supported requirements analysis, modelling, implementation, testing, infrastructure, and documentation. The team aimed to keep engineering decisions under human control and assess artefact quality through reproducible checks.
+
+This report covers both the product and its development process. It distinguishes test observations, behaviour verified in deployed versions, and unresolved limitations. References and appendices point to the technical documentation, specifications, activity logs, and verification evidence.
+
+\section{Problem analysis and requirements engineering}
+\label{sec:req}
+
+\subsection{Stakeholders and use cases}
+
+The system has two primary roles: passenger and staff. Network, stop, timetable, and trip information is public (IN-02). Ticket purchases, personal wallets, and subscription management require authentication. Network maintenance, disruption reporting, ticket validation, and occupancy monitoring are restricted to staff.
+
+The analysis identified 20 functional requirements (FR1--FR20) and eight non-functional requirements (NFR1--NFR8), linked to their source, interpretation decisions, and acceptance criteria. The team discussed alternative interpretations before defining acceptance criteria. The full specification is available in the requirements documentation \cite{requirements}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Main groups of functional requirements.}
+\label{tab:fr}
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}Y Y@{}}
+\toprule
+\textbf{IDs} & \textbf{Expected capability} & \textbf{User / context}\\
+\midrule
+FR1 & Authentication and passenger registration & Passenger and provisioned staff \\
+FR2--FR5 & Network, stops, timetables, and trip consultation & Public access \\
+FR6--FR9 & Delays, cancellations, diversions, and disruption notifications & Staff and affected passengers \\
+FR10--FR14 & Ticket purchase, wallet, expiry, validation, and inspection & Passenger and staff \\
+FR15--FR17 & Occupancy monitoring and calculation & Staff and passengers \\
+FR18--FR20 & Subscriptions, preferences, and notifications & Authenticated passenger \\
+P7, P8 & Network maintenance and historical data preservation & Staff / information lifecycle \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The non-functional requirements guide cross-cutting decisions: fault isolation (NFR1), resilient communication (NFR2), idempotency (NFR3), a multi-component architecture (NFR4), containerisation (NFR5), REST and event-based communication (NFR6), observability (NFR7), and automated verification (NFR8).
+
+\subsection{Ambiguities, inconsistencies, and assumptions}
+
+Ambiguities (AM), inconsistencies (IN), and missing information (MI) were documented before implementation to establish a shared domain interpretation and prevent implicit assumptions from spreading into models, interfaces, and tests. The table summarises key decisions.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Examples of decisions from requirements analysis.}
+\begin{tabularx}{\textwidth}{@{}p{1.8cm}Y Y@{}}
+\toprule
+\textbf{Ref.} & \textbf{Issue} & \textbf{Decision / consequence}\\
+\midrule
+AM-01/02 & Timetable variation and the meaning of a scheduled trip. & Day types, calendar exceptions, recurring templates, and dated instances. \\
+AM-04/05 & What happens when a ticket is validated again? & The first accepted validation consumes a journey; duplicates on the same instance do not count again. \\
+AM-06/07 & The brief provides no passenger alighting data or occupancy thresholds. & Estimate occupancy from accepted validations and adjustments; classify it as low, medium, or full. \\
+AM-12/15 & Repeated notifications and message-delivery guarantees. & Idempotent consumers and deduplication; at-least-once processing when the broker accepts the event. \\
+IN-01 & FR9 refers to affected ticket holders, but tickets are not necessarily linked to trips. & The team has not resolved this decision; subscriptions cover FR20 but do not establish full FR9 compliance. \\
+IN-02 / MI-05 & User authentication and staff-account creation. & Public consultation; role-based authorisation; staff accounts created by seed or administrators, not public registration. \\
+MI-07/09 & History and time zones. & Preserve operational records; store timestamps in UTC and display them in Europe/Lisbon. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Matching active tickets to affected trips remains an unresolved domain decision with ticketing and privacy implications. Subscription-based notifications are implemented, but IN-01 limits claims of full FR9 compliance for ticket holders.
+
+\section{System design}
+\label{sec:design}
+
+\subsection{Architecture and responsibilities}
+
+The system comprises three Go/Gin services—Core, Ticketing, and Notification—and a React/Vite web app. Each service has its own Go module and SQLite database. RabbitMQ handles asynchronous communication, and Caddy provides the HTTPS entry point. This separation of responsibilities prevents services from directly accessing one another's data \cite{architecture}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.6cm,
+  svc/.style={draw=metroblue,rounded corners=3pt,fill=blue!4,minimum width=3.1cm,minimum height=0.88cm,align=center,font=\small},
+  data/.style={draw=black!45,rounded corners=2pt,fill=black!5,minimum width=2.5cm,minimum height=0.65cm,align=center,font=\footnotesize},
+  arr/.style={-{Stealth[length=2.2mm]},thick,draw=metrodark},
+  event/.style={-{Stealth[length=2.2mm]},thick,draw=metroblue,dashed},
+  lbl/.style={font=\scriptsize,fill=white,inner sep=1.5pt}
+]
+\node[svc] (web) at (0,3.8) {Browser / WebApp};
+\node[svc] (proxy) at (0,2.45) {Caddy (HTTPS)};
+\node[svc] (core) at (0,0.9) {Core};
+\node[svc] (ticket) at (-4.5,0.9) {Ticketing};
+\node[svc] (notif) at (4.5,0.9) {Notification};
+\node[data] (dbcore) at (0,-0.35) {SQLite Core};
+\node[data] (dbticket) at (-4.5,-0.35) {SQLite Ticketing};
+\node[data] (dbnotif) at (4.5,-0.35) {SQLite Notification};
+\node[svc,fill=blue!8] (mq) at (0,-2.35) {RabbitMQ};
+\draw[arr] (web) -- node[lbl,right]{HTTPS} (proxy);
+\draw[arr] (proxy) -- node[lbl,right]{REST} (core);
+\draw[{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick,draw=metrodark] (core.west) -- node[lbl,above]{REST} (ticket.east);
+\draw[arr] (core.east) -- node[lbl,above]{REST} (notif.west);
+\draw[arr] (proxy.west) -| node[lbl,pos=0.25,above]{public occupancy} (ticket.north);
+\draw[arr] (core) -- (dbcore);
+\draw[arr] (ticket) -- (dbticket);
+\draw[arr] (notif) -- (dbnotif);
+\draw[event] (core.south east) -- ++(0.55,-0.22) |- (mq.north east);
+\draw[event] (ticket.south east) -- ++(0.4,-0.22) |- (mq.west);
+\draw[event] (mq.east) -- ++(1.1,0) |- (notif.south west);
+\end{tikzpicture}
+\caption{Logical component view: solid arrows represent synchronous communication and dashed arrows represent events. Ticketing also queries Core for trip existence and capacity.}
+\label{fig:arquitetura}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Responsibilities and data ownership.}
+\begin{tabularx}{\textwidth}{@{}p{3cm}Y Y@{}}
+\toprule
+\textbf{Component} & \textbf{Responsibility} & \textbf{Owned data}\\
+\midrule
+WebApp & Passenger and staff interfaces. & No business database.\\
+Core & Sessions, network, timetables, trips, disruptions, and administration. & Users, lines, stops, routes, calendars, templates, instances, schedules, and disruptions.\\
+Ticketing & Purchases, wallets, expiry, validations, and occupancy calculation. & Ticket types, passenger tickets, validations, occupancy, and a logical capacity cache.\\
+Notification & Preferences, subscriptions, event matching, notifications, and delivery. & Subscriptions, preferences, notifications, and delivery attempts.\\
+RabbitMQ / Caddy & Messaging and HTTP/TLS routing. & No business-data ownership.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Domain and data model}
+
+The domain separates stable entities, such as lines and stops, from dated, changeable records such as trips and disruptions. Ordered stops and recurring timetables define each line; templates generate dated trip instances with concrete schedules.
+
+Versioned routes and trip templates preserve previously published trips. Edits apply to future dates not yet materialised. Core owns trip capacity; Ticketing caches known capacity without owning network or timetable data.
+
+Ticketing links each purchase to a logical user ID and each validation to a ticket and trip instance. Cross-service IDs are logical references, not cross-database foreign keys. Notification stores user subscriptions and preferences, matches events, deduplicates notifications, and retains business history for operational investigation.
+
+\subsubsection{Entity-relationship diagrams of the final schema}
+
+The diagrams show the schemas produced by applying each service's SQL migrations, including Core route versioning and Ticketing's known capacity. They were reconstructed from isolated SQLite databases; key, nullability, uniqueness, and referential-integrity checks confirmed the represented structure. These checks do not cover production data.
+
+In the diagrams, \textbf{PK} means primary key, \textbf{FK} internal foreign key, and \textbf{UQ} uniqueness constraint. Arrows point from dependent to referenced entities. The label indicates the referenced-side cardinality: \(1\) for a required FK and \(0..1\) for a nullable FK. The reverse cardinality is \(0..N\), since none of the depicted FKs is unique. Only attributes relevant to interpreting the model are shown.
+
+Entities repeated across the three partial Core diagrams refer to the same tables. Each service's \texttt{schema\_migrations} table is technical, not a business entity. \texttt{instance\_templates} is a view, not a table; it projects the template version associated with an instance while supporting legacy instances.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  entity/.style={draw=metroblue,rounded corners=2pt,fill=blue!3,align=left,text width=3.85cm,inner sep=6pt,font=\scriptsize},
+  fk/.style={-{Stealth[length=2mm]},thick,draw=metrodark},
+  card/.style={fill=white,inner sep=1.3pt,font=\scriptsize}
+]
+\node[entity] (lines) at (-5.2,1.6) {\textbf{\texttt{lines}}\\ PK: id\\ UQ: code\\ name, color, is\_active};
+\node[entity] (ls) at (0,1.6) {\textbf{\texttt{line\_stops}}\\ PK: id\\ FK: line\_id, stop\_id\\ route\_version\\ sequence\_order\\ valid\_from, valid\_until\\ minutes\_from\_previous};
+\node[entity] (stops) at (5.2,1.6) {\textbf{\texttt{stops}}\\ PK: id\\ UQ: code\\ name, coordinates, zone\\ is\_active};
+\node[entity] (days) at (-3.1,-1.5) {\textbf{\texttt{day\_types}}\\ PK: id\\ UQ: code\\ description};
+\node[entity] (exc) at (3.1,-1.5) {\textbf{\texttt{day\_type\_exceptions}}\\ PK: id; UQ: date\\ FK: day\_type\_id\\ reason, is\_active};
+% ER-FK core.line_stops.line_id -> lines.id required
+\draw[fk] (ls.west) -- node[card,above]{1} (lines.east);
+% ER-FK core.line_stops.stop_id -> stops.id required
+\draw[fk] (ls.east) -- node[card,above]{1} (stops.west);
+% ER-FK core.day_type_exceptions.day_type_id -> day_types.id required
+\draw[fk] (exc.west) -- node[card,above]{1} (days.east);
+\end{tikzpicture}
+\caption{Core—network and calendar. \texttt{line\_stops} resolves the many-to-many relationship between lines and stops. Route versioning makes (line\_id, route\_version, sequence\_order) unique, preserving historical routes. Each calendar exception references one day type.}
+\label{fig:erd-core-rede}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  entity/.style={draw=metroblue,rounded corners=2pt,fill=blue!3,align=left,text width=3.75cm,inner sep=6pt,font=\scriptsize},
+  fk/.style={-{Stealth[length=2mm]},thick,draw=metrodark},
+  card/.style={fill=white,inner sep=1.4pt,font=\scriptsize}
+]
+\node[entity] (lines) at (-5,3.5) {\textbf{\texttt{lines}}\\ PK: id};
+\node[entity] (days) at (5,3.5) {\textbf{\texttt{day\_types}}\\ PK: id};
+\node[entity] (tmpl) at (0,3.5) {\textbf{\texttt{trip\_templates}}\\ PK: id\\ FK: line\_id, day\_type\_id\\ departure\_time, direction\\ max\_capacity, is\_active};
+\node[entity] (versions) at (0,0.6) {\textbf{\texttt{trip\_template\_versions}}\\ PK: id\\ FK: trip\_template\_id\\ FK: line\_id, day\_type\_id\\ departure\_time, direction\\ max\_capacity, valid\_from\\ valid\_until};
+\node[entity] (inst) at (0,-3.1) {\textbf{\texttt{trip\_instances}}\\ PK: id\\ FK: trip\_template\_id\\ FK: trip\_template\_version\_id\\ date, status, delay\_minutes\\ UQ: (trip\_template\_id, date)};
+\node[entity] (sched) at (-5,-3.1) {\textbf{\texttt{stop\_schedules}}\\ PK: id\\ FK: trip\_instance\_id\\ FK: stop\_id\\ sequence\_order\\ scheduled/estimated times};
+\node[entity] (stops) at (-5,-5.35) {\textbf{\texttt{stops}}\\ PK: id};
+% ER-FK core.trip_templates.line_id -> lines.id required
+\draw[fk] (tmpl.west) -- node[card,above]{1} (lines.east);
+% ER-FK core.trip_templates.day_type_id -> day_types.id required
+\draw[fk] (tmpl.east) -- node[card,above]{1} (days.west);
+% ER-FK core.trip_template_versions.trip_template_id -> trip_templates.id required
+\draw[fk] (versions.north) -- node[card,right]{1} (tmpl.south);
+% ER-FK core.trip_template_versions.line_id -> lines.id required
+\draw[fk] (versions.west) -| node[card,pos=0.75,left]{1} (lines.south);
+% ER-FK core.trip_template_versions.day_type_id -> day_types.id required
+\draw[fk] (versions.east) -| node[card,pos=0.75,right]{1} (days.south);
+% ER-FK core.trip_instances.trip_template_id -> trip_templates.id required
+\draw[fk] (inst.east) -- ++(0.8,0) |- node[card,pos=0.55,right]{1} ([yshift=-9pt]tmpl.east);
+% ER-FK core.trip_instances.trip_template_version_id -> trip_template_versions.id optional
+\draw[fk] (inst.north) -- node[card,right]{0..1} (versions.south);
+% ER-FK core.stop_schedules.trip_instance_id -> trip_instances.id required
+\draw[fk] (sched.east) -- node[card,above]{1} (inst.west);
+% ER-FK core.stop_schedules.stop_id -> stops.id required
+\draw[fk] (sched.south) -- node[card,right]{1} (stops.north);
+\end{tikzpicture}
+\caption{Core—templates, versions, and instances. \texttt{trip\_template\_versions} versions schedules. The version FK on \texttt{trip\_instances} is nullable for legacy compatibility; new instances receive an explicit version. Stop schedules are unique by (trip\_instance\_id, sequence\_order). Other operational fields and FKs appear in Figure~\ref{fig:erd-core-operacao}.}
+\label{fig:erd-core-horarios}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  entity/.style={draw=metroblue,rounded corners=2pt,fill=blue!3,align=left,text width=3.85cm,inner sep=6pt,font=\scriptsize},
+  fk/.style={-{Stealth[length=2mm]},thick,draw=metrodark},
+  card/.style={fill=white,inner sep=1.25pt,font=\scriptsize}
+]
+\node[entity] (lines) at (-5.1,3.3) {\textbf{\texttt{lines}}\\ PK: id};
+\node[entity] (dis) at (0,0.8) {\textbf{\texttt{disruptions}}\\ PK: id\\ FK: line\_id\\ FK: destination\_line\_id\\ FK: stop\_id\\ FK: trip\_instance\_id\\ FK: first\_stop\_schedule\_id\\ type, scope, status\\ start\_time, end\_time};
+\node[entity] (inst) at (5.1,0.8) {\textbf{\texttt{trip\_instances}}\\ PK: id\\ FK: diverted\_to\_line\_id\\ FK: current\_disruption\_id\\ (other FKs in Fig.~\ref{fig:erd-core-horarios})};
+\node[entity] (stops) at (-5.1,0.8) {\textbf{\texttt{stops}}\\ PK: id};
+\node[entity] (sched) at (-5.1,-1.8) {\textbf{\texttt{stop\_schedules}}\\ PK: id};
+\node[entity] (users) at (-3.1,-4.1) {\textbf{\texttt{users}}\\ PK: id; UQ: email\\ password\_hash, role};
+\node[entity] (sess) at (3.1,-4.1) {\textbf{\texttt{auth\_sessions}}\\ PK: id\_hash; FK: user\_id\\ csrf\_token, expires\_at};
+% ER-FK core.disruptions.line_id -> lines.id optional
+% ER-FK core.disruptions.destination_line_id -> lines.id optional
+\draw[fk] (dis.north west) -| node[card,pos=0.35,above]{0..1 each (2 FKs)} (lines.south);
+% ER-FK core.disruptions.stop_id -> stops.id optional
+\draw[fk] (dis.west) -- node[card,above]{0..1} (stops.east);
+% ER-FK core.disruptions.first_stop_schedule_id -> stop_schedules.id optional
+\draw[fk] (dis.south west) |- node[card,pos=0.7,below]{0..1} (sched.east);
+% ER-FK core.disruptions.trip_instance_id -> trip_instances.id optional
+\draw[fk] ([yshift=8pt]dis.east) -- node[card,above]{0..1} ([yshift=8pt]inst.west);
+% ER-FK core.trip_instances.current_disruption_id -> disruptions.id optional
+\draw[fk] ([yshift=-8pt]inst.west) -- node[card,below]{0..1} ([yshift=-8pt]dis.east);
+% ER-FK core.trip_instances.diverted_to_line_id -> lines.id optional
+\draw[fk] (inst.north) |- node[card,pos=0.7,above]{0..1} (lines.east);
+% ER-FK core.auth_sessions.user_id -> users.id optional
+\draw[fk] (sess.west) -- node[card,above]{0..1} (users.east);
+\end{tikzpicture}
+\caption{Core—disruptions and authentication. The five FKs on \texttt{disruptions} are nullable. Two separate FKs connect disruptions and trip instances: disruption scope and the instance's current disruption. The two line references represent the affected and destination lines. A session may exist before it is associated with a user.}
+\label{fig:erd-core-operacao}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  entity/.style={draw=metroblue,rounded corners=2pt,fill=blue!3,align=left,text width=3.85cm,inner sep=6pt,font=\scriptsize},
+  fk/.style={-{Stealth[length=2mm]},thick,draw=metrodark},
+  card/.style={fill=white,inner sep=1.3pt,font=\scriptsize}
+]
+\node[entity] (types) at (-5.1,2.2) {\textbf{\texttt{ticket\_types}}\\ PK: id; UQ: code\\ price\_cents, validity\_hours\\ max\_journeys\\ Logical reference: line\_restriction\_id};
+\node[entity] (tickets) at (0,2.2) {\textbf{\texttt{passenger\_tickets}}\\ PK: id\\ FK: ticket\_type\_id\\ Logical reference: user\_id\\ valid\_until\\ remaining\_journeys, status};
+\node[entity] (reqs) at (5.1,2.2) {\textbf{\texttt{purchase\_requests}}\\ PK: idempotency\_key\\ FK: ticket\_id\\ Logical reference: user\_id\\ request\_hash};
+\node[entity] (valid) at (0,-1.05) {\textbf{\texttt{ticket\_validations}}\\ PK: id; FK: ticket\_id\\ UQ: idempotency\_key\\ Logical references: trip\_instance\_id\\ stop\_id\\ status, remaining\_journeys\_after};
+\node[entity] (known) at (-3.2,-4.15) {\textbf{\texttt{known\_trips}}\\ PK/logical ref: trip\_instance\_id\\ confirmed\_at\\ nullable max\_capacity};
+\node[entity] (occ) at (3.2,-4.15) {\textbf{\texttt{trip\_occupancy}}\\ PK: id\\ UQ/logical ref: trip\_instance\_id\\ current\_occupancy, max\_capacity\\ manual\_adjustment, status};
+% ER-FK ticketing.passenger_tickets.ticket_type_id -> ticket_types.id required
+\draw[fk] (tickets.west) -- node[card,above]{1} (types.east);
+% ER-FK ticketing.purchase_requests.ticket_id -> passenger_tickets.id required
+\draw[fk] (reqs.west) -- node[card,above]{1} (tickets.east);
+% ER-FK ticketing.ticket_validations.ticket_id -> passenger_tickets.id required
+\draw[fk] (valid.north) -- node[card,right]{1} (tickets.south);
+\end{tikzpicture}
+\caption{Ticketing—tickets, idempotency keys, validations, and capacity. \texttt{known\_trips} includes nullable \texttt{max\_capacity}. Capacity tables use logical Core trip IDs, not cross-database FKs. The unique \texttt{trip\_occupancy.trip\_instance\_id} allows at most one occupancy record per ID but does not require a matching \texttt{known\_trips} row.}
+\label{fig:erd-ticketing}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  entity/.style={draw=metroblue,rounded corners=2pt,fill=blue!3,align=left,text width=6cm,minimum height=1.7cm,inner sep=7pt,font=\scriptsize}
+]
+\node[entity] (subs) at (-3.7,1.45) {\textbf{\texttt{subscriptions}}\\ PK: id\\ Logical references: user\_id, target\_id\\ target\_type, is\_active, removed\_at\\ Partial UQ: (user\_id, target\_type,\\ target\_id) for active rows};
+\node[entity] (pref) at (3.7,1.45) {\textbf{\texttt{notification\_preferences}}\\ PK: id\\ UQ/logical ref: user\_id\\ notify\_delays, notify\_cancellations, notify\_diversions\\ channel};
+\node[entity] (notif) at (-3.7,-1.25) {\textbf{\texttt{notifications}}\\ PK: id; UQ: deduplication\_key\\ Logical references: user\_id, disruption\_id\\ channel, status, delivery\_attempts\\ last\_delivery\_error, next\_attempt\_at};
+\node[entity] (events) at (3.7,-1.25) {\textbf{\texttt{processed\_events}}\\ PK: event\_id\\ event\_type, processed\_at\\ Processed-event record};
+\end{tikzpicture}
+\caption{Notification—subscriptions, preferences, notifications, and event deduplication. The implemented schema has no physical FKs between these tables: users, disruptions, targets, and events are associated through logical IDs and service logic. PK and UQ constraints enforce local uniqueness, not external relationships.}
+\label{fig:erd-notification}
+\end{figure}
+
+The diagrams show the separation of the three data contexts. IDs such as \path{user_id}, \path{trip_instance_id}, and \path{stop_id} are logical references when used outside their owning service; their validity depends on contracts and business rules, not cross-database constraints. Full schemas are available in the versioned migrations \cite{schema}.
+
+
+
+\subsection{Interfaces and communication}
+
+The web app communicates with Core over HTTPS through Caddy. Core validates sessions, roles, and CSRF protection, then routes operations to Ticketing or Notification. Public occupancy reads have a dedicated Ticketing route. OpenAPI documents synchronous APIs; JSON Schema documents asynchronous messages \cite{contracts}.
+
+These contracts provide a shared vocabulary and support producer-consumer compatibility checks while allowing internal implementations to evolve. RabbitMQ carries events such as \texttt{TripDelayed}, \texttt{TripCancelled}, \texttt{TripDiverted}, \texttt{DisruptionResolved}, \texttt{TicketPurchased}, and \texttt{TicketExpired}. Core and Ticketing publish events; Notification selects recipients. Recording a disruption does not require a synchronous Notification call.
+
+\subsection{Consistency, idempotency, and fault tolerance}
+
+Purchase and validation requests use an \texttt{Idempotency-Key}: repeating a key and payload returns the original result; reusing it with a different payload returns HTTP 409. Database uniqueness and the effect are committed in the same transaction. Validation checks the ticket, consumes a journey when applicable, and records the result atomically. A repeat validation on the same instance is marked duplicate and does not increase occupancy.
+
+Core owns each trip's published capacity. Ticketing retrieves and locally caches it, then calculates occupancy. Per-trip capacity avoids relying on a global value and reduces real-time dependence on Core.
+
+Clients use timeouts, bounded retries, and fallbacks when support services are unavailable; network consultation should remain available (NFR1). Notification deduplicates events and messages. However, without a transactional outbox, a broker outage can lose an event after the business change has been persisted. Consumer recovery therefore does not guarantee delivery.
+
+\subsection{Technology choices and trade-offs}
+
+Go/Gin standardises the services and supports checks of concurrent behaviour; React/Vite powers passenger and staff interfaces. SQLite simplifies deployment and per-service persistence but limits write scalability. Independent databases reduce structural coupling while increasing the need for contracts and integration testing. Dependency and compiler updates are treated as security and compatibility decisions (Section~\ref{sec:security}).
+
+The wallet generates a QR code containing only the ticket UUID. Staff can scan it or enter the ID manually. Scanning has no effect by itself; validation requires explicit confirmation and runs in Ticketing. Manual entry provides an alternative to camera access, while business rules remain server-side.
+
+\section{Traceability}
+\label{sec:trace}
+
+Traceability links requirements to design decisions, specifications, implementation, and verification. Requirement IDs and SDD acceptance criteria connect delivered work to the original problem and allow business properties to be assessed independently of code volume.
+
+Table~\ref{tab:trace} maps requirements to key technical artefacts. SDD specifications break requirements into implementation and verification tasks; the documentation and evidence inventory provide further detail \cite{sdd}.
+
+\small
+\begin{longtable}{@{}L{1.6cm}L{3.4cm}L{4.5cm}L{4.15cm}@{}}
+\caption{Requirements traceability matrix.}\label{tab:trace}\\
+\toprule
+\textbf{Req.} & \textbf{Design and implementation} & \textbf{Verification} & \textbf{Reference artefact}\\
+\midrule
+\endfirsthead
+\toprule \textbf{Req.} & \textbf{Design and implementation} & \textbf{Verification} & \textbf{Reference artefact}\\ \midrule
+\endhead
+FR1 & Authentication, sessions, and role-based authorisation & API and storage tests; local HTTPS test & Core: \path{auth.go}; authentication and post-login specs \\
+FR2--FR5 & Network, timetables, and trips & Network, stop-timetable, and route-search tests & Core: \path{network.go}, \path{stop_timetable.go}; WebApp \\
+FR6--FR8 & Schedule projection and disruptions & Delay, cancellation, diversion, and event tests; staff UI & Core: \path{disruptions.go}, \path{trip_projection.go} \\
+FR9 & Notifications to affected ticket holders & Event publication verified; ticket-holder recipients depend on IN-01 & Core: \path{events/}; Notification; partial coverage \\
+FR10--FR12 & Purchase, wallet, and expiry & Purchase and expiry tests; UI and QR & Ticketing: \path{tickets.go}, \path{expiry/}; WebApp \\
+FR13--FR14 & Validation and usage history & Domain, API, transaction, and concurrency tests; staff confirmation & Ticketing: \path{validations.go}; spec 022 \\
+FR15--FR17 & Occupancy calculation and consultation & Recalculation and per-trip capacity tests & Ticketing: \path{occupancy.go}; specs 020 and 030 \\
+FR18--FR20 & Subscriptions, preferences, and notifications & Matching, consumption, deduplication, and API tests & Notification: \path{matcher/}, \path{consumer/}; notification specs \\
+P7/P8 & Administration and history & Versioning, migration, and integrity tests & Core: migrations and spec 020 \\
+NFR1--NFR3 & Failures, retries, and idempotency & Broker-outage, retry, concurrency, and recovery tests & Support services and failure evidence \cite{failure} \\
+NFR4--NFR6 & Separation, containers, and contracts & Image builds, health checks, RabbitMQ integration & Compose, \path{contracts/}, Go modules \\
+NFR7 & Observability & Request ID, health, and database-outage tests & Middleware and health endpoints \\
+NFR8 & Automated change verification & Formatting, static analysis, tests, and builds & CI/CD workflows \cite{pipeline} \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{AI-assisted development process}
+\label{sec:processo}
+
+\subsection{Process evolution and tools}
+
+AI use evolved from isolated analysis and generation tasks to workflows guided by specifications, architectural constraints, and verification criteria. ChatGPT Work/Codex, Claude Code, and Gemini/Antigravity supported requirements analysis, implementation, integration, testing, infrastructure, and documentation. Tools were not compared in a controlled experiment; the analysis concerns recorded practices and outcomes.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Tools and models identified in activity logs.}
+\label{tab:models}
+\begin{tabularx}{\textwidth}{@{}p{4cm}Y r@{}}
+\toprule
+\textbf{Tool} & \textbf{Recorded model designation} & \textbf{Logs}\\
+\midrule
+ChatGPT Work / Codex & Codex models; exact version not consistently recorded. & 45\\
+Claude Code / Claude & Opus, including Opus 5.5. & 48\\
+Antigravity / Gemini & Gemini, including Gemini 3.5 Pro. & 9\\
+Cursor & Claude 3.5. & 1\\
+GitHub Copilot & Model not specified. & 1\\
+Not specified & Not recorded. & 6\\
+\midrule
+Total & & 110\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Model names reflect the logs, not independent identification. Contract checks also used DeepSeek, but it is not counted as a separate activity entry. Model effectiveness cannot be compared rigorously without controlling tasks, context, and oversight.
+
+The team retained responsibility for engineering decisions. Repository directives define the stack, architectural boundaries, data ownership, security and idempotency requirements, and collaboration rules. This persistent context helps agents avoid changes that conflict with prior decisions \cite{governance}.
+
+\subsection{Spec-Driven Development and human oversight}
+
+SDD organises each feature into idea, plan, requirements, design, tasks, implementation, and review phases. The \path{.status} file records progress; only a human can approve a phase. Implementation starts only after task approval.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=metroblue,rounded corners=2pt,fill=blue!4,minimum height=0.8cm,text width=2.45cm,align=center,font=\small},
+  a/.style={-{Stealth[length=2mm]},thick,draw=metrodark},
+  h/.style={font=\scriptsize,align=center}
+]
+\node[b] (p) at (-4.8,0) {Idea and plan};
+\node[b] (r) at (-1.6,0) {Requirements};
+\node[b] (d) at (1.6,0) {Design};
+\node[b] (t) at (4.8,0) {Tasks};
+\draw[a] (p) -- (r); \draw[a] (r) -- (d); \draw[a] (d) -- (t);
+\node[b] (i) at (4.8,-1.8) {Implementation and tests};
+\node[b] (v) at (1.6,-1.8) {Review + CI};
+\node[b] (m) at (-1.6,-1.8) {Merge and deployment};
+\draw[a] (t) -- (i); \draw[a] (i) -- (v); \draw[a] (v) -- (m);
+\node[h] at (-0.1,0.85) {Human approval between specification phases};
+\node[h] at (1.6,-2.55) {Evidence, fixes, and human verification};
+\end{tikzpicture}
+\caption{SDD process: AI-assisted generation, human approval, verification, and integration.}
+\end{figure}
+
+SDD was particularly useful for authentication, administration, QR, and validation features. The responsible team member approved decisions on post-login navigation, published-schedule preservation, and cross-service capacity before implementation. Agents supported design, code, and tests; decisions and approvals remained documented. Later integration highlighted the need to verify interactions between schedule versioning and disruption events.
+
+\subsection{Governance and collaboration}
+
+Work was organised in task branches, with changes reviewed before merging into develop and promoting to main. Integration required passing automated checks and at least one human review, although branch protections did not consistently enforce this policy; Section~\ref{sec:critica} discusses the gap.
+
+AI activity logs record context, decisions, outcomes, and evidence. Autonomy and human effort are estimates when not timed. Distinguishing human decisions, AI-assisted execution, and verification is essential when interpreting the metrics \cite{ailogs}.
+
+\section{Testing and verification strategy}
+\label{sec:testing}
+
+Verification covers functional and non-functional properties and AI-assisted artefacts. Unit tests isolate domain rules; API and persistence tests exercise authorisation, transactions, and state; integration tests check component communication. Browser tests complement automation for behaviour not captured by a single HTTP response or unit assertion.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Verification levels and objectives.}
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}Y Y@{}}
+\toprule
+\textbf{Technique} & \textbf{Purpose} & \textbf{Evidence}\\
+\midrule
+Go unit tests and Vitest & Business rules, web components, and edge cases. & Service and web-app suites. \\
+API and persistence tests & Authorisation, transactions, retries, and history. & Handler and storage tests; race detection. \\
+RabbitMQ integration & Publishing, consumption, recovery, and deduplication. & Tests with a real broker. \\
+Static and security analysis & Code quality and known-vulnerability detection. & gofmt, go vet, ESLint, gosec, govulncheck, and npm audit. \\
+Smoke tests & Check image startup and essential interfaces. & Health checks and representative requests. \\
+Browser acceptance and integration & Exercise key passenger and staff flows. & HTTPS, Chromium, and local E2E tests. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Integrated verification}
+
+Authentication, administration, QR, and validation were developed in parallel, so the integrated system was tested. All 24 integration orders for the four branches produced the same code tree. The combined version passed 184 Vitest tests, static checks, the web build, Go tests, and OpenAPI validation, confirming compatibility across routes, contracts, and persistence.
+
+Validation tests checked explicit confirmation, same-key retries, and single effects on remaining journeys and occupancy. Migration and versioning tests confirmed that published schedules remain unchanged. These checks target business invariants, not artefact volume.
+
+\subsection{Additional testing}
+
+Additional security, load, failure, recovery, and mutation tests were conducted. Table~\ref{tab:additional} summarises results and scope. Local results do not establish production behaviour without further verification.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Additional test results.}
+\label{tab:additional}
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}Y Y@{}}
+\toprule
+\textbf{Test} & \textbf{Result} & \textbf{Scope and limitations}\\
+\midrule
+Security & Eight issues fixed and 34 dynamic checks passed; see Section~\ref{sec:security}. & Does not establish the absence of future vulnerabilities.\\
+Load & Twenty concurrent requests with the same key yielded one 201 and 19 responses of 200, with one effect. p95: 445 ms for purchase and 296 ms for validation. & Tests concurrent idempotency, not maximum capacity.\\
+Failure and recovery & Network consultation continued while Notification or Ticketing was stopped; tested operations recovered without duplicate effects. & The broker remained available during Notification failure. \cite{failure}\\
+Mutation testing & 15/38 mutants detected initially (39.47\%); 18/38 after strengthening the suite (47.37\%). & Twenty survived; results cover only selected functions and operators. \cite{mutation}\\
+Contracts & HTTP requests, responses, and events checked; discrepancies and fixes identified. & Local results exist, but the suite was not integrated into the delivered version.\\
+Playwright E2E & Two local tests covered network consultation, purchase, wallet, validation, and occupancy updates. & Suite integration was incomplete and depended on account setup and scenario order.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Documented contracts do not prove that every real message conforms. Additional suites can broaden coverage, but must be integrated and run systematically to provide continuous evidence.
+
+\section{CI/CDE/CD process}
+\label{sec:ci}
+
+\subsection{Integration and quality gates}
+
+GitHub Actions runs CI for changes targeting develop and main. The pipeline tests all three Go services, the web app, and RabbitMQ integration. Results gate image builds, publication, and deployment \cite{pipeline}.
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Quality:} \texttt{gofmt}, \texttt{go vet} (including integration tags), and ESLint.
+\item \textbf{Tests:} \texttt{go test -race ./...}, Vitest, and broker integration tests.
+\item \textbf{Build and smoke tests:} build and start images; check health endpoints and basic requests.
+\item \textbf{Versioned artefacts:} tested images are published to GHCR with the revision SHA for integration and production branches.
+\item \textbf{Deployment:} validated develop changes are deployed to the development VM. After main validation and production-environment approval, CD Production releases the SHA using Blue/Green.
+\end{enumerate}
+
+SHA-tagged images link validated code to published and deployed artefacts. A failed required gate blocks publication or deployment. The additional security scan is informational, not a blocking gate.
+
+\subsection{Development and production environments}
+\label{sec:prod}
+
+Continuous delivery separates development and production infrastructure, configuration, secrets, and persistence. Validated integration-branch changes go to development; production receives a human-approved version promoted to main. Figure~\ref{fig:cicd-final} shows the flow from integration to artefact publication and deployment.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  stage/.style={draw=metroblue,rounded corners=3pt,fill=blue!4,align=center,text width=6cm,minimum height=1cm,inner sep=5pt,font=\small},
+  branch/.style={draw=metroblue,rounded corners=3pt,fill=blue!4,align=center,text width=4.6cm,minimum height=1cm,inner sep=5pt,font=\small},
+  good/.style={branch,fill=green!7,draw=green!40!black},
+  fail/.style={draw=black!45,rounded corners=2pt,fill=black!5,align=center,text width=3.15cm,inner sep=5pt,font=\scriptsize},
+  arr/.style={-{Stealth[length=2mm]},thick,draw=metrodark},
+  noteedge/.style={-{Stealth[length=2mm]},thick,dashed,draw=black!45},
+  txt/.style={font=\scriptsize,fill=white,inner sep=1.2pt,align=center}
+]
+\node[stage] (trigger) at (0,0) {GitHub: integration or update request\\develop / main};
+\node[stage] (quality) at (0,-1.65) {\textbf{CI: parallel gates}\\gofmt, vet, ESLint, Go race, Vitest\\RabbitMQ integration};
+\node[fail] (security) at (-5.25,-1.65) {security-scan\\informational; non-blocking};
+\node[stage] (build) at (0,-3.5) {\textbf{Build and verification}\\3 Docker images + smoke tests};
+\node[fail] (stopped) at (5.25,-2.6) {Required gate fails:\\no publication or CD};
+\node[branch] (prend) at (-4.7,-5.45) {Review: evidence\\no publication or deployment};
+\node[stage] (push) at (1.5,-5.45) {\textbf{CDE: GHCR (push)}\\3 images tagged with revision SHA};
+\node[branch] (dev) at (-3.2,-7.35) {\textbf{develop}\\development environment\\self-hosted dev runner};
+\node[branch] (main) at (3.2,-7.35) {\textbf{main}\\production environment\\human approval};
+\node[branch] (devcd) at (-3.2,-9.15) {CD: pull and Compose\\health + public CSP};
+\node[branch] (prodcd) at (3.2,-9.15) {CD Production: prod runner\\Blue/Green release by SHA};
+\node[good] (devok) at (-3.2,-10.95) {Development verified};
+\node[good] (prodok) at (3.2,-10.95) {Production verified\\X-Release = SHA};
+\draw[arr] (trigger) -- (quality);
+\draw[noteedge] (trigger.west) -| (security.north);
+\draw[arr] (quality) -- node[txt,right]{sucesso} (build);
+\draw[arr] (quality.east) -| node[txt,pos=0.3,above]{failure} (stopped.north);
+\draw[arr] (build.east) -| node[txt,pos=0.3,below]{failure} (stopped.south);
+\draw[arr] (build.south west) -- node[txt,above left]{review} (prend.north);
+\draw[arr] (build.south) -- node[txt,right]{push} (push.north);
+\draw[arr] (push.south west) -- node[txt,above left]{develop} (dev.north);
+\draw[arr] (push.south east) -- node[txt,above right]{main} (main.north);
+\draw[arr] (dev) -- (devcd);
+\draw[arr] (main) -- (prodcd);
+\draw[arr] (devcd) -- node[txt,right]{OK} (devok);
+\draw[arr] (prodcd) -- node[txt,right]{OK} (prodok);
+\end{tikzpicture}
+\caption{Continuous integration, delivery, and deployment. Development deploys automatically; production requires GitHub environment approval. The security job is informational. Figure~\ref{fig:bluegreen} shows the Blue/Green architecture.}
+\label{fig:cicd-final}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Development and production environments.}
+\label{tab:environment-prod}
+\begin{tabularx}{\textwidth}{@{}p{3cm}Y Y@{}}
+\toprule
+\textbf{Dimension} & \textbf{Development} & \textbf{Production}\\
+\midrule
+Release source & Push to develop & Push to main with environment approval \\
+Server / runner & DEI VM, \texttt{metroisjustabus-dev}, dev label & Debian 13, another member's server (4 CPUs, 8 GB); \texttt{runner-ASD}, prod label \\
+Public origin & \href{https://metroisjustabus-dev.tail19f1b3.ts.net/}{Development WebApp} & \href{https://debian.tail19f1b3.ts.net/}{Production WebApp} \\
+Strategy & In-place update with Docker Compose & Blue/Green, validated before switching \\
+Configuration and data & GitHub development environment, separate test volumes & GitHub production environment, dedicated configuration, secrets, and volumes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The \path{cd-prod.yml} workflow uses a prod-labelled runner, serialises deployments, and targets the protected \texttt{production} environment, which requires human approval and accepts only main. Manual actions provide \texttt{status}, \texttt{rollback}, and SHA-based \texttt{release}. Although CI also publishes a \texttt{latest} tag on main, production requires the full 40-character SHA. Promotion uses the validated artefacts for the version merged from development, preserving code-to-image traceability.
+
+\subsubsection{Blue/Green strategy and implementation}
+
+The team chose Blue/Green after comparing three strategies \cite{deployment}. Rolling requires enough replicas to avoid interruption; with one instance per service, it could cause downtime. Canary requires traffic splitting and representative comparison metrics, disproportionate to this demonstration. Blue/Green allows candidate verification before switching, at an acceptable resource cost.
+
+Tailscale Funnel terminates public HTTPS and forwards to Caddy at \path{127.0.0.1:8080}; internal service endpoints are not public. Production separates shared infrastructure in \path{deploy/docker-compose.prod.yml} from the application colour in \path{deploy/docker-compose.prod-app.yml}. \path{deploy/release-prod.sh} manages blue and green, which use separate aliases but share production volumes per service—not development data. Caddy records the active colour and SHA and routes public traffic only to it. The \texttt{X-Release} header identifies the deployed version.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=metroblue,rounded corners=3pt,fill=blue!4,text width=5.2cm,align=center,inner sep=5pt,font=\small},
+  greenb/.style={draw=green!50!black,rounded corners=3pt,fill=green!8,text width=5.2cm,align=center,inner sep=5pt,font=\small},
+  dat/.style={draw=black!55,rounded corners=2pt,fill=black!5,text width=5.0cm,align=center,inner sep=5pt,font=\small},
+  arr/.style={-{Stealth[length=2mm]},thick,draw=metrodark},
+  alt/.style={-{Stealth[length=2mm]},thick,dashed,draw=green!50!black},
+  lbl/.style={font=\scriptsize,fill=white,inner sep=1.5pt}
+]
+\node[b] (web) at (0,0) {Public HTTPS origin\\Tailscale Funnel};
+\node[b] (caddy) at (0,-1.65) {Caddy + persisted state\\active colour, SHA, and X-Release};
+\node[b] (blue) at (-3.6,-4) {\textbf{Blue (active example)}\\Core+WebApp\\Ticketing and Notification\\previous validated SHA};
+\node[greenb] (green) at (3.6,-4) {\textbf{Green (candidate)}\\Core+WebApp\\Ticketing and Notification\\new SHA; test before switching};
+\node[dat] (db) at (-3.6,-6.7) {3 production SQLite volumes\\one per service};
+\node[dat] (rabbit) at (3.6,-6.7) {RabbitMQ and internal network\\shared infrastructure};
+\draw[arr] (web) -- (caddy);
+\draw[arr] (caddy.south west) -- node[lbl,above left]{active traffic} (blue.north);
+\draw[alt] (caddy.south east) -- node[lbl,above right]{switch after verification} (green.north);
+\draw[arr] (blue) -- (db);
+\draw[arr] (green) -- (rabbit);
+\draw[arr] (blue.south east) -- (rabbit.north west);
+\draw[arr] (green.south west) -- (db.north east);
+\end{tikzpicture}
+\caption{Blue/Green: the colours alternate traffic responsibility, and volumes are shared only between instances of the same service. The diagram shows a transition, not two publicly accessible copies at once.}
+\label{fig:bluegreen}
+\end{figure}
+
+The release script:
+\begin{enumerate}[label=\arabic*.]
+\item Pulls the three images for the requested SHA, validates production configuration, and backs up each existing SQLite database.
+\item Starts the inactive colour, waits for health checks, and tests Core, Ticketing, Notification, WebApp, network consultation, and Caddy configuration.
+\item Keeps the active colour and stops if any pre-switch check fails; otherwise, reloads Caddy with the candidate upstreams.
+\item Verifies local Caddy responses and headers, including \texttt{X-Release}. If a post-switch check fails, it attempts to restore the previous colour and marks the release failed.
+\item On success, waits for in-flight requests to drain (15 seconds by default), stops the previous colour, and retains its containers for rollback.
+\end{enumerate}
+
+Shared volumes preserve writes across versions, so migrations must remain compatible during overlap and rollback. Schema changes are additive; removals are deferred to later releases. Transactions and idempotency reduce duplicate-effect risks during the switch.
+
+\subsubsection{Recovery, backups, and testing}
+
+The workflow's manual \texttt{rollback} action starts the previous colour, checks health and smoke tests, switches Caddy, and verifies the entry point. On failure, it retains or restores the active colour. If the previous containers are unavailable, a release can select an already-published SHA without rebuilding it.
+
+Before each release, the script uses SQLite's backup operation, verifies each database copy, and keeps the five newest on the server. These per-database backups are not an atomic snapshot of the distributed system. Data restoration is manual, requires stopping the application, and may discard later writes; application rollback does not restore data. See \href{https://github.com/metroisjustabus/ProjectMetroASD/blob/be9ced8/docs/deploy-prod.md}{\path{docs/deploy-prod.md}}.
+
+\begin{table}[H]
+\centering\small
+\caption{Blue/Green rehearsal results.}
+\label{tab:prod-rehearsal}
+\begin{tabularx}{\textwidth}{@{}p{3.35cm}Y Y@{}}
+\toprule
+\textbf{Test} & \textbf{Result} & \textbf{Interpretation / limit}\\
+\midrule
+Debian server & 14,187 reads and 783 purchases during switch, rollback, and re-release, with no reported failures; 783 tickets persisted. Initial test startup: 1 min 14 s. & Rehearsal on the production server before the actual release; test volumes removed afterwards. \\
+Local Mac environment & Six switches with 18,786 reads and 748 purchases, with no failures in the reported runs; 748 tickets persisted. & Two tests through the Mac port had outages of about 10 s; none were observed on Linux. \\
+Deliberate failures and rollback & A broken candidate and Caddy configuration without headers were rejected before switching; post-switch recovery and manual rollback were tested. & Mechanism tests, not a guarantee against future failures. Rollback was not claimed for the first real release. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Blue/Green reduces update-related downtime but does not provide high availability if the server is lost: Caddy, RabbitMQ, storage, and the VM remain single points of failure, and backups are on the same server. Switching can also reset in-memory rate limits. Rehearsals demonstrate only the tested conditions and do not guarantee zero downtime.
+
+\subsubsection{Production deployment verification}
+
+Production was built from the integrated development line and deployed through the production workflow after protected-environment approval. Public checks confirmed the home page, health endpoint, line consultation, and ticket types. The \texttt{X-Release} header links the user-facing system to the pipeline-validated artefact.
+
+Team tests also verified both roles' login, wallet, and notifications. The previous server application was stopped while preserving its data. Deployment evidence and release identification appear in Appendix~\ref{app:evidence}.
+
+\begin{table}[H]
+\centering\small
+\caption{Deployment verification summary.}
+\begin{tabularx}{\textwidth}{@{}p{3cm}Y Y@{}}
+\toprule
+\textbf{Environment / operation} & \textbf{Evidence} & \textbf{Result}\\
+\midrule
+Development & CI/CD pipeline and public-origin checks. & Development environment operational.\\
+Production & Approval, successful deployment, HTTP 200 checks, and release identification. & Production version operational.\\
+Rollback & Deliberate failures and switch/rollback rehearsals on Debian. & Implemented and tested; not needed during the first observed release.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Deployment, security, and operations}
+\label{sec:deploy}
+
+\subsection{Containers and environments}
+
+Local Dockerfiles and Docker Compose run Core, WebApp, Ticketing, Notification, and RabbitMQ, with Caddy as the HTTPS entry point; Nginx serves the web app. CI builds a combined Core+WebApp image and separate Ticketing and Notification images. In production, shared Caddy and RabbitMQ infrastructure serves two Blue/Green Compose application projects (Section~\ref{sec:prod}).
+
+Each service persists data in its own volume, and versioned migrations support local schema evolution and recovery. Environment variables supply configuration and secrets; staff credentials, JWT keys, and RabbitMQ secrets are kept out of source. Core handles authentication using JWT and BCrypt. HTTPS protects sessions; server-side authorisation, CSRF protection, and per-user access checks ensure UI hiding is not the only control.
+
+\subsection{System security}
+\label{sec:security}
+
+Security review covered threats, implemented controls, dependency and image scanning, and dynamic application checks. Results combine the security and load analyses with the team's follow-up review \cite{security,load}.
+
+\subsubsection{Threat model and implemented controls}
+
+The system must protect accounts, sessions, passenger data, ticket validity, staff-only operations, and service availability. The review considered credential guessing, cross-user access, request replay, direct calls to internal services, and resource abuse. Real payments, distributed attacks, and administrative or physical infrastructure access were out of scope.
+
+The browser reaches Core through Caddy over HTTPS and receives no internal JWT. It holds a random session ID mapped by Core to the user and role. After session validation, Core issues a two-minute token for internal Ticketing and Notification calls. Each service also enforces its own authorisation and data-ownership checks.
+
+\begin{table}[H]
+\centering\small
+\caption{Key security controls.}
+\label{tab:security-controls}
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}Y@{}}
+\toprule
+\textbf{Area} & \textbf{Control and rationale}\\
+\midrule
+Credentials and accounts & BCrypt (cost 10); passwords of 15--72 bytes; authentication responses do not reveal whether an account exists. Public registration creates passengers only; staff accounts require administrative provisioning (MI-05).\\
+Session & Random 256-bit ID; only its SHA-256 hash is stored. The \texttt{\_\_Host-} cookie is Secure, HttpOnly, and SameSite=Lax; it rotates at login and expires after 30 minutes idle or eight hours.\\
+CSRF and authorisation & Per-session token, exact Origin validation for writes, server-side role checks, and ownership checks using the authenticated ID—not a client-supplied user ID.\\
+Internal communication & Fixed-algorithm HS256 JWTs with required expiry and keys of at least 32 bytes. Internal service ports are not public.\\
+Injection and content & Validated requests, parameterised SQL, React-escaped text, and CSP, X-Frame-Options, nosniff, public HSTS, Referrer-Policy, and Permissions-Policy headers.\\
+Availability & Per-account and per-visitor rate limits, trusted forwarded-header validation, request-size limits, and HTTP timeouts.\\
+Data and effects & Purchase and validation idempotency through unique constraints and transactions; isolated databases; access controls for notifications and subscriptions.\\
+Infrastructure & Externalised secrets, non-root application containers, updated dependencies and images, and structured logs without passwords, email addresses, or cookies.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Staff provisioning requires explicit server configuration at startup. Spec 036 extended this to production using its own GitHub environment secrets, without enabling the development profile or public staff registration (MI-05).
+
+\subsubsection{Findings and remediation}
+
+The security review identified eight issues, two rated high. Fixes were rechecked, including in development. Table~\ref{tab:security-findings} summarises findings and remediation.
+
+\small
+\begin{longtable}{@{}L{2.2cm}L{5.1cm}L{7.0cm}@{}}
+\caption{Security findings and remediation.}\label{tab:security-findings}\\
+\toprule
+\textbf{ID / severity} & \textbf{Finding} & \textbf{Remediation}\\
+\midrule
+\endfirsthead
+\toprule \textbf{ID / severity} & \textbf{Finding} & \textbf{Remediation}\\ \midrule
+\endhead
+SEC-01 / High & The proxy address identified visitors, allowing authentication limits to affect multiple users. & Configure trusted proxies in Core and Caddy, validate forwarded headers, group IPv6 by /64 prefix, and test with separate local visitors.\\
+SEC-02 / Medium & Unnecessary exposure of service ports, including Core HTTP and local support services. & Restrict support ports to loopback or the Docker network; route external traffic through Caddy.\\
+SEC-03 / Medium & Missing response security headers. & Add CSP, framing and MIME-sniffing protections, referrer and permissions policies, and HSTS on the public origin.\\
+SEC-04 / Medium & Ticketing and Notification accepted short JWT keys. & Require at least 32 bytes and reject protected operations with invalid configuration while preserving public consultation (NFR1).\\
+SEC-05 / Low & Requests lacked adequate size limits, and server timeouts were missing. & Limit request size (16 KB in Ticketing) and set service read/write timeouts.\\
+SEC-06 / Low & Core did not limit incoming request ID length. & Cap IDs at 128 characters to bound header and log growth.\\
+SEC-07 / Medium & The Core image previously used on the VM ran as root. & Run as a non-privileged user and verify compatibility with an existing volume.\\
+SEC-08 / High & Go and dependencies lacked recent security fixes and had known vulnerabilities. & Update the stack to Go 1.26, Gin 1.12, relevant dependencies, and Alpine 3.24; rescan images and reachable code.\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+SEC-01 shows why code review must account for infrastructure: rate limiting depended on the visitor identity Core received behind the proxy. Local tests confirmed that one limited visitor no longer blocked another and that headers from untrusted proxies were rejected. This specific property was not tested on the public VM to avoid disruption.
+
+\subsubsection{Automated analysis and results}
+
+The review used govulncheck (reachable Go vulnerabilities), Trivy (images), gosec (static analysis), npm audit (JavaScript dependencies), Gitleaks (repository secrets), and dynamic application checks. The reported before-and-after results do not guarantee that future vulnerabilities are absent.
+
+\begin{table}[H]
+\centering\small
+\caption{Security assessment results.}
+\label{tab:security-results}
+\begin{tabularx}{\textwidth}{@{}p{3.7cm}Y Y@{}}
+\toprule
+\textbf{Check} & \textbf{Before} & \textbf{After}\\
+\midrule
+govulncheck & 54 in Core, 54 in Ticketing, and 44 in Notification. & No reachable vulnerabilities reported in the three services.\\
+Trivy (high/critical) & 57 in the Core image, 61 in Ticketing, 3 in Web; Notification not yet scanned. & No high- or critical-severity vulnerabilities reported across the four images scanned.\\
+gosec & 11 low-severity warnings and, with the updated tool, 2 false positives. & 11 accepted resource-cleanup warnings; 2 false positives justified in code.\\
+npm audit (production) & 0 & 0\\
+npm audit (development) & 8 & 6 documented vulnerabilities, temporarily accepted.\\
+Gitleaks & No real secrets found (232 commits scanned). & No real secrets identified; flagged values were test idempotency keys.\\
+Dynamic checks & No suite available yet. & All 34 unauthorised attempts rejected on the local stack.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The \path{deploy/security-check.py} suite tests authentication, sessions, authorisation, CSRF, data isolation, internal tokens, invalid input, port exposure, and rate limits. Idempotency load results appear in Section~\ref{sec:testing}. CI's \texttt{security-scan} runs govulncheck, gosec, and npm audit, but uses \texttt{continue-on-error}; it is informational, not a deployment gate.
+
+\subsubsection{Post-deployment checks on the development VM}
+
+Deployment checks found that CI had missed a configuration issue: updated security headers did not reach the public origin because Compose had not recreated Caddy after its mounted configuration changed. Deployment now recreates Caddy and checks for the Content Security Policy on public responses. Follow-up development checks found:
+\begin{itemize}
+\item security headers, including HSTS, present on the public origin; Server and Via headers removed;
+\item HTTP 200 for passenger registration, login, wallet, and notifications;
+\item HTTP 403 when a passenger accessed a staff operation or supplied an invalid CSRF token;
+\item HTTP 401 for wallet access after logout;
+\item HTTP port 5000 inaccessible from the VM network while the HTTPS entry point remained available.
+\end{itemize}
+
+Image checks in CI do not replace verification of deployed configuration and network paths. These checks were conducted in development, not as a penetration test of production.
+
+\subsubsection{Residual risks and limitations}
+
+Security review does not remove the need for ongoing maintenance. Documented residual risks include:
+\begin{itemize}
+\item \textbf{Governance and supply chain:} branch protection is not mandatory; external-contribution workflow approvals, dependency alerts, GitHub secret scanning, and pinning actions and base images by digest need review.
+\item \textbf{Development dependencies:} six documented vulnerabilities remain in development tools, and the build uses Node 20. They are excluded from the final WebApp image but still affect developer and CI machines; updates require planning and verification.
+\item \textbf{Availability:} rate limits may affect legitimate users and are in memory, so they reset when Core restarts. The assessment assumes one instance and demonstration scale.
+\item \textbf{Physical credentials and internal network:} a static QR containing a ticket ID can be copied. Idempotency and journey consumption limit some effects but do not make it temporary. Container traffic has no internal TLS.
+\item \textbf{Test scope:} dynamic checks ran on the local stack, not as an independent penetration test. Per-visitor limits and real-camera QR scanning under the new CSP were not verified on the public VM. One unexplained 401 was observed; it did not grant unauthorised access.
+\end{itemize}
+
+The team conducted this AI-assisted review using tools limited to known vulnerabilities; results should not be extrapolated to larger production systems. The Caddy issue reinforces a key finding: generated artefacts and passing CI do not prove deployed behaviour.
+
+
+\subsection{Verified deployment status}
+
+The development environment is available at \href{https://metroisjustabus-dev.tail19f1b3.ts.net/}{\texttt{metroisjustabus-dev.tail19f1b3.ts.net}}, and production at \href{https://debian.tail19f1b3.ts.net/}{\texttt{debian.tail19f1b3.ts.net}}. Both were checked through public health, network, and ticketing requests. Separate environments support pre-release validation while isolating production configuration and data.
+
+\subsection{Observability and incident response}
+
+Services expose \texttt{GET /health} and structured logs. \texttt{X-Request-ID} correlates requests with results; Core health checks also ping the database and return 503 on failure. Ticketing and Notification provide their own checks, so health status reflects more than process availability.
+
+Monitoring should identify failed operations and help determine whether recovery requires a component restart, broker intervention, or rollback. Failure tests must distinguish service outages from broker loss and account for persistence and event-publication limits.
+
+Production releases are identified by \texttt{X-Release}; CD Production records release status and history. Available evidence includes health checks, logs, public-origin checks, and deployment history. No independent centralised monitoring is claimed.
+
+\section{Metrics, evidence, and critical analysis}
+\label{sec:critica}
+
+\subsection{Objective and method}
+
+The evaluation asks where agents contributed, when their output required human intervention, and which engineering controls prevented or detected problems. It combines quantitative evidence with qualitative case studies.
+
+The unit of analysis is the activity log. Sources include AI-use logs, specifications and approvals, review evidence, and automated checks. A reproducible procedure extracts metrics and identifies missing fields \cite{ailogs,metrics}. Human effort means active analysis, decisions, review, and correction—not agent execution time.
+
+For this revision, missing durations were estimated retrospectively from task scope and available evidence. These estimates are distinct from durations previously recorded by team members. Let $A$ be logs with an autonomy estimate, $T$ those with a reported duration, and $E$ those with a retrospective estimate. Mean autonomy, reported effort, and estimated effort are
+\[
+  \overline{a} = \frac{\sum_{i \in A} a_i}{|A|}, \qquad
+  H_{\mathrm{reported}} = \sum_{i \in T} t_i, \qquad
+  H_{\mathrm{estimated}} = \sum_{i \in E} e_i.
+\]
+The combined total is approximate and must not be interpreted as fully measured effort.
+Mean autonomy is unweighted by effort or complexity. Previously reported effort includes only durations already recorded; the 70 retrospective estimates are shown separately and are not presented as measurements.
+
+\subsection{Quantitative results}
+
+Table~\ref{tab:ai-metrics} summarises all identified activity logs and metric coverage. These figures describe reported delegation and effort, not productivity or oversight quality.
+
+\begin{table}[htbp]
+\centering\small
+\caption{AI-use metrics.}
+\label{tab:ai-metrics}
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} & \textbf{Coverage}\\
+\midrule
+Activity logs & 125 & 100\%\\
+Logs with an autonomy estimate & 60 & 48.0\%\\
+Mean autonomy for reported logs & 82.1\% & 60 logs\\
+Logs with a previously reported duration & 55 & 44.0\%\\
+Previously reported human effort & $\approx$1\,737 min & 55 logs\\
+Logs with a retrospective duration estimate & 69 & 55.2\%\\
+Retrospectively estimated effort & 2\,795 min & 69 logs\\
+Combined reported and estimated effort & $\approx$4\,532 min & 124 logs\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The logs show high mean autonomy, but 65 entries lack an autonomy estimate. The combined effort total includes 69 retrospective estimates and is approximate; one activity still has no duration. It is not a measurement of the team's full effort and does not imply equal delegation across phases.
+
+The phase breakdown below is retained from the earlier 110-log analysis snapshot. It predates the later log entries and retrospective estimates; the groups use the first lifecycle phase listed to avoid double-counting multi-phase activities.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Logs and metrics by activity group (earlier 110-log snapshot).}
+\label{tab:phase-metrics}
+\begin{tabularx}{\textwidth}{@{}Y r r r r r@{}}
+\toprule
+\textbf{Group} & \textbf{Logs} & \textbf{Aut.} & \textbf{Mean} & \textbf{Time} & \textbf{Minutes}\\
+\midrule
+Analysis, planning, and design & 16 & 11 & 81.4\% & 10 & 420\\
+Implementation & 34 & 25 & 82.2\% & 19 & 570\\
+Verification, review, and integration & 36 & 11 & 85.9\% & 10 & 160\\
+DevOps and infrastructure & 10 & 6 & 75.0\% & 6 & 130\\
+Process, documentation, and measurement & 14 & 7 & 82.9\% & 6 & 150\\
+\midrule
+Total & 110 & 60 & 82.1\% & 51 & 1\,430\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Within this earlier snapshot, Aut. and Time show the number of logs with each value. Implementation has the most recorded human effort. Verification, review, and integration report high mean autonomy, but only 11 of 36 logs include that metric; this coverage is too low to infer reduced oversight.
+
+An earlier analysis of 58 logs with verified references found 81\% mean autonomy across 31 logs and 850 minutes across 22. The populations differ, so these figures do not establish a causal change in agent performance.
+
+Pipeline success rates provide context: documented CI success rose from 90\% to 96\%, and deployment from 58\% to 72%, across 153 CI and 32 CD runs \cite{metrics}. Infrastructure and operations add complexity, but failures were not linked closely enough to activities to attribute them to AI.
+
+\subsection{Agent autonomy and oversight capacity}
+\label{sec:compreensao}
+
+The main challenge was the gap between AI-assisted implementation speed and the team's understanding of the software. Features and tests sometimes advanced faster than our ability to assess their technical decisions and consequences. We could discuss design choices but could not always independently evaluate their implementation.
+
+When code was unclear, team members often asked agents to explain or review it. This was useful but risked circular validation: the same incorrect assumptions could shape requirements interpretation, implementation, and tests. Passing tests shows that defined checks passed—not that they fully represent system properties.
+
+Autonomy therefore has two dimensions: execution and oversight. High technical delegation does not mean the responsible person can explain every consequence. Specification approval is not a full code review, and agent-assisted review is not independent human assessment.
+
+This does not mean all changes were accepted without understanding: human intervention is documented in requirements, contracts, historical-data preservation, and idempotency. However, the team's ability to explain and assess code was not measured systematically. This is a process limitation and improvement goal, not something autonomy percentages can establish.
+
+Agent-assisted development should be assessed by both the artefacts it produces and the team's ability to understand, verify, and maintain them. Section~\ref{sec:melhoria} proposes a way to strengthen the latter.
+
+\subsection{Representative cases}
+\label{sec:casos}
+
+Ten cases span the lifecycle and illustrate both AI's benefits and limitations. Each links an outcome to its verification method and lesson. Evidence is traced in Appendix~\ref{app:evidence}; additional cases appear in Appendix~\ref{app:casos}. This is not a count of defects attributable solely to AI.
+
+\subsubsection{Changing a requirement decision without human approval}
+
+During requirements analysis, an agent changed AM-08 without team approval. Review caught and reverted the change, leading to a rule to stop when ambiguity or a decision requires clarification. Agents can explore options, but only humans may approve domain decisions; otherwise, an incorrect assumption can propagate consistently through implementation and tests.
+
+\subsubsection{Data and model fidelity to source documents}
+
+An early demo seed included invented stops and unnecessary IDs; the ticketing specification proposed a column absent from the agreed model. Review against source data corrected the seed and removed the schema change before implementation. It also caught choices incompatible with the approved stack.
+
+Plausible output is not necessarily domain-compliant. Reviewers must check proposals against requirements, schemas, and source data; missing information should remain an explicit assumption, not be filled in automatically.
+
+\subsubsection{Phased approval of design decisions}
+
+Spec-Driven Development separated planning, requirements, design, and tasks. For network administration, the team approved preservation of materialised trips and capacity integration between Core and Ticketing before implementation.
+
+Phased approval reduced the risk of major architectural changes without discussion, but understanding a design does not guarantee understanding its implementation or interactions. Keep SDD and add a post-implementation step in which the owner explains invariants, traces flows, and identifies failure cases.
+
+\subsubsection{Purchase and validation idempotency under concurrency}
+
+Twenty concurrent ticketing requests with the same key produced one persisted effect. A deliberate validation-transaction change failed all ten concurrent test runs. Review also established that retries must be identified before external calls and return the original result.
+
+Removing a uniqueness constraint alone did not initially fail the purchase test because existing serialisation prevented a duplicate. A passing suite therefore does not prove each control is necessary. Tests should independently assert one effect, original retry responses, conflicts for changed payloads, and atomicity, including inspection of persisted state.
+
+\subsubsection{Occupancy calculation consistency}
+
+Occupancy tests found that recalculation ran before the new validation was stored, so accepted validations were omitted. Testing the business result—not just request success—exposed the ordering error. End-to-end checks must ensure accepted validations increase the correct trip's occupancy once, while rejected, duplicate, or retried validations do not.
+
+\subsubsection{Interface compatibility and event publication}
+
+Core and Notification integration checks found that some empty lists serialised as rejected \texttt{null} values and that some business flows never published expected disruption events. Fixes addressed both payload format and event wiring.
+
+Individually functional components may still form an incorrect end-to-end flow. A valid schema or isolated publishing test does not prove that real operations emit the required event. Contract checks must verify syntax and semantics from producer operation to consumer-side effect, especially when agents work on separate components.
+
+\subsubsection{Integrating parallel changes}
+
+Parallel work on authentication, network administration, QR, and validation had to integrate with disruptions, subscriptions, and occupancy. Review established that events for old trips must preserve each instance's schedule version. All 24 integration orders produced the same tree; the combined version passed 184 web tests and service checks.
+
+Agents helped resolve conflicts and add tests, but late integration exposed behaviours invisible within individual features. Changes should be integrated earlier, with explicit dependencies, stable contracts, and tests of the combined system. Administrative edits must be checked against previously published data.
+
+\subsubsection{Fault isolation, recovery, and single effects}
+
+In Docker Compose tests, network consultation remained available while Ticketing or Notification was stopped; dependent operations failed in a controlled way and recovered after restart. Repeated purchases and validations had one persisted effect, and replayed events created no duplicate notifications.
+
+These tests support resilience and idempotency claims within their scope: RabbitMQ remained available during Notification failure, and they did not cover every lost-acknowledgement redelivery or broker failure. Without recoverable event publication, delivery during a broker outage remains uncertain.
+
+\subsubsection{Assessing test effectiveness with mutation testing}
+
+Mutation campaigns generated 50 mutants for idempotent validation; 38 were conclusive, while eight did not compile and four were duplicates. Tests initially detected 15/38 (39.47\%); an added check for repeated-validation results and stop changes raised this to 18/38 (47.37\%). Twenty survived, indicating behaviours the suite did not distinguish.
+
+The 7.90-point increase applies only to selected functions and operators; mutants are not necessarily real defects. Mutation testing is especially useful when agents help produce both code and tests. Test quality depends on rejecting incorrect behaviour, not merely passing.
+
+\subsubsection{Continuous integration and infrastructure verification}
+
+Deployment required iterations on image selection, runner assignment, and health checks. Security review later found that successful CI could still serve stale Caddy configuration; public-origin checks were added. Production moved to Blue/Green, rehearsed with traffic and recovery scenarios.
+
+Automation improved reproducibility but did not replace verification of the actual network, permissions, container lifecycle, or active configuration. Pipeline success rates show process improvement, not that AI causally reduced effort. Test the full delivery path early, through the public origin and recovery from an unavailable version.
+
+\subsection{Critical synthesis and proposed improvements}
+\label{sec:melhoria}
+
+Agents were most useful with clear context and testable criteria—for design alternatives, business rules, test generation, and reproducible failures. Results still depend on sound requirements and the team's ability to detect incorrect assumptions and verification gaps.
+
+Specification review caught requirement and model errors before implementation. Persistence, concurrency, and communication issues required state inspection and integration testing; mutation testing exposed weak tests, and deployment revealed the need to verify live configuration. Faster code generation improves engineering only when paired with effective controls.
+
+The logs record 26 initial ambiguities, two rejected proposals, about 20 corrective deployment changes (an estimate, not a verified defect count), eight security findings, and three additional mutants detected after strengthening the suite. These unlike measures must not be combined into a count of AI-caused defects.
+
+Governance also fell short: branch protections did not always enforce human review and CI, some review states did not clearly record final acceptance, and parallel work caused specification-state and log-ID inconsistencies. Policies need controls that support compliance.
+
+The priority improvement is a \textbf{human understanding and verification step} between AI-assisted implementation and approval. This is a proposal; it was not applied systematically during the project.
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Understand the flow.} Identify the requirement, implementation paths, persisted state, and component boundaries.
+\item \textbf{Explain independently.} Describe key decisions, invariants, and failure cases without asking the agent for another explanation.
+\item \textbf{Verify behaviour.} Define expected outcomes for representative scenarios, including concurrency or failures where relevant, and compare them with execution.
+\item \textbf{Cross-review.} A second team member reviews the changes and records the conclusion, linking evidence to the requirement and verified revision.
+\item \textbf{Measure effort.} Record time spent understanding, reviewing, and reworking, separately from delegated execution.
+\end{enumerate}
+
+This approach takes learning and review time and may slow implementation in the short term. It strengthens maintainability, accountability, and evidence-based confidence. The aim is not to restrict agent autonomy, but to prevent it from outpacing human oversight.
+
+\subsection{Evaluation limitations}
+
+This analysis relies on team logs; autonomy and duration are often estimates, and missing data limits interpretation. The study did not experimentally measure team understanding, validation independence, or the causal effect of AI on effort. It cannot rigorously quantify time saved or attribute all findings to AI.
+
+Tests cover only exercised scenarios. Production is operational, but the lack of an outbox, single-server dependency, and unintegrated supplementary suites limit system guarantees. Network administration also exposed passenger-view propagation cases requiring further regression checks.
+
+The appendix distinguishes successes, defects, rework, environment issues, and limitations. Future evaluations should track each incident once, including its introduction and detection phase, impact, and resolution, to assess oversight without equating log counts with AI-caused defects.
+
+\section{Team contributions}
+
+Work was organised by area, with collaboration on design, review, integration, and verification. Table~\ref{tab:team} summarises contributions identified in project records; it does not imply that each feature was completed by one person alone.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Main team contributions.}
+\label{tab:team}
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}Y@{}}
+\toprule
+\textbf{Member} & \textbf{Main areas of contribution}\\
+\midrule
+Rafael Gomes & Core network, authentication, timetables, and disruptions; consultation UI, post-login navigation, QR, administration, staff validation, integration, and review.\\
+João Canais & Ticketing and occupancy, store and wallet, UI development, events and disruptions, subscriptions, AI metrics, security, and development and production deployment.\\
+Sofia Saraiva & Notification, RabbitMQ, subscriptions, event matching, fault tolerance, CI, and security/load testing.\\
+Rodrigo Rodrigues & Containerisation, local configuration, observability, architecture documentation, contract tests, and automated acceptance tests.\\
+JLDuni & Trip tracking, inspection and occupancy back office, review, failure and mutation tests, and integrated verification of network changes.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Available effort data appears in the AI-use logs. Missing values and inconsistent author names prevent reliable comparisons of individual productivity. Appendix~\ref{app:evidence} therefore reports time by recorded name and does not treat missing data as absence of contribution.
+
+\section{Conclusion}
+
+MetroIsJustABus brings network, ticketing, occupancy, and notification services together for passengers and staff. Its architecture addresses transaction consistency, data ownership, synchronous and asynchronous communication, and fault isolation. Versioned artefacts and Blue/Green deployment extend the functional system with a reproducible delivery process.
+
+AI supported requirements analysis, design, implementation, testing, and infrastructure. It did not guarantee correctness. Phased approval, cross-review, automation, mutation, and integration tests found issues, but their limits show that verification methods must be evaluated as well as results.
+
+The central lesson is that agent execution autonomy is not human oversight capacity. The team must understand decisions, assess evidence, and recognise system limits. An explicit human understanding and independent verification step is therefore a priority.
+
+Key limitations remain: unresolved FR9 interpretation, no recoverable event publication during broker outages, incomplete regression coverage, and a single production server. Future work should strengthen system guarantees and evidence collection to support more rigorous assessment of AI and human contributions.
+
+\clearpage
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{References}
+\bibitem{enunciado} Department of Informatics Engineering, University of Coimbra. \emph{Automated Software Engineering -- Course Project 2026/2027}. Project brief, version 1.0.
+
+\bibitem{requirements} MetroIsJustABus Team. \emph{Software Requirements}. \repo{docs/requirements.md}{Requirements documentation}.
+
+\bibitem{architecture} MetroIsJustABus Team. \emph{Architecture and Repository Structure}; \emph{Architecture, Traceability and CI/CD Processes}. \repo{docs/architecture.md}{Architecture}; \repo{docs/report/architecture-and-processes.md}{Architecture and processes}.
+
+\bibitem{schema} MetroIsJustABus Team. \emph{Data model and migrations}. \href{https://github.com/metroisjustabus/ProjectMetroASD/tree/3a57a07/services/core/migrations}{Core}, \href{https://github.com/metroisjustabus/ProjectMetroASD/tree/3a57a07/services/ticketing/migrations}{Ticketing}, and \href{https://github.com/metroisjustabus/ProjectMetroASD/tree/3a57a07/services/notification/migrations}{Notification}.
+
+\bibitem{sdd} MetroIsJustABus Team. \emph{Requirements-driven development specifications}. \href{https://github.com/metroisjustabus/ProjectMetroASD/tree/3a57a07/.ai/sdd/specs}{SDD plans, requirements, designs, tasks, and evidence}.
+
+\bibitem{contracts} MetroIsJustABus Team. \emph{REST and event contracts}. \href{https://github.com/metroisjustabus/ProjectMetroASD/tree/3a57a07/contracts}{OpenAPI and JSON Schema specifications}.
+
+\bibitem{governance} MetroIsJustABus Team. \emph{Development and governance directives}. \repo{AGENTS.md}{Agent Directives}; \repo{docs/GITHUB_GUIDELINES.md}{Collaboration guidelines}; \repo{docs/planning/Plano_Tarefas.md}{Task plan}.
+
+\bibitem{ailogs} MetroIsJustABus Team. \emph{AI-use logs}. \repo{docs/AI_LOGS.md}{Central log}; \href{https://github.com/metroisjustabus/ProjectMetroASD/tree/3a57a07/convo_log_files}{Conversation evidence}.
+
+\bibitem{metrics} MetroIsJustABus Team. \emph{AI-use metrics and analysis}. \repo{docs/report/ai-metrics.md}{Analysis}; \repo{docs/report/ai_metrics.sh}{Collection procedure}.
+
+\bibitem{failure} MetroIsJustABus Team. \emph{Integrated failure, recovery, and idempotency verification}. \repo{test-evidence/issue-91/README.md}{Evidence and reproduction procedure}.
+
+\bibitem{mutation} MetroIsJustABus Team. \emph{Mutation tests for idempotent validation}. \repo{test-evidence/issue-93/README.md}{Mutation campaign evidence}.
+
+\bibitem{security} MetroIsJustABus Team. \emph{Security report}. \repo{docs/report/seguranca.md}{Controls, results, and residual risks}.
+
+\bibitem{load} MetroIsJustABus Team. \emph{Security and load tests}. \repo{docs/report/testes-seguranca-carga.md}{Results and method}.
+
+\bibitem{pipeline} MetroIsJustABus Team. \emph{Continuous integration, delivery, and deployment}. \repo{.github/workflows/ci-docker.yml}{CI}; \repo{.github/workflows/cd.yml}{Development CD}; \repo{.github/workflows/cd-prod.yml}{Production CD}.
+
+\bibitem{deployment} MetroIsJustABus Team. \emph{Deployment strategy and operations}. \repo{docs/report/estrategia-deployment.md}{Blue/Green strategy}; \repo{docs/deploy-dev-vm.md}{Development}; \repo{docs/deploy-prod.md}{Production}.
+\end{thebibliography}
+
+\clearpage
+
+\appendix
+\section{Evidence and delivery traceability}
+\label{app:evidence}
+
+This appendix links each case to its specification, change, and verification record without cluttering the main discussion with development IDs.
+
+\begin{table}[H]
+\centering\small
+\caption{Sources for the ten representative cases.}
+\begin{tabularx}{\textwidth}{@{}p{0.7cm}p{4.0cm}Y@{}}
+\toprule
+\textbf{No.} & \textbf{Case} & \textbf{Source or verification evidence}\\
+\midrule
+1 & AM-08 decision & \repo{docs/AI_LOGS.md\#log-002}{Requirements review log} and governance directives.\\
+2 & Data and models & \repo{docs/AI_LOGS.md\#log-007}{Demo seed review}; \repo{docs/AI_LOGS.md\#log-022}{Ticketing specifications}.\\
+3 & SDD approvals & \repo{docs/AI_LOGS.md\#log-064}{Network administration decisions}; \sourcechange{99}{specification and implementation}.\\
+4 & Idempotency & \sourcechange{50}{Purchase}; \sourcechange{51}{validation and concurrency}.\\
+5 & Occupancy & \repo{docs/AI_LOGS.md\#log-026}{Calculation-fix log}.\\
+6 & Events and contracts & \sourcechange{58}{Messaging}; \sourcechange{60}{consumer}; \sourcechange{100}{disruption publishing}; \sourcechange{122}{additional contract checks}.\\
+7 & Parallel integration & \repo{docs/AI_LOGS.md\#log-108}{Integration log}; \sourcechange{99}{network administration}; \sourcechange{100}{disruption events}.\\
+8 & Failure and recovery & \repo{test-evidence/issue-91/README.md}{Index and reproduction procedure}.\\
+9 & Mutation testing & \repo{test-evidence/issue-93/README.md}{Campaign results and limitations}.\\
+10 & Delivery & \repo{docs/AI_LOGS.md\#log-016}{Initial rework}; \repo{docs/report/estrategia-deployment.md}{production rehearsals and strategy}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Technical deployment evidence.}
+\begin{tabularx}{\textwidth}{@{}p{3.15cm}Y@{}}
+\toprule
+\textbf{Artefact} & \textbf{Evidence}\\
+\midrule
+Development & \href{https://metroisjustabus-dev.tail19f1b3.ts.net/}{Public origin}; \href{https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48859023562}{successful CI/CD run}.\\
+Production & \href{https://debian.tail19f1b3.ts.net/}{Public origin}; \href{https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48862391127}{CI/CD run and approval}; \repo{docs/report/estrategia-deployment.md}{first-release evidence}.\\
+Release identification & The verified deployment's \texttt{X-Release} header returned \href{https://github.com/metroisjustabus/ProjectMetroASD/commit/656b44590ba1d5d17a2a6c340ef054abafc79146}{\path{656b44590ba1d5d17a2a6c340ef054abafc79146}}.\\
+Recovery & \sourcechange{126}{Blue/Green rehearsals}; \sourcechange{127}{production-server rehearsal}.\\
+Security & \repo{docs/report/seguranca.md}{Security report}; \href{https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48833508534}{development configuration check}.\\
+Additional verification & \sourcechange{122}{REST and event contracts}; \sourcechange{131}{Playwright}; \sourcechange{132}{network-change propagation checks}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Reported and retrospectively estimated human effort by consolidated author identity.}
+\begin{tabularx}{\textwidth}{@{}Y r r r@{}}
+\toprule
+\textbf{Name in log} & \textbf{Activities} & \textbf{With duration} & \textbf{Minutes}\\
+\midrule
+João Dias & 44 & 44 & 1\,445\\
+Rafael Gomes & 23 & 23 & 737\\
+Rodrigo Rodrigues & 7 & 7 & 570\\
+João Canais & 40 & 39 & 1\,315\\
+Sofia Saraiva & 10 & 10 & 405\\
+JLDuni / Rodrigo R. (unresolved) & 1 & 1 & 60\\
+\midrule
+Total & 125 & 124 & 4\,532\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Of the 125 activities, 124 have a duration: 69 are retrospective estimates based on task scope and available evidence, and 55 were already recorded in the logs. LOG-125 has no duration yet. The totals are approximate, not measured team effort. The existing 45–60 minute entry is represented by its midpoint in the totals. JLDuni and JLD43 are grouped with João Dias; Rafael Mota with Rafael Gomes; and Rodrigo R. variants with Rodrigo Rodrigues. The one activity logged under both JLDuni and Rodrigo R. remains separate because its authorship is unresolved.
+
+\clearpage
+
+\section{Additional case and evidence inventory}
+\label{app:casos}
+
+This appendix groups additional cases from activity logs, development records, and documentation by lifecycle phase. It complements the ten cases in Section~\ref{sec:casos}. Rows may combine related events and are not a defect count; where the source does not identify a cause, the issue is not attributed to AI.
+
+\small
+\begin{longtable}{@{}L{2.25cm}L{4.4cm}L{8.05cm}@{}}
+\caption{Additional cases for critical analysis.}\label{tab:anexo-casos}\\
+\toprule
+\textbf{Evidence} & \textbf{Case} & \textbf{Result and interpretation}\\
+\midrule
+\endfirsthead
+\toprule \textbf{Evidence} & \textbf{Case} & \textbf{Result and interpretation}\\ \midrule
+\endhead
+\multicolumn{3}{@{}l}{\textbf{Requirements, planning, and governance}}\\
+\addlinespace[2pt]
+LOG-001 & Ambiguity identification & 26 items were identified; the team rejected two. AI accelerated exploration, but human selection was required.\\
+LOG-006 & Incorrect initial context & AGENTS.md described another project; it was rewritten and ID rules corrected. Context quality affects development quality.\\
+IN-01 / FR9 & Matching ticket holders & The requirement does not clearly link tickets to affected trips. The team must resolve this business decision; subscription coverage does not prove full FR9 compliance.\\
+LOG-008 & Incorrect change-log message & Corrected before publication, demonstrating the value of human review beyond code.\\
+LOG-028; LOG-095 & Missing or invalid SDD state & Work stopped when the state was missing or invalid and the documentation path was ambiguous. The approval rule prevented work from proceeding without valid context.\\
+LOG-042; LOG-052; LOG-071 & ID collisions & Parallel branches generated duplicate log and spec numbers. Entries were preserved and references updated; IDs need coordination.\\
+\addlinespace
+\multicolumn{3}{@{}l}{\textbf{Implementation and business rules}}\\
+\addlinespace[2pt]
+LOG-024 & Incompatible dependencies & Selected dependencies required Go 1.25. Compatibility with Go 1.23 was restored; stack compatibility should be a verification criterion.\\
+LOG-055 & CSRF check order & Tests corrected the order of validation and rate limiting. Security behaviour must be verified on the backend.\\
+LOG-053 & L1 Saturday timetable & A demo-data test found an incorrect initial timetable, which was corrected against the data source. Verify data as well as logic.\\
+LOG-078; \sourcechange{100}{Technical evidence} & Delay remained after resumption & Review found that an earlier delay could remain ACTIVE. The disruption lifecycle was fixed and regression checks added.\\
+LOG-035; LOG-036 & Subscription and notification privacy and uniqueness & Negative and concurrent tests verified user checks, unique indexes, and preferences; removing controls caused failures.\\
+LOG-037 & Automated data-read edit & An automated replacement affected the wrong Scan call and was corrected. Similar text can have different semantics.\\
+\addlinespace
+\multicolumn{3}{@{}l}{\textbf{Interfaces and inter-service communication}}\\
+\addlinespace[2pt]
+LOG-080 & HTTP 204 treated as an error & Reusing the Ticketing proxy treated an empty response as an outage. Integration tests exposed the semantic difference.\\
+LOG-080 & Empty idempotency key & The client forwarded an unnecessary empty header; a test-backed fix followed. Reused code must be checked against its new context.\\
+LOG-082 & Last-journey expiry & Consuming the final journey expired the ticket without publishing TicketExpired. The finding was recorded for follow-up; event coverage is not complete.\\
+LOG-034 & Publishing during broker outage & Without an outbox, a persisted business change could lose its event if publishing failed. This limitation is documented.\\
+LOG-075 & Notification UI integration & The original implementation used a direct proxy; it was changed to use Core and the session. Contracts, authentication, and UI architecture must align.\\
+\addlinespace
+\multicolumn{3}{@{}l}{\textbf{User interface and experience}}\\
+\addlinespace[2pt]
+LOG-059; LOG-077 & CSS visual defects & Chrome inspection and screenshots found overlap and spacing issues missed by existing tests.\\
+LOG-056; LOG-058 & Origin and destination search & Human review improved the search input and preserved origin, destination, and date when returning from trip details. A user-centred refinement.\\
+LOG-076; LOG-079 & Invalid-date handling & Tests and review found invalid dates disrupting display; components were made tolerant.\\
+LOG-079; \sourcechange{101}{Staff disruptions} & Concurrent staff actions & Other actions remained available while recording a disruption. Review led to disabling the interface during the request.\\
+LOG-080; \sourcechange{102}{Subscriptions} & Line code versus UUID & Trip details returned a code while the UI expected a UUID. Review found the mismatch and the display was fixed.\\
+LOG-080; \sourcechange{102}{Subscriptions} & Repeated subscription removal & Retrying a successful removal could appear to fail. The UI was updated to handle retries.\\
+LOG-076 & Interface language & An agent suggested Portuguese despite MI-09 requiring English; the text was corrected before commit. Language is a requirement.\\
+\addlinespace
+\multicolumn{3}{@{}l}{\textbf{Testing, quality, and verification environment}}\\
+\addlinespace[2pt]
+LOG-010; LOG-011 & Negative quality controls & CI caught deliberate lint and test failures, which were reverted. The team confirmed the gates were active.\\
+LOG-027 & Incorrectly generated test & An AI-generated beforeEach broke two tests and required human diagnosis. Tests also need review.\\
+LOG-035 & Test depended on wall-clock time & JWT expiry was changed to use the test clock. Stable results are essential for trusted automation.\\
+LOG-036 & Concurrent tests shared a broker & Different packages consumed the same queue; integration tests now use controlled parallelism. The test environment had a hidden dependency.\\
+LOG-036; \sourcechange{119}{Recovery tests} & Message deduplication & Replayed events and equivalent occurrences produced one notification per subscriber. Positive result, limited to tested replay types.\\
+\sourcechange{118}{Security and load}; \sourcechange{125}{Security review} & Static analysis and dependencies & Initial analysis distinguishes warnings, false positives, and accepted risks. Six remaining development findings and later results appear in Section~\ref{sec:security}.\\
+\sourcechange{118}{Security and load} & Concurrent requests with one key & Twenty requests produced one effect; distinct keys produced 20 purchases. Evidence of tested idempotency, not general scalability. Integrated verification.\\
+\sourcechange{122}{Contracts} & Automated contract tests & OpenAPI and TripDelayed/TicketPurchased payload discrepancies were reported, alongside tests rejecting events to the DLQ. The supplementary suite is not part of the integrated version.\\
+LOG-045; LOG-046 & JavaScript environment differences & Web Storage and AbortSignal incompatibilities required test-environment adaptations. Distinguish code defects from runtime and mock issues.\\
+LOG-059; LOG-060; LOG-093 & Automated-test limitations & Script errors and rate limits interrupted runs. The approach was adjusted and tests repeated; this rework is not a business defect.\\
+\addlinespace
+\multicolumn{3}{@{}l}{\textbf{Infrastructure, CI/CD, and observability}}\\
+\addlinespace[2pt]
+LOG-072 & Deployment runner and images & An unrestricted runner and incomplete image publication were found and fixed. Automation must match the actual deployment topology.\\
+\sourcechange{67}{Containers} & SQLite volume permissions & Dockerfile review found write risks when reusing volumes across users. Test both new and existing volumes.\\
+LOG-060; \sourcechange{67}{Containers} & Caddy routes and public access & The occupancy route was inaccessible over HTTPS; later review found similar risk in the UI served by Funnel. Smoke tests should cover public routes.\\
+\sourcechange{68}{Logs and health} & Core health status & Health checks were extended to detect database outages, ping the database, return 503, and test the result. Request-ID correlation improved diagnosis.\\
+LOG-034; LOG-037 & RabbitMQ environment differences & Permission issues starting some images caused test failures. Configuration was fixed and tests repeated; environment issues must be distinguished from functional defects.\\
+LOG-073 & Authentication test through Funnel & An initial plain-HTTP test was correctly rejected by CSRF. Retesting over HTTPS verified the intended scenario.\\
+\addlinespace
+\multicolumn{3}{@{}l}{\textbf{Metrics, traceability, and process quality}}\\
+\addlinespace[2pt]
+LOG-043 & Inaccurate references and counts & The metrics script found nonexistent commit references and an incorrect change count, demonstrating automated checks on analysis artefacts.\\
+LOG-071; \sourcechange{108}{Metrics} & Missing fields and collisions & Human-effort and autonomy data were incomplete, and parallel branches reused log and spec IDs. References were corrected and remaining gaps identified.\\
+\sourcechange{80}{Architecture and documentation}; \sourcechange{116}{Documentation review} & Inconsistent documentation and traceability & Review found cross-references that did not match their features. Documentation was checked against develop; references should not be assumed correct.\\
+LOG-083 & Prompt wording & One member's prompts were edited for spelling and clarity. Records now distinguish edited wording from verbatim transcripts to preserve evidence transparency.\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+
+\end{document}
