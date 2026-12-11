@@ -163,6 +163,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-127](#log-127) | 2026-12-11 | JLDuni | Documentação / Edição | Tradução inglesa e condensação do relatório final | Zed coding agent (GPT-6 Luna) | 95% (estimativa) | ~60 min (est.) | [Relatório e registo](../convo_log_files/2026-12-11/LOG-127-report-english-concision.md) |
 | [LOG-128](#log-128) | 2026-12-11 | JLDuni | Documentação / Métricas | Estimativas retroativas de esforço humano e atualização da tabela do relatório | Zed coding agent (GPT-6 Luna) | 95% (estimativa) | ~15 min (est.) | `docs/AI_LOGS.md`; `docs/report/Relatorio_Final_MetroIsJustABus.tex`; `convo_log_files/2026-12-11/LOG-128-retroactive-effort-estimates.md` |
 | [LOG-129](#log-129) | 2026-12-11 | JLDuni | Documentação / Métricas | Consolidação de aliases de autores na tabela de esforço do relatório | Zed coding agent (GPT-6 Luna) | 95% (estimativa) | ~10 min (est.) | `docs/report/Relatorio_Final_MetroIsJustABus.tex`; `convo_log_files/2026-12-11/LOG-129-merge-effort-author-aliases.md` |
+| [LOG-130](#log-130) | 2026-12-11 | João Canais | Documentação / Demonstração | README do repositório e vídeos de demonstração (desktop e mobile, passageiro vs Staff) | Claude Code (Claude Opus 5.5) | 85% | ~25 min | `README.md`; `docs/demo/`; `convo_log_files/2026-12-11/LOG-130-readme-demo-videos.md` |
 
 ## Registos detalhados
 
@@ -1946,3 +1947,24 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** 10 min (estimativa)
 - **Resultado / Erros:** Consolidada a tabela e atualizados os totais para incluir este registo. Mantida separada a única atividade cuja autoria continua registada como JLDuni / Rodrigo R. (por confirmar).
 - **Evidência:** `docs/report/Relatorio_Final_MetroIsJustABus.tex`; `convo_log_files/2026-12-11/LOG-129-merge-effort-author-aliases.md`.
+
+### LOG-130
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Documentação / Demonstração
+- **Tarefa / Módulo:** README do repositório e vídeos de demonstração de todas as funcionalidades.
+- **Ferramenta IA:** Claude Code (Claude Opus 5.5)
+- **Prompt / Contexto:**
+  - O membro pediu dois vídeos (desktop e mobile), com o passageiro de um lado e o Staff do outro, a mostrar todas as funcionalidades no sistema em execução e a repor tudo no fim.
+  - Como a produção estava offline, os vídeos foram gravados no ambiente de dev.
+  - O membro pediu depois um README e que os vídeos fossem para a `main`.
+- **Autonomia:** 85%
+- **Tempo humano:** ~25 min (aprovações, criação da conta de Staff de demonstração no ambiente de dev, revisão)
+- **Resultado / Erros:**
+  - O script Playwright grava as duas sessões ao mesmo tempo, com legendas que citam os FR/NFR, e foi ensaiado primeiro no stack local.
+  - Depois de cada gravação, a reposição foi verificada por API: nome da paragem, percurso e viagens de volta a "On time".
+  - O runner de produção estava offline e o deploy ficou na fila.
+  - A primeira composição mobile ficou com área vazia à volta da página; foi corrigida.
+  - A primeira gravação desktop tinha a legenda do percurso errada e foi gravada outra vez.
+- **Evidência:** `README.md`; `docs/demo/README.md`; `docs/demo/*.mp4`; `convo_log_files/2026-12-11/LOG-130-readme-demo-videos.md`.
