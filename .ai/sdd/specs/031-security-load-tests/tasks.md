@@ -48,7 +48,8 @@ for the report. The approved phases above are unchanged; this extension records 
 - [x] **E3 - CI:** `security-scan` job, informative.
 - [x] **E4 - Report:** `docs/report/seguranca.md`.
 - [ ] **E5 - Dev VM:** after the deploy, confirm sign-in through the Funnel and that visitors have
-  separate limits there.
+  separate limits there. Sign-in, security headers and the closed port 5000 confirmed on 2026-12-11;
+  separate limits were only proved on the local stack.
 - [x] **E7 - Deploy reloads Caddy:** found while checking E5 on 2026-12-11. The VM kept the old
   Caddyfile; `cd.yml` now recreates Caddy and checks the security headers.
 - [ ] **E6 - Review** by Sofia Saraiva (spec owner) or another member.

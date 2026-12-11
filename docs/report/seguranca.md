@@ -1,4 +1,4 @@
-# Segurança
+# Relatório de segurança
 
 Capítulo de segurança do relatório: o que protege a aplicação, o que foi analisado, os problemas
 encontrados e corrigidos, e os riscos que ficam. Issue
@@ -26,6 +26,8 @@ assinalava um dos falsos positivos; a v2.30.0 assinala os dois.
 
 Foram encontrados e corrigidos oito problemas (secção 4). O mais grave permitia a qualquer pessoa, sem
 conta, impedir o login de todos os utilizadores com 31 pedidos.
+
+As correções estão na `develop` (PRs #118 e #124) e na VM de desenvolvimento desde 2026-12-11.
 
 ## 2. O que se protege e de quem
 
@@ -105,7 +107,24 @@ problema volte. No Funnel, o endereço foi simulado na stack local.
 O primeiro deploy destas correções passou no CI, mas a verificação na VM mostrou que os cabeçalhos de
 segurança não estavam lá. O Compose não deteta alterações ao `Caddyfile`, por ser um ficheiro montado,
 e o Caddy continuava com as regras antigas. O `cd.yml` passou a recriar o Caddy em cada deploy e falha
-se o endereço público não enviar a Content-Security-Policy.
+se o endereço público não enviar a Content-Security-Policy (PR #124).
+
+### Verificação na VM
+
+Feita a 2026-12-11, depois do deploy do PR #124 (`f765b1c`,
+[run 48833508534](https://github.com/metroisjustabus/ProjectMetroASD/actions/runs/48833508534)):
+
+| Verificação | Resultado |
+|---|---|
+| Cabeçalhos de segurança no endereço público, incluindo HSTS | Presentes; `Server` e `Via` removidos |
+| Registo, login, carteira e notificações de um passageiro | `200` |
+| Passageiro numa rota de staff | `403` |
+| Pedido com token CSRF errado | `403` |
+| Carteira depois de terminar a sessão | `401` |
+| Porta 5000 a partir da rede da VM | Sem resposta; a 8443 responde |
+
+Não se confirmou na VM que os limites de login são separados por visitante (SEC-01). Testá-lo obriga a
+esgotar o limite de um endereço. A prova é a da stack local, com a mesma configuração do Caddy.
 
 ## 5. Riscos que ficam
 
@@ -170,7 +189,8 @@ um deploy.
 ## 8. Limitações da análise
 
 - Foi feita pela própria equipa com apoio de IA. Não substitui um teste de intrusão independente.
-- Os ataques correram na stack local. Na VM só se confirma o funcionamento, para não a perturbar.
+- Os ataques correram na stack local. Na VM só se fizeram as verificações da secção 4, para não a
+  perturbar.
 - As ferramentas só conhecem vulnerabilidades já publicadas à data da execução.
 - A leitura do QR com uma câmara real não foi testada com a nova política de conteúdos. Só se confirmou
   que o leitor abre sem erros.
