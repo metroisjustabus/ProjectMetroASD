@@ -23,6 +23,8 @@
 		X-Frame-Options DENY
 		Referrer-Policy same-origin
 		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
+		# Spec 036: which commit is live in production. Dev and local say "unversioned".
+		X-Release "{$RELEASE:unversioned}"
 		-Server
 		-Via
 	}
@@ -36,7 +38,7 @@
 			path /api/occupancy /api/occupancy/*
 		}
 		handle @occupancy {
-			reverse_proxy ticketing:5001
+			reverse_proxy {$TICKETING_UPSTREAM:ticketing:5001}
 		}
 		respond 404
 	}
@@ -46,7 +48,7 @@
 		path /api/* /health
 	}
 	handle @core {
-		reverse_proxy core:5000
+		reverse_proxy {$CORE_UPSTREAM:core:5000}
 	}
 
 	# Spec 009 (Task 5): the WebApp UI and its assets are served by `web:8080` (nginx) on
@@ -64,7 +66,7 @@
 
 # Spec 023 (DV-08): plain HTTP entry for Tailscale Funnel on the dev VM. Funnel terminates TLS
 # with a publicly trusted certificate and forwards to this port, which the dev compose publishes
-# on 127.0.0.1 only. The local compose does not publish it.
+# on 127.0.0.1 only. Production (spec 036) uses the same entry and sets the upstreams to the live colour.
 :8080 {
 	# HSTS only here: this is the public address with a trusted certificate. On localhost it would
 	# force HTTPS on every other local port.

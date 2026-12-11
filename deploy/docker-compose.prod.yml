@@ -1,2 +1,53 @@
-# Production stack: all services, RabbitMQ and one volume per service database, using the chosen
-# deployment strategy (rolling, blue-green, canary...). Not defined yet.
+# Production, part 1 of 2 (spec 036): what exists once and is not replaced by a release. Started by
+# deploy/release-prod.sh, never by hand. The application is in docker-compose.prod-app.yml.
+# PD-09: the only published port is Caddy's, on 127.0.0.1; Tailscale Funnel on the server gives it the
+# public HTTPS address. Secrets come from the GitHub `production` environment.
+name: metro-prod
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    hostname: rabbitmq # the broker stores its data under its host name
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-metro}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in the production environment}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  https:
+    image: caddy:2-alpine
+    # /state says which colour is live, so a restart or a reboot comes back to the same one. Before the
+    # first release there is none: answer 503.
+    command:
+      - sh
+      - -c
+      - |
+        if [ -f /state/active.env ]; then
+          set -a; . /state/active.env; set +a
+          exec caddy run --config /state/Caddyfile --adapter caddyfile
+        fi
+        printf ':8080 {\n\trespond "No release yet" 503\n}\n' > /tmp/Caddyfile
+        exec caddy run --config /tmp/Caddyfile --adapter caddyfile
+    volumes:
+      - state:/state
+      - caddy-data:/data
+    ports:
+      - "127.0.0.1:${PROD_PORT:-8080}:8080"
+    restart: unless-stopped
+
+networks:
+  default:
+    name: metro-prod
+
+volumes:
+  rabbitmq-data:
+  caddy-data:
+  state:
+    name: metro-prod-state

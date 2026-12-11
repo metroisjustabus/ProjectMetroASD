@@ -130,11 +130,12 @@ func (h *Auth) CleanupSessions(ctx context.Context) {
 	}
 }
 
-// ProvisionTestStaff is called only by the explicit development or test profile.
-func (h *Auth) ProvisionTestStaff(ctx context.Context, email, password string) error {
+// ProvisionStaff creates the staff account from server configuration (MI-05). It is called at startup
+// by the development, test and production profiles. An existing account keeps its password.
+func (h *Auth) ProvisionStaff(ctx context.Context, email, password string) error {
 	email = normalizeEmail(email)
 	if !validEmail(email) || !validNewPassword(password) {
-		return errors.New("invalid staff test setup")
+		return errors.New("invalid staff account settings")
 	}
 	return h.createUser(ctx, email, password, store.RoleStaff)
 }

@@ -10,10 +10,10 @@ que alteraram a spec.
 | Estado | Specs |
 |---|---:|
 | `implementation:done` | 38 |
-| `implementation:in-progress` | 4 |
+| `implementation:in-progress` | 5 |
 | `plan:draft` | 1 |
 | Modelo (`000`, não se implementa) | 1 |
-| **Total** | **44** |
+| **Total** | **45** |
 
 Nenhuma spec está em `review:done`. Esse estado fica para uma revisão humana independente.
 
@@ -65,6 +65,7 @@ Nenhuma spec está em `review:done`. Esse estado fica para uma revisão humana i
 | 032-ticket-validation-mutation | JLDuni | `implementation:done` | #120 | |
 | 033-m3-report-docs | Rodrigo R | `implementation:done` | #80 | Fechada na atualização de 2026-12-11. A matriz ainda não liga requisitos a issues e PRs (issue #35) |
 | 034-integrated-failure-recovery | JLDuni | `implementation:done` | #119 | |
+| 036-production-deployment | João Canais | `implementation:in-progress` | | Falta a primeira versão em produção (T7) |
 
 ## CI
 

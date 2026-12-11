@@ -148,6 +148,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-084](#log-084) | 2026-12-10 | Sofia Saraiva | Verificação / Governance | Issue #94: revisão do estado de todas as specs e fecho das concluídas | Claude Code (Opus 5.5) | 80% | 20 min | ramo `feature/M3-sdd-specs-review` |
 | [LOG-112](#log-112) | 2026-12-11 | João Canais | SDD / Documentação | Atualização do estado das specs depois dos PRs #67, #68, #80, #119 e #120 (issue #94, NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estado-specs.md](report/estado-specs.md); PR #117 |
 | [LOG-113](#log-113) | 2026-12-11 | João Canais | Deploy / Segurança | O deploy passa a aplicar o Caddyfile novo na VM (spec 031, issue #92, NFR5) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [seguranca.md](report/seguranca.md); PR #124 |
+| [LOG-114](#log-114) | 2026-12-11 | João Canais | Deploy / Infra | Estratégia Blue/Green e ambiente de produção (spec 036, issue #36, NFR5, NFR7) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [estrategia-deployment.md](report/estrategia-deployment.md); PR da produção |
 
 ## Registos detalhados
 
@@ -1706,3 +1707,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR
 - **Resultado / Erros:** Depois do merge do #118, o login, a compra e os alertas funcionavam na VM, mas faltavam os cabeçalhos de segurança: o Compose não recria o Caddy quando só muda o ficheiro montado. O agente não previu isto no #118. Causa reproduzida localmente; o `cd.yml` recria o Caddy e verifica os cabeçalhos.
 - **Evidência:** commit `f9bfb33`, PR #124, CI run 48833508534; [verificação na VM](report/seguranca.md)
+
+### LOG-114
+
+- **Data:** 2026-12-11
+- **Membro:** João Canais
+- **Fase SDLC:** Deploy / Infra
+- **Tarefa / Módulo:** Estratégia de deployment e ambiente de produção (spec `036-production-deployment`, issue #36, NFR1, NFR3, NFR5, NFR7)
+- **Ferramenta IA:** Claude Code (Opus 5.5)
+- **Prompt / Contexto:** Fazer a estratégia de deployment da issue #36 e preparar o servidor de produção de outro membro. Contexto: AGENTS.md, `cd.yml`, compose de development, Caddyfile e código de arranque dos três serviços.
+- **Autonomia:** POR COMPLETAR
+- **Tempo humano:** POR COMPLETAR
+- **Resultado / Erros:** Decisões humanas: Blue/Green, servidor de outro membro, lançamento por push na `main` com merge humano, conta de staff criada a partir de secrets. Implementado e ensaiado localmente: seis trocas sob carga sem falhas, recusa de versões avariadas e retrocesso. O ensaio revelou erros do agente, corrigidos: um lançamento falhado deixava o retrocesso sem destino, e uma configuração errada do Caddy só era detetada depois da troca.
+- **Evidência:** [tarefas e resultados do ensaio](../.ai/sdd/specs/036-production-deployment/tasks.md); [registo da conversa](../convo_log_files/2026-12-11/LOG-114-production-deploy.md)

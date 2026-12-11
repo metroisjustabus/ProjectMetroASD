@@ -55,7 +55,7 @@ func setupAuthWith(t *testing.T, settings AuthSettings) *authFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := auth.ProvisionTestStaff(context.Background(), testStaff, testPassword); err != nil {
+	if err := auth.ProvisionStaff(context.Background(), testStaff, testPassword); err != nil {
 		t.Fatal(err)
 	}
 	if err := f.router.SetTrustedProxies(nil); err != nil {
