@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login, PASSENGER } from './helpers';
+import { login, passenger } from './helpers';
 
 test.describe('Passenger Journey', () => {
   test('should consult network, log in, buy a ticket, and see it in the wallet', async ({ page }) => {
@@ -11,7 +11,8 @@ test.describe('Passenger Journey', () => {
     await expect(page.getByRole('table', { name: 'Scheduled services' })).toBeVisible();
 
     // 2. Log in
-    await login(page, PASSENGER.email, PASSENGER.password);
+    const { email, password } = passenger();
+    await login(page, email, password);
 
     // 3. Buy a ticket
     await page.locator('.acct').getByRole('button', { name: 'Buy ticket' }).click();
@@ -22,7 +23,7 @@ test.describe('Passenger Journey', () => {
     // 4. Wallet
     await page.getByRole('button', { name: 'View in wallet' }).click();
     await expect(page.getByRole('heading', { name: 'My wallet' })).toBeVisible();
-    
+
     // Ensure there is at least one ticket visible
     await expect(page.locator('li.card').first()).toBeVisible();
   });

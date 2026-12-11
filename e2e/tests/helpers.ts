@@ -1,5 +1,7 @@
 import { Page, expect } from '@playwright/test';
 
+// One origin for the browser, the API calls and global setup. The Core only accepts requests
+// whose Origin matches AUTH_WEB_ORIGIN (spec 017), so this must be the HTTPS entry point.
 export const BASE_URL = process.env.E2E_BASE_URL ?? 'https://localhost:8443';
 
 function required(name: string): string {
@@ -10,15 +12,16 @@ function required(name: string): string {
   return value;
 }
 
-export const STAFF = {
+// Read lazily: global-setup creates the passenger and sets these variables (E2E-04).
+export const staff = () => ({
   email: required('E2E_STAFF_EMAIL'),
   password: required('E2E_STAFF_PASSWORD'),
-};
+});
 
-export const PASSENGER = {
+export const passenger = () => ({
   email: required('E2E_PASSENGER_EMAIL'),
   password: required('E2E_PASSENGER_PASSWORD'),
-};
+});
 
 export async function login(page: Page, email: string, password: string) {
   await page.goto('/');
