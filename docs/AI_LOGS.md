@@ -159,6 +159,7 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 | [LOG-122](#log-122) | 2026-12-11 | João Canais | Testes / Revisão | Spec 037 — correções da revisão do PR #131 (NFR8) | Claude Code (Opus 5.5) | POR COMPLETAR | POR COMPLETAR | [Spec 037](../.ai/sdd/specs/037-e2e-playwright/tasks.md) |
 | [LOG-123](#log-123) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Spec 017 — ajuste visual da página inicial (SH-05, FR5) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-123-home-hero-layout.md) |
 | [LOG-124](#log-124) | 2026-12-11 | Rafael Gomes | Implementação / Testes | Specs 017, 020, 022, 026 — refinamentos da WebApp e pré-visualização local (FR5, FR13, NFR8) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md) |
+| [LOG-126](#log-126) | 2026-12-11 | Rafael Gomes | Documentação | Disponibilização do relatório em versão incompleta (issue #35; PROCESS) | ChatGPT / Codex | POR COMPLETAR | POR COMPLETAR | [Registo](../convo_log_files/2026-12-11/LOG-126-report-incomplete-publication.md) |
 
 ## Registos detalhados
 
@@ -1871,3 +1872,16 @@ Evidências e métricas do uso de LLMs e agentes de IA ao longo do projeto
 - **Tempo humano:** POR COMPLETAR (não medido)
 - **Resultado / Erros:** Tabs centradas, seletor acessível e filtrável com hora/sentido/estado/identificadores determináveis, hero adaptado à altura do cabeçalho. Lint, 190 testes WebApp, build, 6 testes de layout e 2 E2E reais passaram; stack HTTPS local verificada.
 - **Evidência:** [Issue #135](https://github.com/metroisjustabus/ProjectMetroASD/issues/135); [registo da sessão](../convo_log_files/2026-12-11/LOG-124-ui-preview-refinements.md); testes `e2e/tests/home-layout.spec.ts`, `e2e/tests/staff.spec.ts` e `web/src/components/pickers/TripPicker.test.jsx`.
+
+### LOG-126
+
+- **Data:** 2026-12-11
+- **Membro:** Rafael Gomes
+- **Fase SDLC:** Documentação
+- **Tarefa / Módulo:** Publicação intermédia do relatório (issue #35, PROCESS).
+- **Ferramenta IA:** ChatGPT / Codex
+- **Prompt / Contexto:** Publicar o relatório no estado atual, identificando-o como versão incompleta no título.
+- **Autonomia:** POR COMPLETAR (não medida)
+- **Tempo humano:** POR COMPLETAR (não medido)
+- **Resultado / Erros:** Fonte LaTeX e PDF incluídos em `docs/report/`. Capa e título PDF assinalam a versão incompleta; compilação Tectonic concluída (38 páginas, avisos underfull preexistentes). Comparação textual e rasterizada confirmou que as restantes 37 páginas são idênticas às originais. Não é uma declaração de conclusão do relatório.
+- **Evidência:** [Registo da sessão](../convo_log_files/2026-12-11/LOG-126-report-incomplete-publication.md).
